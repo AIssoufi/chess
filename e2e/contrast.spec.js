@@ -22,6 +22,7 @@ import {
   toPixelBox,
 } from './helpers/contrast/utils.js';
 import { expect, test } from './helpers/fixtures.js';
+import { waitForPhoto } from './helpers/photo/utils.js';
 
 /** Turns played, so that the move list shows its moves. */
 const FILLED_TURNS = 2;
@@ -63,9 +64,6 @@ const PHOTO_TARGETS = Object.freeze([
 /** The paint of a hidden text or icon, which leaves the pixels behind it in the screenshot. */
 const HIDDEN_PAINT = 'transparent';
 
-/** The address inside a CSS `url("…")` value, as `getComputedStyle` writes it. */
-const CSS_URL_PATTERN = /url\("(.+)"\)/;
-
 /**
  * The color that WebKit gives a button on iPhone and iPad, `-apple-system-blue` of the light
  * appearance, as `getComputedStyle` writes it: 1.86:1 on the orange of the game buttons. The
@@ -78,23 +76,6 @@ const IOS_BUTTON_COLOR = 'rgb(0, 122, 255)';
  * only a button whose rules set no color keeps it, as under the stylesheet of the browser.
  */
 const IOS_BUTTON_STYLE = `:where(button) { color: ${IOS_BUTTON_COLOR}; }`;
-
-/**
- * Waits until the photo of `body::before` is decoded, so that the screenshots show it rather than
- * the dark background color of the body, which every target would pass over. A missing photo fails.
- *
- * @param {import('@playwright/test').Page} page The page of the game.
- * @returns {Promise<void>}
- */
-function waitForPhoto(page) {
-  return page.evaluate(async (urlPattern) => {
-    const { backgroundImage } = getComputedStyle(document.body, '::before');
-    const [, url] = backgroundImage.match(new RegExp(urlPattern)) ?? [];
-    const photo = new Image();
-    photo.src = url;
-    await photo.decode();
-  }, CSS_URL_PATTERN.source);
-}
 
 /**
  * Adds a style to the current document, as the fixtures do. A test runs it as an init script, so
