@@ -192,7 +192,7 @@ packages/            Packages of the pnpm workspace
       pieces/        Piece configs: Unicode symbol and starting squares
       squares/       Board size and square helpers, such as the square an en passant capture
                      takes
-    test/            Tests of the rules, perft included
+    test/            Tests of the rules, perft included; helpers/ holds the perft positions
     vitest.config.js The Vitest project of the rules
 playwright.config.js Playwright config: the browsers, and the preview server on a free port
 redirect/            Page that redirects the old GitHub Pages URL to the new domain
