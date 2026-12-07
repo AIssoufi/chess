@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Chessboard } from '@chess/rules';
+import { Chessboard, loadFen } from '@chess/rules';
 import { getSquareNode } from '../app/js/squares/nodes.js';
 import { CLICK_ACTIONS, NO_SELECTION } from '../app/js/selection/constants.js';
 import { highlightSelection } from '../app/js/selection/highlight.js';
 import { getClickAction, getSelection } from '../app/js/selection/utils.js';
-import { loadFen } from '../packages/rules/test/helpers/fen/utils.js';
 
 const PAWN_SELECTION = { square: 'e2', moves: ['e3', 'e4'], captures: [] };
 

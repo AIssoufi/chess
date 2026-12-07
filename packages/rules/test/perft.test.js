@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { PROMOTION_PIECE_TYPES } from '../src/moves/constants.js';
-import { STARTING_FEN } from './helpers/fen/constants.js';
-import { loadFen } from './helpers/fen/utils.js';
+import { STARTING_FEN } from '../src/fen/constants.js';
+import { loadFen } from '../src/fen/utils.js';
 
 /**
  * The V8 coverage of `pnpm test:coverage` slows the deepest counts past the default 5 s timeout

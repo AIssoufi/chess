@@ -1,9 +1,9 @@
-import Chessboard from '../../../src/Chessboard.js';
-import pawn from '../../../src/pieces/pawn.js';
-import { COLORS } from '../../../src/colors/constants.js';
-import { getOpponent } from '../../../src/colors/utils.js';
-import { BOARD_FILES, BOARD_SIZE } from '../../../src/squares/constants.js';
-import { getEnPassantCaptureSquare, isSquare } from '../../../src/squares/utils.js';
+import Chessboard from '../Chessboard.js';
+import pawn from '../pieces/pawn.js';
+import { COLORS } from '../colors/constants.js';
+import { getOpponent } from '../colors/utils.js';
+import { BOARD_FILES, BOARD_SIZE } from '../squares/constants.js';
+import { getEnPassantCaptureSquare, isSquare } from '../squares/utils.js';
 import {
   CASTLING_PATTERN,
   CASTLING_PIECE_TYPES,

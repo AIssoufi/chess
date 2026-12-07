@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import Chessboard from '../src/Chessboard.js';
-import { STARTING_FEN } from './helpers/fen/constants.js';
-import { loadFen } from './helpers/fen/utils.js';
+import { STARTING_FEN } from '../src/fen/constants.js';
+import { loadFen } from '../src/fen/utils.js';
 
 const CASTLING_FEN = 'r3k2r/8/8/8/8/8/8/R3K2R';
 

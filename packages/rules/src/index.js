@@ -18,6 +18,9 @@ export { getOpponent, isColor } from './colors/utils.js';
 
 export { DRAW_REASONS, FIFTY_MOVE_RULE_HALF_MOVES } from './draws/constants.js';
 
+export { STARTING_FEN } from './fen/constants.js';
+export { loadFen } from './fen/utils.js';
+
 export { PROMOTION_PIECE_TYPES, SPECIAL_MOVES } from './moves/constants.js';
 export { isOpponentPiece } from './moves/utils.js';
 

@@ -65,7 +65,7 @@ describes. The tests are named `*.test.js`.
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
 - `chessboard.test.js`, `fen.test.js` and `perft.test.js`: the board model and its rules, the
-  FEN loader of the tests (`helpers/fen/`), and the move counts of reference positions;
+  FEN reader, and the move counts of reference positions;
 - `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
   the helpers of the modules of the rules.
 
@@ -97,7 +97,7 @@ The `app` project runs the tests of `test/`:
     board and move list;
   - `selection.test.js`: the selected square, its moves and what a click does;
   - `last-move.test.js`: the squares of the last move and their mark on the board; this test and
-    `selection.test.js` set their positions with the FEN loader of the tests of the rules;
+    `selection.test.js` set their positions with the FEN reader of the rules, `loadFen`;
   - `roving-focus.test.js`: the keyboard focus of the board;
   - `square-nodes.test.js`: the square nodes of the page;
   - `promotion.test.js`: the promotion choice;
@@ -187,11 +187,12 @@ packages/            Packages of the pnpm workspace
       Chessboard.js  Board model and rules
       colors/        Colors and their helpers, such as the opponent of a color
       draws/         Draw reasons, insufficient material and the position key
+      fen/           FEN reader (loadFen) and the FEN of the starting position
       moves/         Piece steps, special moves, promotion piece types and the capture helper
       pieces/        Piece configs: Unicode symbol and starting squares
       squares/       Board size and square helpers, such as the square an en passant capture
                      takes
-    test/            Tests of the rules, perft included, and the FEN loader of the tests
+    test/            Tests of the rules, perft included
     vitest.config.js The Vitest project of the rules
 playwright.config.js Playwright config: the browsers, and the preview server on a free port
 redirect/            Page that redirects the old GitHub Pages URL to the new domain
