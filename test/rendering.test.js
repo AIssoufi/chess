@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
-import Chessboard from '../app/js/Chessboard.js';
+import { BOARD_FILES, BOARD_SIZE, Chessboard, DRAW_REASONS, FIRST_RANK } from '@chess/rules';
 import PieceFactory from '../app/js/PieceFactory.js';
-import { DRAW_REASONS } from '../app/js/draws/constants.js';
 import { GAME_OUTCOMES } from '../app/js/game-over/constants.js';
 import {
   clearCheck,
@@ -18,7 +17,6 @@ import {
 import { renderResult } from '../app/js/rendering/result.js';
 import { getKingSquare } from '../app/js/rendering/utils.js';
 import { NO_SELECTION } from '../app/js/selection/constants.js';
-import { BOARD_FILES, BOARD_SIZE, FIRST_RANK } from '../app/js/squares/constants.js';
 import { getSquareNode } from '../app/js/squares/nodes.js';
 
 const WHITE_KING = { type: 'king', color: 'white' };

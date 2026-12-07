@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import Chessboard from '../app/js/Chessboard.js';
-import { DRAW_REASONS, FIFTY_MOVE_RULE_HALF_MOVES } from '../app/js/draws/constants.js';
+import { Chessboard, DRAW_REASONS, FIFTY_MOVE_RULE_HALF_MOVES } from '@chess/rules';
 import { getGameOutcome } from '../app/js/game-over/utils.js';
 import { getMoveNotation, getMoveTurns, getRivalSquares } from '../app/js/notation/utils.js';
 

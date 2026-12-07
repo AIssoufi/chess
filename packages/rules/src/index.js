@@ -1,0 +1,25 @@
+/**
+ * The public API of `@chess/rules`: the board model and the values and helpers that the page and
+ * its tests read. Everything else of the package stays internal, so a module can move inside it
+ * without breaking a caller.
+ */
+
+export { default as Chessboard } from './Chessboard.js';
+
+export { default as bishop } from './pieces/bishop.js';
+export { default as king } from './pieces/king.js';
+export { default as knight } from './pieces/knight.js';
+export { default as pawn } from './pieces/pawn.js';
+export { default as queen } from './pieces/queen.js';
+export { default as rook } from './pieces/rook.js';
+
+export { COLORS } from './colors/constants.js';
+export { getOpponent, isColor } from './colors/utils.js';
+
+export { DRAW_REASONS, FIFTY_MOVE_RULE_HALF_MOVES } from './draws/constants.js';
+
+export { PROMOTION_PIECE_TYPES, SPECIAL_MOVES } from './moves/constants.js';
+export { isOpponentPiece } from './moves/utils.js';
+
+export { BOARD_FILES, BOARD_SIZE, FIRST_RANK, SQUARE_PATTERN } from './squares/constants.js';
+export { isSquare } from './squares/utils.js';

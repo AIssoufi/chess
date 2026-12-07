@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
-import Chessboard from '../app/js/Chessboard.js';
+import { Chessboard } from '@chess/rules';
 import { NO_LAST_MOVE_SQUARES } from '../app/js/last-move/constants.js';
 import { highlightLastMove } from '../app/js/last-move/highlight.js';
 import { getLastMoveSquares } from '../app/js/last-move/utils.js';
-import { loadFen } from './helpers/fen/utils.js';
+import { loadFen } from '../packages/rules/test/helpers/fen/utils.js';
 
 /** A pawn of white on e5 that may take the pawn of black on d5 en passant, on the empty d6. */
 const EN_PASSANT_FEN = '4k3/8/8/3pP3/8/8/8/4K3 w - d6';

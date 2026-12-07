@@ -1,5 +1,5 @@
+import { SPECIAL_MOVES } from '@chess/rules';
 import { GAME_OUTCOMES } from '../game-over/constants.js';
-import { SPECIAL_MOVES } from '../moves/constants.js';
 
 /**
  * The letter of each piece type in French algebraic notation: roi, dame, tour, fou, cavalier. A

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getPositionKey, hasInsufficientMaterial } from '../app/js/draws/utils.js';
+import { getPositionKey, hasInsufficientMaterial } from '../src/draws/utils.js';
 
 const WHITE_KING = Object.freeze({ type: 'king', color: 'white' });
 const BLACK_KING = Object.freeze({ type: 'king', color: 'black' });

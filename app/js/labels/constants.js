@@ -1,5 +1,4 @@
-import { DRAW_REASONS } from '../draws/constants.js';
-import { SPECIAL_MOVES } from '../moves/constants.js';
+import { DRAW_REASONS, SPECIAL_MOVES } from '@chess/rules';
 
 /** The name of each color shown to the players, in French. */
 export const COLOR_LABELS = Object.freeze({

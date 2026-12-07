@@ -2,9 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { knight, pawn } from '@chess/rules';
 import { GAME_OVER_DIALOG_DELAY_MS } from '../app/js/game-over/constants.js';
-import pawn from '../app/js/pieces/pawn.js';
-import knight from '../app/js/pieces/knight.js';
 
 const INDEX_PAGE = readFileSync(fileURLToPath(import.meta.resolve('../app/index.html')), 'utf8');
 const PAGE_BODY = INDEX_PAGE.match(/<body>([\s\S]*)<\/body>/)[1];
@@ -173,7 +172,7 @@ describe('main.js start', () => {
   it('skips an unknown piece and still renders the rest of the board and the captures', async () => {
     await loadPage({
       beforeMain: async () => {
-        const { default: Chessboard } = await import('../app/js/Chessboard.js');
+        const { Chessboard } = await import('@chess/rules');
         const initialize = Chessboard.prototype.initialize;
         vi.spyOn(Chessboard.prototype, 'initialize').mockImplementation(function () {
           initialize.call(this);

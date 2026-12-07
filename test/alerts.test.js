@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
+import { DRAW_REASONS } from '@chess/rules';
 import { ALERT_CHOICES } from '../app/js/alerts/constants.js';
 import {
   hideGameOverAlerts,
   showGameOverAlert,
   writeAlertDetails,
 } from '../app/js/alerts/game-over-dialog.js';
-import { DRAW_REASONS } from '../app/js/draws/constants.js';
 
 let dialog;
 

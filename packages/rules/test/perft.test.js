@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PROMOTION_PIECE_TYPES } from '../app/js/moves/constants.js';
+import { PROMOTION_PIECE_TYPES } from '../src/moves/constants.js';
 import { STARTING_FEN } from './helpers/fen/constants.js';
 import { loadFen } from './helpers/fen/utils.js';
 
@@ -49,7 +49,7 @@ const PERFT_CASES = PERFT_POSITIONS.flatMap(({ name, fen, nodeCounts }) =>
  * Plays a change on the game, counts the leaf nodes below it, then puts the game back as it was.
  *
  * @param {object} params
- * @param {import('../app/js/Chessboard.js').default} params.game The game, restored on return.
+ * @param {import('../src/Chessboard.js').default} params.game The game, restored on return.
  * @param {number} params.depth The depth left after the change.
  * @param {() => unknown} params.play Plays the change, and returns a falsy value when refused.
  * @param {string} params.label The change, for the error message.
@@ -68,7 +68,7 @@ function countAfter({ game, depth, play, label }) {
  * piece counting as a move of its own.
  *
  * @param {object} params
- * @param {import('../app/js/Chessboard.js').default} params.game The game, left unchanged.
+ * @param {import('../src/Chessboard.js').default} params.game The game, left unchanged.
  * @param {number} params.depth The number of moves to play.
  * @returns {number} The leaf node count.
  */

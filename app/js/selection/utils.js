@@ -1,12 +1,11 @@
-import { isOpponentPiece } from '../moves/utils.js';
-import { isSquare } from '../squares/utils.js';
+import { isOpponentPiece, isSquare } from '@chess/rules';
 import { CLICK_ACTIONS, NO_SELECTION } from './constants.js';
 
 /**
  * Tells whether a game accepts a click on its board: not once it is over, nor while a promotion
  * waits for its piece.
  *
- * @param {import('../Chessboard.js').default} [game] The game.
+ * @param {import('@chess/rules').Chessboard} [game] The game.
  * @returns {boolean} Whether the side to move can play, `false` without a game.
  */
 function isGamePlayable(game) {
@@ -17,7 +16,7 @@ function isGamePlayable(game) {
  * Tells whether a square holds a piece of the color to move.
  *
  * @param {object} params
- * @param {import('../Chessboard.js').default} params.game The game.
+ * @param {import('@chess/rules').Chessboard} params.game The game.
  * @param {string} params.square The square, such as `'e2'`.
  * @returns {boolean} Whether the side to move can select that piece.
  */
@@ -31,7 +30,7 @@ function hasPieceToMove({ game, square }) {
  * piece is a pawn taking en passant, whose target square is empty.
  *
  * @param {object} params
- * @param {import('../Chessboard.js').default} params.game The game.
+ * @param {import('@chess/rules').Chessboard} params.game The game.
  * @param {{ type: string, color: string }} params.piece The moving piece.
  * @param {string} params.target The square the piece moves to, such as `'d5'`.
  * @returns {boolean} Whether the move takes a piece.
@@ -47,7 +46,7 @@ function isCapture({ game, piece, target }) {
  * them that capture, when it holds a piece of the color to move that can move.
  *
  * @param {object | null} [params]
- * @param {import('../Chessboard.js').default} params.game The game.
+ * @param {import('@chess/rules').Chessboard} params.game The game.
  * @param {string} params.square The clicked square, such as `'e2'`.
  * @returns {{ square: string | null, moves: readonly string[], captures: readonly string[] }} The
  *   selection, or `NO_SELECTION` for a square that is not a square, is empty, holds a piece of the
@@ -76,7 +75,7 @@ export function getSelection(params) {
  * does, or nothing.
  *
  * @param {object | null} [params]
- * @param {import('../Chessboard.js').default} params.game The game.
+ * @param {import('@chess/rules').Chessboard} params.game The game.
  * @param {{ square: string | null, moves: readonly string[] }} [params.selection] The current
  *   selection, `NO_SELECTION` by default.
  * @param {string} params.square The clicked square, such as `'e4'`.

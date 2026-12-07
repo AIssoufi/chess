@@ -1,13 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { COLORS } from '../app/js/colors/constants.js';
-import { DRAW_REASONS } from '../app/js/draws/constants.js';
+import { COLORS, DRAW_REASONS, SPECIAL_MOVES } from '@chess/rules';
 import {
   COLOR_LABELS,
   DRAW_REASON_LABELS,
   SPECIAL_MOVE_LABELS,
 } from '../app/js/labels/constants.js';
 import { getLabel, getPieceLabel, getSquareLabel } from '../app/js/labels/utils.js';
-import { SPECIAL_MOVES } from '../app/js/moves/constants.js';
 
 const SIDES = Object.freeze({ white: 'blancs', black: 'noirs' });
 

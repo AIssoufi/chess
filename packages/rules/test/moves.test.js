@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isOpponentPiece } from '../app/js/moves/utils.js';
+import { isOpponentPiece } from '../src/moves/utils.js';
 
 const WHITE_PAWN = Object.freeze({ type: 'pawn', color: 'white', hasMoved: false });
 const BLACK_ROOK = Object.freeze({ type: 'rook', color: 'black', hasMoved: false });

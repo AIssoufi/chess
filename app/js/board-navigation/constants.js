@@ -1,4 +1,4 @@
-import { BOARD_SIZE } from '../squares/constants.js';
+import { BOARD_SIZE } from '@chess/rules';
 
 /**
  * How each navigation key of the board moves the focus, in files and ranks. A step that leaves

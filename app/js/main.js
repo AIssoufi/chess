@@ -1,4 +1,4 @@
-import Chessboard from './Chessboard.js';
+import { Chessboard } from '@chess/rules';
 import PieceFactory from './PieceFactory.js';
 import { GAME_OVER_DIALOG_SELECTOR } from './alerts/constants.js';
 import {

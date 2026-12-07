@@ -1,5 +1,5 @@
+import { isSquare } from '@chess/rules';
 import { SQUARE_SELECTOR } from '../rendering/constants.js';
-import { isSquare } from './utils.js';
 
 /**
  * Returns the node of a square of the board.

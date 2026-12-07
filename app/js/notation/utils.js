@@ -1,6 +1,5 @@
+import { PROMOTION_PIECE_TYPES, SPECIAL_MOVES, isSquare } from '@chess/rules';
 import { getLabel } from '../labels/utils.js';
-import { PROMOTION_PIECE_TYPES, SPECIAL_MOVES } from '../moves/constants.js';
-import { isSquare } from '../squares/utils.js';
 import {
   CAPTURE_SIGN,
   CASTLING_NOTATIONS,
@@ -141,7 +140,7 @@ export function getMoveNotation(params) {
  * move is played.
  *
  * @param {object | null} [params]
- * @param {import('../Chessboard.js').default} params.game The game, before the move.
+ * @param {import('@chess/rules').Chessboard} params.game The game, before the move.
  * @param {string} params.from The square of the moving piece.
  * @param {string} params.to The square it moves to.
  * @returns {string[]} The squares of those pieces, none for a missing game, an empty `from` and a

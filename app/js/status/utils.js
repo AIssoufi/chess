@@ -1,9 +1,7 @@
-import { getOpponent } from '../colors/utils.js';
+import { SPECIAL_MOVES, getOpponent, isSquare } from '@chess/rules';
 import { GAME_OUTCOMES } from '../game-over/constants.js';
 import { DRAW_REASON_LABELS, PIECE_TYPE_LABELS, SPECIAL_MOVE_LABELS } from '../labels/constants.js';
 import { getLabel, getPieceLabel } from '../labels/utils.js';
-import { SPECIAL_MOVES } from '../moves/constants.js';
-import { isSquare } from '../squares/utils.js';
 import {
   MOVE_PART_SEPARATOR,
   PLACEHOLDER_PATTERN,

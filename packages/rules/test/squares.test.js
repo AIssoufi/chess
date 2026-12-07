@@ -3,7 +3,7 @@ import {
   areCoordinatesOnBoard,
   getEnPassantCaptureSquare,
   isSquare,
-} from '../app/js/squares/utils.js';
+} from '../src/squares/utils.js';
 
 describe('isSquare', () => {
   it.each(['a1', 'h8', 'e4'])('accepts the square %s', (value) => {

@@ -1,4 +1,4 @@
-import { isSquare } from '../squares/utils.js';
+import { isSquare } from '@chess/rules';
 import { NO_LAST_MOVE_SQUARES } from './constants.js';
 
 /**

@@ -1,4 +1,4 @@
-import { DRAW_REASONS } from '../app/js/draws/constants.js';
+import { DRAW_REASONS } from '@chess/rules';
 import { GAME_OUTCOMES } from '../app/js/game-over/constants.js';
 import { NEW_GAME_BUTTON_SELECTOR } from '../app/js/new-game/constants.js';
 import {

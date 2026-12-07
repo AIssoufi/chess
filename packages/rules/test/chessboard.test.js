@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import Chessboard from '../app/js/Chessboard.js';
-import { DRAW_REASONS } from '../app/js/draws/constants.js';
+import Chessboard from '../src/Chessboard.js';
+import { DRAW_REASONS } from '../src/draws/constants.js';
 
 let game;
 

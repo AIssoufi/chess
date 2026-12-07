@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
+import { PROMOTION_PIECE_TYPES } from '@chess/rules';
 import PieceFactory from '../app/js/PieceFactory.js';
 import {
   getChosenPieceType,
@@ -7,7 +8,6 @@ import {
   keepFocusOnPieces,
   showPromotionChoice,
 } from '../app/js/promotion/promotion-choice.js';
-import { PROMOTION_PIECE_TYPES } from '../app/js/moves/constants.js';
 import { FOCUS_MOVE_KEY } from '../app/js/promotion/constants.js';
 import { getNextPieceIndex } from '../app/js/promotion/utils.js';
 

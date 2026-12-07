@@ -1,4 +1,4 @@
-import queen from '../app/js/pieces/queen.js';
+import { queen } from '@chess/rules';
 import { PIECE_BUTTON_SELECTOR, PROMOTION_CHOICE_SELECTOR } from '../app/js/promotion/constants.js';
 import { PIECE_SELECTOR } from '../app/js/rendering/constants.js';
 import {

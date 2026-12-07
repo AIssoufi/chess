@@ -1,4 +1,4 @@
-import { COLORS } from '../../../app/js/colors/constants.js';
+import { COLORS } from '@chess/rules';
 import { NEW_GAME_BUTTON_SELECTOR } from '../../../app/js/new-game/constants.js';
 import {
   CAPTURE_COUNT_ID_SUFFIX,
