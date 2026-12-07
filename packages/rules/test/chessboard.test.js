@@ -756,6 +756,64 @@ describe('half-move clock', () => {
   });
 });
 
+/** A move number from the middle of a game, for the positions that the tests set up. */
+const MIDDLE_GAME_MOVE_NUMBER = 40;
+
+describe('full-move number', () => {
+  it('starts at one and grows after each move of black only', () => {
+    expect(game.fullMoveNumber).toBe(1);
+    playMoves(['e2-e4']);
+    expect(game.fullMoveNumber).toBe(1);
+    playMoves(['e7-e5']);
+    expect(game.fullMoveNumber).toBe(2);
+    playMoves(['g1-f3', 'b8-c6']);
+    expect(game.fullMoveNumber).toBe(3);
+  });
+
+  it('grows after the move of black when black moves first', () => {
+    setUpBoard({ pieces: KINGS_AND_ROOKS, colorToPlay: 'black' });
+    game.fullMoveNumber = MIDDLE_GAME_MOVE_NUMBER;
+    playMoves(['h8-h7']);
+    expect(game.fullMoveNumber).toBe(MIDDLE_GAME_MOVE_NUMBER + 1);
+    playMoves(['a1-a2']);
+    expect(game.fullMoveNumber).toBe(MIDDLE_GAME_MOVE_NUMBER + 1);
+  });
+
+  it('grows once a promotion of black is done, not while it is pending', () => {
+    setUpBoard({
+      pieces: { ...KINGS_AND_ROOKS, b2: { type: 'pawn', color: 'black' } },
+      colorToPlay: 'black',
+    });
+    game.fullMoveNumber = MIDDLE_GAME_MOVE_NUMBER;
+    playMoves(['b2-b1']);
+    expect(game.fullMoveNumber).toBe(MIDDLE_GAME_MOVE_NUMBER);
+    game.promote({ position: 'b1', type: 'queen' });
+    expect(game.fullMoveNumber).toBe(MIDDLE_GAME_MOVE_NUMBER + 1);
+  });
+
+  it('keeps its number through a promotion of white', () => {
+    setUpBoard({ pieces: { ...KINGS_AND_ROOKS, b7: { type: 'pawn', color: 'white' } } });
+    game.fullMoveNumber = MIDDLE_GAME_MOVE_NUMBER;
+    playMoves(['b7-b8']);
+    game.promote({ position: 'b8', type: 'knight' });
+    expect(game.fullMoveNumber).toBe(MIDDLE_GAME_MOVE_NUMBER);
+    playMoves(['h8-h7']);
+    expect(game.fullMoveNumber).toBe(MIDDLE_GAME_MOVE_NUMBER + 1);
+  });
+
+  it('does not change on a refused move or promotion', () => {
+    expect(playMoves(['e2-e5', 'e7-e5'])).toEqual([null, null]);
+    expect(game.promote({ position: 'e8', type: 'queen' })).toBe(false);
+    expect(game.fullMoveNumber).toBe(1);
+  });
+
+  it('is reset by initialize', () => {
+    playMoves(KNIGHT_ROUND_TRIP);
+    game.initialize();
+    expect(game.fullMoveNumber).toBe(1);
+  });
+});
+
 describe('fifty-move rule', () => {
   beforeEach(() => {
     setUpBoard({ pieces: KINGS_AND_ROOKS });
