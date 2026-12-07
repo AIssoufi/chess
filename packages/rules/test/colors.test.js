@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getOpponent, getPawnDirection, isColor } from '../app/js/colors/utils.js';
+import { getOpponent, getPawnDirection, isColor } from '../src/colors/utils.js';
 
 /** Values that are not one of the two colors. */
 const NOT_COLORS = [

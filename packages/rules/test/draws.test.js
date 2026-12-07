@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DRAW_REASONS, DRAW_REASON_LABELS } from '../app/js/draws/constants.js';
-import { getPositionKey, hasInsufficientMaterial } from '../app/js/draws/utils.js';
+import { getPositionKey, hasInsufficientMaterial } from '../src/draws/utils.js';
 
 const WHITE_KING = Object.freeze({ type: 'king', color: 'white' });
 const BLACK_KING = Object.freeze({ type: 'king', color: 'black' });
@@ -14,14 +13,6 @@ const BLACK_KING = Object.freeze({ type: 'king', color: 'black' });
 function boardWith(pieces = {}) {
   return new Map([['e1', WHITE_KING], ['e8', BLACK_KING], ...Object.entries(pieces)]);
 }
-
-describe('DRAW_REASON_LABELS', () => {
-  it('gives every draw reason a French label', () => {
-    for (const reason of Object.values(DRAW_REASONS)) {
-      expect(DRAW_REASON_LABELS[reason]).toMatch(/\S/);
-    }
-  });
-});
 
 describe('hasInsufficientMaterial', () => {
   it.each([

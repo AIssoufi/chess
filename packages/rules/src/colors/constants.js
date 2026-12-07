@@ -12,9 +12,3 @@ export const PAWN_DIRECTIONS = Object.freeze({
   white: 1,
   black: -1,
 });
-
-/** The name of each color shown to the players, in French. */
-export const COLOR_LABELS = Object.freeze({
-  white: 'blanche',
-  black: 'noire',
-});

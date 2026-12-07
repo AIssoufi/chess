@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import Chessboard from '../app/js/Chessboard.js';
+import Chessboard from '../src/Chessboard.js';
 import { STARTING_FEN } from './helpers/fen/constants.js';
 import { loadFen } from './helpers/fen/utils.js';
 

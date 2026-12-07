@@ -1,4 +1,4 @@
-import { BOARD_SELECTOR } from '../app/js/squares/constants.js';
+import { BOARD_SELECTOR } from '../app/js/rendering/constants.js';
 import { getSquare, playMoves, press } from './helpers/board/utils.js';
 import {
   AA_NON_TEXT_CONTRAST_RATIO,

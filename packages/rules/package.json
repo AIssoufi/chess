@@ -1,0 +1,17 @@
+{
+  "name": "@chess/rules",
+  "version": "1.0.0",
+  "description": "The rules of chess: the board model, its pieces and its moves, without DOM or network",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "vitest": "catalog:"
+  }
+}

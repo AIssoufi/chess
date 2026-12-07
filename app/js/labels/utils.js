@@ -1,4 +1,4 @@
-import { isSquare } from '../squares/utils.js';
+import { isSquare } from '@chess/rules';
 import {
   CHECK_LABEL,
   EMPTY_SQUARE_LABEL,

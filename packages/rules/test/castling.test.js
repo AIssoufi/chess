@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getCastlingRights, isCastlingRook } from '../app/js/castling/utils.js';
+import { getCastlingRights, isCastlingRook } from '../src/castling/utils.js';
 
 const UNMOVED_WHITE_ROOK = Object.freeze({ type: 'rook', color: 'white', hasMoved: false });
 

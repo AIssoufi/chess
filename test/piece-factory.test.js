@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
+import { knight, queen } from '@chess/rules';
 import PieceFactory from '../app/js/PieceFactory.js';
-import queen from '../app/js/pieces/queen.js';
-import knight from '../app/js/pieces/knight.js';
 
 const PIECE_TYPES = ['knight', 'queen', 'bishop', 'pawn', 'king', 'rook'];
 /** Pieces whose type or color is unknown or missing. */

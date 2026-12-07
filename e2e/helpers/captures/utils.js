@@ -1,4 +1,4 @@
-import { COLORS } from '../../../app/js/colors/constants.js';
+import { COLORS } from '@chess/rules';
 import { CAPTURES_ID_SUFFIX } from '../../../app/js/rendering/constants.js';
 import { MAX_CAPTURED_PIECES, SCANDINAVIAN_CAPTURES } from '../board/constants.js';
 import { addCapturedPieces, playMoves } from '../board/utils.js';

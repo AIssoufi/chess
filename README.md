@@ -23,7 +23,7 @@ the final position, which keeps the result of the game on screen.
 | Prettier 3                     | Code formatting                                    |
 | ESLint 10                      | Linting, with the recommended rules                |
 | Husky, lint-staged, commitlint | Git hooks: formatting, linting, commit format      |
-| pnpm 12, Node.js 26 and 24     | Package manager and runtime                        |
+| pnpm 12, Node.js 26 and 24     | Package manager, with a workspace, and runtime     |
 | Cloudflare Pages               | Hosting, with a preview per branch                 |
 
 ## Getting started
@@ -42,28 +42,38 @@ pnpm preview    # serve dist/ on http://localhost:4173/
 
 ## Scripts
 
-| Script               | Purpose                                     |
-| -------------------- | ------------------------------------------- |
-| `pnpm start`         | Start the Vite dev server with hot reload   |
-| `pnpm build`         | Build the site into `dist/`                 |
-| `pnpm preview`       | Serve the production build                  |
-| `pnpm test`          | Run the unit tests once                     |
-| `pnpm test:coverage` | Run the tests once with a coverage report   |
-| `pnpm test:e2e`      | Build, then run the browser tests           |
-| `pnpm format`        | Format every file with Prettier             |
-| `pnpm format:check`  | Check the formatting without changing files |
-| `pnpm lint`          | Lint every JavaScript file with ESLint      |
+| Script               | Purpose                                                 |
+| -------------------- | ------------------------------------------------------- |
+| `pnpm start`         | Start the Vite dev server with hot reload               |
+| `pnpm build`         | Build the site into `dist/`                             |
+| `pnpm preview`       | Serve the production build                              |
+| `pnpm test`          | Run the unit tests of the app and of every package once |
+| `pnpm test:coverage` | Run them once with a coverage report, per package       |
+| `pnpm test:e2e`      | Build, then run the browser tests                       |
+| `pnpm format`        | Format every file with Prettier                         |
+| `pnpm format:check`  | Check the formatting without changing files             |
+| `pnpm lint`          | Lint every JavaScript file with ESLint                  |
+
+`pnpm --filter @chess/rules test` runs the tests of the rules alone.
 
 ## Tests
 
-`pnpm test` runs Vitest. The tests live in `test/` and are named `*.test.js`:
+`pnpm test` runs Vitest on the projects that `vitest.config.js` lists: `app`, the tests of the
+page in `test/`, and one project per folder of `packages/`, which its own `vitest.config.js`
+describes. The tests are named `*.test.js`.
+
+The `rules` project runs the tests of `packages/rules/test/` in Node.js:
+
+- `chessboard.test.js`, `fen.test.js` and `perft.test.js`: the board model and its rules, the
+  FEN loader of the tests (`helpers/fen/`), and the move counts of reference positions;
+- `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
+  the helpers of the modules of the rules.
+
+The `app` project runs the tests of `test/`:
 
 - the tests that need no DOM run in Node.js:
-  - `chessboard.test.js`, `fen.test.js` and `perft.test.js`: the board model and its rules, the
-    FEN loader of the tests, and the move counts of reference positions;
-  - `alert-choices.test.js`, `board-navigation.test.js`, `castling.test.js`, `colors.test.js`,
-    `draws.test.js`, `game-over.test.js`, `labels.test.js`, `moves.test.js`, `notation.test.js`,
-    `squares.test.js` and `status.test.js`: the helpers of the game modules of `app/js/`;
+  - `alert-choices.test.js`, `board-navigation.test.js`, `game-over.test.js`, `labels.test.js`,
+    `notation.test.js` and `status.test.js`: the helpers of the game modules of `app/js/`;
   - `accessibility-style.test.js`: the reduced motion and the square focus of the stylesheet;
   - `not-found-page.test.js`: the French 404 page, parsed with happy-dom's `DOMParser`;
   - `redirect.test.js`: the page that redirects the old GitHub Pages URL;
@@ -86,15 +96,18 @@ pnpm preview    # serve dist/ on http://localhost:4173/
   - `rendering.test.js`: the pieces, square labels, status, result, captures, check, game over
     board and move list;
   - `selection.test.js`: the selected square, its moves and what a click does;
-  - `last-move.test.js`: the squares of the last move and their mark on the board;
+  - `last-move.test.js`: the squares of the last move and their mark on the board; this test and
+    `selection.test.js` set their positions with the FEN loader of the tests of the rules;
   - `roving-focus.test.js`: the keyboard focus of the board;
+  - `square-nodes.test.js`: the square nodes of the page;
   - `promotion.test.js`: the promotion choice;
   - `alerts.test.js`: the game over dialog;
 - `prepare-commit-msg.test.js` runs Git in temporary repositories to test the hook that adds the
   ticket trailer.
 
-`pnpm test:coverage` adds a V8 coverage report of `app/js/`: a summary in the terminal and an
-HTML report in `coverage/`, which Git and Prettier ignore. It fails under the thresholds of
+`pnpm test:coverage` adds a V8 coverage report of `app/js/` and of the `src/` folder of every
+package: a summary in the terminal and an HTML report in `coverage/`, which Git and Prettier
+ignore. It fails when the app or a package, on its own files, drops under the thresholds of
 `vitest.config.js` (100% of lines and functions, 99% of statements, 98% of branches), and the CI
 runs it in the `check` job.
 
@@ -139,28 +152,22 @@ app/                 Vite root: the page, its styles and images
     alerts/          Game over dialog: writes the winner or the draw reason, shows and hides it,
                      and tells whether the button that closed it starts a new game
     board-navigation/ Keyboard navigation of the board: the key moves and the roving focus
-    castling/        Castling helpers, such as whether a rook may castle with its king
-    Chessboard.js    Board model and rules, without DOM
-    colors/          Color helpers, such as the opponent of a color
     copyright/       Writes the current year at the end of the footer copyright
-    draws/           Draw reasons and their labels, insufficient material and the position key
     game-over/       Move outcome (check, mate, stalemate, draw) and its alert
-    labels/          Screen reader names of the pieces and the squares, in French
+    labels/          French names shown to the players: the pieces and the squares for screen
+                     readers, the colors, the draw reasons and the special moves
     last-move/       Marks the start and target squares of the last move on the board
     main.js          Wiring: listens to the board, the promotion, the dialog and the new game
                      button, calls the modules
-    moves/           Piece steps, special move names and labels, and the capture helper
     new-game/        The selector of the button that starts a new game
     notation/        French algebraic notation of a move, its rival pieces and the turns of the list
     PieceFactory.js  Creates the DOM node of a piece from its type and color
-    pieces/          Piece configs: Unicode symbol and starting squares
     promotion/       Promotion choice: a modal dialog that keeps the focus on the pieces of the
                      pawn color and reads the click
     rendering/       Renders the pieces, square labels, status, result, captures, check and the
-                     move list
+                     move list, with the selectors of the board, its squares and the panels
     selection/       Selected square, its moves and their highlight, and what a click does
-    squares/         Board size and square helpers, such as the square an en passant capture takes,
-                     and the square nodes of the page (getSquareNode in nodes.js)
+    squares/         The square nodes of the page (getSquareNode in nodes.js)
     status/          Status announcement: the last move, whose turn it is and the game outcome,
                      and the result of a finished game on its own
   public/            Files copied as they are to dist/: the Cloudflare Pages _headers, the
@@ -172,9 +179,25 @@ docs/                README screenshot, decisions (ADRs), the evolution of the s
 e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
                      forced colors, photo blur, footer, move marker, move list, piece cursor,
                      promotion, game and game result specs, and helpers
+packages/            Packages of the pnpm workspace
+  rules/             @chess/rules: the rules of chess, without DOM or network, and their tests
+    src/             ES modules, no build step; index.js is the public API that package.json
+                     exports
+      castling/      Castling helpers, such as whether a rook may castle with its king
+      Chessboard.js  Board model and rules
+      colors/        Colors and their helpers, such as the opponent of a color
+      draws/         Draw reasons, insufficient material and the position key
+      moves/         Piece steps, special moves, promotion piece types and the capture helper
+      pieces/        Piece configs: Unicode symbol and starting squares
+      squares/       Board size and square helpers, such as the square an en passant capture
+                     takes
+    test/            Tests of the rules, perft included, and the FEN loader of the tests
+    vitest.config.js The Vitest project of the rules
 playwright.config.js Playwright config: the browsers, and the preview server on a free port
 redirect/            Page that redirects the old GitHub Pages URL to the new domain
-test/                Unit tests
+test/                Unit tests of the app
+vitest.config.js     Vitest config: the projects of the workspace and the coverage thresholds of
+                     each package
 .github/workflows/   CI, commit message checks, actionlint, the layout measure, the live check and
                      the GitHub Pages redirect
 ```
@@ -262,15 +285,19 @@ to embed the game in another site. HSTS lasts one year and covers this host only
   aside, and the CI checks each pull request title like a commit header, without the ticket.
 - Prettier formats the staged files on each commit, and the CI rejects unformatted files.
 - ESLint (`eslint.config.js`) applies its recommended rules, with browser globals for `app/` and
-  `redirect/` and Node.js globals for the configs and the tests. It fixes what it can in the
-  staged JavaScript files on each commit, before Prettier, and the CI rejects any finding.
-- `pnpm-workspace.yaml` sets `minimumReleaseAge` to 1440 minutes: pnpm resolves no version
-  published less than a day ago. Its `catalog` declares the version of `vitest` and
-  `@vitest/coverage-v8` once, and `package.json` asks for `catalog:`, so that every package of the
-  workspace runs the same Vitest: change that version in the catalog, where Dependabot bumps it
-  too. Its `overrides` force `minimatch` to a release that clears the advisories of the range
-  ESLint asks for; the comment above it says when it can go. pnpm runs no build script of a
-  dependency unless the package is listed in `allowBuilds` of that file; no dependency needs one.
+  `redirect/` and Node.js globals for the configs and the tests. The sources of `packages/` get
+  no global beyond the language, so that a rule reaching for the DOM or the network fails the
+  lint. It fixes what it can in the staged JavaScript files on each commit, before Prettier, and
+  the CI rejects any finding.
+- `pnpm-workspace.yaml` declares the packages of the workspace, `packages/*`, beside the root,
+  which builds the page and depends on `@chess/rules` as `workspace:*`. It sets
+  `minimumReleaseAge` to 1440 minutes: pnpm resolves no version published less than a day ago.
+  Its `catalog` declares the version of `vitest` and `@vitest/coverage-v8` once, and each
+  `package.json` asks for `catalog:`, so that every package of the workspace runs the same
+  Vitest: change that version in the catalog, where Dependabot bumps it too. Its `overrides`
+  force `minimatch` to a release that clears the advisories of the range ESLint asks for; the
+  comment above it says when it can go. pnpm runs no build script of a dependency unless the
+  package is listed in `allowBuilds` of that file; no dependency needs one.
 
 ## Documentation
 

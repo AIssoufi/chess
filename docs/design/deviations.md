@@ -33,7 +33,36 @@ changes it.
 
 ## Open entries
 
-None yet.
+### D-001. The page selectors of the model's constants files stay in the app
+
+- Found in: CHESS-226, 2026-12-07
+- Where: [#226](https://github.com/AIssoufi/chess/issues/226) and the "Repository layout" of
+  the [architecture](../architecture.md#repository-layout); `app/js/promotion/constants.js`,
+  `app/js/squares/constants.js` before the move
+- Kind: contradiction
+- The design says: #226 moves "`Chessboard.js` and what it imports: the pieces, `colors`,
+  `squares` (not `squares/nodes.js`, which touches the DOM), `castling`, `draws`, `moves` and
+  `promotion/constants.js`", and splits the constants files only so that "the package holds no
+  text shown to players". The architecture says of `packages/rules`: "No DOM, no network."
+- The problem: `promotion/constants.js` held one value of the model, `PROMOTION_PIECE_TYPES`,
+  beside three values of the page: the selectors of the promotion choice and of its buttons,
+  and the key that moves the focus inside it. `squares/constants.js` also held the selectors of
+  the board and of its squares. Moved as they were, the rules package would carry the CSS
+  selectors of the current page, which the React app of phase 2 does not share, and the server
+  would import them.
+- Options:
+  - A. Move both files whole, as #226 lists them: the package holds 5 page constants that
+    nothing of the rules reads.
+  - B. Keep the page constants in the app: the board and square selectors join the other page
+    selectors in `app/js/rendering/constants.js`, `PROMOTION_PIECE_TYPES` joins the other move
+    values in `moves/constants.js`, and `promotion/constants.js` stays in the app with the
+    promotion choice that uses it. The package gets no `promotion/` folder.
+  - C. Move `promotion/constants.js` with only `PROMOTION_PIECE_TYPES` in it, and give the page
+    constants of the promotion choice a new file of the app under another name.
+- Built meanwhile: B, which keeps the package free of the page while every file that moves keeps
+  its history. Nothing changes for players.
+- Blocks: no
+- Decision: open
 
 ## Decided entries
 

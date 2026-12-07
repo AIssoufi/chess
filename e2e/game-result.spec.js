@@ -1,13 +1,13 @@
-import { DRAW_REASONS } from '../app/js/draws/constants.js';
+import { DRAW_REASONS } from '@chess/rules';
 import { GAME_OUTCOMES } from '../app/js/game-over/constants.js';
 import { NEW_GAME_BUTTON_SELECTOR } from '../app/js/new-game/constants.js';
 import {
+  BOARD_SELECTOR,
   CONTROL_SELECTOR,
   MOVE_LIST_SELECTOR,
   RESULT_SELECTOR,
   STATUS_SELECTOR,
 } from '../app/js/rendering/constants.js';
-import { BOARD_SELECTOR } from '../app/js/squares/constants.js';
 import { getResultMessage } from '../app/js/status/utils.js';
 import {
   FOOLS_MATE_MOVES,

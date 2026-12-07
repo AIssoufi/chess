@@ -1,10 +1,4 @@
-import knight from './pieces/knight.js';
-import queen from './pieces/queen.js';
-import rook from './pieces/rook.js';
-import pawn from './pieces/pawn.js';
-import king from './pieces/king.js';
-import bishop from './pieces/bishop.js';
-import { isColor } from './colors/utils.js';
+import { bishop, isColor, king, knight, pawn, queen, rook } from '@chess/rules';
 import { getPieceLabel } from './labels/utils.js';
 import { PIECE_CLASS } from './rendering/constants.js';
 

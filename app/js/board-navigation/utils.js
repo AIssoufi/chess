@@ -1,5 +1,4 @@
-import { BOARD_FILES, BOARD_SIZE, FIRST_RANK } from '../squares/constants.js';
-import { isSquare } from '../squares/utils.js';
+import { BOARD_FILES, BOARD_SIZE, FIRST_RANK, isSquare } from '@chess/rules';
 import { NAVIGATION_STEPS } from './constants.js';
 
 /**

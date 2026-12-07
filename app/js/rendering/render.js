@@ -1,12 +1,12 @@
-import { COLORS } from '../colors/constants.js';
+import { COLORS } from '@chess/rules';
 import { CURRENT_PLAYER_LABEL } from '../labels/constants.js';
 import { getSquareLabel } from '../labels/utils.js';
 import { getMoveTurns } from '../notation/utils.js';
 import { getSelection } from '../selection/utils.js';
-import { BOARD_SELECTOR, SQUARE_SELECTOR } from '../squares/constants.js';
 import { getSquareNode } from '../squares/nodes.js';
 import { getStatusMessage } from '../status/utils.js';
 import {
+  BOARD_SELECTOR,
   BOARD_SQUARE_SELECTOR,
   CAPTURE_COUNT_ID_SUFFIX,
   CAPTURES_ID_SUFFIX,
@@ -19,6 +19,7 @@ import {
   MOVE_LIST_SELECTOR,
   PIECE_SELECTOR,
   SELECTABLE_PIECE_CLASS,
+  SQUARE_SELECTOR,
   STATUS_SELECTOR,
   TURN_SELECTOR,
 } from './constants.js';
@@ -30,7 +31,7 @@ import { getKingSquare } from './utils.js';
  * since the name of each square already holds its piece.
  *
  * @param {object} params
- * @param {import('../Chessboard.js').default} params.game The game.
+ * @param {import('@chess/rules').Chessboard} params.game The game.
  * @param {import('../PieceFactory.js').default} params.factory Builds the node of each piece.
  * @param {ParentNode} [params.root] The node that holds the board, the document by default.
  */
@@ -53,7 +54,7 @@ export function renderPieces({ game, factory, root = document }) {
  * mark, and marks the selected square.
  *
  * @param {object} params
- * @param {import('../Chessboard.js').default} params.game The game.
+ * @param {import('@chess/rules').Chessboard} params.game The game.
  * @param {{ square: string | null, moves: readonly string[] }} params.selection The selected
  *   square and the squares it can move to.
  * @param {ParentNode} [params.root] The node that holds the board, the document by default.
@@ -77,7 +78,7 @@ export function renderSquareLabels({ game, selection, root = document }) {
  * the page.
  *
  * @param {object} params
- * @param {import('../Chessboard.js').default} params.game The game, after the move.
+ * @param {import('@chess/rules').Chessboard} params.game The game, after the move.
  * @param {object | null} params.lastMove The last move, as `game.move` returns it, or `null` at
  *   the start of a game.
  * @param {string} params.outcome The outcome of the move, one of `GAME_OUTCOMES`.
@@ -114,7 +115,7 @@ export function renderStatus({
  * Shows the pieces that each color captured, and their count, next to its player.
  *
  * @param {object} params
- * @param {import('../Chessboard.js').default} params.game The game.
+ * @param {import('@chess/rules').Chessboard} params.game The game.
  * @param {import('../PieceFactory.js').default} params.factory Builds the node of each piece.
  * @param {ParentNode} [params.root] The node that holds the panels, the document by default.
  */

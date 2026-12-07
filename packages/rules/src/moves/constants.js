@@ -7,13 +7,6 @@ export const SPECIAL_MOVES = Object.freeze({
   enPassant: 'en-passant',
 });
 
-/** The name of each special move, in French, that the status announces to screen readers. */
-export const SPECIAL_MOVE_LABELS = Object.freeze({
-  [SPECIAL_MOVES.kingsideCastling]: 'petit-roque',
-  [SPECIAL_MOVES.queensideCastling]: 'grand-roque',
-  [SPECIAL_MOVES.enPassant]: 'en-passant',
-});
-
 /** The farthest a rook, a bishop or a queen can slide: from one edge of the board to the other. */
 export const MAX_SLIDE_STEPS = BOARD_SIZE - 1;
 
@@ -83,3 +76,6 @@ export const KNIGHT_JUMPS = Object.freeze([
 
 /** The file steps of a pawn's diagonal captures. */
 export const PAWN_CAPTURE_FILE_STEPS = Object.freeze([-1, 1]);
+
+/** The piece types a pawn may be promoted to. */
+export const PROMOTION_PIECE_TYPES = Object.freeze(['queen', 'rook', 'bishop', 'knight']);

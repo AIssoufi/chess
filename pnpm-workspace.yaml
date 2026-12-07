@@ -1,3 +1,7 @@
+# The packages of the workspace, beside the root, which builds the page.
+packages:
+  - packages/*
+
 minimumReleaseAge: 1440
 
 # Declared once here and referred to as `catalog:` in each package.json, so that every package of

@@ -1,5 +1,4 @@
-import { COLORS } from '../app/js/colors/constants.js';
-import { BOARD_SIZE } from '../app/js/squares/constants.js';
+import { BOARD_SIZE, COLORS } from '@chess/rules';
 import {
   CAPTURE_COUNT_ID_SUFFIX,
   CAPTURES_ID_SUFFIX,

@@ -1,5 +1,4 @@
-import { COLOR_LABELS } from '../colors/constants.js';
-import { DRAW_REASON_LABELS } from '../draws/constants.js';
+import { COLOR_LABELS, DRAW_REASON_LABELS } from '../labels/constants.js';
 import { getLabel } from '../labels/utils.js';
 import {
   ALERT_BUTTON_SELECTOR,

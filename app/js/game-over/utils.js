@@ -1,4 +1,4 @@
-import { getOpponent } from '../colors/utils.js';
+import { getOpponent } from '@chess/rules';
 import { getLabel } from '../labels/utils.js';
 import { GAME_OUTCOMES, GAME_OVER_ALERTS } from './constants.js';
 
@@ -7,7 +7,7 @@ import { GAME_OUTCOMES, GAME_OVER_ALERTS } from './constants.js';
  * rule, check or nothing, and whether its king is in check, which a draw does not tell.
  *
  * @param {object} params
- * @param {import('../Chessboard.js').default} params.game The game, after the move.
+ * @param {import('@chess/rules').Chessboard} params.game The game, after the move.
  * @returns {{ outcome: string, color: string | null, winner: string | null, isCheck: boolean,
  *   drawReason?: string }}
  *   The outcome (one of `GAME_OUTCOMES`), the color to play, after a checkmate the winning color,
