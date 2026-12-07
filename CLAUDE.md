@@ -1,13 +1,17 @@
 # CLAUDE.md
 
-Conventions and pitfalls for agents. The README describes the stack, the scripts, the structure and
-the deployment.
+Conventions and pitfalls for agents. The README describes the stack, the scripts, the structure,
+the deployment and more conventions: read its "Conventions" section too.
 
 ## Tooling
 
-- There is no deploy script: Cloudflare Pages deploys `master` (see the README).
+- There is no deploy script: Cloudflare Pages deploys `master` from its Git integration (see the
+  README). `.github/workflows/deploy.yml` only publishes the page that redirects the old GitHub
+  Pages URL.
 - pnpm is pinned by `packageManager`; no dependency runs build scripts. If one ever must, allow it
   in `allowBuilds` of `pnpm-workspace.yaml`, never in `package.json`.
+- A change of `packageManager` needs the same version in `PNPM_VERSION` of the Cloudflare Pages
+  settings, outside the repository: say so in the pull request, so that the owner changes it.
 
 ## Conventions
 
@@ -20,25 +24,29 @@ the deployment.
   `packages/rules` imports nothing from `app/` and holds no French text shown to players nor page
   selector, and ESLint gives its sources no browser or Node.js global.
 - Code, comments, JSDoc, docs and commits are in English; text shown to players stays in French.
-  A value that reaches the page goes through a French label of `app/js/labels/constants.js`
-  (`COLOR_LABELS`, `SPECIAL_MOVE_LABELS`), never the English value itself.
+  A value that reaches the page goes through a French label, such as `COLOR_LABELS` or
+  `SPECIAL_MOVE_LABELS` of `app/js/labels/constants.js`, never the English value itself.
 - `color` is `'white'` or `'black'`, nothing else; piece types are `king`, `queen`, `rook`,
   `bishop`, `knight` and `pawn`.
 - Squares are lowercase algebraic notation, `'a1'` to `'h8'`, and the keys of the `board` Map.
 - Pawn direction: `getPawnDirection(color)` of `packages/rules/src/colors/utils.js`, white moves
   toward higher ranks; the opponent is `getOpponent(color)`, never an inline ternary.
-- A change of the viewports or checks of `e2e/landscape.spec.js` adds its `Update of <date> (#n)`
+- A change of what a spec of `e2e/` checks, or of its viewports, adds its `Update of <date> (#n)`
   entry to ADR 0007 in the same pull request.
 
 ## Redesign
 
 - The redesign is specified in [docs/design/](docs/design/README.md) (mockup, screenshots,
-  design system, tokens) and [docs/architecture.md](docs/architecture.md), with ADRs 0011 to 0018. The mockup's inline styles and copy are a picture, not code: build with the tokens and
-  the `ec-` classes, and fix the French punctuation spaces.
+  design system, tokens) and [docs/architecture.md](docs/architecture.md), with
+  ADRs 0011 to 0018. The mockup's inline styles and copy are a picture, not code: build with the
+  tokens and the `ec-` classes, and fix the French punctuation spaces.
 - When what you build differs from the mockup, the design system or the architecture, or when
   they are wrong, unclear or silent, do not decide alone: add an entry to
   [docs/design/deviations.md](docs/design/deviations.md), build the option it marks as "Built
   meanwhile", and name the entry in the pull request.
+- Any other deviation of a ticket (an unclear ticket outside the redesign, a step that needs the
+  owner, a bug found outside the ticket, a part left undone) goes to `docs/deviations/<KEY>.md`,
+  through the `ticket-deviations` skill: one file per ticket, so parallel tickets never conflict.
 - Never edit `docs/design/mockup/`: it is an export of the design canvas.
 
 ## Pitfalls
@@ -48,9 +56,16 @@ the deployment.
   whenever a loop calls it, as `_hasNoLegalMove` does, or the loop never ends.
 - A pawn reaching the last rank leaves a pending promotion in `promotionSquare`, and `move`
   returns `null` until `promote` resolves it.
+- `pnpm test:coverage`, which the CI runs, fails under 100% of lines and functions of `app/js/`
+  and of the `src/` of each package (thresholds in `vitest.config.js`): new code comes with its
+  tests.
+- The Content Security Policy of `app/public/_headers` forbids inline code: a page holds no
+  `<style>`, `style` attribute, inline script nor event handler attribute. The browser tests apply
+  that policy and fail on any console error, a blocked style or script included.
 - WebKit on the Linux CI image lays text out differently from WebKit on macOS (a taller line
   height), so measure any threshold in pixels on Linux too: write a throwaway
   `e2e/zz-measure.spec.js` that saves to `testInfo.outputPath()`, commit it after
   `git switch --detach` with its `Refs:` line by hand, push that commit with
   `git push origin HEAD:refs/heads/<KEY>-measure` and read the `test-results` artifact of
-  `measure.yml`. That commit never goes on the ticket branch; delete the ref afterwards.
+  `measure.yml`. That commit never goes on the ticket branch; delete the ref afterwards with
+  `git push origin --delete <KEY>-measure`.

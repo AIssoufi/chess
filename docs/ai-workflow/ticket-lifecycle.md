@@ -35,8 +35,9 @@ merged it, as in [#39](https://github.com/AIssoufi/chess/pull/39).
 
 - A question the ticket does not answer becomes a deviation: the session takes the choice that is
   cheapest to undo, notes it, and keeps going. The gaps between the redesign and what is built go
-  to [`docs/design/deviations.md`](../design/deviations.md), as `CLAUDE.md` says. The owner answers
-  later; an answer that asks for a change once the ticket has merged gets a follow-up issue.
+  to [`docs/design/deviations.md`](../design/deviations.md), and the others to
+  `docs/deviations/<KEY>.md`, one file per ticket, as `CLAUDE.md` says. The owner answers later;
+  an answer that asks for a change once the ticket has merged gets a follow-up issue.
 - A problem outside the ticket is noted too, never added to the pull request:
   [#37](https://github.com/AIssoufi/chess/issues/37) was found while writing the tests of
   [#19](https://github.com/AIssoufi/chess/issues/19).

@@ -15,7 +15,8 @@ Actions and decisions are recorded in three places, from the most public to the 
   same pull request, as ESLint did in [#41](https://github.com/AIssoufi/chess/pull/41).
 - **Deviations**: each choice a ticket session made without an answer, with the options and the
   owner's decision once taken. The gaps of the redesign are kept in
-  [`docs/design/deviations.md`](../design/deviations.md).
+  [`docs/design/deviations.md`](../design/deviations.md), and the other deviations of each ticket
+  in `docs/deviations/<KEY>.md`.
 
 ## On GitHub
 

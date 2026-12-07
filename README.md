@@ -333,7 +333,8 @@ repository, from an issue to a deployment.
 The redesign of the game is specified in [docs/design/](docs/design/README.md), its mockup and
 design system, and in [docs/architecture.md](docs/architecture.md), with the decision records 0011
 to 0018. Gaps between the design and the build are kept in
-[docs/design/deviations.md](docs/design/deviations.md).
+[docs/design/deviations.md](docs/design/deviations.md), and the other deviations of each ticket in
+`docs/deviations/<KEY>.md`.
 
 ## History
 
