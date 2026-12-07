@@ -329,6 +329,35 @@ describe('move guards', () => {
   });
 });
 
+describe('getMoves guards', () => {
+  it.each([
+    ['an empty square', 'e4'],
+    ['a square in uppercase', 'E2'],
+    ['a value that is not a square', 'z9'],
+    ['a number', 42],
+    ['null', null],
+    ['a missing square', undefined],
+  ])('lists no move for %s', (_case, square) => {
+    expect(game.getMoves(square)).toEqual([]);
+  });
+});
+
+describe('isInCheck guards', () => {
+  it('finds no check for a color whose king is not on the board', () => {
+    game.board.delete('e1');
+    expect(game.isInCheck('white')).toBe(false);
+  });
+
+  it.each([
+    ['an unknown color', 'red'],
+    ['a color in uppercase', 'WHITE'],
+    ['null', null],
+    ['a missing color', undefined],
+  ])('finds no check for %s', (_case, color) => {
+    expect(game.isInCheck(color)).toBe(false);
+  });
+});
+
 describe('promote guards', () => {
   it.each(['queen', 'rook', 'bishop', 'knight'])('promotes the pawn to %s', (type) => {
     reachPendingPromotion();
