@@ -66,6 +66,7 @@ export default class Chessboard {
     this.captures = { white: [], black: [] }; // pieces captured by each color
     this.isOver = false;
     this.halfMoveClock = 0; // half-moves since the last capture or pawn move
+    this.fullMoveNumber = 1; // number of the current move, which grows after each move of black
     this.positionCounts = new Map(); // times each position key occurred, for the repetition rule
     this.positionKey = null; // key of the current position, kept at the end of each turn
   }
@@ -79,6 +80,7 @@ export default class Chessboard {
     this.captures = { white: [], black: [] };
     this.isOver = false;
     this.halfMoveClock = 0;
+    this.fullMoveNumber = 1;
     this.positionCounts = new Map();
     this._recordPosition();
   }
@@ -373,15 +375,26 @@ export default class Chessboard {
   }
 
   /**
-   * Passes the move to the opponent, records the new position and ends the game when the
-   * opponent has no legal move (checkmate or stalemate) or a draw rule applies.
+   * Starts the turn of the side to move: records the position and ends the game when that side
+   * has no legal move (checkmate or stalemate) or a draw rule applies. `loadFen` calls it too,
+   * once it has set up the position of a FEN.
    */
-  _endTurn() {
-    this.currentColor = getOpponent(this.currentColor);
+  _startTurn() {
     this._recordPosition();
     const hasNoLegalMove = this._hasNoLegalMove(this.currentColor);
     const isDraw = this.getDrawReason() !== null;
     this.isOver = hasNoLegalMove || isDraw;
+  }
+
+  /**
+   * Passes the move to the opponent, counts one more full move after a move of black, and starts
+   * the turn of the opponent.
+   */
+  _endTurn() {
+    const hasBlackMoved = this.currentColor === 'black';
+    if (hasBlackMoved) this.fullMoveNumber += 1;
+    this.currentColor = getOpponent(this.currentColor);
+    this._startTurn();
   }
 
   // ─── Playing a move ───────────────────────────────────────────────────────

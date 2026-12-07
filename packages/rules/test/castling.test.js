@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { getCastlingRights, isCastlingRook } from '../src/castling/utils.js';
+import { getCastlingRightKey, getCastlingRights, isCastlingRook } from '../src/castling/utils.js';
+import { SPECIAL_MOVES } from '../src/moves/constants.js';
 
 const UNMOVED_WHITE_ROOK = Object.freeze({ type: 'rook', color: 'white', hasMoved: false });
 
@@ -40,6 +41,32 @@ describe('isCastlingRook', () => {
     ['null', null],
   ])('refuses %s', (_label, params) => {
     expect(isCastlingRook(params)).toBe(false);
+  });
+});
+
+describe('getCastlingRightKey', () => {
+  it.each([
+    ['white', SPECIAL_MOVES.kingsideCastling, 'white-kingside-castling'],
+    ['white', SPECIAL_MOVES.queensideCastling, 'white-queenside-castling'],
+    ['black', SPECIAL_MOVES.kingsideCastling, 'black-kingside-castling'],
+    ['black', SPECIAL_MOVES.queensideCastling, 'black-queenside-castling'],
+  ])('names the right of %s for %s', (color, specialMove, key) => {
+    expect(getCastlingRightKey({ color, specialMove })).toBe(key);
+  });
+
+  it.each([
+    ['an unknown color', { color: 'red', specialMove: SPECIAL_MOVES.kingsideCastling }],
+    [
+      'a special move that is no castling',
+      { color: 'white', specialMove: SPECIAL_MOVES.enPassant },
+    ],
+    ['a missing color', { specialMove: SPECIAL_MOVES.kingsideCastling }],
+    ['a missing side', { color: 'white' }],
+    ['an empty object', {}],
+    ['no argument', undefined],
+    ['null', null],
+  ])('names no right for %s', (_label, params) => {
+    expect(getCastlingRightKey(params)).toBeNull();
   });
 });
 

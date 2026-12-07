@@ -24,6 +24,28 @@ export function isCastlingRook(params) {
 }
 
 /**
+ * Builds the name of a castling right, as `getCastlingRights` lists it: the color of the king,
+ * then the special move of the castling side.
+ *
+ * @param {object | null} [params]
+ * @param {'white' | 'black'} params.color The color of the king.
+ * @param {string} params.specialMove The castling side: `SPECIAL_MOVES.kingsideCastling` or
+ *   `SPECIAL_MOVES.queensideCastling`.
+ * @returns {string | null} The name, such as `'white-kingside-castling'`, or `null` for a value
+ *   that is not a color or a castling side.
+ * @example
+ * getCastlingRightKey({ color: 'black', specialMove: SPECIAL_MOVES.queensideCastling });
+ * // 'black-queenside-castling'
+ */
+export function getCastlingRightKey(params) {
+  const { color, specialMove } = params ?? {};
+  const isCastlingSide = CASTLING_SIDES.some((side) => side.specialMove === specialMove);
+  const isKnownRight = isColor(color) && isCastlingSide;
+  if (!isKnownRight) return null;
+  return `${color}-${specialMove}`;
+}
+
+/**
  * Lists the castling rights left on a board: one per unmoved king on its starting square and
  * unmoved rook of its color on the corner of a castling side. A right says that the king and the
  * rook have never moved, not that castling is possible now.
@@ -48,7 +70,8 @@ export function getCastlingRights(board) {
 
     for (const side of CASTLING_SIDES) {
       const rook = board.get(`${side.rookFile}${kingSquare[1]}`);
-      if (isCastlingRook({ piece: rook, color })) rights.push(`${color}-${side.specialMove}`);
+      if (!isCastlingRook({ piece: rook, color })) continue;
+      rights.push(getCastlingRightKey({ color, specialMove: side.specialMove }));
     }
   }
   return rights;

@@ -91,3 +91,15 @@ The built JavaScript holds the same code with its modules in another order, henc
 the times overlap between runs (`pnpm test` from 4.85 s to 5.73 s before, 4.95 s to 5.65 s
 after), so the move costs nothing measurable. The e2e suite passes with only the import paths of
 its specs changed. The duration of the CI is in the pull request.
+
+Update of 2026-12-07 (#227): the FEN loader left the tests for `packages/rules/src/fen/`, and
+`src/index.js` exports it as `loadFen`, with `STARTING_FEN` and the FEN export, `toFen`, so no
+test of the app imports a path inside the package any more. The model counts the full moves;
+the loader reads both move counters, counts its position once for the repetition rule and ends
+a game loaded in a finished position. `toFen` writes the en passant square after every
+two-square pawn step, as the FEN standard says, and returns `null` while a promotion is pending.
+The package declares `"sideEffects": false`, without which the page bundle grew by the 1,033
+bytes of the unused FEN code: it weighs 25,572 bytes instead of 25,316, the 256 bytes of the
+full-move number, the turn start and the castling right names of the model. The rules cover
+100% of their lines and functions, 99.80% of their statements and 98.98% of their branches, in
+373 tests. UCI, English SAN and PGN still come later in phase 1.

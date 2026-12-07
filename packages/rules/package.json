@@ -4,6 +4,7 @@
   "description": "The rules of chess: the board model, its pieces and its moves, without DOM or network",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.js"
   },

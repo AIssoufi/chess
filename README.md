@@ -65,7 +65,7 @@ describes. The tests are named `*.test.js`.
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
 - `chessboard.test.js`, `fen.test.js` and `perft.test.js`: the board model and its rules, the
-  FEN loader of the tests (`helpers/fen/`), and the move counts of reference positions;
+  FEN reader and writer with their round trips, and the move counts of reference positions;
 - `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
   the helpers of the modules of the rules.
 
@@ -97,7 +97,7 @@ The `app` project runs the tests of `test/`:
     board and move list;
   - `selection.test.js`: the selected square, its moves and what a click does;
   - `last-move.test.js`: the squares of the last move and their mark on the board; this test and
-    `selection.test.js` set their positions with the FEN loader of the tests of the rules;
+    `selection.test.js` set their positions with the FEN reader of the rules, `loadFen`;
   - `roving-focus.test.js`: the keyboard focus of the board;
   - `square-nodes.test.js`: the square nodes of the page;
   - `promotion.test.js`: the promotion choice;
@@ -187,11 +187,12 @@ packages/            Packages of the pnpm workspace
       Chessboard.js  Board model and rules
       colors/        Colors and their helpers, such as the opponent of a color
       draws/         Draw reasons, insufficient material and the position key
+      fen/           FEN reader (loadFen), writer (toFen) and the FEN of the starting position
       moves/         Piece steps, special moves, promotion piece types and the capture helper
       pieces/        Piece configs: Unicode symbol and starting squares
       squares/       Board size and square helpers, such as the square an en passant capture
                      takes
-    test/            Tests of the rules, perft included, and the FEN loader of the tests
+    test/            Tests of the rules, perft included; helpers/ holds the perft positions
     vitest.config.js The Vitest project of the rules
 playwright.config.js Playwright config: the browsers, and the preview server on a free port
 redirect/            Page that redirects the old GitHub Pages URL to the new domain
@@ -201,6 +202,20 @@ vitest.config.js     Vitest config: the projects of the workspace and the covera
 .github/workflows/   CI, commit message checks, actionlint, the layout measure, the live check and
                      the GitHub Pages redirect
 ```
+
+## The rules API
+
+Besides `Chessboard` and its values, `@chess/rules` exports the FEN functions:
+
+- `loadFen(fen)` builds a game from a FEN of four to six fields, whose halfmove clock and fullmove
+  number default to 0 and 1. The game counts its position once for the repetition rule, has no
+  captured piece, and is over at once in a finished position. A FEN that the model cannot play
+  throws `Invalid FEN "<fen>": <reason>`.
+- `toFen(game)` writes the six fields of the position of a game. Its en passant field names the
+  square behind every pawn that has just moved two squares, as the FEN standard says, though the
+  repetition rule counts that square only where a pawn can take; `loadFen` reads both forms. It
+  returns `null` while a promotion is pending, and for a value that is not a `Chessboard`.
+- `STARTING_FEN` is the FEN of the starting position.
 
 ## CI and deployment
 
@@ -289,6 +304,10 @@ to embed the game in another site. HSTS lasts one year and covers this host only
   no global beyond the language, so that a rule reaching for the DOM or the network fails the
   lint. It fixes what it can in the staged JavaScript files on each commit, before Prettier, and
   the CI rejects any finding.
+- No module of `@chess/rules` changes anything outside itself when it is imported, so its
+  `package.json` declares `"sideEffects": false`: the build of the page leaves out what it does
+  not import, such as the FEN reader and writer. A module of the package may build its own
+  frozen constants at import time, but must never change the DOM, the network or a global then.
 - `pnpm-workspace.yaml` declares the packages of the workspace, `packages/*`, beside the root,
   which builds the page and depends on `@chess/rules` as `workspace:*`. It sets
   `minimumReleaseAge` to 1440 minutes: pnpm resolves no version published less than a day ago.
