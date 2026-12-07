@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recherche d’adversaire, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#0D0F0E}a{color:#E3B448}a:hover{color:#F1CC74}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes radar{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div style="background:#0D0F0E;color:#EEE9DF;font-family:Inter, system-ui, sans-serif">
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0D0F0E"><header style="height:56px;box-sizing:border-box;padding:0 12px 0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #29302C;background:#0D0F0E"><div style="display:flex;align-items:center;gap:6px"><a href="Mobile-salon.dc.html" aria-label="Retour" style="width:40px;height:40px;display:grid;place-items:center;color:#EEE9DF"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></a><span style="font:700 17px 'Space Grotesk', sans-serif">Recherche</span></div><div style="display:flex;align-items:center;gap:6px"><button type="button" aria-label="Passer au thème clair" style="width:40px;height:40px;box-sizing:border-box;border-radius:12px;border:1px solid #29302C;background:transparent;color:#EEE9DF;display:grid;place-items:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button><a href="https://github.com/AIssoufi/chess" aria-label="Code source sur GitHub" style="width:40px;height:40px;box-sizing:border-box;border-radius:12px;border:1px solid #29302C;background:transparent;color:#EEE9DF;display:grid;place-items:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"></path></svg></a><a href="Compte-modales.dc.html" aria-label="Menu du compte" style="text-decoration:none"><span style="flex:none;width:36px;height:36px;border-radius:50%;background:#E3B448;color:#1A1305;display:grid;place-items:center;font-weight:700;font-size:13px">AI</span></a></div></header><div role="status" style="padding:48px 24px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center"><div aria-hidden="true" style="position:relative;width:120px;height:120px;display:grid;place-items:center"><span style="position:absolute;inset:0;border-radius:50%;border:2px solid #E3B448;animation:radar 1.6s ease-out infinite"></span><span style="position:absolute;inset:0;border-radius:50%;border:2px solid #E3B448;animation:radar 1.6s ease-out .8s infinite"></span><span aria-hidden="true" style="font-size:56px;line-height:1;color:#FBF8F1;-webkit-text-stroke:1.4px #1B201D;font-family:'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', serif">♞︎</span></div>
+<h1 style="margin:0;font:700 26px 'Space Grotesk', sans-serif">Recherche d’un adversaire</h1>
+<p style="margin:0;color:#A3ABA5;font-size:15px;line-height:1.5">Blitz 3+2 · classée<br>Entre 1 154 et 1 354 Elo. La fourchette s’élargit après 30 secondes.</p>
+<span style="font:600 36px 'JetBrains Mono', monospace;color:#E3B448">0:07</span>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px"><a href="Mobile-salon.dc.html" style="min-height:52px;box-sizing:border-box;padding:0 20px;border-radius:12px;background:transparent;color:#EEE9DF;border:1px solid #29302C;font:600 16px Inter, sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">Annuler la recherche</a></div>
+<span style="font-size:13px;color:#7E8780">Vous pouvez quitter cet écran : une notification arrivera quand un adversaire sera trouvé.</span></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

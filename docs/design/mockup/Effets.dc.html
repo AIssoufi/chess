@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Catalogue des animations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+@keyframes lift{0%,30%{transform:translateY(0) scale(1);text-shadow:none}50%,85%{transform:translateY(-6px) scale(1.1);text-shadow:0 10px 12px rgba(0,0,0,.45)}100%{transform:none}}
+@keyframes glide{0%,20%{transform:translateX(0)}55%{transform:translateX(132px)}62%{transform:translateX(124px)}70%,100%{transform:translateX(128px)}}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+@keyframes check{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes rook{0%,30%{transform:translate(0,0)}55%{transform:translate(-64px,-40px)}80%,100%{transform:translate(-128px,0)}}
+@keyframes king{0%,15%{transform:translateX(0)}45%,100%{transform:translateX(128px)}}
+@keyframes beam{0%,100%{opacity:0;transform:scaleY(.2)}40%,70%{opacity:1;transform:scaleY(1)}}
+@keyframes fan{0%,30%{transform:translate(0,0) scale(.4);opacity:0}60%,100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(170px) rotate(400deg)}}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg) translateX(8px)}}
+@keyframes shine{0%,100%{box-shadow:0 0 0 0 rgba(227,180,72,0)}50%{box-shadow:0 0 24px 6px rgba(227,180,72,.55)}}
+</style>
+</helmet>
+<div style="width:1440px;min-height:1040px;box-sizing:border-box;padding:56px;background:#0D0F0E;color:#EEE9DF;font-family:Inter, system-ui, sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:40px;letter-spacing:-0.02em">Animations et particules</h1>
+<p style="margin:0;color:#A3ABA5;font-size:16px">Chaque effet joue en boucle ici. Durées et courbes à reprendre telles quelles dans le code.</p>
+</div>
+<span style="padding:8px 14px;border-radius:999px;border:1px solid #29302C;font-size:13px;color:#A3ABA5">CSS + Web Animations API, sans bibliothèque</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:20px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="8">
+<article style="display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:20px;background:#151917;border:1px solid #29302C">
+<div aria-hidden="true" style="position:relative;height:150px;border-radius:12px;background:#1C211E;overflow:hidden;display:flex;align-items:center;justify-content:center">
+<div style="position:relative;width:192px;height:64px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr))">
+<span style="background:#DCD3BE"></span><span style="background:#4E6E5D"></span><span style="background:#DCD3BE"></span>
+<sc-for list="{{c.fx}}" as="f" hint-placeholder-count="1">
+<span style="position:absolute;left:{{f.x}};top:{{f.y}};width:{{f.w}};height:{{f.h}};border-radius:{{f.r}};background:{{f.bg}};border:{{f.b}};color:{{f.col}};-webkit-text-stroke:{{f.st}};font-size:{{f.fs}};line-height:{{f.h}};text-align:center;font-family:'Segoe UI Symbol', 'Noto Sans Symbols 2', serif;transform-origin:{{f.o}};--dx:{{f.dx}};--dy:{{f.dy}};animation:{{f.a}}">{{f.g}}</span>
+</sc-for>
+</div>
+</div>
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">{{c.title}}</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#C9CFCA">{{c.text}}</p>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:13px">
+<span style="font-family:'JetBrains Mono', monospace;color:#E3B448">{{c.timing}}</span>
+<span style="color:#A3ABA5">{{c.sound}}</span>
+</div>
+</article>
+</sc-for>
+</div>
+<div style="display:flex;gap:16px;align-items:center;padding:18px 22px;border-radius:16px;border:1px solid #29302C">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FB89F" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+<p style="margin:0;font-size:15px;color:#C9CFCA">Si le système demande de réduire les animations, chaque effet devient un fondu de 150 ms, sans particules ni confettis. Le son se coupe depuis la partie et le choix est mémorisé.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = '︎';
+    const base = { x: '0px', y: '0px', w: '64px', h: '64px', r: '0', bg: 'transparent', b: '0', col: '#FBF8F1', st: '1.2px #1B201D', fs: '50px', o: 'center', dx: '0', dy: '0', g: '', a: 'none' };
+    const P = (o) => Object.assign({}, base, o);
+    const blk = { col: '#17201B', st: '0.6px rgba(255,255,255,.2)' };
+    const parts = Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return P({ x: '93px', y: '29px', w: '6px', h: '6px', r: '2px', bg: i % 2 ? '#E3B448' : '#FBF8F1', dx: Math.round(Math.cos(a) * 54) + 'px', dy: Math.round(Math.sin(a) * 44) + 'px', fs: '0', a: 'burst 1.6s cubic-bezier(.15,.8,.3,1) infinite' }); });
+    const fan = [['♛', -56, -44], ['♜', -20, -50], ['♝', 20, -50], ['♞', 56, -44]].map((p, i) => P({ x: '72px', y: '10px', w: '48px', h: '48px', r: '10px', bg: '#151917', b: '1px solid #E3B448', fs: '34px', g: p[0] + S, dx: p[1] + 'px', dy: p[2] + 'px', a: 'fan 2.4s cubic-bezier(.3,1.4,.5,1) ' + (i * 0.06) + 's infinite' }));
+    const conf = Array.from({ length: 14 }, (_, i) => P({ x: ((i * 29) % 190) + 'px', y: '-50px', w: '5px', h: '9px', r: '1px', bg: ['#E3B448', '#FBF8F1', '#8FB89F', '#F07A62'][i % 4], fs: '0', a: 'fall ' + (2 + (i % 3) * 0.4) + 's linear ' + (-(i * 0.31)).toFixed(2) + 's infinite' }));
+    const cards = [
+      { title: 'Sélection', text: 'La pièce se soulève et projette une ombre. Cases jouables en points, prises en anneaux.', timing: '120 ms · ease-out', sound: 'Son : clic doux', fx: [P({ x: '64px', g: '♞' + S, a: 'lift 2s ease-out infinite' })] },
+      { title: 'Déplacement', text: 'Glissement de la case de départ à l’arrivée, petit rebond à l’atterrissage, trace dorée sur les deux cases.', timing: '220 ms · cubic-bezier(.2,.8,.2,1)', sound: 'Son : pose sur bois', fx: [P({ g: '♝' + S, a: 'glide 2.2s cubic-bezier(.2,.8,.2,1) infinite' })] },
+      { title: 'Prise', text: 'La pièce prise éclate en 12 fragments avec une onde, puis file vers la réserve de l’adversaire.', timing: '600 ms · éclats sur 1,6 s', sound: 'Son : choc · vibration 20 ms', fx: [P({ x: '64px', r: '50%', b: '3px solid #FBF8F1', fs: '0', a: 'ring 1.6s cubic-bezier(.2,.7,.3,1) infinite' })].concat(parts) },
+      { title: 'Échec', text: 'Halo rouge pulsé deux fois sous le roi menacé, la pendule du joueur clignote.', timing: '2 × 500 ms', sound: 'Son : alerte courte', fx: [P({ x: '64px', r: '50%', bg: 'radial-gradient(circle, rgba(240,122,98,1), rgba(240,122,98,0) 70%)', fs: '0', a: 'check 1s ease-in-out infinite' }), P(Object.assign({ x: '64px', g: '♚' + S }, blk))] },
+      { title: 'Roque', text: 'Le roi glisse de deux cases, la tour saute par-dessus en arc et se pose à côté.', timing: '320 ms · tour décalée de 80 ms', sound: 'Son : deux poses', fx: [P({ g: '♚' + S, a: 'king 2.4s cubic-bezier(.2,.8,.2,1) infinite' }), P({ x: '128px', g: '♜' + S, a: 'rook 2.4s cubic-bezier(.2,.8,.2,1) .08s infinite' })] },
+      { title: 'Promotion', text: 'Colonne de lumière sur la case d’arrivée, les quatre pièces s’ouvrent en éventail pour le choix.', timing: '400 ms · ressort', sound: 'Son : montée brillante', fx: [P({ x: '64px', y: '-60px', h: '184px', bg: 'linear-gradient(rgba(227,180,72,0), rgba(227,180,72,.55))', fs: '0', o: 'bottom', a: 'beam 2.4s ease-in-out infinite' })].concat(fan) },
+      { title: 'Victoire', text: 'Confettis aux couleurs du plateau, halo doré autour de l’échiquier, carte de résultat qui rebondit.', timing: '3 s · puis boucle légère', sound: 'Son : accord final', fx: [P({ x: '64px', r: '8px', fs: '0', a: 'shine 2s ease-in-out infinite' }), P({ x: '64px', g: '♚' + S })].concat(conf) },
+      { title: 'Défaite et nulle', text: 'Défaite : le roi bascule doucement. Nulle : les deux rois s’éclairent ensemble. Jamais de confettis.', timing: '600 ms · ease-in-out', sound: 'Son : note grave', fx: [P(Object.assign({ x: '64px', g: '♚' + S, o: 'bottom center', a: 'tilt 2.4s ease-in-out infinite' }, blk))] }
+    ];
+    return { cards };
+  }
+}
+</script>
+</body>
+</html>

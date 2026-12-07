@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../bundle.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      .wrap {
+        padding: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body class="ec-root">
+    <div class="wrap">
+      <div class="ec-tabs" role="tablist" style="width: 320px">
+        <button class="ec-tab" role="tab" aria-selected="true">Coups</button
+        ><button class="ec-tab" role="tab" aria-selected="false">Discussion</button>
+      </div>
+      <div class="ec-tabs" role="tablist">
+        <button class="ec-tab" role="tab" aria-selected="true">Tous</button
+        ><button class="ec-tab" role="tab" aria-selected="false">Amis</button
+        ><button class="ec-tab" role="tab" aria-selected="false">Cette semaine</button>
+      </div>
+    </div>
+  </body>
+</html>

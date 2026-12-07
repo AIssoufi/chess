@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Chargement de la partie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#0D0F0E}
+@keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sk{background:linear-gradient(90deg, #1C211E 0%, #283029 50%, #1C211E 100%);background-size:1200px 100%;animation:shimmer 1.5s linear infinite;border-radius:8px}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</helmet>
+<div aria-busy="true" style="min-height:100vh;background:#0D0F0E;color:#EEE9DF;font-family:Inter, system-ui, sans-serif">
+<dc-import name="Header" active="salon" signed-in="{{ true }}" theme="dark" hint-size="100%,73px"></dc-import>
+<main style="max-width:1320px;margin:0 auto;padding:28px clamp(16px, 3vw, 32px) 48px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<section aria-label="Plateau en chargement" style="flex:0 1 600px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px;border-radius:16px;background:#151917;border:1px solid #29302C">
+<div style="display:flex;align-items:center;gap:12px"><span class="sk" style="width:42px;height:42px;border-radius:50%"></span><div style="display:flex;flex-direction:column;gap:8px"><span class="sk" style="width:130px;height:14px"></span><span class="sk" style="width:60px;height:12px"></span></div></div>
+<span class="sk" style="width:104px;height:48px;border-radius:12px"></span>
+</div>
+<div style="position:relative;width:600px;height:600px;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(8, minmax(0, 1fr))">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="64"><span style="background:{{c}}"></span></sc-for>
+<span class="sk" style="position:absolute;inset:0;border-radius:0;opacity:.55"></span>
+<div role="status" style="position:absolute;left:50%;top:50%;transform:translate(-50%, -50%);display:flex;flex-direction:column;gap:16px;padding:24px 28px;border-radius:20px;background:rgba(13,15,14,.92);border:1px solid #29302C;min-width:300px">
+<span style="display:flex;align-items:center;gap:12px;font-weight:600;font-size:17px"><span aria-hidden="true" style="width:20px;height:20px;border-radius:50%;border:3px solid #29302C;border-top-color:#E3B448;animation:spin .9s linear infinite"></span>Connexion à la partie…</span>
+<ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px">
+<li style="display:flex;gap:10px;align-items:center;color:#C9CFCA"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8FB89F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Adversaire trouvé : Lina</li>
+<li style="display:flex;gap:10px;align-items:center;color:#EEE9DF"><span aria-hidden="true" style="width:16px;height:16px;display:grid;place-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#E3B448"></span></span>Chargement du plateau</li>
+<li style="display:flex;gap:10px;align-items:center;color:#7E8780"><span aria-hidden="true" style="width:16px;height:16px;display:grid;place-items:center"><span style="width:8px;height:8px;border-radius:50%;border:1.5px solid #7E8780"></span></span>Synchronisation des pendules</li>
+</ol>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px;border-radius:16px;background:#151917;border:1px solid #29302C">
+<div style="display:flex;align-items:center;gap:12px"><span class="sk" style="width:42px;height:42px;border-radius:50%"></span><div style="display:flex;flex-direction:column;gap:8px"><span class="sk" style="width:150px;height:14px"></span><span class="sk" style="width:60px;height:12px"></span></div></div>
+<span class="sk" style="width:104px;height:48px;border-radius:12px"></span>
+</div>
+</section>
+<aside style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="padding:18px 20px;border-radius:20px;background:#151917;border:1px solid #29302C;display:flex;flex-direction:column;gap:14px">
+<span class="sk" style="width:180px;height:16px"></span>
+<span class="sk" style="height:48px;border-radius:12px"></span>
+</div>
+<div style="padding:18px 20px;border-radius:20px;background:#151917;border:1px solid #29302C;display:flex;flex-direction:column;gap:12px">
+<span class="sk" style="height:40px;border-radius:12px"></span>
+<sc-for list="{{rows}}" as="w" hint-placeholder-count="6">
+<div style="display:flex;gap:10px;align-items:center"><span class="sk" style="width:24px;height:14px"></span><span class="sk" style="width:{{w.a}};height:14px"></span><span class="sk" style="width:{{w.b}};height:14px"></span></div>
+</sc-for>
+</div>
+<div style="display:flex;gap:8px"><span class="sk" style="flex:1;height:48px;border-radius:12px"></span><span class="sk" style="flex:1;height:48px;border-radius:12px"></span></div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cells = Array.from({ length: 64 }, (_, i) => ((Math.floor(i / 8) + i) % 2 ? '#1A1F1C' : '#222824'));
+    const rows = [[70, 80], [90, 60], [60, 90], [80, 70], [70, 50], [50, 0]].map((r) => ({ a: r[0] + 'px', b: r[1] + 'px' }));
+    return { cells, rows };
+  }
+}
+</script>
+</body>
+</html>

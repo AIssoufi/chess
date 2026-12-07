@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>En-tête</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<header style="box-sizing:border-box;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px clamp(16px, 4vw, 40px);background:{{bg}};border-bottom:1px solid {{line}};font-family:Inter, system-ui, sans-serif;color:{{text}}">
+<a href="Main.dc.html" aria-label="Échecs, accueil" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:{{text}}">
+<span aria-hidden="true" style="width:30px;height:30px;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));border-radius:8px;overflow:hidden">
+<span style="background:#DCD3BE"></span><span style="background:#4E6E5D"></span><span style="background:#4E6E5D"></span><span style="background:#E3B448"></span>
+</span>
+<span style="font-family:'Space Grotesk', sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.01em">Échecs</span>
+</a>
+<nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:4px">
+<sc-for list="{{nav}}" as="item" hint-placeholder-count="4">
+<a href="{{item.href}}" aria-current="{{item.current}}" style="padding:11px 14px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:500;color:{{item.color}};background:{{item.bg}}">{{item.label}}</a>
+</sc-for>
+</nav>
+<div style="display:flex;align-items:center;gap:8px">
+<button type="button" aria-label="{{themeLabel}}" style="width:44px;height:44px;border-radius:12px;border:1px solid {{line}};background:transparent;color:{{text}};display:grid;place-items:center;cursor:pointer">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+<sc-if value="{{isLight}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+</button>
+<a href="https://github.com/AIssoufi/chess" target="_blank" rel="noopener" aria-label="Code source sur GitHub" style="width:44px;height:44px;box-sizing:border-box;border-radius:12px;border:1px solid {{line}};color:{{text}};display:grid;place-items:center">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"></path></svg>
+</a>
+<sc-if value="{{signedIn}}">
+<a href="Compte-modales.dc.html" aria-haspopup="menu" style="display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid {{line}};text-decoration:none;color:{{text}}">
+<span style="width:36px;height:36px;border-radius:50%;background:#E3B448;color:#1A1305;display:grid;place-items:center;font-weight:700;font-size:14px">AI</span>
+<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-size:14px;font-weight:600">Issoufi</span><span style="font-size:12px;color:{{muted}};font-family:'JetBrains Mono', monospace">1 254</span></span>
+</a>
+</sc-if>
+<sc-if value="{{signedOut}}" hint-placeholder-val="{{ true }}">
+<a href="Connexion.dc.html" style="padding:12px 16px;border-radius:12px;background:{{ctaBg}};color:{{ctaText}};font-weight:600;font-size:15px;text-decoration:none">Se connecter</a>
+</sc-if>
+</div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["jouer","salon","classement","profil"],"default":"jouer"},"signedIn":{"editor":"boolean","default":false},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":76}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'dark') !== 'light';
+    const active = this.props.active ?? 'jouer';
+    const signed = this.props.signedIn === true || this.props.signedIn === 'true';
+    const t = dark
+      ? { bg: '#0D0F0E', line: '#29302C', text: '#EEE9DF', muted: '#A3ABA5', on: '#1C211E', ctaBg: '#E3B448', ctaText: '#1A1305' }
+      : { bg: '#F5F1E8', line: '#DDD5C4', text: '#1A1D1B', muted: '#5C645F', on: '#E9E2D2', ctaBg: '#1A1D1B', ctaText: '#F5F1E8' };
+    const items = [['jouer', 'Jouer', 'Main.dc.html'], ['salon', 'Salon', 'Salon.dc.html'], ['classement', 'Classement', 'Classement.dc.html'], ['profil', 'Profil', 'Profil.dc.html']];
+    const nav = items.map((i) => ({ label: i[1], href: i[2], current: i[0] === active ? 'page' : undefined,
+      color: i[0] === active ? t.text : t.muted, bg: i[0] === active ? t.on : 'transparent' }));
+    return { ...t, nav, isDark: dark, isLight: !dark, signedIn: signed, signedOut: !signed,
+      themeLabel: dark ? 'Passer au thème clair' : 'Passer au thème sombre' };
+  }
+}
+</script>
+</body>
+</html>

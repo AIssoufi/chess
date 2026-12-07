@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Échiquier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div role="grid" aria-label="Échiquier" style="width:{{px}};height:{{px}};display:grid;grid-template-columns:repeat(8, minmax(0, 1fr));grid-template-rows:repeat(8, minmax(0, 1fr));border-radius:{{radius}};overflow:hidden;box-shadow:{{shadow}};font-family:Inter, system-ui, sans-serif">
+<sc-for list="{{squares}}" as="sq" hint-placeholder-count="64">
+<button type="button" aria-label="{{sq.label}}" style="position:relative;border:0;padding:0;margin:0;background:{{sq.bg}};display:flex;align-items:center;justify-content:center;cursor:pointer">
+<sc-if value="{{sq.dot}}"><span aria-hidden="true" style="position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(14,17,15,.30)"></span></sc-if>
+<sc-if value="{{sq.ring}}"><span aria-hidden="true" style="position:absolute;inset:5%;border-radius:50%;border:{{ringW}} solid rgba(14,17,15,.32)"></span></sc-if>
+<span aria-hidden="true" style="position:relative;font-size:{{glyphSize}};line-height:1;color:{{sq.pc}};-webkit-text-stroke:{{sq.stroke}};text-shadow:0 3px 6px rgba(0,0,0,.28);font-family:'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', serif;opacity:{{sq.op}}">{{sq.glyph}}</span>
+<sc-if value="{{sq.showFile}}"><span aria-hidden="true" style="position:absolute;right:6%;bottom:4%;font-size:{{labelSize}};font-weight:600;color:{{sq.lc}}">{{sq.file}}</span></sc-if>
+<sc-if value="{{sq.showRank}}"><span aria-hidden="true" style="position:absolute;left:6%;top:4%;font-size:{{labelSize}};font-weight:600;color:{{sq.lc}}">{{sq.rank}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fen":{"editor":"text","default":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"},"size":{"editor":"int","default":560,"min":240,"max":800},"selected":{"editor":"text","default":""},"targets":{"editor":"text","default":""},"last":{"editor":"text","default":""},"check":{"editor":"text","default":""},"ghost":{"editor":"text","default":""},"flipped":{"editor":"boolean","default":false},"palette":{"editor":"enum","options":["classique","verre","ardoise","noyer","arene"],"default":"classique"},"$preview":{"width":560,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const size = Number(this.props.size ?? 560) || 560;
+    const fen = this.props.fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
+    const split = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const sel = this.props.selected || '';
+    const targets = split(this.props.targets);
+    const last = split(this.props.last);
+    const check = this.props.check || '';
+    const ghost = split(this.props.ghost);
+    const G = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+    const N = { k: 'roi', q: 'dame', r: 'tour', b: 'fou', n: 'cavalier', p: 'pion' };
+    const files = 'abcdefgh';
+    const board = [];
+    fen.split(' ')[0].split('/').forEach((row) => {
+      const r = [];
+      for (const ch of row) { if (/\d/.test(ch)) { for (let i = 0; i < Number(ch); i++) r.push(''); } else r.push(ch); }
+      board.push(r);
+    });
+    const pal = this.props.palette || 'classique';
+    const glass = pal === 'verre';
+    const PALS = {
+      ardoise: { l: '#DCE1E7', d: '#5E6E80', ll: '#BFE8D6', ld: '#3E8C6E', sl: '#8FE3C0', sd: '#22A06B', lcL: '#5E6E80', lcD: '#DCE1E7', r: '16px', sh: '0 24px 60px rgba(0,0,0,.45)' },
+      noyer: { l: '#EBD5B3', d: '#A0714A', ll: '#F3E09A', ld: '#C69A3E', sl: '#F7D774', sd: '#C9932A', lcL: '#A0714A', lcD: '#EBD5B3', r: '6px', sh: '0 1px 0 rgba(0,0,0,.08), 0 20px 40px rgba(60,40,20,.25), inset 0 0 0 6px #5A3A22' },
+      arene: { l: '#ECECEC', d: '#8E959E', ll: '#FFD2BF', ld: '#E9774A', sl: '#FFB596', sd: '#FF5A1F', lcL: '#5F656D', lcD: '#ECECEC', r: '2px', sh: '0 0 0 1px #2A2A2A' }
+    };
+    const P2 = PALS[pal];
+    const C = P2 ? P2 : glass ? { l: 'rgba(236,240,246,.92)', d: 'rgba(110,134,170,.88)', ll: '#CFE0F8', ld: '#5B87C9', sl: '#A9CBFF', sd: '#3F7BE0', lcL: '#5B7193', lcD: '#E6ECF5' } : { l: '#DCD3BE', d: '#4E6E5D', ll: '#E4CB86', ld: '#8E9152', sl: '#EDC867', sd: '#C4A43E', lcL: '#4E6E5D', lcD: '#DCD3BE' };
+    const squares = [];
+    for (let ri = 0; ri < 8; ri++) {
+      for (let fi = 0; fi < 8; fi++) {
+        const rank = 8 - ri; const file = files[fi]; const id = file + rank;
+        const light = (fi + rank) % 2 === 0;
+        const p = (board[ri] && board[ri][fi]) || '';
+        const white = p && p === p.toUpperCase();
+        let bg = light ? C.l : C.d;
+        if (last.includes(id)) bg = light ? C.ll : C.ld;
+        if (id === sel) bg = light ? C.sl : C.sd;
+        if (id === check) bg = 'radial-gradient(circle, rgba(240,122,98,1) 0%, rgba(240,122,98,.7) 38%, rgba(240,122,98,0) 72%), ' + (light ? C.l : C.d);
+        const isT = targets.includes(id);
+        const name = p ? N[p.toLowerCase()] + (white ? ' blanc' : ' noir') : 'vide';
+        squares.push({
+          label: id + ', ' + name, bg,
+          glyph: p ? G[p.toLowerCase()] + '︎' : '',
+          pc: white ? '#FBF8F1' : '#17201B',
+          stroke: white ? '1.4px #1B201D' : '0.6px rgba(255,255,255,.18)',
+          op: ghost.includes(id) ? '0.35' : '1',
+          dot: isT && !p, ring: isT && !!p,
+          showFile: rank === 1, showRank: fi === 0, file, rank: String(rank),
+          lc: light ? C.lcL : C.lcD
+        });
+      }
+    }
+    if (this.props.flipped === true || this.props.flipped === 'true') {
+      squares.reverse();
+      squares.forEach((q, i) => { const fi = i % 8; const ri = Math.floor(i / 8); q.showFile = ri === 7; q.showRank = fi === 0; });
+    }
+    const sq = size / 8;
+    return { squares, radius: P2 ? P2.r : glass ? '22px' : '14px', shadow: P2 ? P2.sh : glass ? '0 30px 80px rgba(5,10,30,.45), inset 0 0 0 1px rgba(255,255,255,.35)' : '0 30px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06)', px: size + 'px', glyphSize: Math.round(sq * 0.8) + 'px', labelSize: Math.max(10, Math.round(sq * 0.16)) + 'px', ringW: Math.max(3, Math.round(sq * 0.07)) + 'px' };
+  }
+}
+</script>
+</body>
+</html>

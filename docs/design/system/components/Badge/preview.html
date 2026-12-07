@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../bundle.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      .wrap {
+        padding: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body class="ec-root">
+    <div class="wrap">
+      <span class="ec-badge ec-badge--win">Victoire</span
+      ><span class="ec-badge ec-badge--loss">Défaite</span
+      ><span class="ec-badge ec-badge--draw">Nulle</span
+      ><span class="ec-badge ec-badge--live"
+        ><span class="ec-dot ec-dot--live"></span>EN DIRECT</span
+      ><span style="display: flex; gap: 10px; align-items: center"
+        ><span class="ec-dot ec-dot--online"></span>Disponible
+        <span class="ec-dot ec-dot--busy"></span>En partie
+        <span class="ec-dot ec-dot--away"></span>Absent</span
+      >
+    </div>
+  </body>
+</html>

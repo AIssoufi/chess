@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../bundle.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      .wrap {
+        padding: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body class="ec-root">
+    <div class="wrap">
+      <div class="ec-modal" role="dialog" aria-labelledby="t">
+        <h2 class="ec-modal__title" id="t">Abandonner la partie ?</h2>
+        <p style="margin: 0; color: var(--ink-soft)">
+          Lina gagnera la partie et vous perdrez environ 12 points Elo.
+        </p>
+        <div class="ec-modal__actions">
+          <button class="ec-btn ec-btn--secondary">Continuer à jouer</button
+          ><button class="ec-btn ec-btn--solid-danger">Abandonner</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

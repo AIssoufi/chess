@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Salon, trouver un joueur, thème clair</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#F5F1E8}a{color:#8A5F00}a:hover{color:#6E4B00}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes radar{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F5F1E8;color:#1A1D1B;font-family:Inter, system-ui, sans-serif">
+<dc-import name="Header" active="salon" signed-in="{{ true }}" theme="light" hint-size="100%,73px"></dc-import>
+<main style="max-width:1280px;margin:0 auto;padding:36px clamp(16px, 3vw, 32px) 56px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:40px;letter-spacing:-0.02em">Salon</h1>
+<p style="margin:0;color:#5C645F;font-size:16px;display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#3F7A58"></span>238 joueurs en ligne · 61 parties en cours</p>
+</div>
+<a href="Modales-salon-clair.dc.html" style="min-height:48px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 20px;border-radius:12px;border:1px solid #DDD5C4;background:#FFFFFF;color:#1A1D1B;font:600 15px Inter, sans-serif;text-decoration:none">Créer un défi personnalisé</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<div style="flex:1 1 640px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<section style="padding:24px;border-radius:20px;background:#FFFFFF;border:1px solid #DDD5C4;display:flex;flex-direction:column;gap:18px">
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Partie rapide</h2>
+<sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+<div role="radiogroup" aria-label="Cadence" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px">
+<sc-for list="{{cadences}}" as="c" hint-placeholder-count="4">
+<button type="button" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="min-height:72px;border-radius:14px;border:1px solid {{c.border}};background:{{c.bg}};color:{{c.color}};cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:Inter, sans-serif">
+<span style="font-family:'JetBrains Mono', monospace;font-weight:600;font-size:20px">{{c.time}}</span><span style="font-size:13px">{{c.name}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+<span style="font-size:14px;color:#5C645F">Adversaire entre 1 154 et 1 354 Elo · partie classée</span>
+<button type="button" onClick="{{toggleSearch}}" style="min-height:52px;padding:0 24px;border-radius:14px;border:0;background:#E3B448;color:#1A1305;font:600 16px Inter, sans-serif;cursor:pointer">Rechercher un adversaire</button>
+</div>
+</sc-if>
+<sc-if value="{{searching}}">
+<div role="status" style="display:flex;flex-wrap:wrap;align-items:center;gap:24px;padding:20px;border-radius:16px;background:#F5F1E8;border:1px solid #E3B448">
+<div aria-hidden="true" style="position:relative;width:72px;height:72px;display:grid;place-items:center">
+<span style="position:absolute;inset:0;border-radius:50%;border:2px solid #E3B448;animation:radar 1.6s ease-out infinite"></span>
+<span style="position:absolute;inset:0;border-radius:50%;border:2px solid #E3B448;animation:radar 1.6s ease-out .8s infinite"></span>
+<span style="font-size:34px;color:#FBF8F1;-webkit-text-stroke:1px #FAF7F0;font-family:'Segoe UI Symbol', 'Noto Sans Symbols 2', serif">♞︎</span>
+</div>
+<div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px">
+<span style="font-weight:600;font-size:17px">Recherche d'un adversaire en {{cadenceLabel}}…</span>
+<span style="font-size:14px;color:#5C645F">Entre 1 154 et 1 354 Elo. La fourchette s'élargit après 30 secondes.</span>
+</div>
+<span style="font-family:'JetBrains Mono', monospace;font-size:22px;font-weight:600">0:07</span>
+<button type="button" onClick="{{toggleSearch}}" style="min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #DDD5C4;background:transparent;color:#1A1D1B;font:600 15px Inter, sans-serif;cursor:pointer">Annuler</button>
+</div>
+</sc-if>
+</section>
+<section style="padding:8px 0 0;border-radius:20px;background:#FFFFFF;border:1px solid #DDD5C4;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px">
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Défis ouverts</h2>
+<div role="tablist" style="display:flex;gap:4px;padding:4px;border-radius:12px;background:#F5F1E8">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+<button type="button" role="tab" aria-selected="{{f.on}}" onClick="{{f.pick}}" style="min-height:38px;padding:0 14px;border:0;border-radius:9px;background:{{f.bg}};color:{{f.color}};font:500 14px Inter, sans-serif;cursor:pointer">{{f.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:#6B736D;font-size:13px"><th scope="col" style="padding:10px 24px;font-weight:500">Joueur</th><th scope="col" style="padding:10px 12px;font-weight:500">Cadence</th><th scope="col" style="padding:10px 12px;font-weight:500">Type</th><th scope="col" style="padding:10px 12px;font-weight:500">Couleur</th><th scope="col" style="padding:10px 24px"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Action</span></th></tr></thead>
+<tbody>
+<sc-for list="{{challenges}}" as="r" hint-placeholder-count="5">
+<tr style="border-top:1px solid #DDD5C4">
+<td style="padding:12px 24px"><span style="display:flex;align-items:center;gap:12px"><span style="width:36px;height:36px;border-radius:50%;background:{{r.av}};color:#1A1D1B;display:grid;place-items:center;font-weight:700;font-size:14px">{{r.i}}</span><span style="font-weight:600">{{r.name}}</span><span style="font-family:'JetBrains Mono', monospace;color:#5C645F;font-size:14px">{{r.elo}}</span></span></td>
+<td style="padding:12px;font-family:'JetBrains Mono', monospace">{{r.cad}}</td>
+<td style="padding:12px;color:#3A403C">{{r.type}}</td>
+<td style="padding:12px;color:#3A403C">{{r.color}}</td>
+<td style="padding:12px 24px;text-align:right"><a href="Chargement-clair.dc.html" style="display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid #E3B448;text-decoration:none;font-weight:600;font-size:14px">Accepter</a></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Parties en direct</h2><span style="font-size:14px;color:#5C645F">Ouvertes aux spectateurs</span></div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:14px">
+<sc-for list="{{live}}" as="g" hint-placeholder-count="3">
+<a href="Spectateur-clair.dc.html" style="display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:#FFFFFF;border:1px solid #DDD5C4;text-decoration:none;color:#1A1D1B">
+<span style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="display:flex;align-items:center;gap:6px;color:#C8553D;font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:#C8553D;animation:pulse 1.4s infinite"></span>EN DIRECT</span><span style="color:#5C645F">{{g.viewers}} spectateurs</span></span>
+<span style="display:flex;justify-content:space-between;font-weight:600"><span>{{g.w}}</span><span style="font-family:'JetBrains Mono', monospace;color:#5C645F;font-weight:500">{{g.we}}</span></span>
+<span style="display:flex;justify-content:space-between;font-weight:600"><span>{{g.b}}</span><span style="font-family:'JetBrains Mono', monospace;color:#5C645F;font-weight:500">{{g.be}}</span></span>
+<span style="font-size:13px;color:#6B736D">{{g.info}}</span>
+</a>
+</sc-for>
+</div>
+</section>
+</div>
+<aside style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<section style="padding:22px;border-radius:20px;background:#FFFFFF;border:1px solid #DDD5C4;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Inviter un ami</h2>
+<p style="margin:0;font-size:14px;color:#5C645F;line-height:1.5">Envoyez ce lien. La partie démarre dès qu'il l'ouvre, sans compte nécessaire.</p>
+<label for="lien" style="position:absolute;width:1px;height:1px;overflow:hidden">Lien d'invitation</label>
+<div style="display:flex;gap:8px">
+<input id="lien" readonly value="chess.issoufi.fr/p/K7Q2MX" style="flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:1px solid #DDD5C4;background:#F5F1E8;color:#1A1D1B;font:500 14px 'JetBrains Mono', monospace">
+<a href="Modales-salon-clair.dc.html" style="height:48px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:#E3B448;color:#1A1305;font:600 14px Inter, sans-serif;text-decoration:none">Copier</a>
+</div>
+<div role="status" style="display:flex;align-items:center;gap:10px;font-size:14px;color:#3A403C"><span style="width:8px;height:8px;border-radius:50%;background:#E3B448;animation:pulse 1.4s infinite"></span>En attente de votre ami · Blitz 3+2, amicale</div>
+</section>
+<section style="padding:22px;border-radius:20px;background:#FFFFFF;border:1px solid #DDD5C4;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Joueurs en ligne</h2><span style="font-size:13px;color:#5C645F">238</span></div>
+<label for="cherche" style="position:absolute;width:1px;height:1px;overflow:hidden">Rechercher un joueur</label>
+<input id="cherche" placeholder="Rechercher un joueur" style="height:44px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:1px solid #DDD5C4;background:#F5F1E8;color:#1A1D1B;font:500 14px Inter, sans-serif">
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">
+<sc-for list="{{players}}" as="p" hint-placeholder-count="6">
+<li style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #DDD5C4">
+<span style="position:relative;width:38px;height:38px;border-radius:50%;background:{{p.av}};color:#1A1D1B;display:grid;place-items:center;font-weight:700;font-size:14px">{{p.i}}<span style="position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:{{p.dot}};border:2px solid #FFFFFF"></span></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:1px"><a href="Profil-public-clair.dc.html" style="font-weight:600;font-size:15px;color:#1A1D1B;text-decoration:none">{{p.name}}</a><span style="font-size:13px;color:#5C645F">{{p.status}}</span></span>
+<span style="font-family:'JetBrains Mono', monospace;font-size:14px;color:#3A403C">{{p.elo}}</span>
+<button type="button" aria-label="{{p.aria}}" disabled="{{p.busy}}" style="width:44px;height:44px;border-radius:12px;border:1px solid #DDD5C4;background:transparent;color:{{p.btn}};display:grid;place-items:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"></path></svg></button>
+</li>
+</sc-for>
+</ul>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cad: 1, searching: false, filter: 0 }; }
+  renderVals() {
+    const C = [['1+0', 'Bullet'], ['3+2', 'Blitz'], ['10+0', 'Rapide'], ['30+0', 'Classique']];
+    const cadences = C.map((c, i) => { const on = i === this.state.cad; return { time: c[0], name: c[1], on: on ? 'true' : 'false', pick: () => this.setState({ cad: i }), bg: on ? '#E3B448' : 'transparent', color: on ? '#1A1305' : '#3A403C', border: on ? '#E3B448' : '#DDD5C4' }; });
+    const F = ['Tous', 'Bullet', 'Blitz', 'Rapide'];
+    const filters = F.map((f, i) => { const on = i === this.state.filter; return { label: f, on: on ? 'true' : 'false', pick: () => this.setState({ filter: i }), bg: on ? '#EFE9DC' : 'transparent', color: on ? '#1A1D1B' : '#5C645F' }; });
+    const av = ['#8FB89F', '#DCD3BE', '#E3B448', '#F07A62', '#A3ABA5'];
+    const challenges = [['Karim', '1 302', '3+2', 'Classée', 'Au hasard'], ['Mei', '1 188', '10+0', 'Classée', 'Blancs'], ['Thomas', '1 410', '1+0', 'Amicale', 'Noirs'], ['Awa', '1 236', '3+2', 'Classée', 'Au hasard'], ['Hugo', '987', '30+0', 'Amicale', 'Blancs']].map((r, i) => ({ name: r[0], i: r[0][0], elo: r[1], cad: r[2], type: r[3], color: r[4], av: av[i % 5] }));
+    const live = [{ w: 'Sofiane', we: '1 842', b: 'Clara', be: '1 879', viewers: '42', info: 'Blitz 3+2 · coup 31' }, { w: 'Lina', we: '1 268', b: 'Issa', be: '1 251', viewers: '14', info: 'Rapide 10+0 · coup 12' }, { w: 'Marc', we: '1 520', b: 'Nora', be: '1 497', viewers: '9', info: 'Classique 30+0 · coup 22' }];
+    const P = [['Nadia', '1 274', 'Disponible', '#3F7A58'], ['Yanis', '1 199', 'Disponible', '#3F7A58'], ['Élise', '1 361', 'En partie', '#E3B448'], ['Omar', '1 090', 'Disponible', '#3F7A58'], ['Jules', '1 455', 'Absent', '#6B736D'], ['Sara', '1 228', 'Disponible', '#3F7A58']];
+    const players = P.map((p, i) => { const busy = p[2] !== 'Disponible'; return { name: p[0], i: p[0][0], elo: p[1], status: p[2], dot: p[3], av: av[(i + 2) % 5], busy, aria: 'Défier ' + p[0], btn: busy ? '#5A625C' : '#E3B448' }; });
+    return { cadences, filters, challenges, live, players, idle: !this.state.searching, searching: this.state.searching, cadenceLabel: C[this.state.cad][1] + ' ' + C[this.state.cad][0], toggleSearch: () => this.setState({ searching: !this.state.searching }) };
+  }
+}
+</script>
+</body>
+</html>

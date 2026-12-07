@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bandeaux d'état réseau</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>body{margin:0}@keyframes spin{to{transform:rotate(360deg)}}</style>
+</helmet>
+<div style="width:1440px;min-height:1000px;box-sizing:border-box;padding:56px;background:#0D0F0E;color:#EEE9DF;font-family:Inter, system-ui, sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:40px;letter-spacing:-0.02em">États du réseau</h1>
+<p style="margin:0;color:#A3ABA5;font-size:16px">Bandeaux affichés en haut de la partie, au dessus du plateau. Un seul à la fois, le plus grave l'emporte.</p>
+</div>
+<div style="display:flex;gap:32px;align-items:flex-start">
+<div style="flex:1 1 780px;display:flex;flex-direction:column;gap:14px">
+<div role="status" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:rgba(227,180,72,.08);border:1px solid rgba(227,180,72,.45)">
+<span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:rgba(227,180,72,.15);color:#E3B448;display:grid;place-items:center">
+
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"></path></svg>
+</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Connexion lente</span><span style="font-size:14px;color:#C9CFCA">Vos coups partent bien, l’affichage peut avoir une seconde de retard.</span></span>
+
+<span style="flex:none;font-family:'JetBrains Mono', monospace;font-size:12px;color:#7E8780;width:120px;text-align:right">délai > 300 ms</span>
+</div><div role="status" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:rgba(227,180,72,.08);border:1px solid rgba(227,180,72,.45)">
+<span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:rgba(227,180,72,.15);color:#E3B448;display:grid;place-items:center">
+<span style="width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(227,180,72,.45);border-top-color:#E3B448;animation:spin .9s linear infinite"></span>
+
+</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Reconnexion en cours…</span><span style="font-size:14px;color:#C9CFCA">Tentative 2 sur 5. Votre pendule est en pause.</span></span>
+<button type="button" style="flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(227,180,72,.45);background:transparent;color:#EEE9DF;font:600 14px Inter, sans-serif">Réessayer</button>
+<span style="flex:none;font-family:'JetBrains Mono', monospace;font-size:12px;color:#7E8780;width:120px;text-align:right">coupure < 60 s</span>
+</div><div role="status" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:rgba(143,184,159,.08);border:1px solid rgba(143,184,159,.45)">
+<span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:rgba(143,184,159,.15);color:#8FB89F;display:grid;place-items:center">
+
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">De nouveau en ligne</span><span style="font-size:14px;color:#C9CFCA">La partie a repris là où elle s’était arrêtée.</span></span>
+
+<span style="flex:none;font-family:'JetBrains Mono', monospace;font-size:12px;color:#7E8780;width:120px;text-align:right">disparaît en 3 s</span>
+</div><div role="status" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#151917;border:1px solid #29302C">
+<span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:#1C211E;color:#A3ABA5;display:grid;place-items:center">
+
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path></svg>
+</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Coup en attente d’envoi</span><span style="font-size:14px;color:#C9CFCA">Cf3 sera transmis dès le retour de la connexion.</span></span>
+<button type="button" style="flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #29302C;background:transparent;color:#EEE9DF;font:600 14px Inter, sans-serif">Annuler le coup</button>
+<span style="flex:none;font-family:'JetBrains Mono', monospace;font-size:12px;color:#7E8780;width:120px;text-align:right">hors ligne</span>
+</div><div role="status" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:rgba(240,122,98,.08);border:1px solid rgba(240,122,98,.45)">
+<span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:rgba(240,122,98,.15);color:#F07A62;display:grid;place-items:center">
+
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 8l5 5M22 8l-5 5"></path></svg>
+</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Lina s’est déconnectée</span><span style="font-size:14px;color:#C9CFCA">Elle a 52 s pour revenir. Passé ce délai, vous gagnez la partie.</span></span>
+
+<span style="flex:none;font-family:'JetBrains Mono', monospace;font-size:12px;color:#7E8780;width:120px;text-align:right">adversaire parti</span>
+</div><div role="status" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#151917;border:1px solid #29302C">
+<span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:#1C211E;color:#A3ABA5;display:grid;place-items:center">
+
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 4-2.4M19 12.5a10 10 0 0 0-2.3-1.7M12 19.5h.01"></path></svg>
+</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Pas de connexion internet</span><span style="font-size:14px;color:#C9CFCA">Le jeu en local et contre l’ordinateur restent disponibles.</span></span>
+<button type="button" style="flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #29302C;background:transparent;color:#EEE9DF;font:600 14px Inter, sans-serif">Jouer en local</button>
+<span style="flex:none;font-family:'JetBrains Mono', monospace;font-size:12px;color:#7E8780;width:120px;text-align:right">navigateur hors ligne</span>
+</div><div role="status" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:rgba(240,122,98,.08);border:1px solid rgba(240,122,98,.45)">
+<span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:rgba(240,122,98,.15);color:#F07A62;display:grid;place-items:center">
+
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">Le serveur ne répond pas</span><span style="font-size:14px;color:#C9CFCA">Nouvelle tentative dans 5 s. Aucune partie n’est perdue.</span></span>
+<button type="button" style="flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(240,122,98,.45);background:transparent;color:#EEE9DF;font:600 14px Inter, sans-serif">Réessayer</button>
+<span style="flex:none;font-family:'JetBrains Mono', monospace;font-size:12px;color:#7E8780;width:120px;text-align:right">erreur 5xx</span>
+</div>
+</div>
+<div style="flex:0 0 420px;display:flex;flex-direction:column;gap:20px">
+<section style="padding:22px;border-radius:20px;background:#151917;border:1px solid #29302C;display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Indicateur dans la bande joueur</h2>
+<sc-for list="{{signals}}" as="s" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:14px">
+<span role="img" aria-label="{{s.aria}}" style="display:flex;align-items:flex-end;gap:3px;height:18px">
+<span style="width:4px;height:6px;border-radius:1px;background:{{s.b1}}"></span><span style="width:4px;height:11px;border-radius:1px;background:{{s.b2}}"></span><span style="width:4px;height:16px;border-radius:1px;background:{{s.b3}}"></span>
+</span>
+<span style="flex:1;font-size:15px">{{s.label}}</span>
+<span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#A3ABA5">{{s.ping}}</span>
+</div>
+</sc-for>
+</section>
+<section style="padding:22px;border-radius:20px;background:#151917;border:1px solid #29302C;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Règles de comportement</h2>
+<ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5;color:#C9CFCA">
+<li>Connexion lente : délai au dessus de 300 ms pendant 5 secondes.</li>
+<li>Reconnexion automatique : nouvelles tentatives après 1, 2, 4, 8 puis 16 secondes.</li>
+<li>Pendule en pause 60 secondes pour le joueur déconnecté, une fois par partie.</li>
+<li>Les coups joués hors connexion partent dès le retour du réseau, dans l'ordre.</li>
+<li>Le jeu local et contre l'ordinateur fonctionnent sans internet (application installable).</li>
+</ul>
+</section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const amber = { bg: 'rgba(227,180,72,.08)', border: 'rgba(227,180,72,.45)', iconBg: 'rgba(227,180,72,.15)', c: '#E3B448' };
+    const green = { bg: 'rgba(143,184,159,.08)', border: 'rgba(143,184,159,.45)', iconBg: 'rgba(143,184,159,.15)', c: '#8FB89F' };
+    const coral = { bg: 'rgba(240,122,98,.08)', border: 'rgba(240,122,98,.45)', iconBg: 'rgba(240,122,98,.15)', c: '#F07A62' };
+    const grey = { bg: '#151917', border: '#29302C', iconBg: '#1C211E', c: '#A3ABA5' };
+    const wifi = 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01';
+    const off = 'M2 2l20 20M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 4-2.4M19 12.5a10 10 0 0 0-2.3-1.7M12 19.5h.01';
+    const B = [
+      [amber, wifi, 'Connexion lente', 'Vos coups partent bien, l’affichage peut avoir une seconde de retard.', '', 'délai > 300 ms'],
+      [amber, null, 'Reconnexion en cours…', 'Tentative 2 sur 5. Votre pendule est en pause.', 'Réessayer', 'coupure < 60 s'],
+      [green, 'M20 6 9 17l-5-5', 'De nouveau en ligne', 'La partie a repris là où elle s’était arrêtée.', '', 'disparaît en 3 s'],
+      [grey, 'M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'Coup en attente d’envoi', 'Cf3 sera transmis dès le retour de la connexion.', 'Annuler le coup', 'hors ligne'],
+      [coral, 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 8l5 5M22 8l-5 5', 'Lina s’est déconnectée', 'Elle a 52 s pour revenir. Passé ce délai, vous gagnez la partie.', '', 'adversaire parti'],
+      [grey, off, 'Pas de connexion internet', 'Le jeu en local et contre l’ordinateur restent disponibles.', 'Jouer en local', 'navigateur hors ligne'],
+      [coral, 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'Le serveur ne répond pas', 'Nouvelle tentative dans 5 s. Aucune partie n’est perdue.', 'Réessayer', 'erreur 5xx']
+    ];
+    const banners = B.map((b) => Object.assign({}, b[0], { spin: !b[1], icon: !!b[1], d: b[1] || '', title: b[2], text: b[3], action: b[4], hasAction: !!b[4], when: b[5] }));
+    const on = '#EEE9DF', dim = '#3A423D';
+    const signals = [
+      { label: 'Stable', ping: '48 ms', aria: 'Connexion stable', b1: '#8FB89F', b2: '#8FB89F', b3: '#8FB89F' },
+      { label: 'Lente', ping: '420 ms', aria: 'Connexion lente', b1: '#E3B448', b2: '#E3B448', b3: dim },
+      { label: 'Instable', ping: '1 200 ms', aria: 'Connexion instable', b1: '#F07A62', b2: dim, b3: dim }
+    ];
+    return { banners, signals, on };
+  }
+}
+</script>
+</body>
+</html>
