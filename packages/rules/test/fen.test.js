@@ -16,6 +16,8 @@ describe('loadFen', () => {
       expect(game.currentColor).toBe('white');
       expect(game.enPassantSquare).toBeNull();
       expect(game.promotionSquare).toBeNull();
+      expect(game.halfMoveClock).toBe(initialGame.halfMoveClock);
+      expect(game.fullMoveNumber).toBe(initialGame.fullMoveNumber);
     }
   });
 
@@ -25,6 +27,36 @@ describe('loadFen', () => {
     expect(game.currentColor).toBe('black');
     expect(game.enPassantSquare).toBe('e3');
     expect(game.getMoves('d4')).toContain('e3');
+  });
+
+  it('reads the halfmove clock and the fullmove number, which then go on counting', () => {
+    const game = loadFen(`${CASTLING_FEN} b KQkq - 7 31`);
+
+    expect(game.halfMoveClock).toBe(7);
+    expect(game.fullMoveNumber).toBe(31);
+    game.move({ from: 'a8', to: 'a7' });
+    expect(game.halfMoveClock).toBe(8);
+    expect(game.fullMoveNumber).toBe(32);
+  });
+
+  it.each([
+    ['no move counter', `${CASTLING_FEN} w KQkq -`, { halfMoveClock: 0, fullMoveNumber: 1 }],
+    [
+      'the halfmove clock alone',
+      `${CASTLING_FEN} w KQkq - 12`,
+      { halfMoveClock: 12, fullMoveNumber: 1 },
+    ],
+  ])('gives the default of each move counter a FEN with %s leaves out', (_label, fen, counters) => {
+    expect(loadFen(fen)).toMatchObject(counters);
+  });
+
+  it('reads move counters up to the largest exact integer', () => {
+    const largest = Number.MAX_SAFE_INTEGER;
+
+    expect(loadFen(`${CASTLING_FEN} w - - ${largest} ${largest}`)).toMatchObject({
+      halfMoveClock: largest,
+      fullMoveNumber: largest,
+    });
   });
 
   it('marks as moved every pawn off its starting squares, and no other piece', () => {
@@ -96,6 +128,22 @@ describe('loadFen', () => {
     [`${CASTLING_FEN} b - e6`, 'bad en passant square "e6"'],
     [`${CASTLING_FEN} w - e6`, 'no pawn to capture en passant on "e6"'],
     ['4k3/8/8/4P3/8/8/8/4K3 w - e6', 'no pawn to capture en passant on "e6"'],
+    [`${CASTLING_FEN} w - - -1 1`, 'bad halfmove clock "-1"'],
+    [`${CASTLING_FEN} w - - x 1`, 'bad halfmove clock "x"'],
+    [`${CASTLING_FEN} w - - 1.5 1`, 'bad halfmove clock "1.5"'],
+    [`${CASTLING_FEN} w - - 1e2 1`, 'bad halfmove clock "1e2"'],
+    [`${CASTLING_FEN} w - - 07 1`, 'bad halfmove clock "07"'],
+    [`${CASTLING_FEN} w - - +7 1`, 'bad halfmove clock "+7"'],
+    [`${CASTLING_FEN} w - - 99999999999999999999 1`, 'bad halfmove clock "99999999999999999999"'],
+    [`${CASTLING_FEN} w - - 9007199254740992 1`, 'bad halfmove clock "9007199254740992"'],
+    [`${CASTLING_FEN} w - - x`, 'bad halfmove clock "x"'],
+    [`${CASTLING_FEN} w - - 0 0`, 'bad fullmove number "0"'],
+    [`${CASTLING_FEN} w - - 0 -1`, 'bad fullmove number "-1"'],
+    [`${CASTLING_FEN} w - - 0 x`, 'bad fullmove number "x"'],
+    [`${CASTLING_FEN} w - - 0 1.5`, 'bad fullmove number "1.5"'],
+    [`${CASTLING_FEN} w - - 0 01`, 'bad fullmove number "01"'],
+    [`${CASTLING_FEN} w - - 0 99999999999999999999`, 'bad fullmove number "99999999999999999999"'],
+    [`${CASTLING_FEN} w - - 0 9007199254740992`, 'bad fullmove number "9007199254740992"'],
   ])('refuses %j: %s', (fen, reason) => {
     expect(() => loadFen(fen)).toThrow(reason);
   });

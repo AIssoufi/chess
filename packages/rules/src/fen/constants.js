@@ -48,3 +48,21 @@ export const CASTLING_RIGHTS = Object.freeze({
 
 /** The rank of the en passant target square when each color is to move. */
 export const EN_PASSANT_RANKS = Object.freeze({ white: '6', black: '3' });
+
+/**
+ * The two move counters that end a FEN, in the order of their fields: the name of each in the
+ * error messages, the digits it accepts, without a leading zero, and its value when the FEN
+ * leaves it out.
+ */
+export const MOVE_COUNTERS = Object.freeze({
+  halfMoveClock: Object.freeze({
+    name: 'halfmove clock',
+    pattern: /^(?:0|[1-9]\d*)$/,
+    defaultValue: 0,
+  }),
+  fullMoveNumber: Object.freeze({
+    name: 'fullmove number',
+    pattern: /^[1-9]\d*$/,
+    defaultValue: 1,
+  }),
+});

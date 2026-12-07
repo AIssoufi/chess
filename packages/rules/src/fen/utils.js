@@ -14,6 +14,7 @@ import {
   FIELD_SEPARATOR_PATTERN,
   MAX_FIELD_COUNT,
   MIN_FIELD_COUNT,
+  MOVE_COUNTERS,
   PAWNLESS_RANKS,
   PIECE_TYPES,
   SIDES,
@@ -176,15 +177,36 @@ function parseEnPassant({ fen, enPassant, color, board }) {
 }
 
 /**
- * Builds a game from a position in Forsyth-Edwards Notation. The halfmove clock and the move
- * number, when present, are ignored, since the model has neither.
+ * Reads one of the move counters that end a FEN: the halfmove clock or the fullmove number.
+ *
+ * @param {object} params
+ * @param {string} params.fen The whole FEN, for the error messages.
+ * @param {string | undefined} params.value The field of the FEN, or `undefined` when the FEN
+ *   leaves it out.
+ * @param {{ name: string, pattern: RegExp, defaultValue: number }} params.counter The counter, one
+ *   of `MOVE_COUNTERS`.
+ * @returns {number} The value of the counter, or its default value when the field is left out.
+ */
+function parseMoveCounter({ fen, value, counter }) {
+  if (value === undefined) return counter.defaultValue;
+
+  const number = Number(value);
+  const isCounterValue = counter.pattern.test(value) && Number.isSafeInteger(number);
+  if (!isCounterValue) throw invalidFen({ fen, reason: `bad ${counter.name} "${value}"` });
+  return number;
+}
+
+/**
+ * Builds a game from a position in Forsyth-Edwards Notation, with its halfmove clock and its
+ * fullmove number when the FEN holds them, `0` and `1` otherwise.
  *
  * @param {string} fen The position, such as
  *   `'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'`.
  * @returns {Chessboard} A game in that position, with no capture and no pending promotion.
  * @throws {Error} When the FEN is not a string or does not describe a position the model can play:
  *   a wrong field count, a rank of the wrong length, an unknown piece, a pawn on rank 1 or 8, other
- *   than one king of each color, a bad side, castling right or en passant square.
+ *   than one king of each color, a bad side, castling right or en passant square, a halfmove
+ *   clock that is not a whole number from 0 or a fullmove number that is not one from 1.
  * @example
  * loadFen('4k3/8/8/8/8/8/8/4K2R w K -').getMoves('e1'); // includes 'g1'
  */
@@ -195,7 +217,7 @@ export function loadFen(fen) {
   const hasFieldCount = fields.length >= MIN_FIELD_COUNT && fields.length <= MAX_FIELD_COUNT;
   if (!hasFieldCount) throw invalidFen({ fen, reason: `${fields.length} fields` });
 
-  const [placement, side, castling, enPassant] = fields;
+  const [placement, side, castling, enPassant, halfMoveClock, fullMoveNumber] = fields;
   const color = SIDES[side];
   if (!color) throw invalidFen({ fen, reason: `bad side to move "${side}"` });
 
@@ -206,5 +228,15 @@ export function loadFen(fen) {
   game.board = board;
   game.currentColor = color;
   game.enPassantSquare = parseEnPassant({ fen, enPassant, color, board });
+  game.halfMoveClock = parseMoveCounter({
+    fen,
+    value: halfMoveClock,
+    counter: MOVE_COUNTERS.halfMoveClock,
+  });
+  game.fullMoveNumber = parseMoveCounter({
+    fen,
+    value: fullMoveNumber,
+    counter: MOVE_COUNTERS.fullMoveNumber,
+  });
   return game;
 }
