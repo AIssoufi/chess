@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Classement</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>body{margin:0;background:#0D0F0E}a{color:#E3B448}a:hover{color:#F1CC74}</style>
+</helmet>
+<div style="min-height:100vh;background:#0D0F0E;color:#EEE9DF;font-family:Inter, system-ui, sans-serif">
+<dc-import name="Header" active="classement" signed-in="{{ true }}" theme="dark" hint-size="100%,73px"></dc-import>
+<main style="max-width:1000px;margin:0 auto;padding:40px clamp(16px, 3vw, 32px) 64px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:40px;letter-spacing:-0.02em">Classement</h1><p style="margin:0;color:#A3ABA5">Joueurs ayant au moins 5 parties classées dans la cadence.</p></div>
+<div role="tablist" aria-label="Portée" style="display:flex;gap:4px;padding:4px;border-radius:12px;background:#151917;border:1px solid #29302C">
+<sc-for list="{{scopes}}" as="s" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{s.on}}" onClick="{{s.pick}}" style="min-height:40px;padding:0 14px;border:0;border-radius:9px;background:{{s.bg}};color:{{s.color}};font:500 14px Inter, sans-serif;cursor:pointer">{{s.label}}</button></sc-for>
+</div>
+</div>
+<div role="tablist" aria-label="Cadence" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px">
+<sc-for list="{{cads}}" as="c" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" style="min-height:52px;border-radius:12px;border:1px solid {{c.border}};background:{{c.bg}};color:{{c.color}};font:600 15px Inter, sans-serif;cursor:pointer">{{c.label}}</button></sc-for>
+</div>
+<section aria-label="Podium" style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:14px;align-items:end">
+<sc-for list="{{podium}}" as="p" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 16px;height:{{p.h}};box-sizing:border-box;justify-content:flex-end;border-radius:20px;background:#151917;border:1px solid {{p.border}}">
+<span style="position:relative;width:64px;height:64px;border-radius:50%;background:{{p.av}};color:#0D0F0E;display:grid;place-items:center;font-weight:700;font-size:22px">{{p.i}}<span style="position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;background:{{p.medal}};color:#1A1305;display:grid;place-items:center;font-size:13px;font-weight:700;border:3px solid #151917">{{p.rank}}</span></span>
+<a href="Profil-public.dc.html" style="font-weight:600;font-size:17px;color:#EEE9DF;text-decoration:none">{{p.name}}</a>
+<span style="font-family:'JetBrains Mono', monospace;font-size:22px;font-weight:600;color:{{p.ec}}">{{p.elo}}</span>
+<span style="font-size:13px;color:#A3ABA5">{{p.games}} parties · {{p.rate}} de victoires</span>
+</div>
+</sc-for>
+</section>
+<section style="border-radius:20px;background:#151917;border:1px solid #29302C;overflow:hidden">
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:#7E8780;font-size:13px"><th scope="col" style="padding:12px 22px;font-weight:500;width:60px">Rang</th><th scope="col" style="padding:12px;font-weight:500">Joueur</th><th scope="col" style="padding:12px;font-weight:500">Elo</th><th scope="col" style="padding:12px;font-weight:500">Parties</th><th scope="col" style="padding:12px;font-weight:500">Victoires</th><th scope="col" style="padding:12px 22px;font-weight:500">Tendance</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<tr style="border-top:1px solid #29302C;background:{{r.bg}}">
+<td style="padding:12px 22px;font-family:'JetBrains Mono', monospace;color:{{r.rc}};font-weight:600">{{r.rank}}</td>
+<td style="padding:12px"><span style="display:flex;align-items:center;gap:12px"><span style="width:34px;height:34px;border-radius:50%;background:{{r.av}};color:#0D0F0E;display:grid;place-items:center;font-weight:700;font-size:13px">{{r.i}}</span><a href="Profil-public.dc.html" style="font-weight:600;color:#EEE9DF;text-decoration:none">{{r.name}}</a><sc-if value="{{r.online}}"><span title="En ligne" style="width:8px;height:8px;border-radius:50%;background:#8FB89F"></span></sc-if></span></td>
+<td style="padding:12px;font-family:'JetBrains Mono', monospace;font-weight:600">{{r.elo}}</td>
+<td style="padding:12px;font-family:'JetBrains Mono', monospace;color:#C9CFCA">{{r.games}}</td>
+<td style="padding:12px;font-family:'JetBrains Mono', monospace;color:#C9CFCA">{{r.rate}}</td>
+<td style="padding:12px 22px;font-family:'JetBrains Mono', monospace;color:{{r.tc}}">{{r.trend}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="display:flex;justify-content:center;padding:6px;border-top:1px solid #29302C;color:#7E8780;font-size:18px;letter-spacing:4px" aria-hidden="true">···</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 22px;background:rgba(227,180,72,.08);border-top:1px solid rgba(227,180,72,.45)">
+<span style="font-family:'JetBrains Mono', monospace;font-weight:600;color:#E3B448;width:38px">128</span>
+<span style="display:flex;align-items:center;gap:12px;flex:1"><span style="width:34px;height:34px;border-radius:50%;background:#E3B448;color:#1A1305;display:grid;place-items:center;font-weight:700;font-size:13px">AI</span><span style="font-weight:600">Issoufi (vous)</span></span>
+<span style="font-family:'JetBrains Mono', monospace;font-weight:600">1 254</span>
+<span style="font-size:14px;color:#A3ABA5">+3 places cette semaine · encore 21 points pour le top 100</span>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { scope: 0, cad: 1 }; }
+  renderVals() {
+    const scopes = ['Tous', 'Amis', 'Cette semaine'].map((l, i) => { const on = i === this.state.scope; return { label: l, on: on ? 'true' : 'false', pick: () => this.setState({ scope: i }), bg: on ? '#1C211E' : 'transparent', color: on ? '#EEE9DF' : '#A3ABA5' }; });
+    const cads = ['Bullet', 'Blitz', 'Rapide', 'Classique'].map((l, i) => { const on = i === this.state.cad; return { label: l, on: on ? 'true' : 'false', pick: () => this.setState({ cad: i }), bg: on ? '#E3B448' : 'transparent', color: on ? '#1A1305' : '#C9CFCA', border: on ? '#E3B448' : '#29302C' }; });
+    const av = ['#8FB89F', '#DCD3BE', '#F07A62', '#A3ABA5', '#E3B448'];
+    const P = [['Clara', '1 879', 412, '64 %', 2, '#C9CFCA', '200px'], ['Sofiane', '1 912', 538, '67 %', 1, '#E3B448', '240px'], ['Élise', '1 846', 301, '61 %', 3, '#C08552', '180px']];
+    const podium = P.map((p, i) => ({ name: p[0], i: p[0][0], elo: p[1], games: String(p[2]), rate: p[3], rank: String(p[4]), medal: p[5], h: p[6], av: av[i], border: p[4] === 1 ? '#E3B448' : '#29302C', ec: p[4] === 1 ? '#E3B448' : '#EEE9DF' }));
+    const R = [['Marc', '1 820', 287, '60 %', '+12', true], ['Nora', '1 797', 344, '58 %', '−4', false], ['Thomas', '1 781', 198, '62 %', '+21', true], ['Issa', '1 766', 402, '55 %', '+3', false], ['Mei', '1 752', 265, '57 %', '−9', true], ['Karim', '1 740', 231, '56 %', '+7', false], ['Awa', '1 733', 176, '59 %', '+15', true], ['Romain', '1 728', 309, '54 %', '0', false], ['Camille', '1 719', 254, '55 %', '−2', false]];
+    const rows = R.map((r, i) => ({ rank: String(i + 4), name: r[0], i: r[0][0], elo: r[1], games: String(r[2]), rate: r[3], trend: r[4], online: r[5], av: av[(i + 3) % 5], rc: '#A3ABA5', bg: 'transparent', tc: r[4].startsWith('+') ? '#8FB89F' : r[4].startsWith('−') ? '#F07A62' : '#A3ABA5' }));
+    return { scopes, cads, podium, rows };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../bundle.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      .wrap {
+        padding: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body class="ec-root">
+    <div class="wrap">
+      <div class="ec-field" style="width: 260px">
+        <label class="ec-label" for="a">Adresse e-mail</label
+        ><input class="ec-input" id="a" placeholder="vous@exemple.fr" />
+      </div>
+      <div class="ec-field" style="width: 260px">
+        <label class="ec-label" for="b">Pseudo</label
+        ><input class="ec-input ec-input--ok" id="b" value="Issoufi" /><span
+          class="ec-help ec-help--ok"
+          >Ce pseudo est disponible</span
+        >
+      </div>
+      <div class="ec-field" style="width: 260px">
+        <label class="ec-label" for="c">Mot de passe</label
+        ><input class="ec-input ec-input--error" id="c" type="password" value="xxxxxxx" /><span
+          class="ec-help ec-help--error"
+          >E-mail ou mot de passe incorrect.</span
+        >
+      </div>
+    </div>
+  </body>
+</html>

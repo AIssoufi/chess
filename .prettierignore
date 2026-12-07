@@ -4,3 +4,6 @@ pnpm-lock.yaml
 coverage/
 test-results/
 playwright-report/
+# The mockup sources stay identical to the design canvas they were exported from.
+docs/design/mockup/*.dc.html
+docs/design/mockup/canvas.json

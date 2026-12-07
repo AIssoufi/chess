@@ -1,0 +1,1054 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T07:35:00Z"
+ },
+ "title": "Échecs — refonte chess.issoufi.fr",
+ "launch": {
+  "view": "canvas",
+  "page": "accueil"
+ },
+ "pages": [
+  {
+   "id": "accueil",
+   "name": "Accueil et modes"
+  },
+  {
+   "id": "partie",
+   "name": "Partie et effets"
+  },
+  {
+   "id": "enligne",
+   "name": "Salon et spectateurs"
+  },
+  {
+   "id": "reseau",
+   "name": "Chargement, réseau et erreurs"
+  },
+  {
+   "id": "compte",
+   "name": "Compte et classement"
+  },
+  {
+   "id": "clair",
+   "name": "Thème clair"
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile"
+  },
+  {
+   "id": "modales",
+   "name": "Modales, fins et états vides"
+  },
+  {
+   "id": "livraison",
+   "name": "Pour l'agent"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1760,
+   "title": "Accueil (sombre)",
+   "page": "accueil",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Accueil-clair.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1760,
+   "title": "Accueil (thème clair)",
+   "page": "accueil",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ordinateur.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Contre l'ordinateur : réglages",
+   "page": "accueil",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Partie.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Partie en cours (prise sur d5)",
+   "page": "partie",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Victoire.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Fin de partie : victoire",
+   "page": "partie",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Effets.dc.html": {
+   "x": 0,
+   "y": 1120,
+   "w": 1440,
+   "h": 1080,
+   "title": "Catalogue des animations",
+   "page": "partie"
+  },
+  "Board.dc.html": {
+   "x": 1520,
+   "y": 1120,
+   "w": 560,
+   "h": 560,
+   "title": "Composant échiquier",
+   "page": "partie"
+  },
+  "Header.dc.html": {
+   "x": 2160,
+   "y": 1120,
+   "w": 1440,
+   "h": 76,
+   "title": "Composant en-tête",
+   "page": "partie"
+  },
+  "Salon.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "title": "Salon : trouver un joueur",
+   "page": "enligne",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Spectateur.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Spectateur avec commentaires en direct",
+   "page": "enligne",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Chargement.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Chargement d'une partie (squelette)",
+   "page": "reseau",
+   "expand": "fill"
+  },
+  "Squelettes.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Squelettes : salon, profil, classement",
+   "page": "reseau"
+  },
+  "Reseau-etats.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Bandeaux d'état réseau",
+   "page": "reseau"
+  },
+  "Connexion-lente.dc.html": {
+   "x": 0,
+   "y": 1120,
+   "w": 1440,
+   "h": 1040,
+   "title": "Connexion lente",
+   "page": "reseau",
+   "expand": "fill"
+  },
+  "Connexion-perdue.dc.html": {
+   "x": 1520,
+   "y": 1120,
+   "w": 1440,
+   "h": 1040,
+   "title": "Connexion perdue",
+   "page": "reseau",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Adversaire-parti.dc.html": {
+   "x": 3040,
+   "y": 1120,
+   "w": 1440,
+   "h": 1040,
+   "title": "Adversaire parti",
+   "page": "reseau",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Hors-ligne.dc.html": {
+   "x": 0,
+   "y": 2240,
+   "w": 1440,
+   "h": 1000,
+   "title": "Pas de connexion",
+   "page": "reseau",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Erreur.dc.html": {
+   "x": 1520,
+   "y": 2240,
+   "w": 1440,
+   "h": 1000,
+   "title": "Partie introuvable / erreur",
+   "page": "reseau",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Connexion.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Connexion et inscription",
+   "page": "compte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Profil.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1120,
+   "title": "Profil et statistiques",
+   "page": "compte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Classement.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1360,
+   "title": "Classement",
+   "page": "compte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Partie-locale.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Partie locale (même écran)",
+   "page": "partie",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Partie-ordinateur.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Partie contre l'ordinateur",
+   "page": "partie",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Partie-clair.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Partie en cours (thème clair)",
+   "page": "partie",
+   "expand": "fill"
+  },
+  "Revoir.dc.html": {
+   "x": 4560,
+   "y": 1120,
+   "w": 1440,
+   "h": 1300,
+   "title": "Revoir la partie (analyse)",
+   "page": "partie",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Profil-public.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1160,
+   "title": "Profil public d'un joueur",
+   "page": "compte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Historique.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "title": "Historique des parties",
+   "page": "compte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Parametres.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 1560,
+   "title": "Paramètres",
+   "page": "compte",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Modales-partie.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1640,
+   "title": "Modales de partie",
+   "page": "modales",
+   "is_interactive": true
+  },
+  "Fins-de-partie.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2020,
+   "title": "Fins de partie",
+   "page": "modales",
+   "is_interactive": true
+  },
+  "Modales-salon.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 2520,
+   "title": "Modales du salon",
+   "page": "modales",
+   "is_interactive": true
+  },
+  "Compte-modales.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 3320,
+   "title": "Modales du compte",
+   "page": "modales",
+   "is_interactive": true
+  },
+  "Etats-vides.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "title": "États vides",
+   "page": "modales",
+   "is_interactive": true
+  },
+  "Carte-actions.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3960,
+   "title": "Carte des actions",
+   "page": "livraison",
+   "is_interactive": true
+  },
+  "Favicon.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Favicon et icônes",
+   "page": "livraison"
+  },
+  "Mobile-accueil.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 2160,
+   "title": "Accueil, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-salon.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1220,
+   "title": "Salon, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-partie.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Partie, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-sheet.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Modale en feuille (abandonner)",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-promotion.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Promotion, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-spectateur.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Spectateur, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Etats-sur-place.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 2200,
+   "title": "États sur place (bascules, menus, survol, focus)",
+   "page": "modales",
+   "is_interactive": true
+  },
+  "Squelettes-suite.dc.html": {
+   "x": 3040,
+   "y": 2240,
+   "w": 1440,
+   "h": 1000,
+   "title": "Squelettes : historique, revue, spectateur",
+   "page": "reseau"
+  },
+  "Mobile-salon-direct.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Salon, en direct, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-salon-joueurs.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 960,
+   "title": "Salon, joueurs, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-recherche.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Recherche d’adversaire, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-coups.dc.html": {
+   "x": 4230,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Feuille des coups, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-chargement.dc.html": {
+   "x": 4700,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Chargement, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-connexion-perdue.dc.html": {
+   "x": 5170,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Connexion perdue, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-hors-ligne.dc.html": {
+   "x": 5640,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Hors ligne, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-classement.dc.html": {
+   "x": 6110,
+   "y": 0,
+   "w": 390,
+   "h": 960,
+   "title": "Classement, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Ordinateur-clair.dc.html": {
+   "w": 1440,
+   "h": 1100,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 0,
+   "y": 0,
+   "page": "clair",
+   "title": "Contre l'ordinateur : réglages (clair)"
+  },
+  "Victoire-clair.dc.html": {
+   "w": 1440,
+   "h": 1000,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 1520,
+   "y": 0,
+   "page": "clair",
+   "title": "Fin de partie : victoire (clair)"
+  },
+  "Partie-locale-clair.dc.html": {
+   "w": 1440,
+   "h": 1000,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 3040,
+   "y": 0,
+   "page": "clair",
+   "title": "Partie locale (même écran) (clair)"
+  },
+  "Partie-ordinateur-clair.dc.html": {
+   "w": 1440,
+   "h": 1040,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 4560,
+   "y": 0,
+   "page": "clair",
+   "title": "Partie contre l'ordinateur (clair)"
+  },
+  "Revoir-clair.dc.html": {
+   "w": 1440,
+   "h": 1300,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 0,
+   "y": 1220,
+   "page": "clair",
+   "title": "Revoir la partie (analyse) (clair)"
+  },
+  "Salon-clair.dc.html": {
+   "w": 1440,
+   "h": 1200,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 1520,
+   "y": 1220,
+   "page": "clair",
+   "title": "Salon : trouver un joueur (clair)"
+  },
+  "Spectateur-clair.dc.html": {
+   "w": 1440,
+   "h": 1040,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 3040,
+   "y": 1220,
+   "page": "clair",
+   "title": "Spectateur avec commentaires en direct (clair)"
+  },
+  "Chargement-clair.dc.html": {
+   "w": 1440,
+   "h": 1000,
+   "expand": "fill",
+   "x": 4560,
+   "y": 1220,
+   "page": "clair",
+   "title": "Chargement d'une partie (squelette) (clair)"
+  },
+  "Squelettes-clair.dc.html": {
+   "w": 1440,
+   "h": 1000,
+   "x": 0,
+   "y": 2640,
+   "page": "clair",
+   "title": "Squelettes : salon, profil, classement (clair)"
+  },
+  "Squelettes-suite-clair.dc.html": {
+   "w": 1440,
+   "h": 1000,
+   "x": 1520,
+   "y": 2640,
+   "page": "clair",
+   "title": "Squelettes : historique, revue, spectateur (clair)"
+  },
+  "Reseau-etats-clair.dc.html": {
+   "w": 1440,
+   "h": 1000,
+   "x": 3040,
+   "y": 2640,
+   "page": "clair",
+   "title": "Bandeaux d'état réseau (clair)"
+  },
+  "Connexion-lente-clair.dc.html": {
+   "w": 1440,
+   "h": 1040,
+   "expand": "fill",
+   "x": 4560,
+   "y": 2640,
+   "page": "clair",
+   "title": "Connexion lente (clair)"
+  },
+  "Connexion-perdue-clair.dc.html": {
+   "w": 1440,
+   "h": 1040,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 0,
+   "y": 3800,
+   "page": "clair",
+   "title": "Connexion perdue (clair)"
+  },
+  "Adversaire-parti-clair.dc.html": {
+   "w": 1440,
+   "h": 1040,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 1520,
+   "y": 3800,
+   "page": "clair",
+   "title": "Adversaire parti (clair)"
+  },
+  "Hors-ligne-clair.dc.html": {
+   "w": 1440,
+   "h": 1000,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 3040,
+   "y": 3800,
+   "page": "clair",
+   "title": "Pas de connexion (clair)"
+  },
+  "Erreur-clair.dc.html": {
+   "w": 1440,
+   "h": 1000,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 4560,
+   "y": 3800,
+   "page": "clair",
+   "title": "Partie introuvable / erreur (clair)"
+  },
+  "Connexion-clair.dc.html": {
+   "w": 1440,
+   "h": 1040,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 0,
+   "y": 4960,
+   "page": "clair",
+   "title": "Connexion et inscription (clair)"
+  },
+  "Profil-clair.dc.html": {
+   "w": 1440,
+   "h": 1120,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 1520,
+   "y": 4960,
+   "page": "clair",
+   "title": "Profil et statistiques (clair)"
+  },
+  "Profil-public-clair.dc.html": {
+   "w": 1440,
+   "h": 1160,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 3040,
+   "y": 4960,
+   "page": "clair",
+   "title": "Profil public d'un joueur (clair)"
+  },
+  "Historique-clair.dc.html": {
+   "w": 1440,
+   "h": 1200,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 4560,
+   "y": 4960,
+   "page": "clair",
+   "title": "Historique des parties (clair)"
+  },
+  "Classement-clair.dc.html": {
+   "w": 1440,
+   "h": 1360,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 0,
+   "y": 6280,
+   "page": "clair",
+   "title": "Classement (clair)"
+  },
+  "Parametres-clair.dc.html": {
+   "w": 1440,
+   "h": 1560,
+   "expand": "fill",
+   "is_interactive": true,
+   "x": 1520,
+   "y": 6280,
+   "page": "clair",
+   "title": "Paramètres (clair)"
+  },
+  "Modales-partie-clair.dc.html": {
+   "w": 1440,
+   "h": 1640,
+   "is_interactive": true,
+   "x": 3040,
+   "y": 6280,
+   "page": "clair",
+   "title": "Modales de partie (clair)"
+  },
+  "Fins-de-partie-clair.dc.html": {
+   "w": 1440,
+   "h": 2020,
+   "is_interactive": true,
+   "x": 4560,
+   "y": 6280,
+   "page": "clair",
+   "title": "Fins de partie (clair)"
+  },
+  "Modales-salon-clair.dc.html": {
+   "w": 1440,
+   "h": 2520,
+   "is_interactive": true,
+   "x": 0,
+   "y": 8420,
+   "page": "clair",
+   "title": "Modales du salon (clair)"
+  },
+  "Compte-modales-clair.dc.html": {
+   "w": 1440,
+   "h": 3320,
+   "is_interactive": true,
+   "x": 1520,
+   "y": 8420,
+   "page": "clair",
+   "title": "Modales du compte (clair)"
+  },
+  "Etats-vides-clair.dc.html": {
+   "w": 1440,
+   "h": 1500,
+   "is_interactive": true,
+   "x": 3040,
+   "y": 8420,
+   "page": "clair",
+   "title": "États vides (clair)"
+  },
+  "Etats-sur-place-clair.dc.html": {
+   "w": 1440,
+   "h": 2200,
+   "is_interactive": true,
+   "x": 4560,
+   "y": 8420,
+   "page": "clair",
+   "title": "États sur place (bascules, menus, survol, focus) (clair)"
+  },
+  "Mobile-ordinateur.dc.html": {
+   "x": 0,
+   "y": 2320,
+   "w": 390,
+   "h": 960,
+   "title": "Contre l’ordinateur, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-connexion.dc.html": {
+   "x": 470,
+   "y": 2320,
+   "w": 390,
+   "h": 1000,
+   "title": "Connexion, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-profil.dc.html": {
+   "x": 940,
+   "y": 2320,
+   "w": 390,
+   "h": 1560,
+   "title": "Profil, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-historique.dc.html": {
+   "x": 1410,
+   "y": 2320,
+   "w": 390,
+   "h": 1000,
+   "title": "Historique, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-revoir.dc.html": {
+   "x": 1880,
+   "y": 2320,
+   "w": 390,
+   "h": 900,
+   "title": "Revoir la partie, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "Mobile-parametres.dc.html": {
+   "x": 2350,
+   "y": 2320,
+   "w": 390,
+   "h": 1560,
+   "title": "Paramètres, mobile",
+   "page": "mobile",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Accueil-clair.dc.html",
+  "Ordinateur.dc.html",
+  "Partie.dc.html",
+  "Victoire.dc.html",
+  "Effets.dc.html",
+  "Board.dc.html",
+  "Header.dc.html",
+  "Salon.dc.html",
+  "Spectateur.dc.html",
+  "Chargement.dc.html",
+  "Squelettes.dc.html",
+  "Reseau-etats.dc.html",
+  "Connexion-lente.dc.html",
+  "Connexion-perdue.dc.html",
+  "Adversaire-parti.dc.html",
+  "Hors-ligne.dc.html",
+  "Erreur.dc.html",
+  "Connexion.dc.html",
+  "Profil.dc.html",
+  "Classement.dc.html",
+  "Partie-locale.dc.html",
+  "Partie-ordinateur.dc.html",
+  "Partie-clair.dc.html",
+  "Revoir.dc.html",
+  "Profil-public.dc.html",
+  "Historique.dc.html",
+  "Parametres.dc.html",
+  "Modales-partie.dc.html",
+  "Fins-de-partie.dc.html",
+  "Modales-salon.dc.html",
+  "Compte-modales.dc.html",
+  "Etats-vides.dc.html",
+  "Carte-actions.dc.html",
+  "Favicon.dc.html",
+  "Mobile-accueil.dc.html",
+  "Mobile-salon.dc.html",
+  "Mobile-partie.dc.html",
+  "Mobile-sheet.dc.html",
+  "Mobile-promotion.dc.html",
+  "Mobile-spectateur.dc.html",
+  "Etats-sur-place.dc.html",
+  "Squelettes-suite.dc.html",
+  "Mobile-salon-direct.dc.html",
+  "Mobile-salon-joueurs.dc.html",
+  "Mobile-recherche.dc.html",
+  "Mobile-coups.dc.html",
+  "Mobile-chargement.dc.html",
+  "Mobile-connexion-perdue.dc.html",
+  "Mobile-hors-ligne.dc.html",
+  "Mobile-classement.dc.html",
+  "Ordinateur-clair.dc.html",
+  "Victoire-clair.dc.html",
+  "Partie-locale-clair.dc.html",
+  "Partie-ordinateur-clair.dc.html",
+  "Revoir-clair.dc.html",
+  "Salon-clair.dc.html",
+  "Spectateur-clair.dc.html",
+  "Chargement-clair.dc.html",
+  "Squelettes-clair.dc.html",
+  "Squelettes-suite-clair.dc.html",
+  "Reseau-etats-clair.dc.html",
+  "Connexion-lente-clair.dc.html",
+  "Connexion-perdue-clair.dc.html",
+  "Adversaire-parti-clair.dc.html",
+  "Hors-ligne-clair.dc.html",
+  "Erreur-clair.dc.html",
+  "Connexion-clair.dc.html",
+  "Profil-clair.dc.html",
+  "Profil-public-clair.dc.html",
+  "Historique-clair.dc.html",
+  "Classement-clair.dc.html",
+  "Parametres-clair.dc.html",
+  "Modales-partie-clair.dc.html",
+  "Fins-de-partie-clair.dc.html",
+  "Modales-salon-clair.dc.html",
+  "Compte-modales-clair.dc.html",
+  "Etats-vides-clair.dc.html",
+  "Etats-sur-place-clair.dc.html",
+  "Mobile-ordinateur.dc.html",
+  "Mobile-connexion.dc.html",
+  "Mobile-profil.dc.html",
+  "Mobile-historique.dc.html",
+  "Mobile-revoir.dc.html",
+  "Mobile-parametres.dc.html"
+ ],
+ "notes": {
+  "t-accueil": {
+   "x": 0,
+   "y": -300,
+   "text": "Accueil et modes de jeu",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "accueil"
+  },
+  "t-partie": {
+   "x": 0,
+   "y": -300,
+   "text": "Partie, victoire et animations",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "partie"
+  },
+  "t-enligne": {
+   "x": 0,
+   "y": -300,
+   "text": "Salon et spectateurs",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "enligne"
+  },
+  "t-reseau": {
+   "x": 0,
+   "y": -300,
+   "text": "Chargement, réseau et erreurs",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "reseau"
+  },
+  "t-compte": {
+   "x": 0,
+   "y": -300,
+   "text": "Compte, profil et classement",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "compte"
+  },
+  "n-effets": {
+   "x": 3680,
+   "y": 1120,
+   "w": 360,
+   "text": "Partie : la prise sur d5 déclenche 12 éclats de la pièce capturée et une onde, puis la pièce vole vers la réserve du joueur. Le cavalier sélectionné en g5 affiche ses cases (points) et ses prises (anneaux). Toutes les animations passent en simple fondu si l'utilisateur a activé « réduire les animations ».",
+   "fill": "orange",
+   "page": "partie"
+  },
+  "n-spect": {
+   "x": 3040,
+   "y": 0,
+   "w": 360,
+   "text": "Spectateurs : tout invité peut suivre une partie publique via son lien, sans compte. Pour commenter, un pseudo suffit. Les joueurs ne voient pas le fil des spectateurs pendant la partie (anti triche), seulement le nombre de spectateurs.",
+   "fill": "teal",
+   "page": "enligne"
+  },
+  "t-modales": {
+   "x": 0,
+   "y": -300,
+   "text": "Modales, fins de partie et états vides",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "modales"
+  },
+  "t-livraison": {
+   "x": 0,
+   "y": -300,
+   "text": "Pour l'agent qui code",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "livraison"
+  },
+  "n-ds": {
+   "x": 1520,
+   "y": 1240,
+   "w": 440,
+   "text": "Design system « Échecs » : https://claude.ai/artifact/PufyExugTJMNgSVgC7NGhY\nCouleurs (sombre et clair), typographie, espacements, rayons, tailles, ombres, 16 composants, animations, favicon. Aucune valeur en dur dans le code : tout vient de ses tokens et de ses classes ec-.\nLa Carte des actions dit où mène chaque bouton.",
+   "fill": "blue",
+   "page": "livraison"
+  },
+  "t-mobile": {
+   "x": 0,
+   "y": -300,
+   "text": "Mobile",
+   "kind": "title1",
+   "maxW": 6580,
+   "page": "mobile"
+  },
+  "n-mobile": {
+   "x": 6660,
+   "y": 0,
+   "w": 400,
+   "text": "Règles mobile (moins de 720 px) :\n· en-tête réduit à 56 px, navigation en barre du bas (Jouer, Salon, Classement, Profil) ;\n· en partie, la barre du bas devient la barre d'actions (Discussion, Coups, Retourner, Nulle, Abandon) ;\n· l'échiquier prend toute la largeur moins 16 px de chaque côté ;\n· toutes les modales deviennent des feuilles qui montent du bas, fermables en glissant ;\n· les listes du salon passent en onglets Défis / En direct / Joueurs.",
+   "fill": "teal",
+   "page": "mobile"
+  },
+  "t-clair": {
+   "x": 0,
+   "y": -300,
+   "text": "Thème clair",
+   "kind": "title1",
+   "maxW": 5920,
+   "page": "clair"
+  },
+  "n-clair": {
+   "x": 6080,
+   "y": 0,
+   "w": 400,
+   "fill": "blue",
+   "page": "clair",
+   "text": "Thème clair : mêmes écrans, mêmes composants, seules les valeurs des tokens changent (colonne « light » du design system).\nLe laiton reste la couleur des boutons principaux et des pendules actives ; pour du texte ou un lien, il passe en laiton foncé (brass-ink, #8A5F00) pour rester lisible.\nLes avatars gardent leurs teintes moyennes avec une lettre sombre. L'échiquier et les pièces ne changent pas d'un thème à l'autre.\nAu premier passage, on suit le réglage de l'appareil (sombre s'il n'en donne pas). Ensuite, le choix fait dans l'en-tête ou dans les Paramètres est mémorisé."
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Échecs",
+   "namespace": "echecs",
+   "artifact": "https://claude.ai/artifact/PufyExugTJMNgSVgC7NGhY",
+   "version": "1796544477-e4fc",
+   "copiedAt": "2026-12-06T08:15:00Z"
+  }
+ ]
+}

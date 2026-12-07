@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fin de partie, victoire</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#0D0F0E}a{color:#E3B448}a:hover{color:#F1CC74}
+@keyframes fall{0%{transform:translateY(-60px) rotate(0deg)}100%{transform:translateY(1000px) rotate(620deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px rgba(227,180,72,.5), 0 0 40px rgba(227,180,72,.25)}50%{box-shadow:0 0 0 2px rgba(227,180,72,.9), 0 0 80px rgba(227,180,72,.45)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes bar{from{width:100%}to{width:0%}}
+@media (prefers-reduced-motion:reduce){.fx{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#0D0F0E;color:#EEE9DF;font-family:Inter, system-ui, sans-serif">
+<dc-import name="Header" active="salon" signed-in="{{ true }}" theme="dark" hint-size="100%,73px"></dc-import>
+<main style="position:relative;overflow:hidden;max-width:1320px;margin:0 auto;padding:40px clamp(16px, 3vw, 32px) 56px;display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:center">
+<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;z-index:2">
+<sc-for list="{{confetti}}" as="c" hint-placeholder-count="36">
+<span class="fx" style="position:absolute;top:0;left:{{c.x}};width:{{c.w}};height:{{c.h}};border-radius:2px;background:{{c.col}};animation:fall {{c.dur}} linear {{c.delay}} infinite"></span>
+</sc-for>
+</div>
+<div class="fx" style="position:relative;border-radius:16px;animation:glow 2.4s ease-in-out infinite">
+<dc-import name="Board" fen="r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR" size="540" last="h5,f7" check="e8" hint-size="540px,540px"></dc-import>
+</div>
+<section aria-live="polite" class="fx" style="position:relative;z-index:3;flex:0 1 460px;min-width:0;display:flex;flex-direction:column;gap:24px;padding:36px;border-radius:24px;background:#151917;border:1px solid #29302C;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both">
+<span style="font-size:14px;color:#A3ABA5">Partie terminée · Blitz 3+2 · Classée</span>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:72px;line-height:1;letter-spacing:-0.03em;color:#E3B448">Victoire !</h1>
+<p style="margin:0;font-size:18px;color:#C9CFCA">Échec et mat en 4 coups avec les blancs.</p>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border-radius:16px;background:#0D0F0E;border:1px solid #29302C">
+<div style="display:flex;flex-direction:column;gap:4px">
+<span style="font-size:13px;color:#7E8780">Nouveau classement</span>
+<span style="font-family:'JetBrains Mono', monospace;font-size:28px;font-weight:600">1 266</span>
+</div>
+<span style="padding:8px 12px;border-radius:10px;background:rgba(143,184,159,.15);color:#8FB89F;font-family:'JetBrains Mono', monospace;font-weight:600;font-size:18px">+12</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px;text-align:center">
+<div style="padding:12px;border-radius:12px;background:#1C211E"><div style="font-family:'JetBrains Mono', monospace;font-size:20px;font-weight:600">1:12</div><div style="font-size:12px;color:#A3ABA5">durée</div></div>
+<div style="padding:12px;border-radius:12px;background:#1C211E"><div style="font-family:'JetBrains Mono', monospace;font-size:20px;font-weight:600">4</div><div style="font-size:12px;color:#A3ABA5">coups</div></div>
+<div style="padding:12px;border-radius:12px;background:#1C211E"><div style="font-family:'JetBrains Mono', monospace;font-size:20px;font-weight:600">14</div><div style="font-size:12px;color:#A3ABA5">spectateurs</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;border:1px solid #E3B448;background:rgba(227,180,72,.08)">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-weight:600">Lina propose une revanche</span><span style="font-family:'JetBrains Mono', monospace;font-size:14px;color:#A3ABA5">0:18</span></div>
+<span style="display:block;height:4px;border-radius:999px;background:#29302C;overflow:hidden"><span class="fx" style="display:block;height:100%;background:#E3B448;animation:bar 20s linear infinite"></span></span>
+<div style="display:flex;gap:8px">
+<a href="Partie.dc.html" style="flex:1;padding:13px;border-radius:12px;background:#E3B448;color:#1A1305;font-weight:600;text-align:center;text-decoration:none">Accepter</a>
+<a href="Etats-sur-place.dc.html" style="flex:1;min-height:48px;box-sizing:border-box;display:grid;place-items:center;border-radius:12px;border:1px solid #29302C;color:#EEE9DF;font:600 15px Inter, sans-serif;text-decoration:none">Refuser</a>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<a href="Salon.dc.html" style="flex:1 1 140px;padding:13px;border-radius:12px;border:1px solid #29302C;color:#EEE9DF;font-weight:600;text-align:center;text-decoration:none">Nouvelle partie</a>
+<a href="Revoir.dc.html" style="flex:1 1 140px;padding:13px;border-radius:12px;border:1px solid #29302C;color:#EEE9DF;font-weight:600;text-align:center;text-decoration:none">Revoir la partie</a>
+<a href="Modales-partie.dc.html" aria-label="Partager la partie" style="width:48px;height:48px;box-sizing:border-box;border-radius:12px;border:1px solid #29302C;color:#EEE9DF;display:grid;place-items:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg></a>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cols = ['#E3B448', '#FBF8F1', '#8FB89F', '#F07A62', '#DCD3BE'];
+    const confetti = Array.from({ length: 36 }, (_, i) => ({
+      x: ((i * 37) % 100) + '%', w: (6 + (i % 3) * 3) + 'px', h: (10 + (i % 4) * 3) + 'px', col: cols[i % 5],
+      dur: (3.2 + (i % 5) * 0.5) + 's', delay: (-((i * 0.73) % 4)).toFixed(2) + 's'
+    }));
+    return { confetti };
+  }
+}
+</script>
+</body>
+</html>

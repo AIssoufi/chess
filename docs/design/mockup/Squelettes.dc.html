@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Squelettes de chargement</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+@keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+.sk{background:linear-gradient(90deg, #1C211E 0%, #283029 50%, #1C211E 100%);background-size:1200px 100%;animation:shimmer 1.5s linear infinite;border-radius:8px}
+</style>
+</helmet>
+<div style="width:1440px;height:1000px;box-sizing:border-box;padding:56px;background:#0D0F0E;color:#EEE9DF;font-family:Inter, system-ui, sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:40px;letter-spacing:-0.02em">Squelettes de chargement</h1>
+<p style="margin:0;color:#A3ABA5;font-size:16px">Même gabarit que l'écran final, pour éviter tout saut de mise en page. Affichés après 200 ms d'attente seulement.</p>
+</div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:24px">
+<section aria-busy="true" style="display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:20px;background:#151917;border:1px solid #29302C">
+<span style="font-size:13px;font-weight:600;color:#E3B448">Salon</span>
+<span class="sk" style="width:140px;height:22px"></span>
+<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px"><span class="sk" style="height:64px;border-radius:12px"></span><span class="sk" style="height:64px;border-radius:12px"></span><span class="sk" style="height:64px;border-radius:12px"></span><span class="sk" style="height:64px;border-radius:12px"></span></div>
+<span class="sk" style="height:48px;border-radius:12px"></span>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #29302C"><span class="sk" style="width:36px;height:36px;border-radius:50%"></span><span class="sk" style="width:{{r}};height:14px"></span><span style="flex:1"></span><span class="sk" style="width:76px;height:36px;border-radius:10px"></span></div>
+</sc-for>
+</section>
+<section aria-busy="true" style="display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:20px;background:#151917;border:1px solid #29302C">
+<span style="font-size:13px;font-weight:600;color:#E3B448">Profil</span>
+<div style="display:flex;align-items:center;gap:16px"><span class="sk" style="width:72px;height:72px;border-radius:50%"></span><div style="display:flex;flex-direction:column;gap:10px"><span class="sk" style="width:160px;height:20px"></span><span class="sk" style="width:110px;height:14px"></span></div></div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px"><span class="sk" style="height:78px;border-radius:14px"></span><span class="sk" style="height:78px;border-radius:14px"></span><span class="sk" style="height:78px;border-radius:14px"></span><span class="sk" style="height:78px;border-radius:14px"></span></div>
+<span class="sk" style="height:12px;border-radius:999px"></span>
+<span class="sk" style="flex:1;min-height:180px;border-radius:14px"></span>
+</section>
+<section aria-busy="true" style="display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:20px;background:#151917;border:1px solid #29302C">
+<span style="font-size:13px;font-weight:600;color:#E3B448">Classement</span>
+<span class="sk" style="height:42px;border-radius:12px"></span>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;align-items:end"><span class="sk" style="height:110px;border-radius:14px"></span><span class="sk" style="height:140px;border-radius:14px"></span><span class="sk" style="height:96px;border-radius:14px"></span></div>
+<sc-for list="{{ranks}}" as="r" hint-placeholder-count="7">
+<div style="display:flex;align-items:center;gap:12px;padding:6px 0"><span class="sk" style="width:24px;height:14px"></span><span class="sk" style="width:32px;height:32px;border-radius:50%"></span><span class="sk" style="width:{{r}};height:14px"></span><span style="flex:1"></span><span class="sk" style="width:52px;height:14px"></span></div>
+</sc-for>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { rows: ['120px', '90px', '140px', '100px', '80px', '130px'], ranks: ['110px', '140px', '90px', '120px', '100px', '130px', '85px'] };
+  }
+}
+</script>
+</body>
+</html>

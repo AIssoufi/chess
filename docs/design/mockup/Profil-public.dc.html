@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Profil public</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>body{margin:0;background:#0D0F0E}a{color:#E3B448}a:hover{color:#F1CC74}</style>
+</helmet>
+<div style="min-height:100vh;background:#0D0F0E;color:#EEE9DF;font-family:Inter, system-ui, sans-serif">
+<dc-import name="Header" active="classement" signed-in="{{ true }}" theme="dark" hint-size="100%,73px"></dc-import>
+<main style="max-width:1200px;margin:0 auto;padding:40px clamp(16px, 3vw, 32px) 64px;display:flex;flex-direction:column;gap:24px">
+<section style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px">
+<div style="display:flex;align-items:center;gap:20px">
+<span style="width:88px;height:88px;border-radius:50%;background:#4E6E5D;color:#EEE9DF;display:grid;place-items:center;font-weight:700;font-size:30px">L</span>
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:40px;letter-spacing:-0.02em">Lina</h1>
+<span style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:#A3ABA5"><span style="padding:4px 10px;border-radius:999px;background:rgba(227,180,72,.14);color:#E3B448;font-weight:600">#164 en blitz</span><span style="padding:4px 0"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#8FB89F"></span>En ligne</span> · membre depuis janvier 2026</span></span>
+</div>
+</div>
+<div style="display:flex;gap:8px"><a href="Modales-salon.dc.html" style="min-height:48px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 18px;border-radius:12px;border:1px solid #29302C;color:#EEE9DF;font:600 15px Inter, sans-serif;text-decoration:none">Ajouter en ami</a><a href="Modales-salon.dc.html" style="min-height:48px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 20px;border-radius:12px;background:#E3B448;color:#1A1305;font:600 15px Inter, sans-serif;text-decoration:none">Défier</a></div>
+</section>
+<section aria-label="Classements par cadence" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:14px">
+<sc-for list="{{ratings}}" as="r" hint-placeholder-count="4">
+<div style="padding:18px 20px;border-radius:20px;background:#151917;border:1px solid {{r.border}};display:flex;flex-direction:column;gap:6px">
+<span style="font-size:14px;color:#A3ABA5">{{r.name}} <span style="font-family:'JetBrains Mono', monospace;font-size:12px">{{r.time}}</span></span>
+<span style="font-family:'JetBrains Mono', monospace;font-size:30px;font-weight:600;color:{{r.c}}">{{r.elo}}</span>
+<span style="font-size:13px;color:{{r.dc}}">{{r.delta}}</span>
+</div>
+</sc-for>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch">
+<section style="flex:2 1 560px;min-width:0;padding:22px;border-radius:20px;background:#151917;border:1px solid #29302C;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Évolution en blitz</h2><span style="font-size:13px;color:#A3ABA5">30 derniers jours</span></div>
+<svg role="img" aria-label="Elo blitz passé de 1 186 à 1 254 en 30 jours" viewBox="0 0 640 220" style="width:100%;height:auto">
+<line x1="40" y1="30" x2="640" y2="30" stroke="#29302C"></line><line x1="40" y1="100" x2="640" y2="100" stroke="#29302C"></line><line x1="40" y1="170" x2="640" y2="170" stroke="#29302C"></line>
+<text x="0" y="34" fill="#7E8780" font-size="12" font-family="JetBrains Mono, monospace">1260</text><text x="0" y="104" fill="#7E8780" font-size="12" font-family="JetBrains Mono, monospace">1220</text><text x="0" y="174" fill="#7E8780" font-size="12" font-family="JetBrains Mono, monospace">1180</text>
+<polyline points="40.0,159.5 60.7,149.0 81.4,161.2 102.1,140.2 122.8,129.8 143.4,136.8 164.1,121.0 184.8,110.5 205.5,124.5 226.2,133.2 246.9,117.5 267.6,103.5 288.3,108.8 309.0,96.5 329.7,107.0 350.3,119.2 371.0,105.2 391.7,93.0 412.4,82.5 433.1,89.5 453.8,101.8 474.5,86.0 495.2,73.8 515.9,80.8 536.6,68.5 557.2,58.0 577.9,65.0 598.6,72.0 619.3,61.5 640.0,40.5" fill="none" stroke="#E3B448" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<circle cx="640" cy="40.5" r="5" fill="#E3B448"></circle>
+<text x="40" y="212" fill="#7E8780" font-size="12" font-family="Inter, sans-serif">6 nov.</text><text x="590" y="212" fill="#7E8780" font-size="12" font-family="Inter, sans-serif">6 déc.</text>
+</svg>
+</section>
+<section style="flex:1 1 320px;min-width:0;padding:22px;border-radius:20px;background:#151917;border:1px solid #29302C;display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Bilan</h2><div style="padding:12px 14px;border-radius:12px;background:#1C211E;font-size:14px;color:#C9CFCA">Vos confrontations : <b style="color:#8FB89F">3 victoires</b>, 1 nulle, <b style="color:#F07A62">1 défaite</b></div>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:'JetBrains Mono', monospace;font-size:40px;font-weight:600">167</span><span style="color:#A3ABA5">parties jouées</span></div>
+<div role="img" aria-label="92 victoires, 19 nulles, 56 défaites" style="display:flex;height:12px;border-radius:999px;overflow:hidden;gap:3px"><span style="flex:92;background:#8FB89F"></span><span style="flex:19;background:#7E8780"></span><span style="flex:56;background:#F07A62"></span></div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;font-size:13px;color:#A3ABA5">
+<span><b style="display:block;font-family:'JetBrains Mono', monospace;font-size:20px;color:#8FB89F">92</b>victoires</span>
+<span><b style="display:block;font-family:'JetBrains Mono', monospace;font-size:20px;color:#C9CFCA">19</b>nulles</span>
+<span><b style="display:block;font-family:'JetBrains Mono', monospace;font-size:20px;color:#F07A62">56</b>défaites</span>
+</div>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px">
+<li style="display:flex;justify-content:space-between"><span style="color:#A3ABA5">Taux de victoire</span><b style="font-family:'JetBrains Mono', monospace">55 %</b></li>
+<li style="display:flex;justify-content:space-between"><span style="color:#A3ABA5">Avec les blancs / les noirs</span><b style="font-family:'JetBrains Mono', monospace">59 % / 51 %</b></li>
+<li style="display:flex;justify-content:space-between"><span style="color:#A3ABA5">Meilleure série</span><b style="font-family:'JetBrains Mono', monospace">7 victoires</b></li>
+<li style="display:flex;justify-content:space-between"><span style="color:#A3ABA5">Ordinateur, niveau battu</span><b style="font-family:'JetBrains Mono', monospace">4 sur 8</b></li>
+</ul>
+</section>
+</div>
+<section style="border-radius:20px;background:#151917;border:1px solid #29302C;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px"><h2 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:22px">Dernières parties</h2></div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:#7E8780;font-size:13px"><th scope="col" style="padding:10px 22px;font-weight:500">Résultat</th><th scope="col" style="padding:10px 12px;font-weight:500">Adversaire</th><th scope="col" style="padding:10px 12px;font-weight:500">Cadence</th><th scope="col" style="padding:10px 12px;font-weight:500">Fin</th><th scope="col" style="padding:10px 12px;font-weight:500">Elo</th><th scope="col" style="padding:10px 12px;font-weight:500">Date</th><th scope="col" style="padding:10px 22px"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Revoir</span></th></tr></thead>
+<tbody>
+<sc-for list="{{games}}" as="g" hint-placeholder-count="6">
+<tr style="border-top:1px solid #29302C">
+<td style="padding:12px 22px"><span style="padding:5px 10px;border-radius:8px;background:{{g.rbg}};color:{{g.rc}};font-weight:600;font-size:13px">{{g.res}}</span></td>
+<td style="padding:12px"><span style="font-weight:600">{{g.opp}}</span> <span style="font-family:'JetBrains Mono', monospace;font-size:13px;color:#A3ABA5">{{g.oe}}</span></td>
+<td style="padding:12px;font-family:'JetBrains Mono', monospace;color:#C9CFCA">{{g.cad}}</td>
+<td style="padding:12px;color:#C9CFCA">{{g.end}}</td>
+<td style="padding:12px;font-family:'JetBrains Mono', monospace;color:{{g.dc}}">{{g.d}}</td>
+<td style="padding:12px;color:#A3ABA5">{{g.date}}</td>
+<td style="padding:12px 22px;text-align:right"><a href="Revoir.dc.html" style="font-weight:600;font-size:14px;text-decoration:none">Revoir</a></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ratings = [['Bullet', '1+0', '1 132', '−8 cette semaine', '#F07A62'], ['Blitz', '3+2', '1 268', '+21 cette semaine', '#8FB89F'], ['Rapide', '10+0', '1 310', '+5 cette semaine', '#8FB89F'], ['Classique', '30+0', '?', '3 parties sur 5 pour être classé', '#A3ABA5']]
+      .map((r, i) => ({ name: r[0], time: r[1], elo: r[2], delta: r[3], dc: r[4], c: i === 3 ? '#7E8780' : '#EEE9DF', border: i === 1 ? '#E3B448' : '#29302C' }));
+    const v = [1186, 1192, 1185, 1197, 1203, 1199, 1208, 1214, 1206, 1201, 1210, 1218, 1215, 1222, 1216, 1209, 1217, 1224, 1230, 1226, 1219, 1228, 1235, 1231, 1238, 1244, 1240, 1236, 1242, 1254];
+    const y = (e) => 170 - (e - 1180) * 1.75;
+    const pts = v.map((e, i) => (40 + i * (600 / 29)).toFixed(1) + ',' + y(e).toFixed(1));
+    const G = [['Défaite', 'Issoufi', '1 254', '3+2', 'Mat', '−12', 'Aujourd’hui'], ['Victoire', 'Karim', '1 302', '3+2', 'Abandon', '+14', 'Aujourd’hui'], ['Défaite', 'Élise', '1 361', '10+0', 'Temps', '−6', 'Hier'], ['Nulle', 'Awa', '1 236', '3+2', 'Répétition', '0', 'Hier'], ['Victoire', 'Ordinateur niv. 4', '', '∞', 'Mat', '—', '3 déc.'], ['Défaite', 'Thomas', '1 410', '1+0', 'Mat', '−8', '2 déc.']];
+    const st = { 'Victoire': ['rgba(143,184,159,.15)', '#8FB89F'], 'Défaite': ['rgba(240,122,98,.15)', '#F07A62'], 'Nulle': ['#1C211E', '#C9CFCA'] };
+    const games = G.map((g) => ({ res: g[0], opp: g[1], oe: g[2], cad: g[3], end: g[4], d: g[5], date: g[6], rbg: st[g[0]][0], rc: st[g[0]][1], dc: g[5].startsWith('+') ? '#8FB89F' : g[5].startsWith('−') ? '#F07A62' : '#A3ABA5' }));
+    return { ratings, line: pts.join(' '), lastX: '640', lastY: y(1254).toFixed(1), games };
+  }
+}
+</script>
+</body>
+</html>

@@ -25,6 +25,17 @@ the deployment.
 - A change of the viewports or checks of `e2e/landscape.spec.js` adds its `Update of <date> (#n)`
   entry to ADR 0007 in the same pull request.
 
+## Redesign
+
+- The redesign is specified in [docs/design/](docs/design/README.md) (mockup, screenshots,
+  design system, tokens) and [docs/architecture.md](docs/architecture.md), with ADRs 0011 to 0018. The mockup's inline styles and copy are a picture, not code: build with the tokens and
+  the `ec-` classes, and fix the French punctuation spaces.
+- When what you build differs from the mockup, the design system or the architecture, or when
+  they are wrong, unclear or silent, do not decide alone: add an entry to
+  [docs/design/deviations.md](docs/design/deviations.md), build the option it marks as "Built
+  meanwhile", and name the entry in the pull request.
+- Never edit `docs/design/mockup/`: it is an export of the design canvas.
+
 ## Pitfalls
 
 - `_leavesKingInCheck` deletes and re-inserts Map keys to simulate a move, which moves them to the

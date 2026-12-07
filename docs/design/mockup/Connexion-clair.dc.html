@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Connexion et inscription, thème clair</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>body{margin:0;background:#F5F1E8}a{color:#8A5F00}a:hover{color:#6E4B00}input::placeholder{color:#6B736D}</style>
+</helmet>
+<div style="min-height:100vh;background:#F5F1E8;color:#1A1D1B;font-family:Inter, system-ui, sans-serif">
+<dc-import name="Header" active="profil" signed-in="{{ false }}" theme="light" hint-size="100%,73px"></dc-import>
+<main style="max-width:1120px;margin:0 auto;padding:56px clamp(16px, 4vw, 40px);display:flex;flex-wrap:wrap;gap:56px;align-items:center">
+<section style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<h1 style="margin:0;font-family:'Space Grotesk', sans-serif;font-size:40px;line-height:1.1;letter-spacing:-0.02em">Chaque partie compte.</h1>
+<p style="margin:0;font-size:17px;line-height:1.6;color:#5C645F;max-width:440px">Un compte gratuit pour garder votre historique, gagner des points Elo et grimper au classement.</p>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px">
+<li style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:#EFE9DC;display:grid;place-items:center;color:#8A5F00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Historique complet</span><span style="font-size:14px;color:#5C645F">Revoyez chaque partie coup par coup et partagez-la.</span></span></li><li style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:#EFE9DC;display:grid;place-items:center;color:#8A5F00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Classement Elo</span><span style="font-size:14px;color:#5C645F">Un classement par cadence : bullet, blitz, rapide, classique.</span></span></li><li style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:#EFE9DC;display:grid;place-items:center;color:#8A5F00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Amis et défis</span><span style="font-size:14px;color:#5C645F">Ajoutez des amis, défiez-les depuis le salon.</span></span></li><li style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:10px;background:#EFE9DC;display:grid;place-items:center;color:#8A5F00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Pseudo réservé</span><span style="font-size:14px;color:#5C645F">Votre nom apparaît dans les commentaires et le classement.</span></span></li>
+</ul>
+</section>
+<section style="flex:1 1 420px;min-width:0;padding:32px;border-radius:24px;background:#FFFFFF;border:1px solid #DDD5C4;display:flex;flex-direction:column;gap:20px">
+<div role="tablist" aria-label="Choix" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:4px;padding:4px;border-radius:14px;background:#F5F1E8">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height:44px;border:0;border-radius:11px;background:{{t.bg}};color:{{t.color}};font:600 15px Inter, sans-serif;cursor:pointer">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+<button type="button" style="min-height:48px;border-radius:12px;border:1px solid #DDD5C4;background:transparent;color:#1A1D1B;font:600 15px Inter, sans-serif;display:flex;align-items:center;justify-content:center;gap:10px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9zM12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z"></path></svg>Google</button>
+<button type="button" style="min-height:48px;border-radius:12px;border:1px solid #DDD5C4;background:transparent;color:#1A1D1B;font:600 15px Inter, sans-serif;display:flex;align-items:center;justify-content:center;gap:10px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"></path></svg>GitHub</button>
+</div>
+<div style="display:flex;align-items:center;gap:12px;color:#6B736D;font-size:13px"><span style="flex:1;height:1px;background:#DDD5C4"></span>ou avec votre e-mail<span style="flex:1;height:1px;background:#DDD5C4"></span></div>
+<form style="display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{signup}}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="pseudo" style="font-size:14px;font-weight:500">Pseudo</label>
+<input id="pseudo" value="Issoufi" style="height:48px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:1px solid #3F7A58;background:#F5F1E8;color:#1A1D1B;font:500 15px Inter, sans-serif">
+<span style="font-size:13px;color:#3F7A58">Ce pseudo est disponible</span>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="mail" style="font-size:14px;font-weight:500">Adresse e-mail</label>
+<input id="mail" type="email" placeholder="vous@exemple.fr" style="height:48px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:1px solid #DDD5C4;background:#F5F1E8;color:#1A1D1B;font:500 15px Inter, sans-serif">
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between"><label for="mdp" style="font-size:14px;font-weight:500">Mot de passe</label><sc-if value="{{login}}" hint-placeholder-val="{{ true }}"><a href="Compte-modales-clair.dc.html" style="font-size:13px">Mot de passe oublié ?</a></sc-if></div>
+<input id="mdp" type="password" placeholder="8 caractères minimum" style="height:48px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:1px solid #DDD5C4;background:#F5F1E8;color:#1A1D1B;font:500 15px Inter, sans-serif">
+</div>
+<sc-if value="{{signup}}">
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<legend style="padding:0;margin-bottom:8px;font-size:14px;font-weight:500">Votre niveau, pour un premier classement juste</legend>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px">
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{l.on}}" onClick="{{l.pick}}" style="min-height:56px;border-radius:12px;border:1px solid {{l.border}};background:{{l.bg}};color:#1A1D1B;font-family:Inter, sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-weight:600;font-size:14px">{{l.t}}</span><span style="font-family:'JetBrains Mono', monospace;font-size:12px;color:#5C645F">{{l.elo}}</span></button>
+</sc-for>
+</div>
+</fieldset>
+</sc-if>
+<a href="Profil-clair.dc.html" style="margin-top:6px;padding:15px;border-radius:14px;background:#E3B448;color:#1A1305;font-weight:600;font-size:16px;text-align:center;text-decoration:none">{{cta}}</a>
+</form>
+<a href="Accueil-clair.dc.html" style="align-self:center;font-size:14px;color:#5C645F">Continuer sans compte</a>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 1, level: 1 }; }
+  renderVals() {
+    const tabs = ['Se connecter', 'Créer un compte'].map((l, i) => { const on = i === this.state.tab; return { label: l, on: on ? 'true' : 'false', pick: () => this.setState({ tab: i }), bg: on ? '#EFE9DC' : 'transparent', color: on ? '#1A1D1B' : '#5C645F' }; });
+    const levels = [['Débutant', '800'], ['Intermédiaire', '1 200'], ['Confirmé', '1 500']].map((l, i) => { const on = i === this.state.level; return { t: l[0], elo: l[1], on: on ? 'true' : 'false', pick: () => this.setState({ level: i }), bg: on ? '#EFE9DC' : 'transparent', border: on ? '#E3B448' : '#DDD5C4' }; });
+    const perks = [
+      { t: 'Historique complet', s: 'Revoyez chaque partie coup par coup et partagez-la.', d: 'M3 3v18h18M7 14l4-4 3 3 5-6' },
+      { t: 'Classement Elo', s: 'Un classement par cadence : bullet, blitz, rapide, classique.', d: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3' },
+      { t: 'Amis et défis', s: 'Ajoutez des amis, défiez-les depuis le salon.', d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8' },
+      { t: 'Pseudo réservé', s: 'Votre nom apparaît dans les commentaires et le classement.', d: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' }
+    ];
+    const signup = this.state.tab === 1;
+    return { tabs, levels, perks, signup, login: !signup, cta: signup ? 'Créer mon compte' : 'Se connecter' };
+  }
+}
+</script>
+</body>
+</html>

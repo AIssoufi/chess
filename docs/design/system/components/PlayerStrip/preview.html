@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../bundle.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      .wrap {
+        padding: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body class="ec-root">
+    <div class="wrap">
+      <div style="width: 560px; display: flex; flex-direction: column; gap: 12px">
+        <div class="ec-player">
+          <span style="display: flex; gap: 12px; align-items: center"
+            ><span
+              class="ec-avatar ec-avatar--md"
+              style="background: var(--board-dark); color: var(--ink)"
+              >L</span
+            ><span
+              ><span class="ec-player__name">Lina</span>
+              <span class="ec-player__elo">1 268</span></span
+            ></span
+          ><span class="ec-clock">02:58</span>
+        </div>
+        <div class="ec-player ec-player--active">
+          <span style="display: flex; gap: 12px; align-items: center"
+            ><span class="ec-avatar ec-avatar--md ec-avatar--me">AI</span
+            ><span
+              ><span class="ec-player__name">Issoufi (vous)</span>
+              <span class="ec-player__elo">1 254</span></span
+            ></span
+          ><span class="ec-clock ec-clock--active">02:41</span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -273,6 +273,11 @@ to embed the game in another site. HSTS lasts one year and covers this host only
 [docs/ai-workflow/](docs/ai-workflow/overview.md) explains how Claude Code agents maintain this
 repository, from an issue to a deployment.
 
+The redesign of the game is specified in [docs/design/](docs/design/README.md), its mockup and
+design system, and in [docs/architecture.md](docs/architecture.md), with the decision records 0011
+to 0018. Gaps between the design and the build are kept in
+[docs/design/deviations.md](docs/design/deviations.md).
+
 ## History
 
 [docs/evolution.md](docs/evolution.md) traces the tools and the architecture since 2018.

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="../../bundle.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      .wrap {
+        padding: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body class="ec-root">
+    <div class="wrap">
+      <div style="width: 620px; display: flex; flex-direction: column; gap: 10px">
+        <div class="ec-banner ec-banner--warn">
+          <span
+            ><div class="ec-banner__title">Connexion lente</div>
+            <div class="ec-banner__text">
+              Vos coups partent bien, l'affichage peut avoir une seconde de retard.
+            </div></span
+          >
+        </div>
+        <div class="ec-banner ec-banner--ok">
+          <span
+            ><div class="ec-banner__title">De nouveau en ligne</div>
+            <div class="ec-banner__text">La partie a repris.</div></span
+          >
+        </div>
+        <div class="ec-banner ec-banner--error">
+          <span
+            ><div class="ec-banner__title">Le serveur ne répond pas</div>
+            <div class="ec-banner__text">Nouvelle tentative dans 5 s.</div></span
+          >
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
