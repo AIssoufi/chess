@@ -21,6 +21,7 @@ import {
   keepFocusOnPieces,
   showPromotionChoice,
 } from './promotion/promotion-choice.js';
+import { BOARD_SELECTOR, SQUARE_SELECTOR } from './rendering/constants.js';
 import {
   clearCheck,
   markCheck,
@@ -36,7 +37,6 @@ import { renderResult } from './rendering/result.js';
 import { CLICK_ACTIONS, NO_SELECTION } from './selection/constants.js';
 import { highlightSelection } from './selection/highlight.js';
 import { getClickAction, getSelection } from './selection/utils.js';
-import { BOARD_SELECTOR, SQUARE_SELECTOR } from './squares/constants.js';
 
 const game = new Chessboard();
 const factory = new PieceFactory();

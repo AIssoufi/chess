@@ -5,13 +5,6 @@ export const DRAW_REASONS = Object.freeze({
   threefoldRepetition: 'threefold-repetition',
 });
 
-/** The reason of each draw shown to the players, such as in `Match nul : …`, in French. */
-export const DRAW_REASON_LABELS = Object.freeze({
-  [DRAW_REASONS.insufficientMaterial]: 'matériel insuffisant pour mater',
-  [DRAW_REASONS.fiftyMoveRule]: 'cinquante coups sans prise ni mouvement de pion',
-  [DRAW_REASONS.threefoldRepetition]: 'position répétée trois fois',
-});
-
 /** Half-moves without a capture or a pawn move that end the game: fifty moves of each side. */
 export const FIFTY_MOVE_RULE_HALF_MOVES = 100;
 

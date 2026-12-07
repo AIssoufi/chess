@@ -1,6 +1,5 @@
 import { COLORS } from '../app/js/colors/constants.js';
-import { RESULT_SELECTOR } from '../app/js/rendering/constants.js';
-import { BOARD_SELECTOR } from '../app/js/squares/constants.js';
+import { BOARD_SELECTOR, RESULT_SELECTOR } from '../app/js/rendering/constants.js';
 import { FRAME_SELECTOR, LAYOUT_VIEWPORTS } from './helpers/board/constants.js';
 import { addCapturedPieces, addMoves } from './helpers/board/utils.js';
 import {

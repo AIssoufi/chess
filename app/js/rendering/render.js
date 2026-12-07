@@ -3,10 +3,10 @@ import { CURRENT_PLAYER_LABEL } from '../labels/constants.js';
 import { getSquareLabel } from '../labels/utils.js';
 import { getMoveTurns } from '../notation/utils.js';
 import { getSelection } from '../selection/utils.js';
-import { BOARD_SELECTOR, SQUARE_SELECTOR } from '../squares/constants.js';
 import { getSquareNode } from '../squares/nodes.js';
 import { getStatusMessage } from '../status/utils.js';
 import {
+  BOARD_SELECTOR,
   BOARD_SQUARE_SELECTOR,
   CAPTURE_COUNT_ID_SUFFIX,
   CAPTURES_ID_SUFFIX,
@@ -19,6 +19,7 @@ import {
   MOVE_LIST_SELECTOR,
   PIECE_SELECTOR,
   SELECTABLE_PIECE_CLASS,
+  SQUARE_SELECTOR,
   STATUS_SELECTOR,
   TURN_SELECTOR,
 } from './constants.js';

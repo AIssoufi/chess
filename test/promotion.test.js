@@ -7,7 +7,8 @@ import {
   keepFocusOnPieces,
   showPromotionChoice,
 } from '../app/js/promotion/promotion-choice.js';
-import { FOCUS_MOVE_KEY, PROMOTION_PIECE_TYPES } from '../app/js/promotion/constants.js';
+import { PROMOTION_PIECE_TYPES } from '../app/js/moves/constants.js';
+import { FOCUS_MOVE_KEY } from '../app/js/promotion/constants.js';
 import { getNextPieceIndex } from '../app/js/promotion/utils.js';
 
 let wrapper;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PROMOTION_PIECE_TYPES } from '../app/js/promotion/constants.js';
+import { PROMOTION_PIECE_TYPES } from '../app/js/moves/constants.js';
 import { STARTING_FEN } from './helpers/fen/constants.js';
 import { loadFen } from './helpers/fen/utils.js';
 

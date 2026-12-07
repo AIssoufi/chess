@@ -1,4 +1,4 @@
-import { SQUARE_SELECTOR } from './constants.js';
+import { SQUARE_SELECTOR } from '../rendering/constants.js';
 import { isSquare } from './utils.js';
 
 /**

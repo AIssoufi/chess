@@ -1,4 +1,4 @@
-import { SQUARE_SELECTOR } from '../squares/constants.js';
+import { SQUARE_SELECTOR } from '../rendering/constants.js';
 import { getSquareNode } from '../squares/nodes.js';
 import { SHORTCUT_MODIFIERS, TABBABLE_INDEX, UNTABBABLE_INDEX } from './constants.js';
 import { getNextSquare } from './utils.js';

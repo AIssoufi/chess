@@ -1,5 +1,5 @@
 import { WINNER_COLOR_SELECTOR } from '../app/js/alerts/constants.js';
-import { COLOR_LABELS } from '../app/js/colors/constants.js';
+import { COLOR_LABELS } from '../app/js/labels/constants.js';
 import pawn from '../app/js/pieces/pawn.js';
 import queen from '../app/js/pieces/queen.js';
 import {

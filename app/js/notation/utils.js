@@ -1,6 +1,5 @@
 import { getLabel } from '../labels/utils.js';
-import { SPECIAL_MOVES } from '../moves/constants.js';
-import { PROMOTION_PIECE_TYPES } from '../promotion/constants.js';
+import { PROMOTION_PIECE_TYPES, SPECIAL_MOVES } from '../moves/constants.js';
 import { isSquare } from '../squares/utils.js';
 import {
   CAPTURE_SIGN,

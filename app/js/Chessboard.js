@@ -23,11 +23,11 @@ import {
   MAX_SLIDE_STEPS,
   PAWN_CAPTURE_FILE_STEPS,
   PAWN_DOUBLE_STEP,
+  PROMOTION_PIECE_TYPES,
   ROOK_DIRECTIONS,
   SPECIAL_MOVES,
 } from './moves/constants.js';
 import { isOpponentPiece } from './moves/utils.js';
-import { PROMOTION_PIECE_TYPES } from './promotion/constants.js';
 import { BOARD_FILES } from './squares/constants.js';
 import { areCoordinatesOnBoard, getEnPassantCaptureSquare } from './squares/utils.js';
 

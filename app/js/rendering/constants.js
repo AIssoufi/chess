@@ -1,4 +1,8 @@
-import { BOARD_SELECTOR, SQUARE_SELECTOR } from '../squares/constants.js';
+/** The selector of the board of the page, which holds its squares. */
+export const BOARD_SELECTOR = '.container-squares';
+
+/** The selector of the squares of the board, which carry their square in `data-position`. */
+export const SQUARE_SELECTOR = '.square';
 
 /** The class of the pieces shown on the page, on the board and among the captures. */
 export const PIECE_CLASS = 'piece';

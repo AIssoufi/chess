@@ -2,6 +2,7 @@ import { test } from '@playwright/test';
 import { getOpponent } from '../../../app/js/colors/utils.js';
 import pawn from '../../../app/js/pieces/pawn.js';
 import {
+  BOARD_SELECTOR,
   BOARD_SQUARE_SELECTOR,
   CAPTURE_COUNT_ID_SUFFIX,
   CAPTURES_ID_SUFFIX,
@@ -10,12 +11,7 @@ import {
   MOVE_LIST_SELECTOR,
   PIECE_CLASS,
 } from '../../../app/js/rendering/constants.js';
-import {
-  BOARD_FILES,
-  BOARD_SELECTOR,
-  BOARD_SIZE,
-  SQUARE_PATTERN,
-} from '../../../app/js/squares/constants.js';
+import { BOARD_FILES, BOARD_SIZE, SQUARE_PATTERN } from '../../../app/js/squares/constants.js';
 import { GRID_TOLERANCE_PX, PROMOTION_TITLE, QUEEN_BUTTON_NAME, TURN_MOVES } from './constants.js';
 
 /**

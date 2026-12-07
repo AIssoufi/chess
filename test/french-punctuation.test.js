@@ -2,16 +2,16 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { COLOR_LABELS } from '../app/js/colors/constants.js';
-import { DRAW_REASON_LABELS } from '../app/js/draws/constants.js';
 import {
   CHECK_LABEL,
+  COLOR_LABELS,
+  DRAW_REASON_LABELS,
   EMPTY_SQUARE_LABEL,
   PIECE_LABELS,
   PIECE_TYPE_LABELS,
   POSSIBLE_MOVE_LABEL,
+  SPECIAL_MOVE_LABELS,
 } from '../app/js/labels/constants.js';
-import { SPECIAL_MOVE_LABELS } from '../app/js/moves/constants.js';
 import { SIDE_LABELS, STATUS_TEXTS } from '../app/js/status/constants.js';
 
 const INDEX_PAGE = readFileSync(fileURLToPath(import.meta.resolve('../app/index.html')), 'utf8');
