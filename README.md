@@ -65,7 +65,7 @@ describes. The tests are named `*.test.js`.
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
 - `chessboard.test.js`, `fen.test.js` and `perft.test.js`: the board model and its rules, the
-  FEN reader, and the move counts of reference positions;
+  FEN reader and writer with their round trips, and the move counts of reference positions;
 - `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
   the helpers of the modules of the rules.
 
@@ -187,7 +187,7 @@ packages/            Packages of the pnpm workspace
       Chessboard.js  Board model and rules
       colors/        Colors and their helpers, such as the opponent of a color
       draws/         Draw reasons, insufficient material and the position key
-      fen/           FEN reader (loadFen) and the FEN of the starting position
+      fen/           FEN reader (loadFen), writer (toFen) and the FEN of the starting position
       moves/         Piece steps, special moves, promotion piece types and the capture helper
       pieces/        Piece configs: Unicode symbol and starting squares
       squares/       Board size and square helpers, such as the square an en passant capture

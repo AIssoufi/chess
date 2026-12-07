@@ -1,3 +1,6 @@
+import { getCastlingRightKey } from '../castling/utils.js';
+import { SPECIAL_MOVES } from '../moves/constants.js';
+
 /** The starting position, with its halfmove clock and move number. */
 export const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -10,6 +13,12 @@ export const MAX_FIELD_COUNT = 6;
 /** The spaces between the fields of a FEN. */
 export const FIELD_SEPARATOR_PATTERN = /\s+/;
 
+/** The space that the writer puts between the fields of a FEN. */
+export const FIELD_SEPARATOR = ' ';
+
+/** What separates the ranks of the placement field, rank 8 first. */
+export const RANK_SEPARATOR = '/';
+
 /** The ranks no pawn can stand on: the promotion rank of each color is behind the other's pawns. */
 export const PAWNLESS_RANKS = Object.freeze([1, 8]);
 
@@ -18,6 +27,12 @@ export const EMPTY_FIELD = '-';
 
 /** The run of empty squares that a FEN rank writes as one digit. */
 export const EMPTY_SQUARES_PATTERN = /^[1-8]$/;
+
+/** An empty square, which the writer puts as a run of one before it adds up the runs. */
+export const EMPTY_SQUARE = '1';
+
+/** The runs of empty squares next to each other on a rank that the writer adds up. */
+export const EMPTY_SQUARE_RUN_PATTERN = /1+/g;
 
 /** The castling field: `-`, or the rights in the order `KQkq`. */
 export const CASTLING_PATTERN = /^(?:-|K?Q?k?q?)$/;
@@ -32,8 +47,18 @@ export const PIECE_TYPES = Object.freeze({
   p: 'pawn',
 });
 
+/** The lowercase FEN letter of each piece type: `PIECE_TYPES` the other way round. */
+export const PIECE_LETTERS = Object.freeze(
+  Object.fromEntries(Object.entries(PIECE_TYPES).map(([letter, type]) => [type, letter]))
+);
+
 /** The color to move of each value of the FEN side field. */
 export const SIDES = Object.freeze({ w: 'white', b: 'black' });
+
+/** The value of the FEN side field for each color to move: `SIDES` the other way round. */
+export const SIDE_LETTERS = Object.freeze(
+  Object.fromEntries(Object.entries(SIDES).map(([letter, color]) => [color, letter]))
+);
 
 /** The piece types that a castling right leaves unmoved. */
 export const CASTLING_PIECE_TYPES = Object.freeze(['king', 'rook']);
@@ -44,6 +69,17 @@ export const CASTLING_RIGHTS = Object.freeze({
   Q: { color: 'white', kingSquare: 'e1', rookSquare: 'a1' },
   k: { color: 'black', kingSquare: 'e8', rookSquare: 'h8' },
   q: { color: 'black', kingSquare: 'e8', rookSquare: 'a8' },
+});
+
+/**
+ * The FEN letter of each castling right that `getCastlingRights` lists. It lists them white first
+ * and kingside first, the `KQkq` order of the castling field.
+ */
+export const CASTLING_RIGHT_LETTERS = Object.freeze({
+  [getCastlingRightKey({ color: 'white', specialMove: SPECIAL_MOVES.kingsideCastling })]: 'K',
+  [getCastlingRightKey({ color: 'white', specialMove: SPECIAL_MOVES.queensideCastling })]: 'Q',
+  [getCastlingRightKey({ color: 'black', specialMove: SPECIAL_MOVES.kingsideCastling })]: 'k',
+  [getCastlingRightKey({ color: 'black', specialMove: SPECIAL_MOVES.queensideCastling })]: 'q',
 });
 
 /** The rank of the en passant target square when each color is to move. */

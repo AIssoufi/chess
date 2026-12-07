@@ -1,6 +1,7 @@
 /**
  * The public API of `@chess/rules`: the board model and the values and helpers that the page and
- * its tests read. Everything else of the package stays internal, so a module can move inside it
+ * its tests read, and the FEN reader and writer that the engine and the server of the redesign
+ * will call. Everything else of the package stays internal, so a module can move inside it
  * without breaking a caller.
  */
 
@@ -19,7 +20,7 @@ export { getOpponent, isColor } from './colors/utils.js';
 export { DRAW_REASONS, FIFTY_MOVE_RULE_HALF_MOVES } from './draws/constants.js';
 
 export { STARTING_FEN } from './fen/constants.js';
-export { loadFen } from './fen/utils.js';
+export { loadFen, toFen } from './fen/utils.js';
 
 export { PROMOTION_PIECE_TYPES, SPECIAL_MOVES } from './moves/constants.js';
 export { isOpponentPiece } from './moves/utils.js';
