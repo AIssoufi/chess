@@ -375,18 +375,26 @@ export default class Chessboard {
   }
 
   /**
-   * Passes the move to the opponent, counts one more full move after a move of black, records the
-   * new position and ends the game when the opponent has no legal move (checkmate or stalemate)
-   * or a draw rule applies.
+   * Starts the turn of the side to move: records the position and ends the game when that side
+   * has no legal move (checkmate or stalemate) or a draw rule applies. `loadFen` calls it too,
+   * once it has set up the position of a FEN.
+   */
+  _startTurn() {
+    this._recordPosition();
+    const hasNoLegalMove = this._hasNoLegalMove(this.currentColor);
+    const isDraw = this.getDrawReason() !== null;
+    this.isOver = hasNoLegalMove || isDraw;
+  }
+
+  /**
+   * Passes the move to the opponent, counts one more full move after a move of black, and starts
+   * the turn of the opponent.
    */
   _endTurn() {
     const hasBlackMoved = this.currentColor === 'black';
     if (hasBlackMoved) this.fullMoveNumber += 1;
     this.currentColor = getOpponent(this.currentColor);
-    this._recordPosition();
-    const hasNoLegalMove = this._hasNoLegalMove(this.currentColor);
-    const isDraw = this.getDrawReason() !== null;
-    this.isOver = hasNoLegalMove || isDraw;
+    this._startTurn();
   }
 
   // ─── Playing a move ───────────────────────────────────────────────────────

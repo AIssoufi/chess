@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import Chessboard from '../src/Chessboard.js';
+import { DRAW_REASONS } from '../src/draws/constants.js';
 import { STARTING_FEN } from '../src/fen/constants.js';
 import { loadFen } from '../src/fen/utils.js';
 
@@ -18,6 +19,8 @@ describe('loadFen', () => {
       expect(game.promotionSquare).toBeNull();
       expect(game.halfMoveClock).toBe(initialGame.halfMoveClock);
       expect(game.fullMoveNumber).toBe(initialGame.fullMoveNumber);
+      expect(game.positionCounts).toEqual(initialGame.positionCounts);
+      expect(game.isOver).toBe(false);
     }
   });
 
@@ -146,5 +149,69 @@ describe('loadFen', () => {
     [`${CASTLING_FEN} w - - 0 9007199254740992`, 'bad fullmove number "9007199254740992"'],
   ])('refuses %j: %s', (fen, reason) => {
     expect(() => loadFen(fen)).toThrow(reason);
+  });
+});
+
+/** Both knights of each side leave and come back: four half-moves that repeat the position. */
+const KNIGHT_ROUND_TRIP = Object.freeze([
+  { from: 'g1', to: 'f3' },
+  { from: 'g8', to: 'f6' },
+  { from: 'f3', to: 'g1' },
+  { from: 'f6', to: 'g8' },
+]);
+
+/** A white rook and both kings, one half-move short of the fifty-move rule. */
+const LAST_HALF_MOVE_FEN = '4k3/8/8/8/8/8/8/R3K3 w - - 99 80';
+
+/**
+ * Lists the moves that `getMoves` gives the pieces of the side to move, in the order of their
+ * squares, so that two games in the same position give the same list.
+ *
+ * @param {Chessboard} game The game.
+ * @returns {Array<{ from: string, to: string }>} The moves.
+ */
+function listLegalMoves(game) {
+  const ownSquares = [...game.board.entries()]
+    .filter(([, piece]) => piece.color === game.currentColor)
+    .map(([square]) => square)
+    .sort();
+  return ownSquares.flatMap((from) =>
+    game
+      .getMoves(from)
+      .sort()
+      .map((to) => ({ from, to }))
+  );
+}
+
+describe('a loaded game', () => {
+  it('counts its position once, so that two more occurrences end the game', () => {
+    const game = loadFen(STARTING_FEN);
+
+    expect(game.positionCounts.get(game.positionKey)).toBe(1);
+    for (const move of [...KNIGHT_ROUND_TRIP, ...KNIGHT_ROUND_TRIP]) game.move(move);
+    expect(game.getDrawReason()).toBe(DRAW_REASONS.threefoldRepetition);
+    expect(game.isOver).toBe(true);
+  });
+
+  it('ends on the fifty-move rule after its loaded halfmove clock', () => {
+    const game = loadFen(LAST_HALF_MOVE_FEN);
+
+    expect(game.isOver).toBe(false);
+    game.move({ from: 'a1', to: 'a2' });
+    expect(game.getDrawReason()).toBe(DRAW_REASONS.fiftyMoveRule);
+    expect(game.isOver).toBe(true);
+  });
+
+  it.each([
+    ['a checkmate', 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3', null],
+    ['a stalemate', '7k/8/6Q1/8/8/8/8/4K3 b - - 1 60', null],
+    ['two lone kings', '4k3/8/8/8/8/8/8/4K3 w - - 0 70', DRAW_REASONS.insufficientMaterial],
+    ['a fifty-move count', '4k3/8/8/8/8/8/8/R3K3 w - - 100 80', DRAW_REASONS.fiftyMoveRule],
+  ])('is over at once in %s, and refuses every move', (_label, fen, drawReason) => {
+    const game = loadFen(fen);
+
+    expect(game.isOver).toBe(true);
+    expect(game.getDrawReason()).toBe(drawReason);
+    for (const move of listLegalMoves(game)) expect(game.move(move)).toBeNull();
   });
 });

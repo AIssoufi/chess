@@ -200,6 +200,10 @@ function parseMoveCounter({ fen, value, counter }) {
  * Builds a game from a position in Forsyth-Edwards Notation, with its halfmove clock and its
  * fullmove number when the FEN holds them, `0` and `1` otherwise.
  *
+ * A FEN holds no history: the game counts the position as seen once for the repetition rule, and
+ * has no captured piece. It is over at once when the side to move has no legal move or a draw
+ * rule applies, as a played game reaching that position would be.
+ *
  * @param {string} fen The position, such as
  *   `'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'`.
  * @returns {Chessboard} A game in that position, with no capture and no pending promotion.
@@ -238,5 +242,6 @@ export function loadFen(fen) {
     value: fullMoveNumber,
     counter: MOVE_COUNTERS.fullMoveNumber,
   });
+  game._startTurn();
   return game;
 }
