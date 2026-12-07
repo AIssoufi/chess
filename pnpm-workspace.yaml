@@ -1,5 +1,11 @@
 minimumReleaseAge: 1440
 
+# Declared once here and referred to as `catalog:` in each package.json, so that every package of
+# the workspace runs the same Vitest. Change the versions here, never in a package.json.
+catalog:
+  '@vitest/coverage-v8': ^5.1.2
+  vitest: ^5.1.2
+
 overrides:
   # eslint 10.13.0 and @eslint/config-array 0.23.5 ask for minimatch 10, which
   # GHSA-c859-jr93-m5j4 affects; 11.0.10 is the first release that clears every advisory

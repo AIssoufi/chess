@@ -316,9 +316,9 @@ deprecated. Pin the exact versions in the lockfile when the phase that needs the
 
 Vitest is shared by the three packages: declare it once in a `catalog` of `pnpm-workspace.yaml`
 and refer to it as `catalog:` in each `package.json`, so that the browser, the rules and the
-Worker always run the same version. The repository asks for `^5.0.5` today; move it to the
-latest stable 5.1.2, not the 5.2 beta. The `minimumReleaseAge` of the workspace already keeps a
-release out until it is a day old.
+Worker always run the same version. The catalog asks for `^5.1.2`, the latest stable rather than
+the 5.2 beta. The `minimumReleaseAge` of the workspace already keeps a release out until it is a
+day old.
 
 | Package                                                         | Version checked | Role                                  |
 | --------------------------------------------------------------- | --------------- | ------------------------------------- |

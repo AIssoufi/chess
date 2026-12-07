@@ -265,8 +265,12 @@ to embed the game in another site. HSTS lasts one year and covers this host only
   `redirect/` and Node.js globals for the configs and the tests. It fixes what it can in the
   staged JavaScript files on each commit, before Prettier, and the CI rejects any finding.
 - `pnpm-workspace.yaml` sets `minimumReleaseAge` to 1440 minutes: pnpm resolves no version
-  published less than a day ago. pnpm runs no build script of a dependency unless the package is
-  listed in `allowBuilds` of that file; no dependency needs one.
+  published less than a day ago. Its `catalog` declares the version of `vitest` and
+  `@vitest/coverage-v8` once, and `package.json` asks for `catalog:`, so that every package of the
+  workspace runs the same Vitest: change that version in the catalog, where Dependabot bumps it
+  too. Its `overrides` force `minimatch` to a release that clears the advisories of the range
+  ESLint asks for; the comment above it says when it can go. pnpm runs no build script of a
+  dependency unless the package is listed in `allowBuilds` of that file; no dependency needs one.
 
 ## Documentation
 

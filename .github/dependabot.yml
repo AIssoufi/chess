@@ -16,7 +16,9 @@ updates:
       github-actions:
         patterns: ['*']
 
-  # Covers package.json and pnpm-lock.yaml.
+  # Covers package.json, pnpm-lock.yaml and the catalog of pnpm-workspace.yaml. Dependabot counts
+  # the catalog entries as production dependencies, so a pull request that bumps one of them has
+  # the `deps` scope rather than `deps-dev`.
   - package-ecosystem: npm
     directory: /
     schedule:
