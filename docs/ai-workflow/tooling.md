@@ -7,20 +7,21 @@ page of the agentic architecture docs.
 
 | Tool                 | Use on this repository                                                     |
 | -------------------- | -------------------------------------------------------------------------- |
-| Claude Code          | Runs the master, each worker and their sub-agents, one session each        |
-| cmux                 | A workspace per agent, named after its ticket, and messages between agents |
-| Worktrunk (`wt`)     | Creates and removes the Git worktree of each ticket                        |
+| Claude Code          | Runs the master and each ticket session, one session each                  |
+| cmux                 | A workspace per ticket, the messages to the master, the browser of checks  |
+| Worktrunk (`wt`)     | Creates and removes the Git worktree of each ticket, and gives its port    |
 | GitHub CLI (`gh`)    | Issues, project fields, pull requests, checks and merges                   |
 | Husky and commitlint | Commit format and ticket reference, locally and in CI                      |
-| GitHub Actions       | CI and commit check of each PR, GitHub Pages redirect on `master`          |
+| GitHub Actions       | The checks of each PR, the hourly live check and the GitHub Pages redirect |
 | Cloudflare Pages     | Production on `master`, a preview per branch                               |
 
 ## Worktrees
 
-Each ticket gets its own worktree, so the workers never share a working tree. The repository has
-no `.config/wt.toml`, so Worktrunk runs no project hook: each worker runs `pnpm install` itself
-and, when it needs the app, starts Vite on a port of its own (`pnpm start --port <port>`) rather
-than the default 5173, which another worker may hold.
+Each ticket gets its own worktree, so the ticket sessions never share a working tree. The
+repository has no `.config/wt.toml`, so Worktrunk runs no project hook: each session runs
+`pnpm install` itself and, when it needs the app, starts Vite on the port of its branch
+(`wt step eval '{{ branch | hash_port }}'`, `pnpm start --port <port>`) rather than the default
+5173, which another session may hold.
 
 ## Commits
 
@@ -34,15 +35,18 @@ Three Husky hooks run on each commit:
 
 ## Checks on a pull request
 
-| Check            | Workflow              | Checks                                             |
-| ---------------- | --------------------- | -------------------------------------------------- |
-| `check`          | `ci.yml`              | Formatting, lint, tests and build on `.nvmrc` (26) |
-| `test (node 24)` | `ci.yml`              | Tests on Node.js 24                                |
-| `commitlint`     | `commit-messages.yml` | Each commit the base lacks, and the title          |
-| Cloudflare Pages | Git integration       | Builds the branch and comments its preview URL     |
+| Check                | Workflow              | Checks                                                             |
+| -------------------- | --------------------- | ------------------------------------------------------------------ |
+| `check`              | `ci.yml`              | Audit, formatting, lint, tests with coverage and build on `.nvmrc` |
+| `test (node 24)`     | `ci.yml`              | Tests on Node.js 24                                                |
+| `playwright-version` | `ci.yml`              | Reads the Playwright version of the lockfile for `e2e`             |
+| `e2e`                | `ci.yml`              | Browser tests in the Playwright image of that version              |
+| `commitlint`         | `commit-messages.yml` | Each commit the base lacks, and the title                          |
+| `actionlint`         | `actionlint.yml`      | The workflows, only when a pull request changes one                |
+| Cloudflare Pages     | Git integration       | Builds the branch and comments its preview URL                     |
 
-[#45](https://github.com/AIssoufi/chess/pull/45) shows the three other checks, from before the
-second Node.js job. The CI also runs on each push to `master`; the
+[#45](https://github.com/AIssoufi/chess/pull/45) shows the checks of that time, before the second
+Node.js job and the browser tests. The CI also runs on each push to `master`; the
 [README](../../README.md#ci-and-deployment) lists the steps of each workflow.
 
 ## Deployment

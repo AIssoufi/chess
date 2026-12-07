@@ -145,6 +145,11 @@ title, and shows as skipped until that issue is fixed. A failure writes its erro
 ## Project structure
 
 ```text
+.github/
+  ISSUE_TEMPLATE/    Bug report and feature request forms
+  dependabot.yml     Weekly updates of the GitHub Actions and the npm packages
+  workflows/         CI, commit message checks, actionlint, the layout measure, the live check and
+                     the GitHub Pages redirect
 .husky/              Git hooks: lint-staged, the ticket trailer and commitlint
 app/                 Vite root: the page, its styles and images
   css/               Styles and images
@@ -174,8 +179,12 @@ app/                 Vite root: the page, its styles and images
                      404 page and its stylesheet, the favicon, the 1200x630 social preview
                      image (og-image.jpg), robots.txt and the sitemap
 commitlint/          Ticket reference rule, bot commits and the pull request title config
-docs/                README screenshot, decisions (ADRs), the evolution of the stack and
-                     ai-workflow/ (how agents work on the project)
+docs/                Documentation, and the README screenshot (screenshot.webp)
+  ai-workflow/       How agents work on the project
+  architecture.md    Architecture of the redesign: its parts, its data and its build order
+  decisions/         Decision records (ADRs)
+  design/            Redesign: mockup, screens, design system, tokens and deviations
+  evolution.md       The tools and the architecture since 2018
 e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
                      forced colors, photo blur, footer, move marker, move list, piece cursor,
                      promotion, game and game result specs, and helpers
@@ -199,8 +208,6 @@ redirect/            Page that redirects the old GitHub Pages URL to the new dom
 test/                Unit tests of the app
 vitest.config.js     Vitest config: the projects of the workspace and the coverage thresholds of
                      each package
-.github/workflows/   CI, commit message checks, actionlint, the layout measure, the live check and
-                     the GitHub Pages redirect
 ```
 
 ## The rules API

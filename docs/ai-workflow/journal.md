@@ -1,17 +1,21 @@
 # Journal
 
-Actions and decisions are recorded in three places, from the most public to the most detailed.
+Actions and decisions are recorded in three places, from the most public to the most private.
 
 ## In this repository
 
 - **Ticket references**: the branch `CHESS-<n>`, the `Refs: CHESS-<n>` trailer of each commit and
   the `Closes #<n>` of each pull request all name the ticket. `git log --grep 'Refs: CHESS-12'`
   lists the commits of [#12](https://github.com/AIssoufi/chess/issues/12).
-- **Pull request bodies**: what changed, how it was tested, the review verdict and what was not
-  tested, as in [#41](https://github.com/AIssoufi/chess/pull/41).
+- **Pull request bodies**: what changed, how it was tested and what was not, and the deviations
+  noted for the ticket. Until 2026-12-07 they also gave the verdict of the review sub-agents, as
+  in [#41](https://github.com/AIssoufi/chess/pull/41).
 - **Decisions**: a change of tool or architecture writes an ADR in
   [`docs/decisions/`](../decisions/) and a step of [`docs/evolution.md`](../evolution.md) in the
   same pull request, as ESLint did in [#41](https://github.com/AIssoufi/chess/pull/41).
+- **Deviations**: each choice a ticket session made without an answer, with the options and the
+  owner's decision once taken. The gaps of the redesign are kept in
+  [`docs/design/deviations.md`](../design/deviations.md).
 
 ## On GitHub
 
@@ -20,14 +24,10 @@ Actions and decisions are recorded in three places, from the most public to the 
 
 ## On the owner's machine
 
-A fleet script appends one JSON line per event to two files outside the repository:
+The master keeps its board, the tickets it runs and the deviation answers it has relayed, in
+files outside the repository, so that it picks up where it left off after a restart. The
+transcripts of the sessions stay on the owner's machine and private.
 
-- a **registry** of agent sessions: name, role, repository, parent agent and transcript;
-- an **action log**: who started a worker, opened or merged a pull request, created an issue, or
-  relayed an owner's decision, with a short note on why.
-
-Each line names the agent and its session, so a merged pull request leads back to the transcript
-of the reasoning behind it. Lessons from the agents' mistakes go to a separate journal that
-improves their shared instructions. These files hold session transcripts and stay private; the
-shared [Traceability](https://github.com/AIssoufi/AIssoufi/blob/main/docs/agentic-architecture/traceability.md)
-page describes their format.
+Until December 2026 a fleet script also kept a registry of the agent sessions and a log of their
+actions (workers started, issues created, pull requests merged, the owner's decisions relayed), so
+that a merged pull request led back to the transcript behind it. That script no longer runs.
