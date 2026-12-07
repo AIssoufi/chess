@@ -120,6 +120,8 @@ describe('loadFen', () => {
     ['4k3/8/8/8/8/8/8/3KK3 w - -', '2 white kings'],
     [`${CASTLING_FEN} x KQkq -`, 'bad side to move "x"'],
     [`${CASTLING_FEN} W KQkq -`, 'bad side to move "W"'],
+    [`${CASTLING_FEN} toString KQkq -`, 'bad side to move "toString"'],
+    [`${CASTLING_FEN} __proto__ KQkq -`, 'bad side to move "__proto__"'],
     [`${CASTLING_FEN} w qk -`, 'bad castling rights "qk"'],
     [`${CASTLING_FEN} w KK -`, 'bad castling rights "KK"'],
     [`${CASTLING_FEN} w K- -`, 'bad castling rights "K-"'],

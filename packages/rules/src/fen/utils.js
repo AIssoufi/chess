@@ -222,8 +222,10 @@ export function loadFen(fen) {
   if (!hasFieldCount) throw invalidFen({ fen, reason: `${fields.length} fields` });
 
   const [placement, side, castling, enPassant, halfMoveClock, fullMoveNumber] = fields;
+  // An own key only: an inherited one, such as "toString", is no side
+  const isSide = Object.hasOwn(SIDES, side);
+  if (!isSide) throw invalidFen({ fen, reason: `bad side to move "${side}"` });
   const color = SIDES[side];
-  if (!color) throw invalidFen({ fen, reason: `bad side to move "${side}"` });
 
   const board = parsePlacement({ fen, placement });
   applyCastlingRights({ fen, castling, board });
