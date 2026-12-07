@@ -203,6 +203,20 @@ vitest.config.js     Vitest config: the projects of the workspace and the covera
                      the GitHub Pages redirect
 ```
 
+## The rules API
+
+Besides `Chessboard` and its values, `@chess/rules` exports the FEN functions:
+
+- `loadFen(fen)` builds a game from a FEN of four to six fields, whose halfmove clock and fullmove
+  number default to 0 and 1. The game counts its position once for the repetition rule, has no
+  captured piece, and is over at once in a finished position. A FEN that the model cannot play
+  throws `Invalid FEN "<fen>": <reason>`.
+- `toFen(game)` writes the six fields of the position of a game. Its en passant field names the
+  square behind every pawn that has just moved two squares, as the FEN standard says, though the
+  repetition rule counts that square only where a pawn can take; `loadFen` reads both forms. It
+  returns `null` while a promotion is pending, and for a value that is not a `Chessboard`.
+- `STARTING_FEN` is the FEN of the starting position.
+
 ## CI and deployment
 
 - **CI** (`ci.yml`): on every pull request and push to `master`, runs four jobs; `check`,
