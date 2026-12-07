@@ -1,5 +1,9 @@
 minimumReleaseAge: 1440
 
 overrides:
-  # Remove once eslint and @eslint/config-array accept minimatch 11.0.1 or later on their own.
-  minimatch: ^11.0.3
+  # eslint 10.13.0 and @eslint/config-array 0.23.5 ask for minimatch 10, which
+  # GHSA-c859-jr93-m5j4 affects; 11.0.10 is the first release that clears every advisory
+  # (GHSA-3924-r96c-gp9w affects 11.0.6 to 11.0.9). Remove once eslint is 10.15.0 or later:
+  # it and @eslint/config-array 0.23.6 ask for minimatch ^11.0.5 on their own, so check that
+  # the lockfile keeps 11.0.10 or later.
+  minimatch: ^11.0.10
