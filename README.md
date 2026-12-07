@@ -290,6 +290,10 @@ to embed the game in another site. HSTS lasts one year and covers this host only
   no global beyond the language, so that a rule reaching for the DOM or the network fails the
   lint. It fixes what it can in the staged JavaScript files on each commit, before Prettier, and
   the CI rejects any finding.
+- No module of `@chess/rules` changes anything outside itself when it is imported, so its
+  `package.json` declares `"sideEffects": false`: the build of the page leaves out what it does
+  not import, such as the FEN reader and writer. A module of the package may build its own
+  frozen constants at import time, but must never change the DOM, the network or a global then.
 - `pnpm-workspace.yaml` declares the packages of the workspace, `packages/*`, beside the root,
   which builds the page and depends on `@chess/rules` as `workspace:*`. It sets
   `minimumReleaseAge` to 1440 minutes: pnpm resolves no version published less than a day ago.
