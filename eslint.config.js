@@ -15,7 +15,7 @@ export default [
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.config.js', 'commitlint/**/*.js'],
+    files: ['*.config.js', 'packages/*/*.config.js', 'commitlint/**/*.js'],
     languageOptions: { globals: globals.node },
   },
   {

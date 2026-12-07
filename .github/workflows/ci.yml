@@ -38,7 +38,8 @@ jobs:
 
       - run: pnpm lint
 
-      # Runs the tests and fails when the coverage drops under the thresholds of vitest.config.js.
+      # Runs the tests of the app and of every package, and fails when the coverage of one of them
+      # drops under its thresholds in vitest.config.js.
       - run: pnpm test:coverage
 
       - run: pnpm build
