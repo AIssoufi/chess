@@ -11,7 +11,17 @@ import globals from 'globals';
  * the two never conflict.
  */
 export default [
-  { ignores: ['**/dist/', '**/coverage/', '**/.wrangler/', 'test-results/', 'playwright-report/'] },
+  {
+    ignores: [
+      '**/dist/',
+      '**/coverage/',
+      '**/.wrangler/',
+      'test-results/',
+      'playwright-report/',
+      // The engine of the React app, copied as it is from the stockfish package.
+      'apps/web/public/engine/',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['app/**/*.js', 'redirect/**/*.js'],
