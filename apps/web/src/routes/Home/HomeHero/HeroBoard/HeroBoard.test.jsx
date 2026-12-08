@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { PIECES_FONT_URL } from '../../../../design-system/pieces-font/constants.js';
 import { HeroBoard } from './HeroBoard.jsx';
 
 /** The number of squares of a board. */
@@ -25,6 +26,13 @@ describe('HeroBoard', () => {
     expect(container.querySelector('.hero-board__square--last-move .hero-board__piece')).not.toBe(
       null
     );
+  });
+
+  it('preloads the font of the pieces', () => {
+    render(<HeroBoard />);
+
+    const preload = document.head.querySelector('link[rel="preload"][as="font"]');
+    expect(preload?.getAttribute('href')).toBe(PIECES_FONT_URL);
   });
 
   it('highlights the two squares of the last move', () => {

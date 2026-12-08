@@ -35,3 +35,19 @@ worker ([0017](0017-run-stockfish-in-the-browser.md)) and a service worker.
 - The fonts add about 150 KB on the first visit, cached for a year under `/assets/`.
 - The comments of `_headers` document each new source, as they do today, and the test of the
   public files checks the new policy.
+
+Update of 2026-12-09 (#326): the site also serves the font of the chess pieces, a fourth font.
+The `pieces` family of the tokens took the fonts of the system, and none of them is on macOS:
+Chromium and Safari drew the pieces with Menlo, whose king has inner lines, and the 1.4 px
+outline of the white pieces covered almost all of the white king. The designer chose Noto Sans
+Symbols 2 (OFL 1.1, the `@fontsource/noto-sans-symbols-2` package), reduced to the twelve chess
+pieces, U+2654 to U+265F: the symbols file of the package weighs 382 KB, the subset 6 KB, with
+the same glyphs on macOS, Windows, Linux and Android. `pnpm --filter @chess/web pieces-font`
+writes the subset from the package with `pyftsubset` of fontTools, and copies its license next
+to it, in `apps/web/src/design-system/fonts/`; the subset is committed, so neither the build nor
+the CI needs fontTools, and the package is a development dependency. Its `@font-face` in
+`fonts.css` has the family name of the tokens, the `unicode-range` of the pieces and
+`font-display: swap`, and the `pieces` family puts it first, before the fonts of the system that
+remain as fallbacks. The screens that show a board, the home and the game, preload it with
+`preloadPiecesFont`, a `<link rel="preload">` that React adds to the head. The policy needs no
+change: the font is a file of the site.

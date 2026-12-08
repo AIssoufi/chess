@@ -1,3 +1,4 @@
+import { preloadPiecesFont } from '../../../../design-system/pieces-font/pieces-font.js';
 import { toPieceGlyph } from '../../../../utils/pieces.js';
 import { HERO_BOARD_LABEL, HERO_FEN, HERO_LAST_MOVE } from './constants.js';
 import { buildBoardSquares, getPieceClassName, getSquareClassName } from './utils.js';
@@ -12,8 +13,10 @@ const HERO_SQUARES = buildBoardSquares({ fen: HERO_FEN, lastMove: HERO_LAST_MOVE
  * its corners. Its squares are not buttons, since the mockup gives the board no action. Under
  * 720 px, it narrows to the width of the screen and keeps only the turn, as "Mobile accueil" draws
  * it. The squares are the tracks of a grid, so that no layout depends on the width of the glyphs.
+ * It preloads the font of the pieces, as the Board component does.
  */
 export function HeroBoard() {
+  preloadPiecesFont();
   return (
     <div className="hero-board">
       <div className="hero-board__grid" role="img" aria-label={HERO_BOARD_LABEL}>

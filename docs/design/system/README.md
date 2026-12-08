@@ -52,9 +52,13 @@ an action.
 - **Inter** (`--font-sans`) for text: `body-lg`, `body`, `body-sm`, `caption`. Buttons in Inter 600.
 - **JetBrains Mono** (`--font-mono`) for every figure and notation: clocks, ratings, time
   controls, moves.
-- The three fonts are self-hosted, bundled from the `@fontsource-variable` packages
+- **Noto Sans Symbols 2** (`--font-pieces`) for the chess pieces, reduced to the twelve pieces,
+  U+2654 to U+265F, about 6 KB (#326). The fonts of the system after it in the family are only
+  fallbacks: the site serves this one, so that the pieces are the same on every system.
+- The four fonts are self-hosted: those of the texts bundled from the `@fontsource-variable`
+  packages, that of the pieces generated from `@fontsource/noto-sans-symbols-2`
   ([ADR 0018](../../decisions/0018-self-host-the-fonts-and-extend-the-csp.md)). The mockup loads
-  them from Google Fonts; the site never does.
+  the fonts of the texts from Google Fonts; the site never does.
 
 Each style of the type scale is a custom property: `--type-<style>`, a `font` shorthand of its
 weight, its size, its line height and its family, and `--type-<style>-letter-spacing`, `normal`

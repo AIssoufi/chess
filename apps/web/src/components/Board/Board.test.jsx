@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { PIECES_FONT_URL } from '../../design-system/pieces-font/constants.js';
 import { BEFORE_EN_PASSANT, playGame } from '../../game/test-utils.js';
 import { Board } from './Board.jsx';
 
@@ -49,6 +50,13 @@ describe('Board', () => {
     expect(getSquare('g1').getAttribute('aria-label')).toBe('g1, cavalier blanc');
     expect(getSquare('g1').querySelector('[data-piece]').textContent).toMatch(/^♞/);
     expect(getSquare('e4').getAttribute('aria-label')).toBe('e4, vide');
+  });
+
+  it('preloads the font of the pieces, even without a piece yet', () => {
+    render(<Board />);
+
+    const preload = document.head.querySelector('link[rel="preload"][as="font"]');
+    expect(preload?.getAttribute('href')).toBe(PIECES_FONT_URL);
   });
 
   it('writes the files along the bottom row and the ranks along the left column', () => {

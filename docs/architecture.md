@@ -352,6 +352,7 @@ day old.
 | `@tanstack/react-query`                                         | 5.108.6         | REST data and its cache               |
 | `vite-plugin-pwa`                                               | 2.0.0           | Service worker, offline play          |
 | `@fontsource-variable/space-grotesk`, `inter`, `jetbrains-mono` | 5.3.1           | Self-hosted fonts                     |
+| `@fontsource/noto-sans-symbols-2`                               | 5.3.1           | Font of the pieces, as a subset       |
 | `stockfish`                                                     | 19.0.1          | Engine, `stockfish-19-lite-single`    |
 | `wrangler`                                                      | 4.171.1         | Worker, D1, Durable Objects           |
 | `@cloudflare/vite-plugin`                                       | 1.72.1          | Worker and app together in Vite       |
