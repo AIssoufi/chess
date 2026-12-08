@@ -81,6 +81,8 @@ The `app` project runs the tests of `test/`:
   - `redirect.test.js`: the page that redirects the old GitHub Pages URL;
   - `public-files.test.js`: the build copy of the root files, `robots.txt`, the sitemap and the
     HSTS header;
+  - `icons.test.js`: the favicons and the iOS touch icon that both pages declare, their PNG
+    sizes, and their files in the build;
   - `commitlint.test.js`: the ticket reference rule, the bot commits and the pull
     request titles of commitlint;
   - `e2e-helpers.test.js`: the helpers of the browser tests, the contrast ratios of WCAG
@@ -192,8 +194,9 @@ app/                 Vite root: the page, its styles and images
     status/          Status announcement: the last move, whose turn it is and the game outcome,
                      and the result of a finished game on its own
   public/            Files copied as they are to dist/: the Cloudflare Pages _headers, the
-                     404 page and its stylesheet, the favicon, the 1200x630 social preview
-                     image (og-image.jpg), robots.txt and the sitemap
+                     404 page and its stylesheet, the SVG favicon, its 32x32 PNG fallback and
+                     the 180x180 iOS touch icon (apple-touch-icon.png), the 1200x630 social
+                     preview image (og-image.jpg), robots.txt and the sitemap
 commitlint/          Ticket reference rule, bot commits and the pull request title config
 docs/                Documentation, and the README screenshot (screenshot.webp)
   ai-workflow/       How agents work on the project
