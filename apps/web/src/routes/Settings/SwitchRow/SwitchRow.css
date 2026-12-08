@@ -1,0 +1,42 @@
+/*
+ * A setting of the « Paramètres » artboard: its name in body 500 and its hint in caption, then the
+ * switch, 10 px above and below (space-3, the closest token), over the line of the row. A long
+ * name wraps beside a switch that keeps its size. A switch that the device decides takes no hand
+ * cursor.
+ */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.switch-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.switch-row__label {
+  font: var(--type-body);
+  font-weight: 500;
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+.switch-row__hint {
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.switch-row__switch {
+  flex: none;
+}
+
+.switch-row__switch:disabled {
+  cursor: default;
+}

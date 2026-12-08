@@ -1,0 +1,29 @@
+/*
+ * The « Thème » of the « Paramètres » artboard: its name in body 500, then three Choice tiles of
+ * equal width, 8 px apart, each name in body-sm 600, over the line of the row.
+ */
+.theme-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.theme-choice__label {
+  font: var(--type-body);
+  font-weight: 500;
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+.theme-choice__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.theme-choice__name {
+  font: var(--type-body-sm);
+  font-weight: 600;
+  letter-spacing: var(--type-body-sm-letter-spacing);
+}

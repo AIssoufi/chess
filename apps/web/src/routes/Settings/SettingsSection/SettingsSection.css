@@ -1,0 +1,52 @@
+/*
+ * A section of the « Paramètres » artboard: a card of the design system, 24 px inside, headed in
+ * title-3. Under 720 px, as on « Mobile paramètres », the title moves above the card in the
+ * uppercase caption of a list heading, and the card holds the settings alone. The scroll margin
+ * keeps the heading clear of the top of the window when a link of the navigation leads to it.
+ */
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-1);
+  scroll-margin-top: var(--space-6);
+}
+
+.settings-section__title {
+  margin: 0 0 var(--space-2);
+  font: var(--type-title-3);
+  letter-spacing: var(--type-title-3-letter-spacing);
+}
+
+.settings-section__body {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (width < 720px) {
+  .settings-section {
+    gap: var(--space-3);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .settings-section__title {
+    margin: 0;
+    font: var(--type-caption);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .settings-section__body {
+    padding: var(--space-1) var(--space-4) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--surface-1);
+  }
+}

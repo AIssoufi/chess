@@ -1,0 +1,67 @@
+/*
+ * The page of the « Paramètres » artboard: 1,100 px at most, the top padding and side margins of
+ * a page, the title in title-1, then the sections, with the navigation of the sections in a
+ * column of 220 px beside them from 960 px, where the sections keep the 560 px of the mockup.
+ * Under 720 px, the rhythm of « Mobile paramètres »: 20 px above, the side margins of a phone and
+ * 24 px between the sections.
+ */
+.settings {
+  --settings-max-width: 1100px; /* the width of the main column of the mockup */
+  --settings-nav-width: 220px;
+
+  box-sizing: border-box;
+  max-width: var(--settings-max-width);
+  margin: 0 auto;
+  padding: var(--space-8) clamp(var(--space-4), 4vw, var(--space-8)) var(--space-9);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.settings__title {
+  margin: 0;
+  font: var(--type-title-1);
+  letter-spacing: var(--type-title-1-letter-spacing);
+}
+
+.settings__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-7);
+}
+
+@media (width >= 960px) {
+  .settings__layout {
+    grid-template-columns: var(--settings-nav-width) minmax(0, 1fr);
+  }
+}
+
+.settings__sections {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.settings__note {
+  margin: 0;
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+@media (width < 720px) {
+  .settings {
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+
+  .settings__sections {
+    gap: var(--space-6);
+  }
+
+  .settings__note {
+    text-align: center;
+  }
+}

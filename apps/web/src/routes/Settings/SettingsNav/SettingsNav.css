@@ -1,0 +1,36 @@
+/*
+ * The navigation of the « Paramètres » artboard: one link per section, 12 px by 16 px inside (14
+ * in the mockup), in body 500, ink-muted, the current one in ink on surface-2. Under 720 px, the
+ * mobile artboard has none, and under 960 px, where it would sit above the sections instead of
+ * beside them, the screen leaves it out too.
+ */
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.settings-nav__link {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font: var(--type-body);
+  font-weight: 500;
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.settings-nav__link:hover {
+  color: var(--ink);
+}
+
+.settings-nav__link[aria-current='true'] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+@media (width < 960px) {
+  .settings-nav {
+    display: none;
+  }
+}
