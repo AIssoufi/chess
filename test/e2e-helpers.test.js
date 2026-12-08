@@ -19,6 +19,7 @@ import {
   readFirstColor,
   toPixelBox,
 } from '../e2e/helpers/contrast/utils.js';
+import { CSS_URL_PATTERN } from '../e2e/helpers/photo/constants.js';
 import { PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
 import { findFreePort, findHeaderValue, parseHeaderRules } from '../e2e/helpers/server/utils.js';
 
@@ -543,5 +544,22 @@ describe('getLowestPixelContrast', () => {
     ['a color that is a string', '#fff'],
   ])('gives null for %s', (_case, foreground) => {
     expect(getLowestPixelContrast({ foreground, pixels: [0, 0, 0, CHANNEL_MAX] })).toBeNull();
+  });
+});
+
+describe('CSS_URL_PATTERN', () => {
+  it('reads the address of a computed background image', () => {
+    const backgroundImage = 'url("http://127.0.0.1:4173/assets/bg-1a2b3c.jpg")';
+    const [, url] = backgroundImage.match(CSS_URL_PATTERN);
+    expect(url).toBe('http://127.0.0.1:4173/assets/bg-1a2b3c.jpg');
+  });
+
+  it.each([
+    ['no image', 'none'],
+    ['an empty address', 'url("")'],
+    ['an empty value', ''],
+    ['a gradient', 'linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255))'],
+  ])('matches nothing for %s', (_case, backgroundImage) => {
+    expect(backgroundImage.match(CSS_URL_PATTERN)).toBeNull();
   });
 });
