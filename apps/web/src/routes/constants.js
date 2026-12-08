@@ -11,3 +11,16 @@ export const ROUTE_PATHS = Object.freeze({
 
 /** The path of the route that matches any path no other route matches. */
 export const UNKNOWN_PATH = '*';
+
+/**
+ * The name of each screen, keyed as `ROUTE_PATHS` with the not-found screen in addition: the
+ * heading of the screen, and the start of the title of its document, except on the home screen,
+ * whose document has the title of the site alone.
+ */
+export const SCREEN_NAMES = Object.freeze({
+  home: 'Accueil',
+  computerSettings: "Réglages contre l'ordinateur",
+  localGame: 'Partie locale',
+  computerGame: "Partie contre l'ordinateur",
+  notFound: 'Page introuvable',
+});

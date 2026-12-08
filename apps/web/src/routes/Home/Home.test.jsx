@@ -8,4 +8,12 @@ describe('Home', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Accueil');
   });
+
+  it("gives the document the title of the site alone, which keeps « Jeu d'échecs »", () => {
+    document.title = 'Partie locale';
+
+    render(<Home />);
+
+    expect(document.title).toBe("Jeu d'échecs");
+  });
 });
