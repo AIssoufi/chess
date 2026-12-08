@@ -1,10 +1,5 @@
 /* The side panel of a game, as the "Partie locale" artboard draws it. */
 .game-panel__card {
-  /* The dot of the status, 10 px in the artboard. */
-  --game-panel-dot-size: 10px;
-}
-
-.game-panel__card {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -44,78 +39,6 @@
   color: var(--ink-muted);
 }
 
-.game-panel__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-}
-
-.game-panel__status-dot {
-  width: var(--game-panel-dot-size);
-  height: var(--game-panel-dot-size);
-  border-radius: 50%;
-  background: var(--brass);
-  animation: game-panel-pulse 1.6s ease-in-out infinite;
-}
-
-.game-panel__status--over .game-panel__status-dot {
-  display: none;
-}
-
-.game-panel__status-title {
-  font: var(--type-body);
-  font-weight: 600;
-  letter-spacing: var(--type-body-letter-spacing);
-}
-
-.game-panel__status-detail {
-  font: var(--type-body-sm);
-  letter-spacing: var(--type-body-sm-letter-spacing);
-  color: var(--ink-muted);
-}
-
-.game-panel__option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.game-panel__option-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.game-panel__option-label {
-  font: var(--type-body);
-  font-weight: 500;
-  letter-spacing: var(--type-body-letter-spacing);
-}
-
-.game-panel__option-hint {
-  font: var(--type-caption);
-  font-weight: 400;
-  letter-spacing: var(--type-caption-letter-spacing);
-  color: var(--ink-muted);
-}
-
-.game-panel__switch {
-  flex: none;
-}
-
-.game-panel__switch:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 2px;
-}
-
 .game-panel__actions {
   display: flex;
   gap: var(--space-2);
@@ -123,20 +46,4 @@
 
 .game-panel__new-game {
   flex: 1;
-}
-
-@keyframes game-panel-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .game-panel__status-dot {
-    animation: none;
-  }
 }

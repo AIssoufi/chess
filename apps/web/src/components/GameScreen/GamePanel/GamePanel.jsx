@@ -1,7 +1,9 @@
-import { useId } from 'react';
 import { MoveList } from '../../MoveList/MoveList.jsx';
 import { CAPTION_SEPARATOR } from '../constants.js';
-import { GAME_PANEL_TEXTS, STATUS_DETAIL_PREFIX } from './constants.js';
+import { FlipEachTurnOption } from '../FlipEachTurnOption/FlipEachTurnOption.jsx';
+import { GameIcon } from '../GameIcon/GameIcon.jsx';
+import { GameStatus } from '../GameStatus/GameStatus.jsx';
+import { GAME_PANEL_TEXTS } from './constants.js';
 import './GamePanel.css';
 
 /**
@@ -19,25 +21,6 @@ import './GamePanel.css';
  * @property {() => void} [onNewGame] Called by « Nouvelle partie ».
  * @property {() => void} [onFlip] Called by the button that turns the board around.
  */
-
-/** The icon of the button that turns the board around: two opposite arrows. */
-function FlipIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M7 4v16M7 20l-4-4M7 20l4-4M17 20V4M17 4l-4 4M17 4l4 4" />
-    </svg>
-  );
-}
 
 /**
  * The side panel of a game, as the "Partie locale" artboard draws it: the card of the game, with
@@ -60,10 +43,6 @@ export function GamePanel({
   onNewGame,
   onFlip,
 }) {
-  const switchLabelId = useId();
-  const statusClassName = isOver
-    ? 'game-panel__status game-panel__status--over'
-    : 'game-panel__status';
   return (
     <>
       <section className="ec-card game-panel__card">
@@ -78,30 +57,9 @@ export function GamePanel({
             <span className="game-panel__offline">{GAME_PANEL_TEXTS.offline}</span>
           )}
         </div>
-        <p className={statusClassName}>
-          <span className="game-panel__status-dot" aria-hidden="true" />
-          <span className="game-panel__status-title">{status.title}</span>
-          {status.detail && (
-            <span className="game-panel__status-detail">{`${STATUS_DETAIL_PREFIX}${status.detail}`}</span>
-          )}
-        </p>
+        <GameStatus status={status} isOver={isOver} />
         {canFlipEachTurn && (
-          <div className="game-panel__option">
-            <div className="game-panel__option-text">
-              <span id={switchLabelId} className="game-panel__option-label">
-                {GAME_PANEL_TEXTS.flipEachTurn}
-              </span>
-              <span className="game-panel__option-hint">{GAME_PANEL_TEXTS.flipEachTurnHint}</span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              className="ec-switch game-panel__switch"
-              aria-checked={flipsEachTurn}
-              aria-labelledby={switchLabelId}
-              onClick={() => onFlipsEachTurnChange?.()}
-            />
-          </div>
+          <FlipEachTurnOption isOn={flipsEachTurn} onChange={onFlipsEachTurnChange} />
         )}
       </section>
       <MoveList moves={moves} />
@@ -119,7 +77,7 @@ export function GamePanel({
           aria-label={GAME_PANEL_TEXTS.flip}
           onClick={() => onFlip?.()}
         >
-          <FlipIcon />
+          <GameIcon name="flip" />
         </button>
       </div>
     </>

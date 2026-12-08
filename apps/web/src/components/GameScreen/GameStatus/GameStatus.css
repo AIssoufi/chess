@@ -1,0 +1,91 @@
+/*
+ * The status of a game: a box in the side panel of the "Partie locale" artboard, and, compact, the
+ * line under the board of the "Mobile partie" artboard.
+ */
+.game-status {
+  /* The dot of the status: 10 px in the side panel, 8 px on a phone. */
+  --game-status-dot-size: 10px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.game-status__dot {
+  width: var(--game-status-dot-size);
+  height: var(--game-status-dot-size);
+  border-radius: 50%;
+  background: var(--brass);
+  animation: game-status-pulse 1.6s ease-in-out infinite;
+}
+
+.game-status--over .game-status__dot {
+  display: none;
+}
+
+.game-status__title {
+  font: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+.game-status__detail {
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* On a phone, the status is one sentence, whose detail runs on after its title, as text does. */
+.game-status--compact {
+  --game-status-dot-size: 8px;
+
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-soft);
+}
+
+.game-status--compact .game-status__dot {
+  display: inline-block;
+  margin-inline-end: var(--space-2);
+  vertical-align: middle;
+}
+
+.game-status--compact .game-status__title {
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+  color: var(--ink);
+}
+
+.game-status--compact .game-status__detail {
+  margin-inline-start: var(--space-2);
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+@keyframes game-status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-status__dot {
+    animation: none;
+  }
+}

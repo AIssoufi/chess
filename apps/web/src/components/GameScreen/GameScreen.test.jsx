@@ -161,7 +161,7 @@ describe('GameScreen', () => {
 
     expect(screen.queryByRole('region', { name: 'Les noirs gagnent' })).toBeNull();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByText('Les noirs gagnent').className).toBe('game-panel__status-title');
+    expect(screen.getByText('Les noirs gagnent').className).toBe('game-status__title');
     expect(document.activeElement).toBe(getSquare('h4'));
 
     clickSquares('e2');
