@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
 import { build } from 'vite';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 /** The folder of the app, which holds its Vite config and its index.html. */
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -39,12 +39,36 @@ async function findInlineCode(html) {
   return openingTags;
 }
 
+/** The font files that the design system bundles: the Latin subset of each variable font. */
+const FONT_FILE_PATTERN =
+  /^assets\/(?:space-grotesk|inter|jetbrains-mono)-latin-wght-normal-[\w-]+\.woff2$/;
+
+/** The number of fonts of the design system: Space Grotesk, Inter and JetBrains Mono. */
+const FONT_COUNT = 3;
+
+/** Every `url()` of a stylesheet, its address in the first group, quoted or not. */
+const CSS_URL_PATTERN = /url\(\s*(['"]?)([^'")]*)\1\s*\)/g;
+
+/** The folder of the site where Vite puts the files of a build, with a hash in their names. */
+const ASSETS_PATH = '/assets/';
+
+/**
+ * Lists the addresses that a stylesheet loads with `url()`, such as the files of its fonts.
+ *
+ * @param {string} css The stylesheet.
+ * @returns {string[]} The addresses, in the order of the stylesheet, without their quotes.
+ */
+function readCssUrls(css) {
+  return [...css.matchAll(CSS_URL_PATTERN)].map(([, , url]) => url);
+}
+
 /**
  * Builds the app for production in memory, as `pnpm build` does, without writing `dist/`.
  *
- * @returns {Promise<string>} The built index.html.
+ * @returns {Promise<{ fileName: string, source?: string | Uint8Array }[]>} Every file of the
+ *   build, its path under `dist/` and the content of each page, stylesheet and other asset.
  */
-async function buildPage() {
+async function buildApp() {
   const result = await build({
     root: APP_ROOT,
     mode: 'production',
@@ -52,10 +76,22 @@ async function buildPage() {
     build: { write: false },
   });
   const outputs = Array.isArray(result) ? result : [result];
-  const page = outputs
-    .flatMap(({ output }) => output)
-    .find(({ fileName }) => fileName === 'index.html');
-  return page.source;
+  return outputs.flatMap(({ output }) => output);
+}
+
+/**
+ * Reads a text file of a build.
+ *
+ * @param {object} params
+ * @param {{ fileName: string, source?: string | Uint8Array }[]} params.files The files of the
+ *   build.
+ * @param {(fileName: string) => boolean} params.isWanted Whether a path under `dist/` is the one.
+ * @returns {string[]} The content of each file that matches, as text.
+ */
+function readTextFiles({ files, isWanted }) {
+  return files
+    .filter(({ fileName }) => isWanted(fileName))
+    .map(({ source }) => (typeof source === 'string' ? source : new TextDecoder().decode(source)));
 }
 
 describe('findInlineCode', () => {
@@ -88,15 +124,57 @@ describe('findInlineCode', () => {
   });
 });
 
-describe('the build of the app', () => {
-  it(
-    'holds no inline script, style element nor style attribute',
-    async () => {
-      const html = await buildPage();
+describe('readCssUrls', () => {
+  it('reads every address, quoted or not', () => {
+    const css =
+      '@font-face{src:url(/assets/inter.woff2)format("woff2")}' +
+      'a{background:url( \'/assets/bg.jpg\' )}b{background:url("https://example.com/x.png")}';
 
-      expect(html).toMatch(/<script type="module" crossorigin src="\/assets\/index-[\w-]+\.js">/);
-      expect(await findInlineCode(html)).toEqual([]);
-    },
-    BUILD_TIMEOUT_MS
-  );
+    expect(readCssUrls(css)).toEqual([
+      '/assets/inter.woff2',
+      '/assets/bg.jpg',
+      'https://example.com/x.png',
+    ]);
+  });
+
+  it('reads nothing in a stylesheet without url()', () => {
+    expect(readCssUrls('a{color:red}')).toEqual([]);
+    expect(readCssUrls('')).toEqual([]);
+  });
+});
+
+describe('the build of the app', () => {
+  /** The files of one build, shared by the tests of this group. */
+  let files = [];
+
+  beforeAll(async () => {
+    files = await buildApp();
+  }, BUILD_TIMEOUT_MS);
+
+  it('holds no inline script, style element nor style attribute', async () => {
+    const [html] = readTextFiles({ files, isWanted: (fileName) => fileName === 'index.html' });
+
+    expect(html).toMatch(/<script type="module" crossorigin src="\/assets\/index-[\w-]+\.js">/);
+    expect(html).toMatch(/<link rel="stylesheet" crossorigin href="\/assets\/index-[\w-]+\.css">/);
+    expect(await findInlineCode(html)).toEqual([]);
+  });
+
+  it('bundles the Latin subset of the three fonts of the design system, and no other font', () => {
+    const fonts = files
+      .map(({ fileName }) => fileName)
+      .filter((fileName) => /\.(?:woff2?|ttf|otf|eot)$/.test(fileName));
+
+    expect(fonts).toHaveLength(FONT_COUNT);
+    for (const font of fonts) expect(font).toMatch(FONT_FILE_PATTERN);
+  });
+
+  it('loads every font of its stylesheet from the files of the site', () => {
+    const [css] = readTextFiles({ files, isWanted: (fileName) => fileName.endsWith('.css') });
+    const urls = readCssUrls(css);
+    const fontUrls = urls.filter((url) => url.endsWith('.woff2'));
+
+    expect(fontUrls).toHaveLength(FONT_COUNT);
+    for (const url of urls) expect(url.startsWith(ASSETS_PATH), url).toBe(true);
+    expect(css).not.toContain('@import');
+  });
 });

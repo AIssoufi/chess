@@ -18,6 +18,7 @@ the final position, which keeps the result of the game on screen.
 | ------------------------------ | ----------------------------------------------------------- |
 | JavaScript (ES modules)        | Game model and UI of the served page, no framework          |
 | React 19, React Router 8       | Interface of the redesign in `apps/web`, not served yet     |
+| Fontsource variable fonts      | Space Grotesk, Inter and JetBrains Mono, self-hosted        |
 | Vite 8                         | Dev server and production build                             |
 | Vitest 5, happy-dom 21         | Unit tests, with a DOM for the UI                           |
 | Testing Library 16             | Component tests of the React app                            |
@@ -65,12 +66,13 @@ The React app of the redesign, `apps/web` (`@chess/web`), has its own scripts, r
 `pnpm --filter @chess/web <script>`; the root scripts above still serve and build the current
 page, which the site serves until the app replaces it:
 
-| Script    | Purpose                                                                    |
-| --------- | -------------------------------------------------------------------------- |
-| `dev`     | Start its Vite dev server with Fast Refresh, on http://localhost:5173/     |
-| `build`   | Build it into `apps/web/dist/`                                             |
-| `preview` | Serve that build on http://localhost:4173/                                 |
-| `test`    | Run its tests once; `pnpm test` at the root runs them with the others, too |
+| Script          | Purpose                                                                    |
+| --------------- | -------------------------------------------------------------------------- |
+| `dev`           | Start its Vite dev server with Fast Refresh, on http://localhost:5173/     |
+| `build`         | Build it into `apps/web/dist/`                                             |
+| `preview`       | Serve that build on http://localhost:4173/                                 |
+| `test`          | Run its tests once; `pnpm test` at the root runs them with the others, too |
+| `design-system` | Write its `tokens.css` and `bundle.css` again from `docs/design/`          |
 
 Both dev servers default to port 5173: started together, the second one takes the next free
 port, which Vite prints.
@@ -105,11 +107,19 @@ they compile the JSX as the build does:
 - in happy-dom, with Testing Library, each component's test beside it in its folder of
   `apps/web/src/`: each screen of `routes/`, the `PlaceholderScreen` they share, the routes of
   `App` (every path of phase 2, unknown paths and the link back home) and `main.jsx`, which
-  renders the screen of the address of the page; `vitest.setup.js` unmounts what each test
-  rendered;
+  shows the theme and renders the screen of the address of the page; `vitest.setup.js` unmounts
+  what each test rendered;
+- in happy-dom too, the theme module of `apps/web/src/design-system/theme/`: the device's theme on
+  a first visit, dark when it states nothing, and the choice kept in `localStorage`, a blocked,
+  missing or full storage and a kept value that is not a theme included;
 - in Node.js, `apps/web/test/build.test.js`: a production build in memory, whose `index.html`
   must hold no inline script, style element, style attribute nor event handler attribute, which
-  the Content Security Policy of `app/public/_headers` would block.
+  the Content Security Policy of `app/public/_headers` would block, and whose stylesheet loads the
+  Latin subset of the three fonts, and nothing else, from `/assets/`;
+- in Node.js, `apps/web/test/design-system.test.js`: the generator of `tokens.css`, and a check
+  that fails when `tokens.css` or `bundle.css` of the app drift from `docs/design/`: the same
+  output as the generator, every color and shadow of `tokens.json` in each theme, and every value
+  of the reference `docs/design/system/tokens.css`.
 
 The `server` project runs `apps/server/test/worker.test.js` in workerd, with the Cloudflare Vitest
 plugin: the bindings of `wrangler.jsonc`, and the files of `app/public/` as the static assets, so
@@ -186,8 +196,15 @@ build`), serves them in workerd with `vite preview` on a free port, and runs the
 of `e2e/`. The Worker sends the headers of `app/public/_headers`: a test fails when a page comes
 without its Content Security Policy, and on any console error, a blocked script or style included.
 `headers.spec.js` checks, in desktop Chromium alone, the headers of the home page, of the hashed
-script and stylesheet, of the public files and of the 404 page, against the rules of `_headers`. The photo behind the page loses its blur, which WebKit paints
-slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
+script and stylesheet, of the public files and of the 404 page, against the rules of `_headers`.
+The suite also builds the React app and serves `apps/web/dist/` on a second free port, for the
+specs of `e2e/web/`, whose pages get the policy of `_headers` from the test, with `addPagePolicy`,
+since that preview sends no header. `design-system.spec.js` checks the theme of a first visit,
+also as painted before the script runs, and the kept choice, and, on every screen in both themes,
+that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, has a line height set
+by the tokens, and is drawn in a font loaded from `/assets/` of the site, which makes no request
+to another origin. The photo behind the page loses its blur, which WebKit paints slowly without a
+GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
 [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
 check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
 of a desktop window, which take room from the page where the overlay ones of a phone take none.
@@ -280,15 +297,23 @@ apps/                Applications of the pnpm workspace
     wrangler.jsonc   Worker config: its name, its compatibility date and its static assets
   web/               @chess/web: the React app of the redesign, not served yet
     index.html       The page that Vite builds, around the root element of the app
+    scripts/         design-system/: writes tokens.css from docs/design/tokens.json and copies
+                     bundle.css, for `pnpm --filter @chess/web design-system`
     src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
-                     its test
+                     its test and its stylesheet
       App/           The routes of the app, in React Router's declarative mode
       components/    Components shared by the screens: PlaceholderScreen, which stands in for
                      a screen until its ticket builds it
-      main.jsx       Entry: renders the app in a BrowserRouter into the root element
+      design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the
+                     custom properties (tokens.css) and the ec- classes (bundle.css), both from
+                     docs/design/ and never edited here, and base.css; theme/ reads, shows and
+                     keeps the theme
+      main.jsx       Entry: shows the theme, then renders the app in a BrowserRouter into the
+                     root element
       routes/        One folder per screen: Home, ComputerSettings, LocalGame, ComputerGame,
                      and NotFound for an unknown path; constants.js holds their paths
-    test/            Tests outside the components: the Content Security Policy of the build
+    test/            Tests outside the components: the Content Security Policy and the fonts of
+                     the build, and the drift of tokens.css and bundle.css from docs/design/
     vite.config.js   Vite config: the React plugin
     vitest.config.js The Vitest project of the app, on top of its Vite config
     vitest.setup.js  Unmounts what each test rendered
@@ -305,7 +330,7 @@ docs/                Documentation, and the README screenshot (screenshot.webp)
 e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
                      forced colors, photo blur, footer, move marker, move list, piece cursor,
                      promotion, game, game result, saved game and response header specs, the
-                     image capture, and helpers
+                     image capture, and helpers; web/ holds the specs of the React app
 packages/            Packages of the pnpm workspace
   rules/             @chess/rules: the rules of chess, without DOM or network, and their tests
     src/             ES modules, no build step; index.js is the public API that package.json
@@ -640,6 +665,16 @@ the monitor in Better Stack, under Monitors › Échecs accueil.
   dependency needs one. Those of `esbuild` and `workerd`, which Wrangler and the Cloudflare
   plugins bring, are listed as `false`: they only check the binary that pnpm installs from the
   platform package, and pnpm 12 fails an install on a build script that the file does not name.
+- The React app takes every color, size, radius and type style from the custom properties of
+  `apps/web/src/design-system/tokens.css` and the `ec-` classes of `bundle.css`, never a value of
+  its own. Both come from `docs/design/`: after a change of `tokens.json` or of the design
+  system's `bundle.css`, run `pnpm --filter @chess/web design-system` and commit the result;
+  `apps/web/test/design-system.test.js` fails until then. A text sets its font with a type style
+  of the tokens, `font: var(--type-<style>)`, which gives it a line height, and its letter spacing
+  with `--type-<style>-letter-spacing`.
+- The theme of the app is `data-theme` on `<html>`, `dark` or `light`: on a first visit, that of
+  the device, and dark when it asks for none; a choice is kept under the `ec-theme` key of
+  `localStorage`, through `chooseTheme` of `apps/web/src/design-system/theme/theme.js`.
 
 ## Documentation
 

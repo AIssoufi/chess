@@ -1,0 +1,32 @@
+import { PREVIEW_HOST } from '../server/constants.js';
+
+/**
+ * The address of the preview server of the React app, on the port that `playwright.config.js`
+ * picks and shares with the workers through `E2E_WEB_PORT`.
+ */
+export const WEB_BASE_URL = `http://${PREVIEW_HOST}:${process.env.E2E_WEB_PORT}/`;
+
+/** A path that no route of the app matches, which shows its not-found screen. */
+export const UNKNOWN_PATH_SAMPLE = '/salon';
+
+/**
+ * The appearances that Playwright gives the device, each with the theme that the app shows for it
+ * on a first visit. A device that states nothing is left out: browsers then match the light scheme,
+ * as under `colorScheme: 'no-preference'`, so only the unit tests reach the dark default.
+ */
+export const DEVICE_THEMES = Object.freeze([
+  { colorScheme: 'light', theme: 'light' },
+  { colorScheme: 'dark', theme: 'dark' },
+]);
+
+/** The computed `line-height` of a text that the browser lays out with the default of its font. */
+export const DEFAULT_LINE_HEIGHT = 'normal';
+
+/** The folder of the site where Vite puts the files of a build, the fonts among them. */
+export const ASSETS_PATH = '/assets/';
+
+/** The Playwright resource type of a font request. */
+export const FONT_RESOURCE_TYPE = 'font';
+
+/** A font family name between quotes, the name in the second group. */
+export const QUOTED_FAMILY_PATTERN = /^(['"])(.*)\1$/;

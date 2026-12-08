@@ -27,7 +27,8 @@ When no token covers a need, add the token first, then use it.
 Two themes, `dark` (the default) and `light`, set by `data-theme` on `<html>`. On the first visit,
 the theme follows `prefers-color-scheme`; then the choice made with the header button is kept
 (`localStorage` key `ec-theme`, and the account settings once signed in). The board and the pieces
-keep the same colors in both themes.
+keep the same colors in both themes. Before the app sets `data-theme`, `tokens.css` already gives
+a device set to light the light theme, so that its first paint is never dark.
 
 ## Colors
 
@@ -54,6 +55,21 @@ an action.
 - The three fonts are self-hosted, bundled from the `@fontsource-variable` packages
   ([ADR 0018](../../decisions/0018-self-host-the-fonts-and-extend-the-csp.md)). The mockup loads
   them from Google Fonts; the site never does.
+
+Each style of the type scale is a custom property: `--type-<style>`, a `font` shorthand of its
+weight, its size, its line height and its family, and `--type-<style>-letter-spacing`, `normal`
+when `tokens.json` gives none. A text sets its type with that shorthand, and never sets a size
+without its line height:
+
+```css
+.ec-clock {
+  font: var(--type-clock);
+  letter-spacing: var(--type-clock-letter-spacing);
+}
+```
+
+Only the weight may change afterwards (`font-weight: 600`), never the size nor the line height,
+so that no layout depends on the `normal` line height of a font (#266).
 
 A screen has one `h1`. Page titles in `title-1` (40 px), sections in `title-2`, cards in
 `title-3`.

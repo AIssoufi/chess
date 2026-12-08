@@ -39,6 +39,7 @@ export default [
       '*.config.js',
       'apps/*/*.config.js',
       'apps/*/vitest.setup.js',
+      'apps/*/scripts/**/*.js',
       'apps/*/test/**/*.js',
       'packages/*/*.config.js',
       'commitlint/**/*.js',

@@ -1,0 +1,9 @@
+/*
+ * The design system of the app, in the order the classes need it: the fonts, the custom properties
+ * of tokens.json, the ec- classes, then the base of the page. tokens.css and bundle.css come from
+ * docs/design/ (`pnpm --filter @chess/web design-system`); never edit them here.
+ */
+@import './fonts.css';
+@import './tokens.css';
+@import './bundle.css';
+@import './base.css';

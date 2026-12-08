@@ -2,20 +2,47 @@ import { createServer } from 'node:net';
 import { ANY_FREE_PORT, HEADER_LINE_SEPARATOR, PREVIEW_HOST } from './constants.js';
 
 /**
- * Asks the system for a TCP port that nothing listens on, by opening a server on port 0 and
- * closing it at once.
+ * Opens a server on a port of `PREVIEW_HOST` that the system picks.
  *
- * @returns {Promise<number>} A free port of `PREVIEW_HOST`.
+ * @returns {Promise<import('node:net').Server>} The server, listening.
  */
-export function findFreePort() {
+function listenOnFreePort() {
   return new Promise((resolve, reject) => {
     const server = createServer();
     server.on('error', reject);
-    server.listen(ANY_FREE_PORT, PREVIEW_HOST, () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
+    server.listen(ANY_FREE_PORT, PREVIEW_HOST, () => resolve(server));
   });
+}
+
+/**
+ * Closes a server.
+ *
+ * @param {import('node:net').Server} server The server, listening.
+ * @returns {Promise<void>} Resolves once it is closed.
+ */
+function closeServer(server) {
+  return new Promise((resolve) => server.close(() => resolve()));
+}
+
+/**
+ * Asks the system for TCP ports that nothing listens on, by opening a server on port 0 for each
+ * one, all at the same time so that no two get the same port, then closing them.
+ *
+ * @param {number} count How many ports.
+ * @returns {Promise<number[]>} As many distinct free ports of `PREVIEW_HOST`, none for a count
+ *   that is not a positive integer.
+ */
+export async function findFreePorts(count) {
+  const isPositiveCount = Number.isInteger(count) && count > 0;
+  if (!isPositiveCount) return [];
+
+  const servers = [];
+  try {
+    for (let index = 0; index < count; index += 1) servers.push(await listenOnFreePort());
+    return servers.map((server) => server.address().port);
+  } finally {
+    await Promise.all(servers.map(closeServer));
+  }
 }
 
 /**
