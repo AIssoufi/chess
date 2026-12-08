@@ -1,11 +1,15 @@
-# The packages of the workspace, beside the root, which builds the page.
+# The packages of the workspace, beside the root, which builds the page: the libraries in
+# packages/, the applications in apps/.
 packages:
+  - apps/*
   - packages/*
 
 minimumReleaseAge: 1440
 
 # Declared once here and referred to as `catalog:` in each package.json, so that every package of
-# the workspace runs the same Vitest. Change the versions here, never in a package.json.
+# the workspace runs the same Vitest, with the same DOM. Change the versions here, never in a
+# package.json.
 catalog:
   '@vitest/coverage-v8': ^5.1.2
+  happy-dom: ^21.0.4
   vitest: ^5.1.2
