@@ -176,6 +176,24 @@ In the pull request that closes #78:
   `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`, which
   Pages sent by itself and the Worker sends only because `_headers` sets them: without those two
   lines, that test fails.
+- Update of 2026-12-08 (#280): the suite also tests the React app of the redesign. A second web
+  server builds `apps/web` and serves it with `vite preview` on another free port, which
+  `findFreePorts` reserves together with the first one, so that they never collide, and shares
+  with the workers through `E2E_WEB_PORT`. The specs of the app live in `e2e/web/`, under the
+  same fixtures. That preview sends no header until the Worker serves the app (#289), so they set
+  `addPagePolicy`, which gives each page the Content Security Policy of `_headers` before the
+  fixture checks that it has it. `design-system.spec.js` checks that a first visit shows the
+  theme of a light and of a dark device and keeps no choice, that a kept choice wins over the
+  device and that a kept value that is not a theme does not, and that without its script, the
+  page already paints the theme of the device, as a slow network shows it before the app sets
+  `data-theme`. On every screen, in both themes, it checks that each text keeps the 4.5:1 of WCAG
+  AA, at rest and with a link hovered, that no text has the `normal` line height of its font (the
+  layout rule of #266), and that each text is drawn in a font that the page loaded from
+  `/assets/`, with no request to another origin. It reads the fonts once the screen is rendered:
+  the load event can come before React renders it, while no font is asked for yet. A device that
+  states no preference is left to the unit tests: under the `no-preference` color scheme,
+  Chromium matches the light one, as browsers do when the system states nothing. Its 140 tests
+  pass in the five projects, Firefox on macOS included, with no `test.fixme`.
 
 ## Alternatives considered
 

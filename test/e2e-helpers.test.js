@@ -24,12 +24,13 @@ import { MACOS_PLATFORM } from '../e2e/helpers/platform/constants.js';
 import { isFirefoxOnMacOS } from '../e2e/helpers/platform/utils.js';
 import { PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
 import {
-  findFreePort,
+  findFreePorts,
   findHeaderValue,
   findMissingHeaders,
   parseHeaderRules,
   splitHeaderLine,
 } from '../e2e/helpers/server/utils.js';
+import { isSameOrigin, readFirstFamily } from '../e2e/helpers/web/utils.js';
 
 const HIGHEST_PORT = 65535;
 
@@ -184,15 +185,30 @@ describe('toSides', () => {
   });
 });
 
-describe('findFreePort', () => {
+describe('findFreePorts', () => {
   it('gives a valid port that a server can listen on', async () => {
-    const port = await findFreePort();
+    const [port] = await findFreePorts(1);
 
     expect(Number.isInteger(port)).toBe(true);
     expect(port).toBeGreaterThan(0);
     expect(port).toBeLessThanOrEqual(HIGHEST_PORT);
     await expect(listenAndClose(port)).resolves.toBeUndefined();
   });
+
+  it('gives distinct ports, each one free', async () => {
+    const ports = await findFreePorts(3);
+
+    expect(ports).toHaveLength(3);
+    expect(new Set(ports).size).toBe(3);
+    for (const port of ports) await expect(listenAndClose(port)).resolves.toBeUndefined();
+  });
+
+  it.each([0, -1, 1.5, Number.NaN, Infinity, '2', null, undefined])(
+    'gives no port for the count %j',
+    async (count) => {
+      expect(await findFreePorts(count)).toEqual([]);
+    }
+  );
 });
 
 describe('parseHeaderRules', () => {
@@ -682,5 +698,59 @@ describe('isFirefoxOnMacOS', () => {
 
   it('is false without parameters', () => {
     expect(isFirefoxOnMacOS()).toBe(false);
+  });
+});
+
+describe('readFirstFamily', () => {
+  it.each([
+    ['"Space Grotesk", system-ui, sans-serif', 'Space Grotesk'],
+    ["'JetBrains Mono', ui-monospace, monospace", 'JetBrains Mono'],
+    ['Inter, system-ui, sans-serif', 'Inter'],
+    ['  Inter  ', 'Inter'],
+    ['"Space Grotesk"', 'Space Grotesk'],
+    ['sans-serif', 'sans-serif'],
+  ])('reads the first family of %j', (fontFamily, family) => {
+    expect(readFirstFamily(fontFamily)).toBe(family);
+  });
+
+  it('keeps a quote that does not close the name', () => {
+    expect(readFirstFamily('"Inter')).toBe('"Inter');
+  });
+
+  it.each(['', null, undefined, 42, ['Inter']])('gives an empty family for %j', (fontFamily) => {
+    expect(readFirstFamily(fontFamily)).toBe('');
+  });
+});
+
+describe('isSameOrigin', () => {
+  const siteUrl = 'http://127.0.0.1:4173/';
+
+  it.each([
+    'http://127.0.0.1:4173/',
+    'http://127.0.0.1:4173/assets/inter-latin-wght-normal-Dx4kXJAl.woff2',
+    'http://127.0.0.1:4173/partie/locale?x=1#y',
+  ])('is true for %s', (url) => {
+    expect(isSameOrigin({ url, siteUrl })).toBe(true);
+  });
+
+  it.each([
+    'http://127.0.0.1:4174/',
+    'https://127.0.0.1:4173/',
+    'http://localhost:4173/',
+    'https://fonts.gstatic.com/s/inter.woff2',
+    'data:font/woff2;base64,AAAA',
+  ])('is false for %s', (url) => {
+    expect(isSameOrigin({ url, siteUrl })).toBe(false);
+  });
+
+  it.each(['/assets/x.woff2', '', null, undefined, 42])(
+    'is false for %j, which is not an absolute address',
+    (url) => {
+      expect(isSameOrigin({ url, siteUrl })).toBe(false);
+    }
+  );
+
+  it('is false for a site address that is not absolute', () => {
+    expect(isSameOrigin({ url: siteUrl, siteUrl: '/' })).toBe(false);
   });
 });
