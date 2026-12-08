@@ -64,8 +64,9 @@ describes. The tests are named `*.test.js`.
 
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
-- `chessboard.test.js`, `fen.test.js` and `perft.test.js`: the board model and its rules, the
-  FEN reader and writer with their round trips, and the move counts of reference positions;
+- `chessboard.test.js`, `fen.test.js`, `perft.test.js` and `uci.test.js`: the board model and its
+  rules, the FEN reader and writer with their round trips, the move counts of reference
+  positions, and the UCI functions with a round trip on every first move of those positions;
 - `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
   the helpers of the modules of the rules.
 
@@ -198,10 +199,12 @@ packages/            Packages of the pnpm workspace
       colors/        Colors and their helpers, such as the opponent of a color
       draws/         Draw reasons, insufficient material and the position key
       fen/           FEN reader (loadFen), writer (toFen) and the FEN of the starting position
-      moves/         Piece steps, special moves, promotion piece types and the capture helper
+      moves/         Piece steps, special moves, promotion piece types and ranks, and the
+                     capture and promotion helpers
       pieces/        Piece configs: Unicode symbol and starting squares
       squares/       Board size and square helpers, such as the square an en passant capture
                      takes
+      uci/           UCI moves: reader (parseUci), writer (toUci) and player (playUci)
     test/            Tests of the rules, perft included; helpers/ holds the perft positions
     vitest.config.js The Vitest project of the rules
 playwright.config.js Playwright config: the browsers, and the preview server on a free port
@@ -213,7 +216,7 @@ vitest.config.js     Vitest config: the projects of the workspace and the covera
 
 ## The rules API
 
-Besides `Chessboard` and its values, `@chess/rules` exports the FEN functions:
+Besides `Chessboard` and its values, `@chess/rules` exports the FEN and UCI functions:
 
 - `loadFen(fen)` builds a game from a FEN of four to six fields, whose halfmove clock and fullmove
   number default to 0 and 1. The game counts its position once for the repetition rule, has no
@@ -224,6 +227,19 @@ Besides `Chessboard` and its values, `@chess/rules` exports the FEN functions:
   repetition rule counts that square only where a pawn can take; `loadFen` reads both forms. It
   returns `null` while a promotion is pending, and for a value that is not a `Chessboard`.
 - `STARTING_FEN` is the FEN of the starting position.
+- `parseUci(uci)` reads a UCI move, such as `e2e4` or `e7e8q`, into
+  `{ from, to, promotion }`, where `promotion` is the type of the promotion piece (`'queen'`) or
+  `null`. Castling is the king's two-square move (`e1g1`). It returns `null` for anything that is
+  not a well-formed move: not a string, a wrong length, a square off the board, the same square
+  twice (the null move `0000`), an unknown or uppercase promotion letter, or any other character.
+- `toUci({ from, to, promotion })` writes such a move back, or returns `null` for a bad square or
+  a promotion that is not a promotion piece type. The boolean `promotion` that `move` returns is
+  refused: name the piece, or leave the field out.
+- `playUci({ game, uci })` plays a UCI move on a game, `move` then `promote` when a pawn reaches
+  the last rank. It returns what `move` returns, with `promotion` holding the type of the
+  promotion piece or `null`, so that `toUci` writes it back. It returns `null` and leaves the game
+  unchanged when the move is not well-formed or illegal, a promotion lacks its letter, another
+  move has one, the game is over or a promotion is pending.
 
 ## CI and deployment
 

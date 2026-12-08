@@ -1,6 +1,6 @@
 /**
  * The public API of `@chess/rules`: the board model and the values and helpers that the page and
- * its tests read, and the FEN reader and writer that the engine and the server of the redesign
+ * its tests read, and the FEN and UCI functions that the engine and the server of the redesign
  * will call. Everything else of the package stays internal, so a module can move inside it
  * without breaking a caller.
  */
@@ -27,3 +27,5 @@ export { isOpponentPiece } from './moves/utils.js';
 
 export { BOARD_FILES, BOARD_SIZE, FIRST_RANK, SQUARE_PATTERN } from './squares/constants.js';
 export { isSquare } from './squares/utils.js';
+
+export { parseUci, playUci, toUci } from './uci/utils.js';

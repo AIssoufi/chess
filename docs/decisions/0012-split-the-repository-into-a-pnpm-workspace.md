@@ -103,3 +103,12 @@ bytes of the unused FEN code: it weighs 25,572 bytes instead of 25,316, the 256 
 full-move number, the turn start and the castling right names of the model. The rules cover
 100% of their lines and functions, 99.80% of their statements and 98.98% of their branches, in
 373 tests. UCI, English SAN and PGN still come later in phase 1.
+
+Update of 2026-12-08 (#228): `packages/rules/src/uci/` reads a UCI move into
+`{ from, to, promotion }` (`parseUci`), writes it back (`toUci`) and plays it on a game
+(`playUci`): `move`, then `promote` for a pawn on the last rank, in one call that leaves the game
+unchanged when it refuses the move, a promotion without its letter included. `move` and
+`playUci` tell a promotion with the same helper, `isPromotionMove`. The page bundle keeps none
+of the UCI code, and that helper takes it from 25,572 to 25,657 bytes. The rules cover 100% of
+their lines and functions, 99.82% of their statements and 99.09% of their branches, in 664
+tests. English SAN and PGN still come later in phase 1.
