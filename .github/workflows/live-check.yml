@@ -78,6 +78,8 @@ jobs:
 
           check_type "$HOST/og-image.jpg" image/jpeg
           check_type "$HOST/favicon.svg" image/svg+xml
+          check_type "$HOST/favicon-32.png" image/png
+          check_type "$HOST/apple-touch-icon.png" image/png
 
           echo "Redirect: $REDIRECT_URL"
           fetch --output redirect.html "$REDIRECT_URL"
