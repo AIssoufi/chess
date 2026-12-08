@@ -6,7 +6,10 @@ export const MAIN_NAV_LABEL = 'Navigation principale';
 /** The value of `aria-current` on the link of the screen shown. */
 export const CURRENT_PAGE = 'page';
 
-/** The value of `aria-current` on the link of the section of the screen shown, on another screen. */
+/**
+ * The value of `aria-current` on the link of the section of the screen shown, when it leads to
+ * another screen of that section.
+ */
 export const CURRENT_SECTION = 'true';
 
 /**
@@ -19,9 +22,9 @@ export const CURRENT_SECTION = 'true';
 
 /**
  * The entries of the main navigation. The mockup also draws « Salon », « Classement » and
- * « Profil », which need the server of phases 3 and 4: they wait for it, as the écart of #293
- * on the navigation says. « Jouer » is the current entry of the home screen and of the screens of
- * a game without a server, as on the « Main », « Ordinateur » and « Partie locale » artboards.
+ * « Profil », which need the server of phases 3 and 4: they wait for it, as deviation #296
+ * says. « Jouer » is the current entry of the home screen and of the screens of a game without a
+ * server, as on the « Main », « Ordinateur » and « Partie locale » artboards.
  *
  * @type {readonly NavItem[]}
  */

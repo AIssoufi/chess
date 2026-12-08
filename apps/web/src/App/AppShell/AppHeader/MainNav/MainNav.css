@@ -1,6 +1,7 @@
 /*
  * The main navigation of the « En-tête » artboard, with the closest tokens: a link is 40 px high,
- * with 16 px on each side (14 in the mockup) and the 12 px radius of the controls (10).
+ * with 16 px on each side (14 in the mockup) and the 12 px radius of the controls (10), as
+ * deviation #297 lists.
  */
 .main-nav {
   display: flex;

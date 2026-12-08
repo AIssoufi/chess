@@ -5,5 +5,8 @@
  */
 export const SITE_TITLE = "Jeu d'échecs";
 
-/** What separates the name of a screen from `SITE_TITLE` in the title of the document. */
+/**
+ * What separates the name of a screen from `SITE_TITLE` in the title of the document, until the
+ * designer answers deviation #298.
+ */
 export const TITLE_SEPARATOR = ' · ';

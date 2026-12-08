@@ -8,7 +8,7 @@ import './AppHeader.css';
  * The header above every screen, after the « En-tête » artboard and, under 720 px, the mobile
  * artboards: the logo, which leads home, the main navigation, then the theme control and the link
  * to the code. A visitor of the app without a server sees no « Se connecter », which needs the
- * accounts of phase 3 (the écart of #293 on the navigation). It needs a router around it.
+ * accounts of phase 3 (deviation #296). It needs a router around it.
  */
 export function AppHeader() {
   return (

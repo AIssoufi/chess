@@ -1,7 +1,8 @@
 /*
  * The header of the « En-tête » artboard, with the closest tokens: 12 px above and below its
- * controls (14 in the mockup), the side margins of a page, and the line under it. Under 720 px,
- * the mobile header of the design system: 56 px high, 16 px on the left and 12 on the right.
+ * controls (14 in the mockup, deviation #297), the side margins of a page, and the line under it.
+ * Under 720 px, the mobile header of the design system: 56 px high, 16 px on the left and 12 on
+ * the right.
  */
 .app-header {
   display: flex;

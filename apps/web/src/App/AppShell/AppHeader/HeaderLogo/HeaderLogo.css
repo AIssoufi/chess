@@ -1,7 +1,8 @@
 /*
  * The logo of the header, after the « En-tête » artboard and, under 720 px, the mobile artboards,
  * with the closest tokens: the mark is 32 px (30 in the mockup) and 24 px on a phone (26), the
- * word in title-3 (20 px in the mockup) and in title-4 at the weight of the mockup on a phone.
+ * word in title-3 (20 px in the mockup) and in title-4 at the weight of the mockup on a phone
+ * (deviation #297).
  */
 .header-logo {
   display: flex;
