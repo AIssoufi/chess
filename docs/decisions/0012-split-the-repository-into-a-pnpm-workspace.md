@@ -122,3 +122,16 @@ code. The rules cover 100% of their lines and functions, 99.86% of their stateme
 their branches, in 940 tests. The package writes PGN but does not read it, so its PGN tests
 compare the output with published games rather than make a round trip
 ([D-003](../design/deviations.md)).
+
+Update of 2026-12-08 (#231): the package reads what it writes. `parseSan`
+(`packages/rules/src/san/reader/`) reads a move in English SAN in the position of a game and
+returns the legal move it names, in the shape of `parseUci`, or `null` for a malformed, illegal or
+ambiguous SAN. `parsePgn` (`packages/rules/src/pgn/reader.js`) reads one PGN game, its tags and
+its movetext, skips comments, glyphs and variations, replays it from the `FEN` tag or the initial
+position, and throws `Invalid PGN: <reason>`, as `loadFen` throws, rather than return a game
+replayed in part. The PGN tests now make the round trip that the architecture asks for: each game
+of the writer tests is read back, reaches the same position and is written again to the same
+text, and the SAN of every legal move of the perft positions is read back to its move. The SAN
+reader keeps its constants in a folder of its own, so that the page bundle, which imports the SAN
+writer, stays at 29,228 bytes and keeps none of the reading code. The rules cover 100% of their
+lines and functions, 99.89% of their statements and 99.46% of their branches, in 1,161 tests.

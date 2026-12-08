@@ -113,7 +113,8 @@ changes it.
     "PGN reference games"; a reader comes with a ticket of its own if a screen ever imports a PGN.
   - B. Add a PGN reader (SAN to moves, tags, comments) now: a few hundred lines and their tests,
     for the round trip alone.
-- Built meanwhile: A.
+- Built meanwhile: A until #231, then B: #231, opened with #230 before this entry, reads SAN and
+  PGN (`parseSan`, `parsePgn`), and the PGN tests make round trips (CHESS-231-E1).
 - Blocks: no
 - Decision: open
 
