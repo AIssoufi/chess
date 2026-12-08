@@ -4,7 +4,7 @@ import { SourceCodeLink } from './SourceCodeLink.jsx';
 
 /** The link, found by its label. */
 function getLink() {
-  return screen.getByRole('link', { name: 'Code source sur GitHub' });
+  return screen.getByRole('link', { name: 'Code source sur GitHub (nouvel onglet)' });
 }
 
 describe('SourceCodeLink', () => {

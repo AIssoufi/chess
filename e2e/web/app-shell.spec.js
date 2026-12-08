@@ -33,10 +33,13 @@ const SCREENS = Object.freeze([
 const LOGO_LINK_NAME = 'Échecs, accueil';
 
 /** The label of the link to the code of the site. */
-const SOURCE_CODE_LINK_NAME = 'Code source sur GitHub';
+const SOURCE_CODE_LINK_NAME = 'Code source sur GitHub (nouvel onglet)';
 
 /** The only entry of the navigation of phase 2. */
 const PLAY_LINK_NAME = 'Jouer';
+
+/** The link back home of the not-found screen, a primary button of the design system. */
+const BACK_HOME_LINK_NAME = "Retour à l'accueil";
 
 /** The narrowest width of a wide screen, where the header shows the navigation. */
 const WIDE_VIEWPORT = Object.freeze({ width: 720, height: 600 });
@@ -183,12 +186,12 @@ test.describe('with the keyboard', () => {
   test.use({ viewport: WIDE_VIEWPORT });
 
   for (const theme of Object.values(THEMES)) {
-    test(`rings each control of the header in the ${theme} theme`, async ({
+    test(`rings each control, the header first, in the ${theme} theme`, async ({
       page,
       browserName,
     }) => {
       await page.emulateMedia({ colorScheme: theme });
-      await page.goto(ROUTE_PATHS.home);
+      await page.goto(UNKNOWN_PATH_SAMPLE);
       await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, theme);
       const nextKey = NEXT_ELEMENT_KEYS[browserName] ?? DEFAULT_NEXT_ELEMENT_KEY;
       const focusOrder = [
@@ -196,6 +199,7 @@ test.describe('with the keyboard', () => {
         PLAY_LINK_NAME,
         THEME_TOGGLE_LABELS[theme],
         SOURCE_CODE_LINK_NAME,
+        BACK_HOME_LINK_NAME,
       ];
 
       for (const expectedName of focusOrder) {

@@ -40,7 +40,7 @@ describe('AppHeader', () => {
     expect(actions.className).toBe('app-header__actions');
     expect([...actions.children].map((action) => action.getAttribute('aria-label'))).toEqual([
       'Passer au thème clair',
-      'Code source sur GitHub',
+      'Code source sur GitHub (nouvel onglet)',
     ]);
   });
 

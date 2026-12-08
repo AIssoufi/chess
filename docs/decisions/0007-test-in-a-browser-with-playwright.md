@@ -200,9 +200,10 @@ In the pull request that closes #78:
   logo leads home. On a light and on a dark device, it switches the theme with the header
   control and checks that the choice survives two reloads. On a desktop, where the keyboard
   moves the focus (Option+Tab in WebKit, which skips links and buttons on Tab alone), it checks
-  in both themes that Tab reaches the logo, « Jouer », the theme control and the link to the
-  code, in that order, each with a 2 px solid ring in `--brass-ink` that keeps the 3:1 of WCAG
-  1.4.11 on the header; the phones skip it, having no keyboard. It sets its own viewports: at
+  in both themes that Tab reaches, on the not-found screen, the logo, « Jouer », the theme
+  control, the link to the code and the `.ec-btn` link back home, in that order, each with a 2 px
+  solid ring in `--brass-ink` that keeps the 3:1 of WCAG 1.4.11 on what is behind it, as the
+  designer decided in #299; the phones skip it, having no keyboard. It sets its own viewports: at
   720x600, the header is 69 px high with the navigation, and the logo, « Jouer » and the controls
   share one center line; at 719x600, the mobile header is 56 px high without the navigation, with
   44 px icon buttons; at 320x568, the header stays inside the screen. Its 60 tests pass in the

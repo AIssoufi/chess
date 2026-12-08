@@ -208,9 +208,9 @@ that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, has 
 by the tokens, and is drawn in a font loaded from `/assets/` of the site, which makes no request
 to another origin. `app-shell.spec.js` checks that every screen sits under the header, whose logo
 leads home, and has the title of its document, that the theme control switches the theme and
-keeps the choice after a reload, that the keyboard reaches each control of the header with the
-focus ring of the design system, and the size of the header on each side of 720 px and on the
-narrowest phone. The photo behind the page loses its blur, which WebKit paints slowly without a
+keeps the choice after a reload, that the keyboard reaches each control of the header, then the
+button of the not-found screen, with the `brass-ink` focus ring of the design system, and the
+size of the header on each side of 720 px and on the narrowest phone. The photo behind the page loses its blur, which WebKit paints slowly without a
 GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
 [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
 check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
