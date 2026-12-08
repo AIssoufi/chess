@@ -1,21 +1,48 @@
 import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
 
 /**
- * ESLint flat config: the recommended rules everywhere, browser globals for the game and the
- * redirect page, Node.js globals for the configs and the tests, and only those of the language for
- * the sources of the packages. Prettier owns the formatting, and the recommended rules hold no
- * formatting rule, so the two never conflict.
+ * ESLint flat config: the recommended rules everywhere, browser globals for the game, the React
+ * app and the redirect page, Node.js globals for the configs and the tests, and only those of the
+ * language for the sources of the packages. The React app adds the rules of hooks and those of
+ * Fast Refresh. Prettier owns the formatting, and none of these configs holds a formatting rule, so
+ * the two never conflict.
  */
 export default [
-  { ignores: ['dist/', 'coverage/', 'test-results/', 'playwright-report/'] },
+  { ignores: ['**/dist/', '**/coverage/', 'test-results/', 'playwright-report/'] },
   js.configs.recommended,
   {
     files: ['app/**/*.js', 'redirect/**/*.js'],
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.config.js', 'packages/*/*.config.js', 'commitlint/**/*.js'],
+    // The React app: its components are .jsx files, which ESLint only lints once a config names
+    // them.
+    files: ['apps/web/src/**/*.{js,jsx}'],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    plugins: {
+      ...reactHooks.configs.flat.recommended.plugins,
+      ...reactRefresh.configs.vite.plugins,
+    },
+    rules: {
+      ...reactHooks.configs.flat.recommended.rules,
+      ...reactRefresh.configs.vite.rules,
+    },
+  },
+  {
+    files: [
+      '*.config.js',
+      'apps/*/*.config.js',
+      'apps/*/vitest.setup.js',
+      'apps/*/test/**/*.js',
+      'packages/*/*.config.js',
+      'commitlint/**/*.js',
+    ],
     languageOptions: { globals: globals.node },
   },
   {

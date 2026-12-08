@@ -28,7 +28,7 @@
   "author": "ADAM Issoufi",
   "license": "MIT",
   "lint-staged": {
-    "*.js": [
+    "*.{js,jsx}": [
       "eslint --fix",
       "prettier --write"
     ],
@@ -46,8 +46,10 @@
     "@playwright/test": "^1.65.2",
     "@vitest/coverage-v8": "catalog:",
     "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
-    "happy-dom": "^21.0.4",
+    "happy-dom": "catalog:",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
     "prettier": "^3.10.2",

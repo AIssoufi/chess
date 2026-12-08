@@ -16,12 +16,14 @@ the final position, which keeps the result of the game on screen.
 
 | Tool                           | Role                                                        |
 | ------------------------------ | ----------------------------------------------------------- |
-| JavaScript (ES modules)        | Game model and UI, no framework                             |
+| JavaScript (ES modules)        | Game model and UI of the served page, no framework          |
+| React 19, React Router 8       | Interface of the redesign in `apps/web`, not served yet     |
 | Vite 8                         | Dev server and production build                             |
 | Vitest 5, happy-dom 21         | Unit tests, with a DOM for the UI                           |
+| Testing Library 16             | Component tests of the React app                            |
 | Playwright 1.64                | Browser tests in Chromium, Firefox and WebKit, on the build |
 | Prettier 3                     | Code formatting                                             |
-| ESLint 10                      | Linting, with the recommended rules                         |
+| ESLint 10                      | Linting, with the recommended rules and those of React      |
 | Husky, lint-staged, commitlint | Git hooks: formatting, linting, commit format               |
 | pnpm 12, Node.js 26 and 24     | Package manager, with a workspace, and runtime              |
 | Cloudflare Pages               | Hosting, with a preview per branch                          |
@@ -56,11 +58,38 @@ pnpm preview    # serve dist/ on http://localhost:4173/
 
 `pnpm --filter @chess/rules test` runs the tests of the rules alone.
 
+The React app of the redesign, `apps/web` (`@chess/web`), has its own scripts, run with
+`pnpm --filter @chess/web <script>`; the root scripts above still serve and build the current
+page, which the site serves until the app replaces it:
+
+| Script    | Purpose                                                                    |
+| --------- | -------------------------------------------------------------------------- |
+| `dev`     | Start its Vite dev server with Fast Refresh, on http://localhost:5173/     |
+| `build`   | Build it into `apps/web/dist/`                                             |
+| `preview` | Serve that build on http://localhost:4173/                                 |
+| `test`    | Run its tests once; `pnpm test` at the root runs them with the others, too |
+
+Both dev servers default to port 5173: started together, the second one takes the next free
+port, which Vite prints.
+
 ## Tests
 
 `pnpm test` runs Vitest on the projects that `vitest.config.js` lists: `app`, the tests of the
-page in `test/`, and one project per folder of `packages/`, which its own `vitest.config.js`
-describes. The tests are named `*.test.js`.
+page in `test/`, and one project per folder of `apps/` and of `packages/`, which its own
+`vitest.config.js` describes. The tests are named `*.test.js`, or `*.test.jsx` for those of React
+components.
+
+The `web` project runs the tests of the React app, `apps/web`, on top of its Vite config, so that
+they compile the JSX as the build does:
+
+- in happy-dom, with Testing Library, each component's test beside it in its folder of
+  `apps/web/src/`: each screen of `routes/`, the `PlaceholderScreen` they share, the routes of
+  `App` (every path of phase 2, unknown paths and the link back home) and `main.jsx`, which
+  renders the screen of the address of the page; `vitest.setup.js` unmounts what each test
+  rendered;
+- in Node.js, `apps/web/test/build.test.js`: a production build in memory, whose `index.html`
+  must hold no inline script, style element, style attribute nor event handler attribute, which
+  the Content Security Policy of `app/public/_headers` would block.
 
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
@@ -117,7 +146,7 @@ The `app` project runs the tests of `test/`:
   ticket trailer.
 
 `pnpm test:coverage` adds a V8 coverage report of `app/js/` and of the `src/` folder of every
-package: a summary in the terminal and an HTML report in `coverage/`, which Git and Prettier
+package and app: a summary in the terminal and an HTML report in `coverage/`, which Git and Prettier
 ignore. It fails when the app or a package, on its own files, drops under the thresholds of
 `vitest.config.js` (100% of lines and functions, 99% of statements, 98% of branches), and the CI
 runs it in the `check` job.
@@ -211,6 +240,21 @@ app/                 Vite root: the page, its styles and images
                      404 page and its stylesheet, the SVG favicon, its 32x32 PNG fallback and
                      the 180x180 iOS touch icon (apple-touch-icon.png), the 1200x630 social
                      preview image (og-image.jpg), robots.txt and the sitemap
+apps/                Applications of the pnpm workspace
+  web/               @chess/web: the React app of the redesign, not served yet
+    index.html       The page that Vite builds, around the root element of the app
+    src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
+                     its test
+      App/           The routes of the app, in React Router's declarative mode
+      components/    Components shared by the screens: PlaceholderScreen, which stands in for
+                     a screen until its ticket builds it
+      main.jsx       Entry: renders the app in a BrowserRouter into the root element
+      routes/        One folder per screen: Home, ComputerSettings, LocalGame, ComputerGame,
+                     and NotFound for an unknown path; constants.js holds their paths
+    test/            Tests outside the components: the Content Security Policy of the build
+    vite.config.js   Vite config: the React plugin
+    vitest.config.js The Vitest project of the app, on top of its Vite config
+    vitest.setup.js  Unmounts what each test rendered
 commitlint/          Ticket reference rule, bot commits and the pull request title config
 docs/                Documentation, and the README screenshot (screenshot.webp)
   ai-workflow/       How agents work on the project
@@ -358,7 +402,8 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   - `check`: compares the projects of `playwright.config.js` with the matrix of `e2e`, then runs
     `pnpm audit --audit-level high` (which fails on an advisory of high or critical severity),
     `pnpm format:check`, `pnpm lint`, `pnpm test:coverage` (which fails under the coverage
-    thresholds) and `pnpm build`, on the Node.js version of `.nvmrc` (26);
+    thresholds), `pnpm build` and `pnpm --filter @chess/web build`, the build of the React app,
+    on the Node.js version of `.nvmrc` (26);
   - `test (node 24)`: `pnpm test` again on Node.js 24;
   - `playwright-version`: reads the exact `@playwright/test` version of the lockfile;
   - `e2e (chromium)`, `e2e (firefox)`, `e2e (webkit)`, `e2e (mobile-webkit)` and
@@ -462,21 +507,25 @@ the monitor in Better Stack, under Monitors › Échecs accueil.
   branch. commitlint checks each commit locally and in CI, merge, revert, fixup and bot commits
   aside, and the CI checks each pull request title like a commit header, without the ticket.
 - Prettier formats the staged files on each commit, and the CI rejects unformatted files.
-- ESLint (`eslint.config.js`) applies its recommended rules, with browser globals for `app/` and
-  `redirect/` and Node.js globals for the configs and the tests. The sources of `packages/` get
-  no global beyond the language, so that a rule reaching for the DOM or the network fails the
-  lint. It fixes what it can in the staged JavaScript files on each commit, before Prettier, and
-  the CI rejects any finding.
+- ESLint (`eslint.config.js`) applies its recommended rules, with browser globals for `app/`,
+  `apps/web/src/` and `redirect/` and Node.js globals for the configs and the tests. The sources
+  of `packages/` get no global beyond the language, so that a rule reaching for the DOM or the
+  network fails the lint. The React app adds the rules of hooks (`eslint-plugin-react-hooks`) and
+  those of Fast Refresh (`eslint-plugin-react-refresh`); `eslint-plugin-react` does not support
+  ESLint 10 yet, and ESLint itself counts the components used in JSX as used. It fixes what it
+  can in the staged JavaScript and JSX files on each commit, before Prettier, and the CI rejects
+  any finding.
 - No module of `@chess/rules` changes anything outside itself when it is imported, so its
   `package.json` declares `"sideEffects": false`: the build of the page leaves out what it does
   not import, such as the FEN reader and writer. A module of the package may build its own
   frozen constants at import time, but must never change the DOM, the network or a global then.
-- `pnpm-workspace.yaml` declares the packages of the workspace, `packages/*`, beside the root,
-  which builds the page and depends on `@chess/rules` as `workspace:*`. It sets
-  `minimumReleaseAge` to 1440 minutes: pnpm resolves no version published less than a day ago.
-  Its `catalog` declares the version of `vitest` and `@vitest/coverage-v8` once, and each
-  `package.json` asks for `catalog:`, so that every package of the workspace runs the same
-  Vitest: change that version in the catalog, where Dependabot bumps it too. pnpm runs no build
+- `pnpm-workspace.yaml` declares the packages of the workspace, the applications of `apps/*` and
+  the libraries of `packages/*`, beside the root, which builds the page and depends on
+  `@chess/rules` as `workspace:*`, as `@chess/web` does. It sets `minimumReleaseAge` to 1440
+  minutes: pnpm resolves no version published less than a day ago. Its `catalog` declares the
+  version of `vitest`, `@vitest/coverage-v8` and `happy-dom` once, and each `package.json` asks
+  for `catalog:`, so that every package of the workspace runs the same Vitest, with the same
+  DOM: change those versions in the catalog, where Dependabot bumps them too. pnpm runs no build
   script of a dependency unless the package is listed in `allowBuilds` of that file; no
   dependency needs one.
 

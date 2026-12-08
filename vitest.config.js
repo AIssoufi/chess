@@ -19,6 +19,7 @@ const COVERAGE_THRESHOLDS = Object.freeze({
 export default defineConfig({
   test: {
     projects: [
+      'apps/*',
       'packages/*',
       {
         test: {
@@ -32,11 +33,12 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['app/js/**/*.js', 'packages/*/src/**/*.js'],
+      include: ['app/js/**/*.js', 'apps/*/src/**/*.{js,jsx}', 'packages/*/src/**/*.js'],
       reporter: ['text', 'html'],
       // One entry per package: a new package adds its own.
       thresholds: {
         'app/js/**': { ...COVERAGE_THRESHOLDS },
+        'apps/web/src/**': { ...COVERAGE_THRESHOLDS },
         'packages/rules/src/**': { ...COVERAGE_THRESHOLDS },
       },
     },
