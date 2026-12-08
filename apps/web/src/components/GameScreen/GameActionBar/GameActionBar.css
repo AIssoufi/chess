@@ -1,0 +1,37 @@
+/*
+ * The action bar of the "Mobile partie" artboard, with the closest tokens: actions of 56 px high,
+ * named in caption type (11 px in the artboard), on surface-1 under a line. It sticks to the bottom
+ * of the window, and of the screen of a phone that a notch or a home bar leaves.
+ */
+.game-action-bar {
+  position: sticky;
+  bottom: 0;
+  /* Over the board, whose layers go up to 3, as the page scrolls under the bar. */
+  z-index: 4;
+  display: flex;
+  padding: var(--space-1) var(--space-2) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
+.game-action-bar__action {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--space-9);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-soft);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  cursor: pointer;
+}
+
+.game-action-bar__action:hover {
+  color: var(--ink);
+}

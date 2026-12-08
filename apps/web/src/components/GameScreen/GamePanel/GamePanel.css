@@ -13,25 +13,6 @@
   gap: var(--space-1) var(--space-3);
 }
 
-.game-panel__title-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  font: var(--type-body);
-  font-weight: 600;
-  letter-spacing: var(--type-body-letter-spacing);
-}
-
-.game-panel__title {
-  margin: 0;
-  font: inherit;
-  letter-spacing: inherit;
-}
-
-.game-panel__time-control {
-  white-space: pre;
-}
-
 .game-panel__offline {
   font: var(--type-caption);
   font-weight: 400;

@@ -11,3 +11,15 @@ export const BOARD_SECTION_LABEL = 'Plateau';
 
 /** What separates the parts of a caption, such as `Partie locale · Sans limite`. */
 export const CAPTION_SEPARATOR = ' · ';
+
+/**
+ * The names of the actions of a game, in French, as the "Partie locale" artboard writes them: in
+ * the side panel of a desktop, and in the panel and the action bar of a phone.
+ */
+export const GAME_ACTION_TEXTS = Object.freeze({
+  newGame: 'Nouvelle partie',
+  flip: 'Retourner le plateau',
+});
+
+/** The media query of the layout of a phone, under the 720 px of the mobile artboards. */
+export const PHONE_LAYOUT_QUERY = '(width < 720px)';

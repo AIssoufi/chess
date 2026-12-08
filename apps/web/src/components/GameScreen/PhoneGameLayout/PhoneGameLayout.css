@@ -1,0 +1,26 @@
+/*
+ * The game screen of a phone fills the window under the header of 56 px, so that the action bar,
+ * last, sits at its bottom, and sticks there while a short window scrolls the page.
+ */
+.phone-game-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--space-9));
+  min-height: calc(100dvh - var(--space-9));
+  box-sizing: border-box;
+}
+
+/* The side margins of the desktop screen, which come down to 16 px on a phone. */
+.phone-game-layout__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) clamp(var(--space-4), 4vw, var(--space-8)) var(--space-4);
+}
+
+.phone-game-layout__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

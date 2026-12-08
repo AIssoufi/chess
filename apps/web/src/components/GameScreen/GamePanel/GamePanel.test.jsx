@@ -65,7 +65,7 @@ describe('GamePanel', () => {
     const { container } = render(<GamePanel />);
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('');
-    expect(container.querySelector('.game-panel__time-control')).toBeNull();
+    expect(container.querySelector('.game-title__time-control')).toBeNull();
     expect(container.querySelector('.game-panel__offline')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.getByText('Aucun coup joué')).toBeDefined();

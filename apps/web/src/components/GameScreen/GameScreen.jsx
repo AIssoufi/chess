@@ -2,13 +2,20 @@ import { getOpponent } from '@chess/rules';
 import { useRef, useState } from 'react';
 import { getAnnouncement } from '../../game/labels/utils.js';
 import { getCapturedTypes, getMaterialAdvantage } from '../../game/pieces/utils.js';
+import { useMediaQuery } from '../../hooks/useMediaQuery/useMediaQuery.js';
 import { Board } from '../Board/Board.jsx';
 import { GameEndCard } from '../GameEndCard/GameEndCard.jsx';
 import { PlayerStrip } from '../PlayerStrip/PlayerStrip.jsx';
 import { PromotionChooser } from '../PromotionChooser/PromotionChooser.jsx';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
-import { BOARD_SECTION_LABEL, CAPTION_SEPARATOR, SQUARE_ACTIONS } from './constants.js';
+import {
+  BOARD_SECTION_LABEL,
+  CAPTION_SEPARATOR,
+  PHONE_LAYOUT_QUERY,
+  SQUARE_ACTIONS,
+} from './constants.js';
 import { GamePanel } from './GamePanel/GamePanel.jsx';
+import { PhoneGameLayout } from './PhoneGameLayout/PhoneGameLayout.jsx';
 import { getBottomColor, getEndingEffects, getSquareAction } from './utils.js';
 import './GameScreen.css';
 
@@ -32,11 +39,15 @@ import './GameScreen.css';
  * show and which pieces may move. A click, a tap, Enter or Space selects a piece then its target;
  * a pawn that reaches its last rank asks for its new piece first. A live region reads each move.
  *
+ * Under 720 px, `PhoneGameLayout` lays it out as the "Mobile partie" artboard does, and the
+ * promotion choice opens in a sheet rather than over the board.
+ *
  * @param {GameScreenProps} props
  */
 export function GameScreen({ source }) {
   const { view, players, ending } = source;
   const boardRef = useRef(null);
+  const isPhone = useMediaQuery(PHONE_LAYOUT_QUERY);
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -98,59 +109,92 @@ export function GameScreen({ source }) {
   );
 
   const showsEndCard = ending !== null && !isReviewing;
+  const boardColumnClassName = isPhone
+    ? 'game-screen__board-column game-screen__board-column--compact'
+    : 'game-screen__board-column';
+  const promotionChooser = pendingPromotion && (
+    <PromotionChooser
+      color={view.turn}
+      isSheet={isPhone}
+      onChoose={handlePromotionChoice}
+      onCancel={handlePromotionCancel}
+    />
+  );
+  const boardColumn = (
+    <section className={boardColumnClassName} aria-label={BOARD_SECTION_LABEL}>
+      {renderStrip(topColor)}
+      <Board
+        ref={boardRef}
+        pieces={view.pieces}
+        orientation={bottomColor}
+        selectedSquare={selectedSquare}
+        targets={targets}
+        lastMove={view.lastMove}
+        checkSquare={view.checkSquare}
+        {...getEndingEffects({ view, ending })}
+        onSquareClick={handleSquareClick}
+      >
+        {!isPhone && promotionChooser}
+      </Board>
+      {renderStrip(bottomColor)}
+    </section>
+  );
+  const endCard = showsEndCard ? (
+    <GameEndCard
+      caption={[source.title, source.timeControl].filter(Boolean).join(CAPTION_SEPARATOR)}
+      title={ending.title}
+      subtitle={ending.subtitle}
+      isWin={ending.isWin}
+      onReplay={handleNewGame}
+      onReview={handleReview}
+    />
+  ) : null;
+  const liveRegion = <VisuallyHidden role="status">{getAnnouncement(view)}</VisuallyHidden>;
+  const flip = () => setIsFlipped(!isFlipped);
+  const panel = {
+    status: source.status,
+    isOver: view.isOver,
+    canFlipEachTurn: source.canFlipEachTurn,
+    flipsEachTurn,
+    onFlipsEachTurnChange: () => setFlipsEachTurn(!flipsEachTurn),
+    moves: view.moves,
+    onNewGame: handleNewGame,
+  };
+
+  if (isPhone) {
+    return (
+      <PhoneGameLayout
+        title={source.title}
+        timeControl={source.timeControl}
+        board={boardColumn}
+        endCard={endCard}
+        panel={panel}
+        onFlip={flip}
+      >
+        {promotionChooser}
+        {liveRegion}
+      </PhoneGameLayout>
+    );
+  }
+
   return (
     <main className="game-screen">
-      <section className="game-screen__board-column" aria-label={BOARD_SECTION_LABEL}>
-        {renderStrip(topColor)}
-        <Board
-          ref={boardRef}
-          pieces={view.pieces}
-          orientation={bottomColor}
-          selectedSquare={selectedSquare}
-          targets={targets}
-          lastMove={view.lastMove}
-          checkSquare={view.checkSquare}
-          {...getEndingEffects({ view, ending })}
-          onSquareClick={handleSquareClick}
-        >
-          {pendingPromotion && (
-            <PromotionChooser
-              color={view.turn}
-              onChoose={handlePromotionChoice}
-              onCancel={handlePromotionCancel}
-            />
-          )}
-        </Board>
-        {renderStrip(bottomColor)}
-      </section>
+      {boardColumn}
       <aside className="game-screen__panel">
         {showsEndCard ? (
-          <GameEndCard
-            caption={[source.title, source.timeControl].filter(Boolean).join(CAPTION_SEPARATOR)}
-            title={ending.title}
-            subtitle={ending.subtitle}
-            isWin={ending.isWin}
-            onReplay={handleNewGame}
-            onReview={handleReview}
-          />
+          endCard
         ) : (
           <GamePanel
             title={source.title}
             timeControl={source.timeControl}
             isOfflineCapable={source.isOfflineCapable}
-            status={source.status}
-            isOver={view.isOver}
-            canFlipEachTurn={source.canFlipEachTurn}
-            flipsEachTurn={flipsEachTurn}
-            onFlipsEachTurnChange={() => setFlipsEachTurn(!flipsEachTurn)}
-            moves={view.moves}
-            onNewGame={handleNewGame}
-            onFlip={() => setIsFlipped(!isFlipped)}
+            {...panel}
+            onFlip={flip}
           />
         )}
       </aside>
       {showsEndCard && <VisuallyHidden as="h1">{source.title}</VisuallyHidden>}
-      <VisuallyHidden role="status">{getAnnouncement(view)}</VisuallyHidden>
+      {liveRegion}
     </main>
   );
 }

@@ -1,8 +1,9 @@
 import { MoveList } from '../../MoveList/MoveList.jsx';
-import { CAPTION_SEPARATOR } from '../constants.js';
+import { GAME_ACTION_TEXTS } from '../constants.js';
 import { FlipEachTurnOption } from '../FlipEachTurnOption/FlipEachTurnOption.jsx';
 import { GameIcon } from '../GameIcon/GameIcon.jsx';
 import { GameStatus } from '../GameStatus/GameStatus.jsx';
+import { GameTitle } from '../GameTitle/GameTitle.jsx';
 import { GAME_PANEL_TEXTS } from './constants.js';
 import './GamePanel.css';
 
@@ -47,12 +48,7 @@ export function GamePanel({
     <>
       <section className="ec-card game-panel__card">
         <div className="game-panel__heading">
-          <div className="game-panel__title-line">
-            <h1 className="game-panel__title">{title}</h1>
-            {timeControl && (
-              <span className="game-panel__time-control">{`${CAPTION_SEPARATOR}${timeControl}`}</span>
-            )}
-          </div>
+          <GameTitle title={title} timeControl={timeControl} />
           {isOfflineCapable && (
             <span className="game-panel__offline">{GAME_PANEL_TEXTS.offline}</span>
           )}
@@ -69,12 +65,12 @@ export function GamePanel({
           className="ec-btn ec-btn--secondary game-panel__new-game"
           onClick={() => onNewGame?.()}
         >
-          {GAME_PANEL_TEXTS.newGame}
+          {GAME_ACTION_TEXTS.newGame}
         </button>
         <button
           type="button"
           className="ec-btn ec-btn--secondary game-panel__flip"
-          aria-label={GAME_PANEL_TEXTS.flip}
+          aria-label={GAME_ACTION_TEXTS.flip}
           onClick={() => onFlip?.()}
         >
           <GameIcon name="flip" />
