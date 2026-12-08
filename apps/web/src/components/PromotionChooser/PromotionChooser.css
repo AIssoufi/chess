@@ -94,6 +94,25 @@
   text-align: center;
 }
 
+/*
+ * One hint per way of playing (deviation #313): the touch one on a touch screen alone, the
+ * Escape one as soon as a mouse or a trackpad is there. The hidden one leaves the accessibility
+ * tree too.
+ */
+.promotion-chooser__hint-pointer {
+  display: none;
+}
+
+@media (any-pointer: fine) {
+  .promotion-chooser__hint-pointer {
+    display: inline;
+  }
+
+  .promotion-chooser__hint-touch {
+    display: none;
+  }
+}
+
 @keyframes promotion-chooser-enter {
   from {
     opacity: 0;

@@ -20,6 +20,16 @@ describe('PromotionChooser', () => {
     expect(within(dialog).getByText('Échap annule le coup · Dame présélectionnée')).toBeDefined();
   });
 
+  it('writes a hint for a mouse and one for a touch screen, which the stylesheet picks', () => {
+    render(<PromotionChooser />);
+
+    const hint = document.querySelector('.promotion-chooser__hint');
+    expect([...hint.children].map((node) => [node.className, node.textContent])).toEqual([
+      ['promotion-chooser__hint-pointer', 'Échap annule le coup · Dame présélectionnée'],
+      ['promotion-chooser__hint-touch', 'Touchez à côté pour annuler · Dame présélectionnée'],
+    ]);
+  });
+
   it('takes the color of white without props, and lets each action happen without callbacks', () => {
     render(<PromotionChooser />);
 

@@ -102,7 +102,10 @@ export function PromotionChooser({ color = 'white', onChoose, onCancel }) {
             </button>
           ))}
         </div>
-        <p className="promotion-chooser__hint">{PROMOTION_TEXTS.hint}</p>
+        <p className="promotion-chooser__hint">
+          <span className="promotion-chooser__hint-pointer">{PROMOTION_TEXTS.pointerHint}</span>
+          <span className="promotion-chooser__hint-touch">{PROMOTION_TEXTS.touchHint}</span>
+        </p>
       </div>
     </div>
   );
