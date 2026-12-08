@@ -8,8 +8,10 @@ the deployment and more conventions: read its "Conventions" section too.
 - The Worker of `apps/server` serves the site: Workers Builds, set up in the Cloudflare dashboard,
   builds it with `pnpm --filter @chess/server build` and runs its `deploy` script on `master` (see
   "Worker settings" in the README). No workflow deploys it: `.github/workflows/deploy.yml` only
-  publishes the page that redirects the old GitHub Pages URL. Cloudflare Pages still serves
-  `chess.issoufi.fr` from the root `pnpm build` until the domain moves to the Worker.
+  publishes the page that redirects the old GitHub Pages URL. A route of the zone sends every
+  request of `chess.issoufi.fr` to the Worker (see "Domain" in the README); Cloudflare Pages, the
+  former host, still builds the root `pnpm build` and stays behind that route as a fallback until
+  its removal (#284).
 - The Worker builds the page of `app/` itself, with the Cloudflare Vite plugin of
   `apps/server/vite.config.js`, and the browser tests run against that build in workerd: a change
   of the page or of `_headers` reaches them without a step of its own.
@@ -20,7 +22,7 @@ the deployment and more conventions: read its "Conventions" section too.
   in `allowBuilds` of `pnpm-workspace.yaml`, never in `package.json`; a new one that only checks
   its binary, as `esbuild` and `workerd` do, is listed there as `false`.
 - A change of `packageManager` needs the same version in `PNPM_VERSION` of the Cloudflare Pages
-  settings, outside the repository, as long as Pages builds the site: say so in the pull request,
+  settings, outside the repository, as long as the Pages project exists: say so in the pull request,
   so that the owner changes it. Workers Builds reads `packageManager` itself.
 
 ## Conventions

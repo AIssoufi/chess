@@ -29,7 +29,7 @@ the final position, which keeps the result of the game on screen.
 | Cloudflare Workers, Wrangler 4 | Hosting: the Worker of `apps/server` serves the site        |
 | Cloudflare Vite plugin         | Builds the Worker and its page, runs them in workerd        |
 | Cloudflare Vitest plugin       | Tests of the Worker, in workerd                             |
-| Cloudflare Pages               | Hosting of `chess.issoufi.fr` until it moves to the Worker  |
+| Cloudflare Pages               | Former host, a fallback behind the Worker until its removal |
 
 ## Getting started
 
@@ -459,17 +459,20 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   `e2e/zz-measure.spec.js` on `webkit` and `chromium` in the Playwright image of the lockfile, and
   uploads `test-results` as an artifact. It measures a layout on Linux WebKit, which macOS does not
   reproduce; `CLAUDE.md` gives the steps.
-- **The Worker** (`apps/server`) serves the game: Workers Builds, the Git integration of Cloudflare
+- **The Worker** (`apps/server`) serves the game on https://chess.issoufi.fr and on
+  https://chess.issoufi-adam1.workers.dev: Workers Builds, the Git integration of Cloudflare
   Workers, builds it and deploys `master`, and uploads every other branch as a version with its
-  own preview URL (see [Worker settings](#worker-settings)). The page is served from the root of
-  the domain, so Vite keeps its default `base` of `/`. An unknown path answers 404 with
-  `app/public/404.html`, a French page that links back to the game, through the
+  own preview URL (see [Worker settings](#worker-settings) and [Domain](#domain)). The page is
+  served from the root of the domain, so Vite keeps its default `base` of `/`. An unknown path
+  answers 404 with `app/public/404.html`, a French page that links back to the game, through the
   `not_found_handling` of `wrangler.jsonc`; the root `pnpm preview` serves the game page there
   instead.
-- **Cloudflare Pages** serves https://chess.issoufi.fr until the domain moves to the Worker: it
-  deploys the root `pnpm build` of `master` there, and every other branch to a preview URL, linked
-  from its pull request (see [Cloudflare Pages settings](#cloudflare-pages-settings)). Both hosts
-  read the same `_headers`, so the site keeps its headers on either.
+- **Cloudflare Pages**, the former host, stays behind the Worker as a fallback until its
+  retirement, planned 14 days after the move, around 2026-12-22 (#284). It still builds the root
+  `pnpm build` of `master` and of every other branch, and links a preview URL from each pull
+  request (see [Cloudflare Pages settings](#cloudflare-pages-settings)), but visitors of
+  https://chess.issoufi.fr reach it only when the Worker cannot take a request. Both hosts read
+  the same `_headers`, so the site keeps its headers on either.
 - **GitHub Pages redirect** (`deploy.yml`): on a push to `master` that changes `redirect/` or the
   workflow, or when run by hand, publishes `redirect/` to the old URL,
   https://aissoufi.github.io/chess/, with a copy of its `index.html` as `404.html`. The page sends
@@ -481,16 +484,17 @@ The PGN reader reads a stored game back, for the review screen to replay it move
     outage is seen within minutes. It runs on the owner's Better Stack account (see
     [Uptime monitor settings](#uptime-monitor-settings)).
   - **`live-check.yml`** is the deeper check: every hour on https://chess.issoufi.fr, or by hand
-    on any host, such as the `workers.dev` URL of the Worker, it checks that the site serves its
-    home page, the scripts and styles it links, the social preview image, the favicons and the
-    iOS touch icon, the security headers of `app/public/_headers` (CSP with `script-src 'self'`,
-    HSTS and `nosniff`), an `immutable` cache on the hashed script, a 404 on an unknown path, and
-    that the old GitHub Pages URL still redirects to https://chess.issoufi.fr, whatever the host
-    checked. Its hourly schedule is best effort: GitHub delays and drops
-    scheduled runs under load, and from October to December 2026 it ran about 3 times a day
-    instead of 24, up to 27 hours apart, so it cannot replace the monitor. GitHub emails a failed
-    scheduled run to the last person who changed its `cron` line. GitHub pauses the schedule
-    after 60 days without repository activity; re-enable it from the Actions tab.
+    on any origin, such as https://chess.issoufi-adam1.workers.dev, the Worker's own URL, it
+    checks that the site serves its home page, the scripts and styles it links, the social preview
+    image, the favicons and the iOS touch icon, the security headers of `app/public/_headers` (CSP
+    with `script-src 'self'`, HSTS and `nosniff`), an `immutable` cache on the hashed script, a
+    404 on an unknown path, and that the old GitHub Pages URL still redirects to
+    https://chess.issoufi.fr, whatever the host checked. Its hourly schedule is best effort:
+    GitHub delays and drops scheduled runs under load, and from October to December 2026 it ran
+    about 3 times a day instead of 24, up to 27 hours apart, so it cannot replace the monitor.
+    GitHub emails a failed scheduled run to the last person who changed its `cron` line. GitHub
+    pauses the schedule after 60 days without repository activity; re-enable it from the Actions
+    tab.
 - **Dependabot** (`.github/dependabot.yml`): each week, one pull request bumps the GitHub Actions,
   one bumps the npm packages within their major, and each new major of a package gets its own.
   Their commits and titles start with `ci(deps):`, `build(deps):` or `build(deps-dev):` and a
@@ -502,31 +506,58 @@ The PGN reader reads a stored game back, for the review screen to replay it move
 `apps/server/wrangler.jsonc` sets the Worker: its name, `chess`, its entry, its compatibility date
 and its static assets, which the Cloudflare Vite plugin points at the page it builds. Workers
 Builds and the domain are set up by hand in the Cloudflare dashboard, on the owner's account, not
-in this repository:
+in this repository. Workers Builds was set up on 2026-12-08 (#282), with these settings:
 
-| Setting                       | Value                                                            |
-| ----------------------------- | ---------------------------------------------------------------- |
-| Worker name                   | `chess`, the `name` of `wrangler.jsonc`, which builds require    |
-| Git repository                | `AIssoufi/chess`                                                 |
-| Production branch             | `master`                                                         |
-| Root directory                | Empty, the repository root, for the pnpm workspace               |
-| Build command                 | `pnpm --filter @chess/server build`                              |
-| Deploy command                | `pnpm --filter @chess/server run deploy`                         |
-| Builds for other branches     | Enabled                                                          |
-| Non-production deploy command | `pnpm --filter @chess/server run upload`                         |
-| Node.js and pnpm versions     | Read from `.nvmrc` (26) and `packageManager` (12.16.1)           |
-| Build variables               | None                                                             |
-| Domains                       | `chess.<account subdomain>.workers.dev`, then `chess.issoufi.fr` |
+| Setting                       | Value                                                          |
+| ----------------------------- | -------------------------------------------------------------- |
+| Worker name                   | `chess`, the `name` of `wrangler.jsonc`, which builds require  |
+| Git repository                | `AIssoufi/chess`                                               |
+| Production branch             | `master`                                                       |
+| Root directory                | Empty, the repository root, for the pnpm workspace             |
+| Build command                 | `pnpm --filter @chess/server build`                            |
+| Deploy command                | `pnpm --filter @chess/server run deploy`                       |
+| Builds for other branches     | Enabled                                                        |
+| Non-production deploy command | `pnpm --filter @chess/server run upload`                       |
+| Node.js and pnpm versions     | Read from `.nvmrc` (26) and `packageManager` (12.16.1)         |
+| Build variables               | None                                                           |
+| API token                     | The account's existing build token, `calculator build token`   |
+| `workers.dev` URL             | https://chess.issoufi-adam1.workers.dev                        |
+| Custom domain                 | `chess.issoufi.fr`, by a route for now (see [Domain](#domain)) |
 
-Until `chess.issoufi.fr` moves from Pages to the Worker, the Worker answers on its `workers.dev`
-URL alone: run `live-check.yml` by hand with that URL as its host to check it serves the same
-site. The deviation issues of #281 follow those steps, the move of the domain and the fate of the
-Pages project, and this section records them once done.
+`issoufi-adam1` is the `workers.dev` subdomain of the account. Run `live-check.yml` by hand with
+https://chess.issoufi-adam1.workers.dev as its host to check the Worker on its own URL, apart from
+the domain.
+
+### Domain
+
+`chess.issoufi.fr` moves from Pages to the Worker in two steps, done by hand in the Cloudflare
+dashboard (#283), so that the site never goes down: a Custom Domain of a Worker cannot be added
+on a name that still has a CNAME, such as the one of the Pages custom domain, and deleting that
+CNAME first would leave the name unanswered for a few seconds.
+
+1. **In place since 2026-12-08.** In the zone `issoufi.fr`, under Workers Routes, the route
+   `chess.issoufi.fr/*` sends every request to the Worker `chess`, with the failure mode "Fail
+   open (proceed)". The CNAME of the Pages custom domain stays: it keeps the name proxied by
+   Cloudflare, which a route needs, and Pages stays the origin behind the route. When the Worker
+   passes the 100,000 requests a day of the free plan, the requests fail open to Pages, as long
+   as the Pages project exists. The check: `curl -sI https://chess.issoufi.fr/` no longer shows
+   the `access-control-allow-origin: *` that Pages sends, and `live-check.yml` passes on
+   https://chess.issoufi.fr. To roll back, delete the route: Pages serves the site again at once.
+2. **To come, with the owner's agreement for the deletion of the CNAME.** Remove
+   `chess.issoufi.fr` from the domains of the Pages project, delete its CNAME, add
+   `chess.issoufi.fr` as a Custom Domain of the Worker, then delete the route. The few seconds
+   between the deletion and the addition are the only possible outage; the uptime monitor polls
+   every 3 minutes. This section then describes the Custom Domain alone.
+
+The Pages project is kept 14 days after step 1 as the quickest rollback, then deleted with the
+owner's agreement (#284); a ticket then removes from this repository what only serves Pages: the
+next section, the `PNPM_VERSION` line of `CLAUDE.md` and the pages of `docs/ai-workflow/` that
+describe its previews.
 
 ### Cloudflare Pages settings
 
-The Pages project and its custom domain are set up in the Cloudflare dashboard, not in this
-repository, until the domain moves to the Worker:
+The Pages project, the former host, and its custom domain stay in the Cloudflare dashboard, not
+in this repository, until its retirement (see [Domain](#domain)):
 
 | Setting                | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
@@ -550,14 +581,15 @@ repository, until the domain moves to the Worker:
 both read: a one-year immutable cache for the hashed files of `/assets/`, and a Content Security
 Policy, a Permissions Policy, HSTS, `X-Content-Type-Options: nosniff` and `Referrer-Policy:
 strict-origin-when-cross-origin` on every page. Pages sent the last two by itself, the Worker does
-not; nor does it send the `Access-Control-Allow-Origin: *` of Pages. The policy only allows the
-scripts, styles, images and requests of the site itself, never inline code: a page must hold no
-`<style>`, `style` attribute, inline script or event handler attribute. Change `frame-ancestors`
-in that file to embed the game in another site. HSTS lasts one year and covers this host only,
-without `includeSubDomains` or `preload`, since this repository does not serve the parent
-`issoufi.fr`. The rules apply to what the static assets answer, through the assets binding too,
-but not to a response that the code of the Worker builds itself: such a response sets its own
-headers.
+not; nor does it send the `Access-Control-Allow-Origin: *` of Pages, on purpose (#285): nothing
+reads the files of the site from another origin, and the API of phase 3, with its session cookies,
+must not allow it. The policy only allows the scripts, styles, images and requests of the site
+itself, never inline code: a page must hold no `<style>`, `style` attribute, inline script or
+event handler attribute. Change `frame-ancestors` in that file to embed the game in another site.
+HSTS lasts one year and covers this host only, without `includeSubDomains` or `preload`, since
+this repository does not serve the parent `issoufi.fr`. The rules apply to what the static assets
+answer, through the assets binding too, but not to a response that the code of the Worker builds
+itself: such a response sets its own headers.
 
 ### Uptime monitor settings
 
