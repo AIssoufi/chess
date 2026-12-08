@@ -44,3 +44,15 @@ export const CONTRAST_EXEMPT_SELECTOR = ':disabled, [role="img"], [aria-hidden="
  * system on purpose (docs/design/system/components/Board): the site never loads it.
  */
 export const PIECES_FONT_PROPERTY = '--font-pieces';
+
+/** The style, the width and the offset of the focus ring of the design system. */
+export const FOCUS_RING = Object.freeze({ style: 'solid', width: '2px', offset: '2px' });
+
+/**
+ * The key that moves the focus to the next element of the page, by browser, links and buttons
+ * included: Safari, and so WebKit, skips them on Tab alone, and reaches them on Option+Tab.
+ */
+export const NEXT_ELEMENT_KEYS = Object.freeze({ webkit: 'Alt+Tab' });
+
+/** The key that moves the focus to the next element in the other browsers. */
+export const DEFAULT_NEXT_ELEMENT_KEY = 'Tab';

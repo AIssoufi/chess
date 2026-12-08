@@ -211,7 +211,10 @@ that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but 
 control, of a picture or of a decoration hidden from assistive technologies, which WCAG leaves
 out, has a line height set by the tokens, and is drawn
 in a font loaded from `/assets/` of the site, the system font of the chess pieces aside, which
-makes no request to another origin. `app-shell.spec.js` checks that every screen sits under the
+makes no request to another origin. It also lays out on the home a group of Choice tiles, which
+no screen shows yet, and checks that each tile and its two lines take the type of the tokens, not
+the default of a button, and, with a keyboard, the `brass-ink` ring of each tile.
+`app-shell.spec.js` checks that every screen sits under the
 header, whose logo leads home, and has the title of its document, that the theme control
 switches the theme and keeps the choice after a reload, that the keyboard reaches each control
 of the header, then the two buttons of the not-found screen, with the `brass-ink` focus ring of
