@@ -1,6 +1,6 @@
 import { BOARD_SIZE } from '@chess/rules';
 import { useLayoutEffect, useRef } from 'react';
-import { REDUCED_MOTION_QUERY } from '../../constants.js';
+import { isMotionReduced } from '../../../../design-system/motion/utils.js';
 import { getMoveAnimations } from './utils.js';
 
 /**
@@ -11,15 +11,6 @@ import { getMoveAnimations } from './utils.js';
  *   as `useFreshMove` tells it, `null` when there is none to animate.
  * @property {'white' | 'black'} orientation The side shown at the bottom.
  */
-
-/**
- * Tells whether the device asks for reduced motion.
- *
- * @returns {boolean} `true` when it does; `false` without `matchMedia`.
- */
-function prefersReducedMotion() {
-  return window.matchMedia?.(REDUCED_MOTION_QUERY).matches === true;
-}
 
 /**
  * Plays an animation on the piece of a square, with the Web Animations API, which the Content
@@ -39,8 +30,9 @@ function animatePiece({ board, square, animation }) {
 
 /**
  * Animates the move just played: the piece slides from the square it left, and the rook of a
- * castling jumps over its king; under reduced motion, both fade in. Each move plays once, even
- * when the board turns or renders again while it lasts.
+ * castling jumps over its king; when the page reduces its motion, for the device or the setting
+ * « Réduire les animations », both fade in. Each move plays once, even when the board turns or
+ * renders again while it lasts.
  *
  * @param {MoveAnimationParams} params
  */
@@ -57,7 +49,7 @@ export function useMoveAnimation({ boardRef, freshMove, orientation }) {
       move: freshMove,
       orientation,
       squareSize: board.clientWidth / BOARD_SIZE,
-      reducesMotion: prefersReducedMotion(),
+      reducesMotion: isMotionReduced(),
     });
     for (const { square, animation } of animations) animatePiece({ board, square, animation });
   }, [boardRef, freshMove, orientation]);

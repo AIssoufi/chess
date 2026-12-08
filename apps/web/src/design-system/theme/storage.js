@@ -33,3 +33,19 @@ export function storeTheme(theme) {
     return false;
   }
 }
+
+/**
+ * Forgets the theme that the player chose, so that the page follows the theme of the device again,
+ * as on a first visit.
+ *
+ * @returns {boolean} Whether the storage holds no theme any more: `false` for a storage that is
+ *   missing or refused, which may still hold one.
+ */
+export function forgetTheme() {
+  try {
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}

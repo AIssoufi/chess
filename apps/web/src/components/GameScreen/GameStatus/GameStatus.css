@@ -84,8 +84,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .game-status__dot {
-    animation: none;
-  }
+/* When the page reduces its motion (data-motion of <html>), the dot of the turn holds still. */
+:root[data-motion='reduced'] .game-status__dot {
+  animation: none;
 }

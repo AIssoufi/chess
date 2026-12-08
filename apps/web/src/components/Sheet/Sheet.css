@@ -102,14 +102,16 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet {
-    animation-duration: 150ms;
-    animation-timing-function: linear;
-  }
+/*
+ * When the page reduces its motion (data-motion of <html>, set by the visitor or the device), the
+ * sheet fades in rather than sliding up.
+ */
+:root[data-motion='reduced'] .sheet {
+  animation-duration: 150ms;
+  animation-timing-function: linear;
+}
 
-  .sheet__panel {
-    transition: none;
-    animation: sheet-fade-in 150ms linear;
-  }
+:root[data-motion='reduced'] .sheet__panel {
+  transition: none;
+  animation: sheet-fade-in 150ms linear;
 }

@@ -100,7 +100,7 @@ export function getFadeAnimation() {
  * @property {import('../../../../game/types.js').PlayedMove} move The move just played.
  * @property {'white' | 'black'} orientation The side shown at the bottom.
  * @property {number} squareSize The width of a square, in pixels.
- * @property {boolean} reducesMotion Whether the device asks for reduced motion.
+ * @property {boolean} reducesMotion Whether the page reduces its motion.
  */
 
 /**

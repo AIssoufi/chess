@@ -73,9 +73,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .promotion-chooser {
-    animation-duration: 150ms;
-    animation-timing-function: linear;
-  }
+/*
+ * When the page reduces its motion, for the device or the setting « Réduire les animations »
+ * (data-motion of <html>), the choice fades in over 150 ms.
+ */
+:root[data-motion='reduced'] .promotion-chooser {
+  animation-duration: 150ms;
+  animation-timing-function: linear;
 }

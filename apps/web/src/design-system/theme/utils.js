@@ -27,17 +27,6 @@ export function readDeviceTheme() {
 }
 
 /**
- * Reads the theme that the page shows: the `data-theme` of `<html>`, or, before the app sets it,
- * the theme of the device, which `tokens.css` paints until then.
- *
- * @returns {'dark' | 'light'} The theme shown.
- */
-export function readShownTheme() {
-  const theme = document.documentElement.getAttribute(THEME_ATTRIBUTE);
-  return isTheme(theme) ? theme : readDeviceTheme();
-}
-
-/**
  * Gives the theme that a switch from a theme leads to: light from dark, dark from light.
  *
  * @param {unknown} theme The theme to leave; any other value counts as the default theme, which
