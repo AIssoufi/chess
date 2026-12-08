@@ -1,3 +1,4 @@
+import { knight } from '@chess/rules';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LostKnight } from './LostKnight.jsx';
@@ -22,11 +23,11 @@ describe('LostKnight', () => {
     expect(shades).toEqual(['light', 'dark', 'light', 'dark', 'dark', 'light', 'dark', 'light']);
   });
 
-  it('draws the knight with the filled glyph in its text form', () => {
+  it('draws the knight of @chess/rules with its filled glyph, in its text form', () => {
     const { container } = render(<LostKnight />);
 
     expect(container.querySelector('.lost-knight__glyph').textContent).toBe(
-      `♞${TEXT_PRESENTATION_SELECTOR}`
+      `${knight.piece.black}${TEXT_PRESENTATION_SELECTOR}`
     );
   });
 
