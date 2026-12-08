@@ -40,6 +40,13 @@ export const QUOTED_FAMILY_PATTERN = /^(['"])(.*)\1$/;
 export const CONTRAST_EXEMPT_SELECTOR = ':disabled, [role="img"], [aria-hidden="true"]';
 
 /**
+ * The texts hidden from assistive technologies that players still read, which keep the 4.5:1 of
+ * WCAG AA all the same: the coordinates of the game board, since a player names a square by them
+ * while screen readers read the name of each square instead (deviation #310).
+ */
+export const CONTRAST_CHECKED_SELECTOR = '.board__coordinate';
+
+/**
  * The custom property of the font of the chess pieces, which the design system takes from the
  * system on purpose (docs/design/system/components/Board): the site never loads it.
  */

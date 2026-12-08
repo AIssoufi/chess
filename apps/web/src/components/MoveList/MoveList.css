@@ -1,0 +1,45 @@
+/* The card of the moves, as the "Partie locale" artboard draws it, on the ec-card and ec-moves classes. */
+.move-list {
+  /* The list scrolls past about eight turns, so that the side panel keeps its height. */
+  --move-list-max-height: 320px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.move-list__title {
+  margin: 0;
+  padding: 0 var(--space-2);
+  font: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+.move-list__empty {
+  margin: 0;
+  padding: 0 var(--space-2);
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.move-list__moves {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) / 2);
+  max-height: var(--move-list-max-height);
+  padding: 0 var(--space-2);
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+}
+
+.move-list__moves:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.move-list__number {
+  color: var(--ink-faint);
+}

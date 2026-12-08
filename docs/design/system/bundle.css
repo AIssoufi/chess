@@ -301,6 +301,21 @@
   background: var(--coral);
 }
 
+/* Board coordinate: the file letter or the rank number in a corner of a square, at 4.5:1 at least
+   on every state of the square. A highlighted dark square (last move, selection) turns light, so
+   its coordinate takes the color of the black pieces. */
+.ec-coord {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--board-coord-on-light);
+}
+.ec-coord--on-dark {
+  color: var(--board-coord-on-dark);
+}
+.ec-coord--on-dark-lit {
+  color: var(--piece-black);
+}
+
 /* Avatar */
 .ec-avatar {
   width: var(--avatar-sm);

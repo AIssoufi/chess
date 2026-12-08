@@ -1,0 +1,69 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { NBSP } from '../../game/labels/constants.js';
+import { PlayerStrip } from './PlayerStrip.jsx';
+
+describe('PlayerStrip', () => {
+  it('renders an inactive strip of white without a name nor captures, without props', () => {
+    const { container } = render(<PlayerStrip />);
+
+    const strip = container.firstElementChild;
+    expect(strip.className).toBe('ec-player player-strip');
+    expect(strip.dataset.color).toBe('white');
+    expect(strip.querySelector('.player-strip__name').textContent).toBe('');
+    expect(strip.querySelector('.player-strip__captured').childElementCount).toBe(0);
+    expect(strip.querySelector('.player-strip__advantage')).toBeNull();
+    expect(strip.querySelector('.visually-hidden')).toBeNull();
+  });
+
+  it('shows the name and a king of its color, and stands out when it is its turn', () => {
+    const { container } = render(<PlayerStrip name="Noirs" color="black" isActive />);
+
+    const strip = container.firstElementChild;
+    expect(strip.className).toBe('ec-player ec-player--active player-strip');
+    expect(screen.getByText('Noirs').className).toContain('ec-player__name');
+    expect(strip.querySelector('.player-strip__avatar--black').getAttribute('aria-hidden')).toBe(
+      'true'
+    );
+  });
+
+  it('shows the pieces taken in the other color, and names them for screen readers', () => {
+    const { container } = render(
+      <PlayerStrip name="Blancs" color="white" capturedTypes={['pawn', 'bishop']} advantage={4} />
+    );
+
+    const glyphs = [...container.querySelectorAll('.player-strip__captured > span')];
+    expect(glyphs.map((glyph) => glyph.className)).toEqual([
+      'player-strip__glyph--black',
+      'player-strip__glyph--black',
+    ]);
+    expect(container.querySelector('.player-strip__advantage').textContent).toBe('+4');
+    expect(container.querySelector('.visually-hidden').textContent).toBe(
+      `Prisonniers${NBSP}: pion noir, fou noir`
+    );
+  });
+
+  it.each([0, -3])('hides an advantage of %i', (advantage) => {
+    const { container } = render(<PlayerStrip capturedTypes={['pawn']} advantage={advantage} />);
+
+    expect(container.querySelector('.player-strip__advantage')).toBeNull();
+  });
+
+  it('takes the pieces of black for an unknown color', () => {
+    const { container } = render(<PlayerStrip color="green" capturedTypes={['knight']} />);
+
+    expect(container.querySelector('.visually-hidden').textContent).toBe(
+      `Prisonniers${NBSP}: cavalier noir`
+    );
+  });
+
+  it('shows its children at the end of the strip', () => {
+    const { container } = render(
+      <PlayerStrip>
+        <span>10:00</span>
+      </PlayerStrip>
+    );
+
+    expect(container.firstElementChild.lastElementChild.textContent).toBe('10:00');
+  });
+});

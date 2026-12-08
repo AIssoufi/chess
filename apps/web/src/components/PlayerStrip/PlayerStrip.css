@@ -1,0 +1,82 @@
+/*
+ * The strip of a player (docs/design/system/components/PlayerStrip), on the ec-player class. The
+ * glyphs keep a line height of 1 and the pieces taken sit on tracks of a fixed width, so that no
+ * layout depends on the piece font of the system.
+ */
+.player-strip {
+  /* Sizes of the mockup: a king of 22 px in the avatar, pieces taken of 18 px. */
+  --player-strip-king-size: 22px;
+  --player-strip-captured-size: 18px;
+}
+
+.player-strip__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.player-strip__avatar {
+  flex: none;
+}
+
+.player-strip__avatar--white {
+  background: var(--board-dark);
+}
+
+.player-strip__king,
+.player-strip__captured {
+  font-family: var(--font-pieces);
+  line-height: 1;
+}
+
+.player-strip__king {
+  font-size: var(--player-strip-king-size);
+}
+
+.player-strip__glyph--white {
+  color: var(--piece-white);
+  -webkit-text-stroke: 1px var(--piece-black);
+}
+
+.player-strip__glyph--black {
+  color: var(--piece-black);
+}
+
+/* A black piece taken keeps an outline on the surface of the dark theme. */
+.player-strip__captured .player-strip__glyph--black {
+  -webkit-text-stroke: 1px var(--ink-muted);
+}
+
+.player-strip__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.player-strip__name {
+  font: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+.player-strip__captures {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--player-strip-captured-size);
+}
+
+.player-strip__captured {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--space-4);
+  font-size: var(--player-strip-captured-size);
+}
+
+.player-strip__advantage {
+  font: var(--type-mono-sm);
+  letter-spacing: var(--type-mono-sm-letter-spacing);
+  color: var(--ink-muted);
+}

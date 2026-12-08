@@ -1,0 +1,102 @@
+/**
+ * The shapes that the game sources hand to the game screen, which the board, the player strips,
+ * the move list and the end of game card read without knowing the mode of the game.
+ */
+
+/**
+ * @typedef {'white' | 'black'} Color
+ */
+
+/**
+ * @typedef {object} Piece
+ * @property {string} type The type of the piece, such as `'knight'`.
+ * @property {Color} color The color of the piece.
+ */
+
+/**
+ * @typedef {object} PlayedMove
+ * @property {number} ply The number of the move in the game, from 1 for the first move of white.
+ * @property {string} uci The move in UCI, such as `'e7e8q'`, as the saved game keeps it.
+ * @property {string} notation The move in French algebraic notation, such as `'exd8=D#'`.
+ * @property {string} from The square the piece left.
+ * @property {string} to The square the piece reached.
+ * @property {Piece} piece The piece that moved, a pawn for a promotion.
+ * @property {Piece | null} captured The piece taken, the pawn taken en passant included.
+ * @property {string | null} capturedSquare The square of the piece taken, which differs from `to`
+ *   for an en passant capture.
+ * @property {{ from: string, to: string } | null} rook The squares of the rook of a castling.
+ * @property {string | null} specialMove One of `SPECIAL_MOVES` of `@chess/rules`, or `null`.
+ * @property {string | null} promotion The type of the new piece of a promotion, or `null`.
+ */
+
+/**
+ * @typedef {object} GameOutcome
+ * @property {string} outcome One of `GAME_OUTCOMES`.
+ * @property {Color} color The side to play.
+ * @property {Color | null} winner The winning side, after a checkmate.
+ * @property {boolean} isCheck Whether the king of the side to play is in check.
+ * @property {string | null} drawReason One of `DRAW_REASONS` of `@chess/rules`, after a draw by
+ *   another rule than the stalemate.
+ */
+
+/**
+ * @typedef {object} GameView
+ * @property {Readonly<Record<string, Piece>>} pieces The piece of each square that holds one.
+ * @property {Color} turn The side to play.
+ * @property {Readonly<Record<string, readonly string[]>>} legalMoves The squares each piece of the
+ *   side to play can reach, by the square of the piece; empty once the game is over.
+ * @property {string | null} checkSquare The square of the king in check, if any.
+ * @property {GameOutcome} outcome What the position leaves the side to play in.
+ * @property {boolean} isOver Whether the game is over.
+ * @property {readonly PlayedMove[]} moves The moves played, in order.
+ * @property {PlayedMove | null} lastMove The last move, `null` before the first one.
+ */
+
+/**
+ * @typedef {object} GameStatus
+ * @property {string} title What the side panel says first, such as `Aux blancs de jouer`.
+ * @property {string | null} detail What it adds after a dot, such as `le roi blanc est en échec`.
+ */
+
+/**
+ * @typedef {object} GameEnding
+ * @property {string} title The result, such as `Les noirs gagnent` or `Pat`.
+ * @property {string} subtitle How the game ended, such as `Échec et mat en 27 coups.`.
+ * @property {boolean} isWin Whether the card celebrates a win, with the brass title and the golden
+ *   glow of the board, rather than a draw.
+ */
+
+/**
+ * @typedef {object} PlayerInfo
+ * @property {string} name The name of the player, such as `Blancs` in a local game.
+ */
+
+/**
+ * @typedef {object} MoveRequest
+ * @property {string} from The square of the piece to move.
+ * @property {string} to The square it moves to.
+ * @property {string} [promotion] The type of the new piece of a pawn that reaches its last rank.
+ */
+
+/**
+ * What a game screen plays: the local game, and later the game against the computer and the
+ * online game. The screen reads it without knowing which one it is.
+ *
+ * @typedef {object} GameSource
+ * @property {GameView} view The game as the board and the panels show it.
+ * @property {string} title The name of the mode, such as `Partie locale`.
+ * @property {string} timeControl The time control, such as `Sans limite`.
+ * @property {boolean} isOfflineCapable Whether the game plays without network, the reload of its
+ *   page included, which the screen then says.
+ * @property {Readonly<Record<Color, PlayerInfo>>} players The player of each color.
+ * @property {Color | null} playableColor The side whose pieces the person at this screen may move
+ *   now, `null` while it may move none.
+ * @property {GameStatus} status What the side panel says about the game.
+ * @property {GameEnding | null} ending The result, once the game is over.
+ * @property {boolean} canFlipEachTurn Whether the board may turn to the side to play at each move.
+ * @property {(move: MoveRequest) => boolean} play Plays a move of `playableColor`; returns whether
+ *   it was legal and played.
+ * @property {() => void} startNewGame Starts a new game of the same mode.
+ */
+
+export {};

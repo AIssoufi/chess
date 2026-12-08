@@ -12,6 +12,7 @@ import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
 import {
   ASSETS_PATH,
+  CONTRAST_CHECKED_SELECTOR,
   CONTRAST_EXEMPT_SELECTOR,
   DEFAULT_LINE_HEIGHT,
   DEVICE_THEMES,
@@ -27,6 +28,15 @@ import {
   readFirstFamily,
   readFocusedElement,
 } from '../helpers/web/utils.js';
+
+/**
+ * The selectors of the contrast check: the elements whose texts it leaves out, and the texts it
+ * reads all the same.
+ */
+const CONTRAST_SELECTORS = Object.freeze({
+  exemptSelector: CONTRAST_EXEMPT_SELECTOR,
+  checkedSelector: CONTRAST_CHECKED_SELECTOR,
+});
 
 /** Every screen of the app: each route of phase 2, and the not-found screen. */
 const SCREEN_PATHS = Object.freeze([...Object.values(ROUTE_PATHS), UNKNOWN_PATH_SAMPLE]);
@@ -124,14 +134,15 @@ function readThemeValues({ page, shownTheme }) {
 /**
  * Reads every visible text of the page, with what its legibility and its layout depend on: its
  * color, the background colors of the boxes around it, from `<html>` inward, its line height and
- * its font family, and whether it sits in an element of `CONTRAST_EXEMPT_SELECTOR`.
+ * its font family, and whether the contrast check leaves it out: it sits in an element of
+ * `CONTRAST_EXEMPT_SELECTOR`, unless it matches `CONTRAST_CHECKED_SELECTOR`.
  *
  * @param {import('@playwright/test').Page} page The page.
  * @returns {Promise<{ text: string, color: string, layers: string[], lineHeight: string,
  *   fontFamily: string, isContrastExempt: boolean }[]>} The texts, in document order.
  */
 function readPageTexts(page) {
-  return page.evaluate((exemptSelector) => {
+  return page.evaluate(({ exemptSelector, checkedSelector }) => {
     const texts = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
@@ -147,12 +158,13 @@ function readPageTexts(page) {
         layers.unshift(getComputedStyle(box).backgroundColor);
       }
       const { color, lineHeight, fontFamily } = getComputedStyle(element);
-      const isContrastExempt = element.closest(exemptSelector) !== null;
+      const isReadByPlayers = element.matches(checkedSelector);
+      const isContrastExempt = !isReadByPlayers && element.closest(exemptSelector) !== null;
       const text = node.textContent.trim();
       texts.push({ text, color, layers, lineHeight, fontFamily, isContrastExempt });
     }
     return texts;
-  }, CONTRAST_EXEMPT_SELECTOR);
+  }, CONTRAST_SELECTORS);
 }
 
 /**

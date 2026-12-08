@@ -114,6 +114,16 @@ they compile the JSX as the build does:
   `main.jsx`, which shows the theme and renders the header and the screen of the address of the
   page;
   `vitest.setup.js` unmounts what each test rendered;
+- in happy-dom too, the game screen and its parts in `components/`: the board (the names of its
+  squares, the arrows as it is shown, the marks of the selection, the last move, the check and
+  the end of the game, the piece just taken), the animation of the move just played, the player
+  strips, the move list, the promotion choice (Escape, Tab kept inside, the scrim), the end of
+  game card and the panel, then whole games of the local game: a move, a promotion played or
+  cancelled, the turned board, a checkmate, a stalemate, the review and a new game;
+- the game of `game/`, beside each module: the moves played and replayed, in French notation,
+  bad moves and bad saved games included; the view of a game, its labels and the live region's
+  sentences; the captured pieces and the material; the saved game, its format and a blocked,
+  missing or full storage; and the local game source, `useLocalGame`, its status and its end;
 - in happy-dom too, the theme module of `apps/web/src/design-system/theme/`: the device's theme on
   a first visit, dark when it states nothing, and the choice kept in `localStorage`, a blocked,
   missing or full storage and a kept value that is not a theme included, and the
@@ -209,22 +219,26 @@ since that preview sends no header. `design-system.spec.js` checks the theme of 
 also as painted before the script runs, and the kept choice, and, on every screen in both themes,
 that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but those of a disabled
 control, of a picture or of a decoration hidden from assistive technologies, which WCAG leaves
-out, has a line height set by the tokens, and is drawn
-in a font loaded from `/assets/` of the site, the system font of the chess pieces aside, which
-makes no request to another origin. It also lays out on the home a group of Choice tiles, which
-no screen shows yet, and checks that each tile and its two lines take the type of the tokens, not
-the default of a button, and, with a keyboard, the `brass-ink` ring of each tile.
-`app-shell.spec.js` checks that every screen sits under the
-header, whose logo leads home, and has the title of its document, that the theme control
-switches the theme and keeps the choice after a reload, that the keyboard reaches each control
-of the header, then the two buttons of the not-found screen, with the `brass-ink` focus ring of
-the design system, and the size of the header on each side of 720 px and on the narrowest phone.
-`home.spec.js` checks that each action of phase 2 of the home opens its route, its layouts on
-each side of 720 px with no sideways scroll, the squares of its board, and its focus rings and
-time controls under a keyboard. `not-found.spec.js` checks the not-found screen on a desktop in
-both themes, its buttons stacked across the screen on three phones, and its knight, which holds
-still when the device asks for reduced motion. The photo behind the page loses its blur, which
-WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
+out, the coordinates of the game board aside, which players read, has a line height set by the
+tokens, and is drawn in a font loaded from `/assets/` of the site, the system font of the chess
+pieces aside, which makes no request to another origin. It also lays out on the home a group of
+Choice tiles, which no screen shows yet, and checks that each tile and its two lines take the
+type of the tokens, not the default of a button, and, with a keyboard, the `brass-ink` ring of
+each tile. `app-shell.spec.js` checks that every screen sits under the header, whose logo leads
+home, and has the title of its document, that the theme control switches the theme and keeps the
+choice after a reload, that the keyboard reaches each control of the header, then the two
+buttons of the not-found screen, with the `brass-ink` focus ring of the design system, and the
+size of the header on each side of 720 px and on the narrowest phone. `home.spec.js` checks that
+each action of phase 2 of the home opens its route, its layouts on each side of 720 px with no
+sideways scroll, the squares of its board, and its focus rings and time controls under a
+keyboard. `not-found.spec.js` checks the not-found screen on a desktop in both themes, its
+buttons stacked across the screen on three phones, and its knight, which holds still when the
+device asks for reduced motion. `local-game.spec.js` plays the local game by clicks, taps and the
+keyboard: a checkmate and a new game, castling, en passant, a promotion chosen or cancelled, a
+stalemate and a draw kept in `localStorage`, a reload, the turned board, a board that fits the
+width of each screen, the coordinates at 4.5:1 on every state of their square, and the hint of
+the promotion choice for a mouse or for a touch screen. The photo behind the page loses its blur,
+which WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
 `contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists
 what they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic
 scrollbars of a desktop window, which take room from the page where the overlay ones of a phone
@@ -325,9 +339,18 @@ apps/                Applications of the pnpm workspace
       App/           The routes of the app, in React Router's declarative mode, inside the
                      layout route of AppShell/: the header of the mockup (AppHeader/: the logo,
                      the navigation, the theme control and the link to the code), then the screen
-      components/    Components shared by the screens: PlaceholderScreen, which stands in for
-                     a screen until its ticket builds it
+      components/    Components shared by the screens: GameScreen, the screen of every game
+                     mode, which plays through a game source, with its GamePanel; Board, its
+                     squares and the hooks that animate the move just played; PlayerStrip,
+                     MoveList, PromotionChooser, GameEndCard and VisuallyHidden; and
+                     PlaceholderScreen, which stands in for a screen until its ticket builds it
       constants/     Values shared by the screens: pieces.js, the glyph of each piece type
+      game/          The game behind the screen, without React components: moves/ plays and
+                     replays the moves with @chess/rules, view/ reads what the screen shows,
+                     labels/ the French names of the squares and the live region's sentences,
+                     pieces/ the pieces taken and the material, saved-game/ the game kept in
+                     localStorage (ec-game, as the current page), sources/local/ the local game
+                     source (useLocalGame), and types.js the game source and its view
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the
                      custom properties (tokens.css) and the ec- classes (bundle.css), both from
                      docs/design/ and never edited here, and base.css, with the focus ring and
@@ -342,7 +365,8 @@ apps/                Applications of the pnpm workspace
                      glyph of a piece in its text presentation
     test/            Tests outside the components: the Content Security Policy and the fonts of
                      the build, and the drift of tokens.css and bundle.css from docs/design/
-    vite.config.js   Vite config: the React plugin
+    vite.config.js   Vite config: the React plugin, kept off the sources of @chess/rules so that
+                     their coverage matches their own tests
     vitest.config.js The Vitest project of the app, on top of its Vite config
     vitest.setup.js  Unmounts what each test rendered
 commitlint/          Ticket reference rule, bot commits and the pull request title config

@@ -1,0 +1,74 @@
+import { getOpponent } from '@chess/rules';
+import { getPieceLabel } from '../../game/labels/utils.js';
+import { toPieceGlyph } from '../../utils/pieces.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
+import { ADVANTAGE_SIGN, CAPTURES_LABEL, CAPTURES_SEPARATOR } from './constants.js';
+import './PlayerStrip.css';
+
+/**
+ * @typedef {object} PlayerStripProps
+ * @property {string} [name] The name of the player.
+ * @property {'white' | 'black'} [color] The color of the player, whose king the avatar shows.
+ * @property {readonly string[]} [capturedTypes] The types of the pieces the player took, in the
+ *   order to show them.
+ * @property {number} [advantage] The material advantage of the player in pawns, shown when it is
+ *   positive.
+ * @property {boolean} [isActive] Whether it is the player's turn, which the brass border shows.
+ * @property {import('react').ReactNode} [children] What shows at the end of the strip, such as a
+ *   clock.
+ */
+
+/**
+ * The strip of a player, above or below the board (docs/design/system/components/PlayerStrip):
+ * the avatar with the king of the player's color, the name, the pieces taken, as glyphs on fixed
+ * tracks, and the material advantage. It does not know the mode of the game.
+ *
+ * @param {PlayerStripProps} props
+ */
+export function PlayerStrip({
+  name = '',
+  color = 'white',
+  capturedTypes = [],
+  advantage = 0,
+  isActive = false,
+  children = null,
+}) {
+  const takenColor = getOpponent(color) ?? 'black';
+  const capturedLabels = capturedTypes.map((type) => getPieceLabel({ type, color: takenColor }));
+  const className = isActive
+    ? 'ec-player ec-player--active player-strip'
+    : 'ec-player player-strip';
+  return (
+    <div className={className} data-color={color}>
+      <div className="player-strip__identity">
+        <span
+          className={`ec-avatar ec-avatar--md player-strip__avatar player-strip__avatar--${color}`}
+          aria-hidden="true"
+        >
+          <span className={`player-strip__king player-strip__glyph--${color}`}>
+            {toPieceGlyph('king')}
+          </span>
+        </span>
+        <div className="player-strip__text">
+          <span className="ec-player__name player-strip__name">{name}</span>
+          <span className="player-strip__captures">
+            <span className="player-strip__captured" aria-hidden="true">
+              {capturedTypes.map((type, index) => (
+                <span key={index} className={`player-strip__glyph--${takenColor}`}>
+                  {toPieceGlyph(type)}
+                </span>
+              ))}
+            </span>
+            {advantage > 0 && (
+              <span className="player-strip__advantage">{`${ADVANTAGE_SIGN}${advantage}`}</span>
+            )}
+            {capturedLabels.length > 0 && (
+              <VisuallyHidden>{`${CAPTURES_LABEL}${capturedLabels.join(CAPTURES_SEPARATOR)}`}</VisuallyHidden>
+            )}
+          </span>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
