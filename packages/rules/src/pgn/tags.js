@@ -3,6 +3,7 @@ import {
   DATE_SEPARATOR,
   ELO_PATTERN,
   ESCAPE_CHARACTER,
+  ESCAPE_SEQUENCE_PATTERN,
   ESCAPED_CHARACTERS_PATTERN,
   MAX_TAG_VALUE_LENGTH,
   MONTH_INDEX_OFFSET,
@@ -11,11 +12,16 @@ import {
   PGN_DATE_PATTERN,
   SET_UP_POSITION,
   SEVEN_TAG_ROSTER,
+  STRING_QUOTE,
+  TAG_NAME_PATTERN,
   TAG_NAMES,
+  TAG_PAIR_DELIMITERS,
+  TAG_PAIR_TOKEN_COUNT,
   TIME_CONTROL_PATTERN,
   UNKNOWN_TAG_VALUES,
   YEAR_LENGTH,
 } from './constants.js';
+import { invalidPgn } from './errors.js';
 
 /**
  * Turns a parameter into the text of a tag value: a string, or a finite number, with a space in
@@ -127,4 +133,58 @@ export function writeTagPairs({ tags, ending, setUpFen }) {
   return [...rosterPairs, ...optionalPairs].map(
     ([name, value]) => `[${name} "${escapeTagValue(value)}"]`
   );
+}
+
+/**
+ * Reads the value of a string token of PGN: the text between its quotes, each escaped character
+ * without its backslash.
+ *
+ * @param {string} token The string token, quotes included, such as `'"Le \\"Fou\\""'`.
+ * @returns {string} The value, such as `'Le "Fou"'`.
+ */
+function unescapeTagValue(token) {
+  const content = token.slice(STRING_QUOTE.length, -STRING_QUOTE.length);
+  return content.replace(ESCAPE_SEQUENCE_PATTERN, '$1');
+}
+
+/**
+ * Tells whether the tokens of a tag pair are `[`, a tag name, a string and `]`.
+ *
+ * @param {Array<{ kind: string, text: string } | undefined>} tokens The four tokens, some of them
+ *   missing at the end of the text.
+ * @returns {boolean} true for a well-formed tag pair.
+ */
+function isTagPair([, name, value, end]) {
+  const isTagName = name?.kind === 'symbol' && TAG_NAME_PATTERN.test(name.text);
+  const isValue = value?.kind === 'string';
+  const isClosed = end?.text === TAG_PAIR_DELIMITERS.end;
+  return isTagName && isValue && isClosed;
+}
+
+/**
+ * Reads the tag pair section that starts the tokens of a game: each `[Name "value"]` until the
+ * first token that opens no tag pair, which starts the movetext.
+ *
+ * @param {Array<{ kind: string, text: string }>} tokens The tokens of the game, as `tokenizePgn`
+ *   returns them.
+ * @returns {{ tags: Record<string, string>,
+ *   movetextTokens: Array<{ kind: string, text: string }> }} The value of each tag by its name,
+ *   unescaped, such as `{ Event: 'Paris' }`, and the tokens that follow the tag pairs.
+ * @throws {Error} `Invalid PGN: <reason>` for a tag pair that is not `[`, a name of letters,
+ *   digits and underscores, a string and `]`, and for a tag that appears twice.
+ */
+export function readTagPairs(tokens) {
+  const tags = new Map();
+  let index = 0;
+  while (tokens[index]?.text === TAG_PAIR_DELIMITERS.start) {
+    const pairTokens = tokens.slice(index, index + TAG_PAIR_TOKEN_COUNT);
+    const pairNumber = tags.size + 1;
+    if (!isTagPair(pairTokens)) throw invalidPgn({ reason: `tag pair ${pairNumber} is malformed` });
+
+    const [, { text: name }, { text: value }] = pairTokens;
+    if (tags.has(name)) throw invalidPgn({ reason: `the tag ${name} appears twice` });
+    tags.set(name, unescapeTagValue(value));
+    index += TAG_PAIR_TOKEN_COUNT;
+  }
+  return { tags: Object.fromEntries(tags), movetextTokens: tokens.slice(index) };
 }
