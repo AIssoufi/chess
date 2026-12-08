@@ -46,8 +46,8 @@ the deployment and more conventions: read its "Conventions" section too.
   [docs/design/deviations.md](docs/design/deviations.md), build the option it marks as "Built
   meanwhile", and name the entry in the pull request.
 - Any other deviation of a ticket (an unclear ticket outside the redesign, a step that needs the
-  owner, a bug found outside the ticket, a part left undone) goes to `docs/deviations/<KEY>.md`,
-  through the `ticket-deviations` skill: one file per ticket, so parallel tickets never conflict.
+  owner, a bug found outside the ticket, a part left undone) is a GitHub issue labelled
+  `deviation`, a sub-issue of the ticket, opened through the `ticket-deviations` skill.
 - Never edit `docs/design/mockup/`: it is an export of the design canvas.
 
 ## Pitfalls
