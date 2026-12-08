@@ -114,6 +114,16 @@ they compile the JSX as the build does:
   `main.jsx`, which shows the theme and renders the header and the screen of the address of the
   page;
   `vitest.setup.js` unmounts what each test rendered;
+- in happy-dom too, the game screen and its parts in `components/`: the board (the names of its
+  squares, the arrows as it is shown, the marks of the selection, the last move, the check and
+  the end of the game, the piece just taken), the animation of the move just played, the player
+  strips, the move list, the promotion choice (Escape, Tab kept inside, the scrim), the end of
+  game card and the panel, then whole games of the local game: a move, a promotion played or
+  cancelled, the turned board, a checkmate, a stalemate, the review and a new game;
+- the game of `game/`, beside each module: the moves played and replayed, in French notation,
+  bad moves and bad saved games included; the view of a game, its labels and the live region's
+  sentences; the captured pieces and the material; the saved game, its format and a blocked,
+  missing or full storage; and the local game source, `useLocalGame`, its status and its end;
 - in happy-dom too, the theme module of `apps/web/src/design-system/theme/`: the device's theme on
   a first visit, dark when it states nothing, and the choice kept in `localStorage`, a blocked,
   missing or full storage and a kept value that is not a theme included, and the
@@ -325,9 +335,18 @@ apps/                Applications of the pnpm workspace
       App/           The routes of the app, in React Router's declarative mode, inside the
                      layout route of AppShell/: the header of the mockup (AppHeader/: the logo,
                      the navigation, the theme control and the link to the code), then the screen
-      components/    Components shared by the screens: PlaceholderScreen, which stands in for
-                     a screen until its ticket builds it
+      components/    Components shared by the screens: GameScreen, the screen of every game
+                     mode, which plays through a game source, with its GamePanel; Board, its
+                     squares and the hooks that animate the move just played; PlayerStrip,
+                     MoveList, PromotionChooser, GameEndCard and VisuallyHidden; and
+                     PlaceholderScreen, which stands in for a screen until its ticket builds it
       constants/     Values shared by the screens: pieces.js, the glyph of each piece type
+      game/          The game behind the screen, without React components: moves/ plays and
+                     replays the moves with @chess/rules, view/ reads what the screen shows,
+                     labels/ the French names of the squares and the live region's sentences,
+                     pieces/ the glyphs and the material, saved-game/ the game kept in
+                     localStorage (ec-game, as the current page), sources/local/ the local game
+                     source (useLocalGame), and types.js the game source and its view
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the
                      custom properties (tokens.css) and the ec- classes (bundle.css), both from
                      docs/design/ and never edited here, and base.css, with the focus ring and
