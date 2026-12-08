@@ -1,0 +1,24 @@
+/*
+ * What the page needs around the ec- classes of bundle.css. The browser draws its own controls and
+ * scrollbars in the colors of the theme, and the body, which carries ec-root, fills the window
+ * without the margin that browsers give it.
+ */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* A light device gets the light theme before the app sets data-theme, as tokens.css does. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+  }
+}
+
+body {
+  margin: 0;
+}

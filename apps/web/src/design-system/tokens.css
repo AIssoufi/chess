@@ -1,0 +1,188 @@
+/*
+ * Generated from docs/design/tokens.json by `pnpm --filter @chess/web design-system`:
+ * never edit it by hand. The dark theme is the default; the light theme applies with
+ * data-theme="light" on <html>, and on a light device until the app sets data-theme, so that the
+ * first paint never shows the dark theme there.
+ * Each style of the type scale gives a font shorthand, --type-<style>, which sets its line height
+ * with its size, and its letter spacing, --type-<style>-letter-spacing.
+ */
+
+:root {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-pieces: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 56px;
+  --space-10: 88px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-board: 14px;
+  --radius-pill: 999px;
+  --control-sm: 40px;
+  --control-md: 48px;
+  --control-lg: 52px;
+  --icon-button: 44px;
+  --avatar-sm: 36px;
+  --avatar-md: 42px;
+  --avatar-lg: 88px;
+  --board-game: 600px;
+  --board-hero: 460px;
+  --type-display: 700 64px/1.02 var(--font-display);
+  --type-display-letter-spacing: -0.03em;
+  --type-result: 700 72px/1 var(--font-display);
+  --type-result-letter-spacing: -0.03em;
+  --type-title-1: 700 40px/1.1 var(--font-display);
+  --type-title-1-letter-spacing: -0.02em;
+  --type-title-2: 700 28px/1.15 var(--font-display);
+  --type-title-2-letter-spacing: -0.02em;
+  --type-title-3: 700 22px/1.2 var(--font-display);
+  --type-title-3-letter-spacing: normal;
+  --type-title-4: 600 18px/1.3 var(--font-display);
+  --type-title-4-letter-spacing: normal;
+  --type-body-lg: 400 17px/1.6 var(--font-sans);
+  --type-body-lg-letter-spacing: normal;
+  --type-body: 400 15px/1.55 var(--font-sans);
+  --type-body-letter-spacing: normal;
+  --type-body-sm: 400 14px/1.5 var(--font-sans);
+  --type-body-sm-letter-spacing: normal;
+  --type-caption: 500 13px/1.4 var(--font-sans);
+  --type-caption-letter-spacing: normal;
+  --type-clock: 600 28px/1 var(--font-mono);
+  --type-clock-letter-spacing: normal;
+  --type-stat: 600 28px/1.1 var(--font-mono);
+  --type-stat-letter-spacing: normal;
+  --type-mono: 500 15px/1.4 var(--font-mono);
+  --type-mono-letter-spacing: normal;
+  --type-mono-sm: 500 13px/1.4 var(--font-mono);
+  --type-mono-sm-letter-spacing: normal;
+}
+
+:root,
+[data-theme='dark'] {
+  --ground: #0d0f0e;
+  --surface-1: #151917;
+  --surface-2: #1c211e;
+  --line: #29302c;
+  --ink: #eee9df;
+  --ink-soft: #c9cfca;
+  --ink-muted: #a3aba5;
+  --ink-faint: #7e8780;
+  --brass: #e3b448;
+  --brass-hover: #f1cc74;
+  --on-brass: #1a1305;
+  --brass-ink: #e3b448;
+  --sage: #8fb89f;
+  --coral: #f07a62;
+  --warn-bg: rgba(227, 180, 72, 0.08);
+  --warn-line: rgba(227, 180, 72, 0.45);
+  --ok-bg: rgba(143, 184, 159, 0.1);
+  --ok-line: rgba(143, 184, 159, 0.45);
+  --danger-bg: rgba(240, 122, 98, 0.1);
+  --danger-line: rgba(240, 122, 98, 0.45);
+  --scrim: rgba(13, 15, 14, 0.78);
+  --track-off: #3a423d;
+  --skeleton: #1c211e;
+  --skeleton-shine: #283029;
+  --board-light: #dcd3be;
+  --board-dark: #4e6e5d;
+  --board-last-light: #e4cb86;
+  --board-last-dark: #8e9152;
+  --board-select-light: #edc867;
+  --board-select-dark: #c4a43e;
+  --board-hint: rgba(14, 17, 15, 0.3);
+  --piece-white: #fbf8f1;
+  --piece-black: #17201b;
+  --shadow-board: 0 30px 70px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme='light'] {
+  --ground: #f5f1e8;
+  --surface-1: #ffffff;
+  --surface-2: #efe9dc;
+  --line: #ddd5c4;
+  --ink: #1a1d1b;
+  --ink-soft: #3a403c;
+  --ink-muted: #5c645f;
+  --ink-faint: #6b736d;
+  --brass: #e3b448;
+  --brass-hover: #d1a032;
+  --on-brass: #1a1305;
+  --brass-ink: #8a5f00;
+  --sage: #3f7a58;
+  --coral: #c8553d;
+  --warn-bg: rgba(227, 180, 72, 0.14);
+  --warn-line: rgba(170, 120, 10, 0.45);
+  --ok-bg: rgba(63, 122, 88, 0.1);
+  --ok-line: rgba(63, 122, 88, 0.45);
+  --danger-bg: rgba(200, 85, 61, 0.1);
+  --danger-line: rgba(200, 85, 61, 0.45);
+  --scrim: rgba(26, 29, 27, 0.45);
+  --track-off: #c9c1b0;
+  --skeleton: #eae3d4;
+  --skeleton-shine: #f7f2e8;
+  --board-light: #dcd3be;
+  --board-dark: #4e6e5d;
+  --board-last-light: #e4cb86;
+  --board-last-dark: #8e9152;
+  --board-select-light: #edc867;
+  --board-select-dark: #c4a43e;
+  --board-hint: rgba(14, 17, 15, 0.3);
+  --piece-white: #fbf8f1;
+  --piece-black: #17201b;
+  --shadow-board: 0 24px 50px rgba(40, 32, 10, 0.18);
+  --shadow-pop: 0 12px 30px rgba(40, 32, 10, 0.14);
+  --shadow-modal: 0 24px 60px rgba(40, 32, 10, 0.2);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --ground: #f5f1e8;
+    --surface-1: #ffffff;
+    --surface-2: #efe9dc;
+    --line: #ddd5c4;
+    --ink: #1a1d1b;
+    --ink-soft: #3a403c;
+    --ink-muted: #5c645f;
+    --ink-faint: #6b736d;
+    --brass: #e3b448;
+    --brass-hover: #d1a032;
+    --on-brass: #1a1305;
+    --brass-ink: #8a5f00;
+    --sage: #3f7a58;
+    --coral: #c8553d;
+    --warn-bg: rgba(227, 180, 72, 0.14);
+    --warn-line: rgba(170, 120, 10, 0.45);
+    --ok-bg: rgba(63, 122, 88, 0.1);
+    --ok-line: rgba(63, 122, 88, 0.45);
+    --danger-bg: rgba(200, 85, 61, 0.1);
+    --danger-line: rgba(200, 85, 61, 0.45);
+    --scrim: rgba(26, 29, 27, 0.45);
+    --track-off: #c9c1b0;
+    --skeleton: #eae3d4;
+    --skeleton-shine: #f7f2e8;
+    --board-light: #dcd3be;
+    --board-dark: #4e6e5d;
+    --board-last-light: #e4cb86;
+    --board-last-dark: #8e9152;
+    --board-select-light: #edc867;
+    --board-select-dark: #c4a43e;
+    --board-hint: rgba(14, 17, 15, 0.3);
+    --piece-white: #fbf8f1;
+    --piece-black: #17201b;
+    --shadow-board: 0 24px 50px rgba(40, 32, 10, 0.18);
+    --shadow-pop: 0 12px 30px rgba(40, 32, 10, 0.14);
+    --shadow-modal: 0 24px 60px rgba(40, 32, 10, 0.2);
+  }
+}
