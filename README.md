@@ -64,10 +64,11 @@ describes. The tests are named `*.test.js`.
 
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
-- `chessboard.test.js`, `fen.test.js`, `perft.test.js`, `san.test.js` and `uci.test.js`: the
-  board model and its rules, the FEN reader and writer with their round trips, the move counts of
-  reference positions, the SAN writer in English and in French with the Opera Game, and the UCI
-  functions with a round trip on every first move of those positions;
+- `chessboard.test.js`, `fen.test.js`, `perft.test.js`, `san.test.js`, `uci.test.js` and
+  `pgn.test.js`: the board model and its rules, the FEN reader and writer with their round trips,
+  the move counts of reference positions, the SAN writer in English and in French with the Opera
+  Game, the UCI functions with a round trip on every first move of those positions, and the PGN
+  writer with the Opera Game and the Immortal Game, every way a game ends, and its tag values;
 - `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
   the helpers of the modules of the rules.
 
@@ -225,6 +226,8 @@ packages/            Packages of the pnpm workspace
       fen/           FEN reader (loadFen), writer (toFen) and the FEN of the starting position
       moves/         Piece steps, special moves, promotion piece types and ranks, and the
                      capture and promotion helpers
+      pgn/           PGN writer (toPgn), its tag pairs (tags.js) and its movetext
+                     (movetext.js), with its results and terminations
       pieces/        Piece configs: Unicode symbol and starting squares
       san/           SAN writer (toSan) in English and French, and the rival pieces that its
                      disambiguation names (getRivalSquares)
@@ -242,8 +245,8 @@ vitest.config.js     Vitest config: the projects of the workspace and the covera
 
 ## The rules API
 
-Besides `Chessboard` and its values, `@chess/rules` exports the SAN writer, and the FEN and UCI
-functions.
+Besides `Chessboard` and its values, `@chess/rules` exports the SAN writer, the FEN and UCI
+functions, and the PGN writer.
 
 The SAN writer serves the PGN, in standard English SAN (section 8.2.3 of the PGN standard), and
 the move lists, in French SAN:
@@ -284,6 +287,28 @@ The FEN and UCI functions:
   promotion piece or `null`, so that `toUci` writes it back. It returns `null` and leaves the game
   unchanged when the move is not well-formed or illegal, a promotion lacks its letter, another
   move has one, the game is over or a promotion is pending.
+
+The PGN writer builds the PGN of a finished game, which the server stores and the review screen
+shares:
+
+- `toPgn({ moves, fen, tags, result, termination })` replays the UCI moves of a game, as the
+  server stores them, from the initial position or from `fen`, and writes the export format of
+  the PGN standard (section 8): the Seven Tag Roster, `Event`, `Site`, `Date`, `Round`, `White`,
+  `Black` and `Result`, with `?`, `????.??.??` and `*` for a missing or malformed value; then, in
+  the ASCII order of their names, `BlackElo`, `FEN` and `SetUp` for a game from a set-up position,
+  `Termination`, `TimeControl` and `WhiteElo`; an empty line, the movetext in English SAN with
+  its move numbers (`12...` before a first move of black) and the result, on lines of less than
+  80 characters, and an empty line. `tags` holds `event`, `site`, `date` (a `Date`, written as its
+  day in UTC, or `'1858.??.??'`), `round`, `white`, `black`, `timeControl` (`'180+2'`, `'-'`),
+  `whiteElo` and `blackElo`. Tag values are escaped (`\"`, `\\`), a newline or a tab becomes a
+  space, and a value is cut to 255 characters.
+- The model gives the result and a `normal` termination of a game it ends: checkmate, stalemate
+  and each draw rule. A resignation, a flag fall or an agreed draw come from `result`, one of
+  `PGN_RESULTS` (`'1-0'`, `'0-1'`, `'1/2-1/2'`, `'*'`), and `termination`, one of
+  `PGN_TERMINATIONS` (`'normal'`, `'time forfeit'`, `'abandoned'`…); without them the game is
+  unfinished, `*` and `unterminated`.
+- It returns `null` when `moves` is not an array, `fen` is not a FEN that `loadFen` reads, or a
+  move is not well-formed UCI or not legal where it is played.
 
 ## CI and deployment
 
