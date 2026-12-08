@@ -95,6 +95,28 @@ changes it.
 - Blocks: no
 - Decision: open
 
+### D-003. The rules write PGN but do not read it, so there is no PGN round trip
+
+- Found in: CHESS-230, 2026-12-08
+- Where: "Tests" of the [architecture](../architecture.md#tests), "Data" of the
+  [architecture](../architecture.md#data), [#230](https://github.com/AIssoufi/chess/issues/230);
+  `packages/rules/src/pgn/`
+- Kind: unclear
+- The design says: the tests of `@chess/rules` hold "FEN, PGN and UCI round trips". The rest of
+  the design only writes PGN: "the PGN, in standard English SAN, is built at the end of the
+  game", and the review screen shares a game "by link or as PGN". #230 asks for a writer only.
+- The problem: a round trip writes a value, reads it back and compares; with no PGN reader in the
+  package, the PGN tests compare the output with published games (the Opera Game, the Immortal
+  Game) instead. No screen of the mockup imports a PGN, so a reader would serve only that test.
+- Options:
+  - A. Keep the writer alone, tested against published games, and read "PGN round trips" as
+    "PGN reference games"; a reader comes with a ticket of its own if a screen ever imports a PGN.
+  - B. Add a PGN reader (SAN to moves, tags, comments) now: a few hundred lines and their tests,
+    for the round trip alone.
+- Built meanwhile: A.
+- Blocks: no
+- Decision: open
+
 ## Decided entries
 
 None yet.

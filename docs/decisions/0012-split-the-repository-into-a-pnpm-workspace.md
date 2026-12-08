@@ -112,3 +112,13 @@ unchanged when it refuses the move, a promotion without its letter included. `mo
 of the UCI code, and that helper takes it from 25,572 to 25,657 bytes. The rules cover 100% of
 their lines and functions, 99.82% of their statements and 99.09% of their branches, in 664
 tests. English SAN and PGN still come later in phase 1.
+
+Update of 2026-12-08 (#230): `packages/rules/src/pgn/` writes a game as PGN (`toPgn`), in the
+export format of the standard, from the UCI moves the server stores and, for a game from a set-up
+position, its FEN: it replays the moves and writes each one with the SAN writer of #229. The
+model gives the result of a game it ends, and the parameters give a resignation, a flag fall or
+an agreed draw, as `PGN_RESULTS` and `PGN_TERMINATIONS`. The page bundle keeps none of the PGN
+code. The rules cover 100% of their lines and functions, 99.86% of their statements and 99.33% of
+their branches, in 940 tests. The package writes PGN but does not read it, so its PGN tests
+compare the output with published games rather than make a round trip
+([D-003](../design/deviations.md)).
