@@ -10,10 +10,12 @@ import {
 } from '../../apps/web/src/hooks/useDocumentTitle/constants.js';
 import { ROUTE_PATHS, SCREEN_NAMES } from '../../apps/web/src/routes/constants.js';
 import { HERO_TITLE } from '../../apps/web/src/routes/Home/HomeHero/constants.js';
+import { NOT_FOUND_TEXTS } from '../../apps/web/src/routes/NotFound/constants.js';
 import { AA_NON_TEXT_CONTRAST_RATIO } from '../helpers/contrast/constants.js';
 import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
 import { DEVICE_THEMES, UNKNOWN_PATH_SAMPLE, WEB_BASE_URL } from '../helpers/web/constants.js';
+import { readBox } from '../helpers/web/utils.js';
 
 /** Each screen of the app, with its heading and the title of its document. */
 const SCREENS = Object.freeze([
@@ -25,7 +27,7 @@ const SCREENS = Object.freeze([
   })),
   {
     path: UNKNOWN_PATH_SAMPLE,
-    name: SCREEN_NAMES.notFound,
+    name: NOT_FOUND_TEXTS.heading,
     title: `${SCREEN_NAMES.notFound}${TITLE_SEPARATOR}${SITE_TITLE}`,
   },
 ]);
@@ -41,6 +43,9 @@ const PLAY_LINK_NAME = 'Jouer';
 
 /** The link back home of the not-found screen, a primary button of the design system. */
 const BACK_HOME_LINK_NAME = "Retour à l'accueil";
+
+/** The link to a new game of the not-found screen, a secondary button of the design system. */
+const NEW_GAME_LINK_NAME = 'Nouvelle partie';
 
 /** The narrowest width of a wide screen, where the header shows the navigation. */
 const WIDE_VIEWPORT = Object.freeze({ width: 720, height: 600 });
@@ -80,18 +85,6 @@ const DEFAULT_NEXT_ELEMENT_KEY = 'Tab';
 
 // The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
 test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
-
-/**
- * Reads the box of an element of the page, in CSS pixels.
- *
- * @param {import('@playwright/test').Locator} locator The element.
- * @returns {Promise<{ x: number, y: number, width: number, height: number }>} Its box.
- */
-async function readBox(locator) {
-  const box = await locator.boundingBox();
-  if (box === null) throw new Error(`No box for ${locator}`);
-  return box;
-}
 
 /**
  * Reads the element that has the focus: its name, whether it shows the keyboard focus, its ring,
@@ -201,6 +194,7 @@ test.describe('with the keyboard', () => {
         THEME_TOGGLE_LABELS[theme],
         SOURCE_CODE_LINK_NAME,
         BACK_HOME_LINK_NAME,
+        NEW_GAME_LINK_NAME,
       ];
 
       for (const expectedName of focusOrder) {

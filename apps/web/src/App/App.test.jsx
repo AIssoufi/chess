@@ -58,7 +58,7 @@ describe('App', () => {
   ])('renders the not-found screen for %s', (_case, route) => {
     renderAt(route);
 
-    expect(getScreenTitle()).toBe('Page introuvable');
+    expect(getScreenTitle()).toBe('Cette page est introuvable');
   });
 
   it('goes back to the home screen from the not-found screen', () => {
@@ -67,6 +67,22 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('link', { name: "Retour à l'accueil" }));
 
     expect(getScreenTitle()).toBe(HERO_TITLE);
+  });
+
+  it('starts a game on one screen from the not-found screen', () => {
+    renderAt('/salon');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Nouvelle partie' }));
+
+    expect(getScreenTitle()).toBe('Partie locale');
+    expect(document.title).toBe("Partie locale · Jeu d'échecs");
+  });
+
+  it('marks no entry of the navigation as current on the not-found screen', () => {
+    renderAt('/salon');
+
+    const play = screen.getByRole('link', { name: 'Jouer' });
+    expect(play.hasAttribute('aria-current')).toBe(false);
   });
 
   it.each(EVERY_SCREEN_ROUTE)('renders %s inside the shell, under the header', (route) => {

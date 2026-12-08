@@ -1,4 +1,4 @@
-import { toPieceGlyph } from '../../utils.js';
+import { toPieceGlyph } from '../../../../utils/pieces.js';
 import { HERO_BOARD_LABEL, HERO_FEN, HERO_LAST_MOVE } from './constants.js';
 import { buildBoardSquares, getSquareClassName } from './utils.js';
 import './HeroBoard.css';

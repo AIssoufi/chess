@@ -14,9 +14,10 @@ export const UNKNOWN_PATH = '*';
 
 /**
  * The name of each screen, keyed as `ROUTE_PATHS` with the not-found screen in addition: the
- * heading of the screen, and the start of the title of its document, except on the home screen,
- * whose heading is the title of its hero (`HERO_TITLE` of `Home/HomeHero/constants.js`) and whose
- * document has the title of the site alone.
+ * heading of the screen, and the start of the title of its document, with two exceptions. The
+ * home screen is headed by the title of its hero (`HERO_TITLE` of `Home/HomeHero/constants.js`),
+ * and its document has the title of the site alone. The not-found screen is headed by the
+ * sentence of the « Erreur » artboard (`NOT_FOUND_TEXTS` of `NotFound/constants.js`).
  */
 export const SCREEN_NAMES = Object.freeze({
   home: 'Accueil',
