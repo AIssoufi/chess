@@ -9,19 +9,19 @@ describe('HeroBoard', () => {
   it('shows the board as a picture, named after its position', () => {
     render(<HeroBoard />);
 
-    const board = screen.getByRole('img', {
-      name: 'Échiquier après 1. e4 e5 2. Cf3, aux noirs de jouer',
-    });
+    const board = screen.getByRole('img', { name: 'Échiquier, position après 1. e4 e5 2. Cf3' });
 
     expect(board.children).toHaveLength(SQUARE_COUNT);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('draws the 32 pieces of the position, each in the color of its side', () => {
+  it('draws the 32 pieces of the position, each in the classes of its side', () => {
     const { container } = render(<HeroBoard />);
 
-    expect(container.querySelectorAll('.hero-board__piece--white')).toHaveLength(16);
-    expect(container.querySelectorAll('.hero-board__piece--black')).toHaveLength(16);
+    expect(container.querySelectorAll('.hero-board__piece')).toHaveLength(32);
+    expect(container.querySelectorAll('.hero-board__piece.ec-piece')).toHaveLength(32);
+    expect(container.querySelectorAll('.ec-piece--white')).toHaveLength(16);
+    expect(container.querySelectorAll('.ec-piece--black')).toHaveLength(16);
     expect(container.querySelector('.hero-board__square--last-move .hero-board__piece')).not.toBe(
       null
     );

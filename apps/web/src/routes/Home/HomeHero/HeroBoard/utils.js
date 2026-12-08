@@ -1,4 +1,4 @@
-import { BOARD_FILES, BOARD_SIZE, FIRST_RANK, loadFen } from '@chess/rules';
+import { BOARD_FILES, BOARD_SIZE, FIRST_RANK, isColor, loadFen } from '@chess/rules';
 import { SQUARE_COLOR_PERIOD } from './constants.js';
 
 /**
@@ -82,5 +82,23 @@ export function getSquareClassName(square) {
   const { isLight = false, isLastMove = false } = square ?? {};
   const classNames = ['hero-board__square', `hero-board__square--${isLight ? 'light' : 'dark'}`];
   if (isLastMove) classNames.push('hero-board__square--last-move');
+  return classNames.join(' ');
+}
+
+/**
+ * Builds the classes of a piece of the board: its size on the board of the hero, and the color,
+ * outline and shadow that the Board component of the design system gives each side.
+ *
+ * @param {Partial<{ color: unknown }> | null} [piece] The piece, as `buildBoardSquares` gives it.
+ * @returns {string} The classes, such as `'hero-board__piece ec-piece ec-piece--white'`, without
+ *   the class of a side for a piece of no known color.
+ * @example
+ * getPieceClassName({ type: 'knight', color: 'black' });
+ * // 'hero-board__piece ec-piece ec-piece--black'
+ */
+export function getPieceClassName(piece) {
+  const color = piece?.color;
+  const classNames = ['hero-board__piece', 'ec-piece'];
+  if (isColor(color)) classNames.push(`ec-piece--${color}`);
   return classNames.join(' ');
 }
