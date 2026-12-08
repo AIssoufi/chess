@@ -4,6 +4,7 @@ import { STARTING_FEN } from '../src/fen/constants.js';
 import { loadFen } from '../src/fen/utils.js';
 import { SAN_LANGUAGES } from '../src/san/constants.js';
 import { getRivalSquares, toSan } from '../src/san/utils.js';
+import { parseUci, playUci } from '../src/uci/utils.js';
 
 const WHITE_PAWN = Object.freeze({ type: 'pawn', color: 'white' });
 const BLACK_PAWN = Object.freeze({ type: 'pawn', color: 'black' });
@@ -306,6 +307,38 @@ describe('toSan of a move played on the board', () => {
   });
 });
 
+/**
+ * Plays a UCI move from a position with `playUci` and writes it in SAN, as the server does with
+ * the moves it receives: the promotion piece comes in the move, without `promotedType`.
+ */
+function playUciSan({ fen, uci, language }) {
+  const game = loadFen(fen);
+  const { from, to } = parseUci(uci);
+  const rivalSquares = getRivalSquares({ game, from, to });
+  const move = playUci({ game, uci });
+  const color = game.currentColor;
+  return toSan({
+    move,
+    rivalSquares,
+    language,
+    isCheck: game.isInCheck(color),
+    isCheckmate: game.isCheckmate(color),
+  });
+}
+
+describe('toSan of a move that playUci played', () => {
+  it.each([
+    ['a promotion to a knight', '8/4P2k/8/8/8/8/8/4K3 w - - 0 1', 'e7e8n', 'e8=N', 'e8=C'],
+    ['a capture that promotes', '3r4/4P2k/8/8/8/8/8/4K3 w - - 0 1', 'e7d8r', 'exd8=R', 'exd8=T'],
+    ['a promotion that mates', '6k1/4P3/6K1/8/8/8/8/8 w - - 0 1', 'e7e8q', 'e8=Q#', 'e8=D#'],
+    ['a castling', 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1', 'e1c1', 'O-O-O', 'O-O-O'],
+    ['a knight told apart', '4k3/7p/8/8/8/5N2/8/1N2K3 w - - 0 1', 'b1d2', 'Nbd2', 'Cbd2'],
+  ])('writes %s as %s', (_label, fen, uci, en, fr) => {
+    expect(playUciSan({ fen, uci, language: SAN_LANGUAGES.english })).toBe(en);
+    expect(playUciSan({ fen, uci, language: SAN_LANGUAGES.french })).toBe(fr);
+  });
+});
+
 describe('toSan', () => {
   const knightMove = { from: 'g1', to: 'f3', piece: WHITE_KNIGHT, captured: null };
   const queenMove = { from: 'd1', to: 'h5', piece: WHITE_QUEEN, captured: null };
@@ -415,11 +448,24 @@ describe('toSan', () => {
       expect(toSan({ move: promotionMove, language, promotedType })).toBeNull();
     });
 
+    it('writes the new piece that the move names, as playUci returns it, over promotedType', () => {
+      const move = { ...promotionMove, promotion: 'queen' };
+      expect(toSan({ move, language })).toBe(`e8=${queen}`);
+      expect(toSan({ move, language, promotedType: 'knight' })).toBe(`e8=${queen}`);
+      expect(toSan({ move: { ...promotionMove, promotion: 'knight' }, language })).toBe(
+        `e8=${knight}`
+      );
+    });
+
     it.each([
       ['false', false],
       ['the string true', 'true'],
       ['the number 1', 1],
       ['null', null],
+      ['a king', 'king'],
+      ['a pawn', 'pawn'],
+      ['an uppercase type', 'QUEEN'],
+      ['an inherited key', 'toString'],
     ])('ignores a new piece when the promotion of the move is %s', (_label, promotion) => {
       const move = { from: 'e2', to: 'e4', piece: WHITE_PAWN, captured: null, promotion };
       expect(toSan({ move, language, promotedType: 'queen' })).toBe('e4');

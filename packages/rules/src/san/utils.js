@@ -72,16 +72,23 @@ function getOrigin({ from, isPawn, isCapture, rivalSquares }) {
  * Returns the end of the SAN of a promotion, such as `=Q`.
  *
  * @param {object} params
- * @param {unknown} params.promotion Whether the move promotes a pawn, `true` only.
- * @param {unknown} [params.promotedType] The type the pawn was promoted to.
+ * @param {unknown} params.promotion The `promotion` of the move: `true` for a move of
+ *   `Chessboard#move` that promotes, the type of the new piece for one of `playUci`, anything
+ *   else for a move that promotes nothing.
+ * @param {unknown} [params.promotedType] The type the pawn was promoted to, read when the move
+ *   does not name it.
  * @param {Readonly<Record<string, string>>} params.letters The piece letters of the language.
  * @returns {string | null} The sign and the letter of the new piece, an empty string for a move
  *   that promotes nothing, or `null` for a promotion to a type a pawn cannot take.
  */
 function getPromotionSuffix({ promotion, promotedType, letters }) {
-  if (promotion !== true) return '';
-  if (!PROMOTION_PIECE_TYPES.includes(promotedType)) return null;
-  return `${PROMOTION_SIGN}${letters[promotedType]}`;
+  const namesNewPiece = PROMOTION_PIECE_TYPES.includes(promotion);
+  const isPromotion = promotion === true || namesNewPiece;
+  if (!isPromotion) return '';
+
+  const newType = namesNewPiece ? promotion : promotedType;
+  if (!PROMOTION_PIECE_TYPES.includes(newType)) return null;
+  return `${PROMOTION_SIGN}${letters[newType]}`;
 }
 
 /**
@@ -115,8 +122,10 @@ function getCheckSign({ isCheck, isCheckmate }) {
  * | knight | `N`     | `C`    |
  *
  * @param {object | null} [params]
- * @param {object} params.move The move, as `Chessboard#move` returns it.
- * @param {string} [params.promotedType] The type the pawn of the move was promoted to, if it was.
+ * @param {object} params.move The move, as `Chessboard#move` or `playUci` returns it.
+ * @param {string} [params.promotedType] The type the pawn of the move was promoted to, for a move
+ *   of `Chessboard#move`, whose `promotion` is only `true`. A move of `playUci` names that type in
+ *   its `promotion`, which wins over this one.
  * @param {boolean} [params.isCheck] Whether the move, and its promotion, leave the other king in
  *   check, as `game.isInCheck(game.currentColor)` tells once they are played: a check that also
  *   ends the game in a draw still takes its `+`.

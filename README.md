@@ -245,12 +245,13 @@ The SAN writer serves the PGN, in standard English SAN (section 8.2.3 of the PGN
 the move lists, in French SAN:
 
 - `toSan({ move, promotedType, isCheck, isCheckmate, rivalSquares, language })` writes a move
-  that `Chessboard#move` returned, such as `Nbd7`, `exd8=Q#` or `O-O-O`. `language` is one of
-  `SAN_LANGUAGES`, `'en'` (`K Q R B N`, the default) or `'fr'` (`R D T F C`); castling, capture,
-  promotion, check and mate signs are the same in both, and an en passant capture takes no
-  suffix. Pass the promoted type once the promotion is chosen, and the check and the mate of the
-  side to play after the move. It returns `null` for an unknown language, a malformed move or a
-  promotion without a valid new piece.
+  that `Chessboard#move` or `playUci` returned, such as `Nbd7`, `exd8=Q#` or `O-O-O`. `language`
+  is one of `SAN_LANGUAGES`, `'en'` (`K Q R B N`, the default) or `'fr'` (`R D T F C`); castling,
+  capture, promotion, check and mate signs are the same in both, and an en passant capture takes
+  no suffix. Pass the check and the mate of the side to play after the move, and, for a move of
+  `Chessboard#move`, the promoted type once the promotion is chosen: a move of `playUci` names it
+  in its `promotion`. It returns `null` for an unknown language, a malformed move or a promotion
+  without a valid new piece.
 - `getRivalSquares({ game, from, to })`, called before the move, lists the other pieces of the
   same kind that could legally reach the target square, which `toSan` tells apart by file, then
   rank, then square.
