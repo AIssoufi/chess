@@ -165,7 +165,10 @@ for (const viewport of LANDSCAPE_VIEWPORTS) {
         clientHeight: node.clientHeight,
       }));
       const listRight = list.x + list.width;
-      const isBesideBoard = list.x >= board.right || listRight <= board.left;
+      // Firefox reads an edge that touches another a hair past it, such as 531.00002 for 531.
+      const isRightOfBoard = list.x >= board.right - GRID_TOLERANCE_PX;
+      const isLeftOfBoard = listRight <= board.left + GRID_TOLERANCE_PX;
+      const isBesideBoard = isRightOfBoard || isLeftOfBoard;
 
       expect(board.top).toBeGreaterThanOrEqual(0);
       expect(board.bottom).toBeLessThanOrEqual(clientHeight);

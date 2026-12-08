@@ -20,6 +20,8 @@ import {
   toPixelBox,
 } from '../e2e/helpers/contrast/utils.js';
 import { CSS_URL_PATTERN } from '../e2e/helpers/photo/constants.js';
+import { MACOS_PLATFORM } from '../e2e/helpers/platform/constants.js';
+import { isFirefoxOnMacOS } from '../e2e/helpers/platform/utils.js';
 import { PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
 import { findFreePort, findHeaderValue, parseHeaderRules } from '../e2e/helpers/server/utils.js';
 
@@ -561,5 +563,35 @@ describe('CSS_URL_PATTERN', () => {
     ['a gradient', 'linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255))'],
   ])('matches nothing for %s', (_case, backgroundImage) => {
     expect(backgroundImage.match(CSS_URL_PATTERN)).toBeNull();
+  });
+});
+
+describe('isFirefoxOnMacOS', () => {
+  it('is true for Firefox on macOS', () => {
+    expect(isFirefoxOnMacOS({ browserName: 'firefox', platform: 'darwin' })).toBe(true);
+  });
+
+  it.each([
+    ['Firefox on Linux', { browserName: 'firefox', platform: 'linux' }],
+    ['Firefox on Windows', { browserName: 'firefox', platform: 'win32' }],
+    ['Chromium on macOS', { browserName: 'chromium', platform: 'darwin' }],
+    ['WebKit on macOS', { browserName: 'webkit', platform: 'darwin' }],
+    ['a browser name in capitals', { browserName: 'Firefox', platform: 'darwin' }],
+    ['an empty browser name', { browserName: '', platform: 'darwin' }],
+    ['a missing browser name', { platform: 'darwin' }],
+    ['a null browser name', { browserName: null, platform: 'darwin' }],
+    ['an empty platform', { browserName: 'firefox', platform: '' }],
+    ['a null platform', { browserName: 'firefox', platform: null }],
+  ])('is false for %s', (_case, params) => {
+    expect(isFirefoxOnMacOS(params)).toBe(false);
+  });
+
+  it('reads the platform of the running process by default', () => {
+    const isMacOS = process.platform === MACOS_PLATFORM;
+    expect(isFirefoxOnMacOS({ browserName: 'firefox' })).toBe(isMacOS);
+  });
+
+  it('is false without parameters', () => {
+    expect(isFirefoxOnMacOS()).toBe(false);
   });
 });

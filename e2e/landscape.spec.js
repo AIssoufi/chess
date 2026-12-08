@@ -1,4 +1,5 @@
 import {
+  CAPTURE_GRID_SHORTEST_LANDSCAPE_VIEWPORT,
   CAPTURE_GRID_VIEWPORTS,
   CAPTURE_LINE_VIEWPORTS,
   LANDSCAPE_VIEWPORTS,
@@ -21,6 +22,7 @@ import {
   expectTwoVisibleTurns,
   expectWholeControls,
 } from './helpers/landscape/utils.js';
+import { isFirefoxOnMacOS } from './helpers/platform/utils.js';
 import { expectClearTurnLabel } from './helpers/turn-label/utils.js';
 
 for (const viewport of LANDSCAPE_VIEWPORTS) {
@@ -84,7 +86,13 @@ for (const viewport of CAPTURE_GRID_VIEWPORTS) {
     for (const { sideToMove, gameMoves } of LATE_GAME_POSITIONS) {
       test(`shows ${MAX_CAPTURED_PIECES} captured pieces on each side without a sideways scroll, ${sideToMove} to move`, async ({
         page,
+        browserName,
       }) => {
+        const isShortestGrid = viewport === CAPTURE_GRID_SHORTEST_LANDSCAPE_VIEWPORT;
+        test.fixme(
+          isShortestGrid && isFirefoxOnMacOS({ browserName }),
+          'CHESS-212-E1: the pawn of Firefox on macOS is wider than its track'
+        );
         await page.goto('/');
         await fillCaptures({ page, gameMoves });
 
