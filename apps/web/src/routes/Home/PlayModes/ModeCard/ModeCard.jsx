@@ -13,7 +13,7 @@ import './ModeCard.css';
  * @property {readonly string[]} [points] What the mode offers, listed with check marks on a wide
  *   screen.
  * @property {import('../../HomeAction/HomeAction.jsx').HomeActionProps} [action] The button of
- *   the card.
+ *   the card; none without the path of its screen.
  */
 
 /**

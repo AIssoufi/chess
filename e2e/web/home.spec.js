@@ -14,13 +14,19 @@ const PHASE_2_ACTIONS = Object.freeze([
   },
 ]);
 
-/** The actions that need an account or the server, which wait for phases 3 and 4. */
-const LATER_ACTIONS = Object.freeze([
-  'Créer un compte (bientôt)',
-  'Ouvrir le salon (bientôt)',
-  'Trouver un adversaire (bientôt)',
-  'Créer un compte gratuit (bientôt)',
+/**
+ * The texts of the actions that need an account or the server, which the home leaves out until
+ * phases 3 and 4, as the designer decided in #301, and the mention of the former disabled buttons.
+ */
+const LATER_ACTION_TEXTS = Object.freeze([
+  'Créer un compte',
+  'Ouvrir le salon',
+  'Trouver un adversaire',
+  'bientôt',
 ]);
+
+/** The only section of the home until phases 3 and 4: the ways to play that need no server. */
+const PHASE_2_SECTIONS = Object.freeze(['Choisissez votre façon de jouer']);
 
 /**
  * The widths of the artboards, "Accueil" and "Mobile accueil", the narrowest phone, and the
@@ -37,8 +43,8 @@ const LAYOUT_VIEWPORTS = Object.freeze([
 /** A text of the wide layout only, the line on the rules under the main actions. */
 const WIDE_ONLY_TEXT = 'Roque, prise en passant, promotion, pat et nulles';
 
-/** A text of the phone layout only, the short lead of "Mobile accueil". */
-const NARROW_ONLY_TEXT = 'Sur le même écran, avec un ami par lien';
+/** A text of the phone layout only, the short text of the card of the game against the computer. */
+const NARROW_ONLY_TEXT = 'Du débutant au grand maître, avec indices.';
 
 /** The number of files, and of ranks, of the board. */
 const BOARD_SIZE = 8;
@@ -49,16 +55,8 @@ const SQUARE_TOLERANCE_PX = 0.5;
 /** The style and the width of the focus ring of the design system. */
 const FOCUS_RING = Object.freeze({ style: 'solid', width: '2px' });
 
-/**
- * The stops of the home in the tab order: its links, then the chosen time control, the only stop
- * of its group. The disabled buttons take no focus.
- */
-const HOME_TAB_STOPS = Object.freeze([
-  'Jouer maintenant',
-  'Lancer une partie locale',
-  'Défier l’ordinateur',
-  '3+2 Blitz',
-]);
+/** The stops of the home in the tab order: its links, one per action of phase 2. */
+const HOME_TAB_STOPS = Object.freeze(PHASE_2_ACTIONS.map(({ name }) => name));
 
 /** Presses of the key that moves the focus, enough to go past every stop of the page. */
 const MAX_TAB_PRESSES = 16;
@@ -149,9 +147,16 @@ for (const { name, path, title } of PHASE_2_ACTIONS) {
   });
 }
 
-test('keeps the actions that need an account or the server disabled', async ({ page }) => {
-  for (const name of LATER_ACTIONS) {
-    await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
+test('leaves out the actions and the sections that need an account or the server', async ({
+  page,
+}) => {
+  const main = page.getByRole('main');
+
+  await expect(main.getByRole('heading', { level: 2 })).toHaveText(PHASE_2_SECTIONS);
+  await expect(main.getByRole('button')).toHaveCount(0);
+  await expect(main.getByRole('link')).toHaveText(PHASE_2_ACTIONS.map(({ name }) => name));
+  for (const text of LATER_ACTION_TEXTS) {
+    await expect(main.getByText(text)).toHaveCount(0);
   }
 });
 
@@ -182,9 +187,6 @@ for (const { width, height, isNarrow } of LAYOUT_VIEWPORTS) {
     test(`shows the ${isNarrow ? 'phone' : 'wide'} layout`, async ({ page }) => {
       await expect(page.getByText(WIDE_ONLY_TEXT)).toBeVisible({ visible: !isNarrow });
       await expect(page.getByText(NARROW_ONLY_TEXT)).toBeVisible({ visible: isNarrow });
-      await expect(page.getByRole('group', { name: 'Aperçu du profil' })).toBeVisible({
-        visible: !isNarrow,
-      });
     });
 
     test('keeps the square board inside the window', async ({ page }) => {
@@ -223,26 +225,5 @@ test.describe('with a keyboard', () => {
     for (const { text, outline } of stops) {
       expect(outline, text).toEqual({ color: brassInk, ...FOCUS_RING });
     }
-  });
-
-  test('chooses the time control with the arrows, and keeps one tab stop in the group', async ({
-    page,
-  }) => {
-    const blitz = page.getByRole('radio', { name: '3+2 Blitz' });
-    await blitz.focus();
-
-    await page.keyboard.press('ArrowRight');
-
-    const rapid = page.getByRole('radio', { name: '10+0 Rapide' });
-    await expect(rapid).toBeFocused();
-    await expect(rapid).toBeChecked();
-    await expect(blitz).not.toBeChecked();
-
-    await page.keyboard.press('End');
-    await expect(page.getByRole('radio', { name: '∞ Sans limite' })).toBeChecked();
-
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('radio')).toHaveCount(5);
-    await expect(page.getByRole('radio', { name: '1+0 Bullet' })).not.toBeFocused();
   });
 });

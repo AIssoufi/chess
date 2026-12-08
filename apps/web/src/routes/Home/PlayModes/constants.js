@@ -10,14 +10,14 @@ import { ACTION_VARIANTS } from '../constants.js';
  * @property {string} text What the card says of the mode on a wide screen.
  * @property {string} shortText What it says under 720 px, after "Mobile accueil".
  * @property {readonly string[]} points What the mode offers, listed on a wide screen only.
- * @property {{ label: string, to?: string, variant: string }} action The button of the card: its
- *   path, missing while its screen waits for a later phase.
+ * @property {{ label: string, to: string, variant: string }} action The button of the card and
+ *   the path of the screen it opens.
  */
 
 /**
- * The three ways to play of the home, with the copy of the "Accueil" and "Mobile accueil"
- * artboards. The local game and the game against the computer lead to their routes; the online
- * mode waits for the lobby of phase 4.
+ * The ways to play of the home, with the copy of the "Accueil" and "Mobile accueil" artboards:
+ * the local game and the game against the computer, each leading to its route. The online mode of
+ * the artboards comes back with the lobby of phase 4, as the designer decided in #301.
  *
  * @type {readonly PlayMode[]}
  */
@@ -39,20 +39,6 @@ export const PLAY_MODES = Object.freeze([
       to: ROUTE_PATHS.localGame,
       variant: ACTION_VARIANTS.secondary,
     }),
-  },
-  {
-    id: 'online',
-    pieceType: 'knight',
-    tag: 'Classée ou amicale',
-    title: 'En ligne',
-    text: 'Défiez un ami par lien ou entrez dans le salon pour trouver un adversaire.',
-    shortText: 'Un ami par lien, ou le salon pour trouver un adversaire.',
-    points: Object.freeze([
-      'Lien d’invitation à partager',
-      'Salon des joueurs connectés',
-      'Spectateurs et commentaires en direct',
-    ]),
-    action: Object.freeze({ label: 'Ouvrir le salon', variant: ACTION_VARIANTS.primary }),
   },
   {
     id: 'computer',

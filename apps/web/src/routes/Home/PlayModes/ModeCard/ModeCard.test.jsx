@@ -7,8 +7,8 @@ import { ModeCard } from './ModeCard.jsx';
 /** The mode of the local game, the first one of the home. */
 const LOCAL_MODE = PLAY_MODES[0];
 
-/** The online mode, whose button waits for the lobby. */
-const ONLINE_MODE = PLAY_MODES[1];
+/** The mode of the game against the computer, the last one of the home. */
+const COMPUTER_MODE = PLAY_MODES.at(-1);
 
 /**
  * Renders a card inside a router, for the link of its button.
@@ -61,12 +61,20 @@ describe('ModeCard', () => {
     expect(link.className).toBe('ec-btn ec-btn--secondary home-mode__action');
   });
 
-  it('keeps the button of a mode whose screen waits for a later phase disabled', () => {
-    renderCard(ONLINE_MODE);
+  it('leads to the settings against the computer with the button of that mode', () => {
+    renderCard(COMPUTER_MODE);
 
-    const button = screen.getByRole('button', { name: 'Ouvrir le salon (bientôt)' });
-    expect(button.disabled).toBe(true);
-    expect(button.className).toBe('ec-btn ec-btn--primary home-mode__action');
+    const link = screen.getByRole('link', { name: 'Défier l’ordinateur' });
+    expect(link.getAttribute('href')).toBe('/ordinateur');
+    expect(link.className).toBe('ec-btn ec-btn--secondary home-mode__action');
+  });
+
+  it('shows no button for an action without the path of its screen', () => {
+    renderCard({ ...LOCAL_MODE, action: { label: 'Ouvrir le salon', variant: 'primary' } });
+
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Même écran');
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it.each([
@@ -79,19 +87,21 @@ describe('ModeCard', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 
-  it('renders a card with an empty heading and a disabled button without props', () => {
+  it('renders a card with an empty heading and no button without props', () => {
     const { container } = renderCard({});
 
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('');
     expect(container.querySelector('.home-mode__glyph').textContent).toBe('');
     expect(container.querySelector('.home-mode__tag')).toBeNull();
     expect(screen.queryByRole('list')).toBeNull();
-    expect(screen.getByRole('button').disabled).toBe(true);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('renders a disabled button for a null action', () => {
+  it('renders no button for a null action', () => {
     renderCard({ ...LOCAL_MODE, action: null });
 
-    expect(screen.getByRole('button', { name: '(bientôt)' }).disabled).toBe(true);
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Même écran');
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

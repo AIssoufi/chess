@@ -317,10 +317,19 @@ Each phase ships on its own, behind nothing.
      `live-check.yml`, which checks the title too, and asks the owner's super master session to
      change the keyword in Better Stack, with a question sent through `ask-super.sh` of the
      `repo-master` skill, not the designer.
+   - **Home** ([#301](https://github.com/AIssoufi/chess/issues/301)): the home shows only what
+     works without a server, with no disabled button and no « (bientôt) ». It leaves out « Créer un
+     compte », the card of online play and the sections « Partie rapide en ligne » and « Suivez
+     votre progression », and its title and texts speak only of the local game and of the
+     computer. Phases 3 and 4 bring each of them back as the mockup draws it; the code of the two
+     sections is in the history of the repository, at `61a7d65`.
 3. **Accounts.** Better Auth, D1, profile, history of local and computer games, settings in the
-   account.
+   account. The home gets back « Créer un compte », « Créer un compte gratuit » and its section
+   « Suivez votre progression », left out until then (#301).
 4. **Online play.** `GameRoom`, lobby, quick pairing, challenges, invitations, ratings,
-   leaderboard, the network states of the mockup.
+   leaderboard, the network states of the mockup. The home gets back the card of online play,
+   the section « Partie rapide en ligne » with « Trouver un adversaire », « Ouvrir le salon », and
+   the texts of the mockup for its title, its lead and the lead of its ways to play (#301).
 5. **Spectators.** Public games, spectator view, comments and reactions, live games in the lobby.
 
 ## Packages

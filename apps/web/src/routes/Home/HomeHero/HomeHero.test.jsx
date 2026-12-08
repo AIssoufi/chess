@@ -19,11 +19,11 @@ function renderHero() {
 }
 
 describe('HomeHero', () => {
-  it('heads the page with the title of the mockup', () => {
+  it('heads the page with the title of a site without online play', () => {
     renderHero();
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      'Jouez aux échecs. Ici, à distance ou contre la machine.'
+      'Jouez aux échecs. Ici ou contre la machine.'
     );
   });
 
@@ -35,21 +35,26 @@ describe('HomeHero', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
   });
 
-  it('keeps "Créer un compte" disabled until the accounts come', () => {
+  it('offers only the local game, with no account action until phase 3', () => {
     renderHero();
 
-    expect(screen.getByRole('button', { name: 'Créer un compte (bientôt)' }).disabled).toBe(true);
+    expect(screen.getAllByRole('link').map(({ textContent }) => textContent)).toEqual([
+      'Jouer maintenant',
+    ]);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByText(/compte/i)).toBeNull();
   });
 
-  it('holds the lead of each width, for CSS to show one of them', () => {
+  it('leads with the two ways to play that exist, at every width', () => {
     const { container } = renderHero();
 
-    expect(container.querySelector('.home-hero__lead.home-wide-only').textContent).toMatch(
-      /^Une partie à deux sur le même écran/
-    );
-    expect(container.querySelector('.home-hero__lead.home-narrow-only').textContent).toMatch(
-      /^Sur le même écran, avec un ami par lien/
-    );
+    const leads = [...container.querySelectorAll('.home-hero__lead')];
+
+    expect(leads.map(({ textContent }) => textContent)).toEqual([
+      "Une partie à deux sur le même écran, ou l'ordinateur réglé à votre niveau.",
+    ]);
+    expect(leads[0].classList.contains('home-wide-only')).toBe(false);
+    expect(leads[0].classList.contains('home-narrow-only')).toBe(false);
   });
 
   it('puts a no-break space before the colon of the line on the rules', () => {

@@ -6,7 +6,9 @@ import './PlayModes.css';
 /**
  * The section "Choisissez votre façon de jouer" of the home: its heading, a lead on a wide screen,
  * and one card per way to play, side by side as long as each keeps the width of a column, one
- * above the other below. It needs a router around it, for the links of the cards.
+ * above the other below. Until online play, it shows the two modes that work without a server,
+ * and its lead counts them, as the designer decided in #301. It needs a router around it, for the
+ * links of the cards.
  */
 export function PlayModes() {
   const titleId = useId();
@@ -18,7 +20,7 @@ export function PlayModes() {
           Choisissez votre façon de jouer
         </h2>
         <p className="home-modes__lead home-wide-only">
-          Trois modes, une seule interface. Aucun compte n&apos;est obligatoire pour commencer.
+          Deux modes, une seule interface. Aucun compte n&apos;est nécessaire.
         </p>
       </div>
       <div className="home-modes__list">

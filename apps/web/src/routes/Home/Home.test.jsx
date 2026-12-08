@@ -3,6 +3,17 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { Home } from './Home.jsx';
 
+/**
+ * The texts of the actions that need an account or the server, which the mockup shows and which
+ * come back with phases 3 and 4, and the mention of the former disabled buttons.
+ */
+const LATER_ACTION_TEXTS = Object.freeze([
+  'Créer un compte',
+  'Ouvrir le salon',
+  'Trouver un adversaire',
+  'bientôt',
+]);
+
 /** Renders the home on its route, with a screen on each path that its actions lead to. */
 function renderHome() {
   return render(
@@ -17,26 +28,24 @@ function renderHome() {
 }
 
 describe('Home', () => {
-  it('heads the main landmark with the title of the mockup', () => {
+  it('heads the main landmark with the title of a site without online play', () => {
     renderHome();
 
     const heading = screen.getByRole('heading', { level: 1 });
 
-    expect(heading.textContent).toBe('Jouez aux échecs. Ici, à distance ou contre la machine.');
+    expect(heading.textContent).toBe('Jouez aux échecs. Ici ou contre la machine.');
     expect(screen.getByRole('main').contains(heading)).toBe(true);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('shows the sections of the mockup in its order', () => {
+  it('shows only the sections that work without a server, until phases 3 and 4', () => {
     renderHome();
 
     expect(
       screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)
-    ).toEqual([
-      'Choisissez votre façon de jouer',
-      'Partie rapide en ligne',
-      'Suivez votre progression',
-    ]);
+    ).toEqual(['Choisissez votre façon de jouer']);
+    expect(screen.queryByRole('heading', { name: 'Partie rapide en ligne' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Suivez votre progression' })).toBeNull();
   });
 
   it.each([
@@ -61,19 +70,16 @@ describe('Home', () => {
     ]);
   });
 
-  it('keeps the actions that need an account or the server disabled', () => {
+  it('shows no disabled button for the actions that need an account or the server', () => {
     renderHome();
 
-    const disabledNames = screen
-      .getAllByRole('button')
-      .filter((button) => button.disabled)
-      .map((button) => button.textContent);
-    expect(disabledNames).toEqual([
-      'Créer un compte (bientôt)',
-      'Ouvrir le salon (bientôt)',
-      'Trouver un adversaire (bientôt)',
-      'Créer un compte gratuit (bientôt)',
-    ]);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it.each(LATER_ACTION_TEXTS)('leaves out "%s" until its screen exists', (text) => {
+    renderHome();
+
+    expect(screen.queryByText(text, { exact: false })).toBeNull();
   });
 
   it("gives the document the title of the site alone, which keeps « Jeu d'échecs »", () => {
