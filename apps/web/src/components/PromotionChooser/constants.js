@@ -16,9 +16,3 @@ export const PROMOTION_LABELS = Object.freeze({
   bishop: 'Fou',
   knight: 'Cavalier',
 });
-
-/** The key that cancels the promotion, and the move with it. */
-export const CANCEL_KEY = 'Escape';
-
-/** The key that moves the focus between the pieces, which the choice keeps inside itself. */
-export const FOCUS_KEY = 'Tab';

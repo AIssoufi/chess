@@ -1,7 +1,8 @@
 import { PROMOTION_PIECE_TYPES } from '@chess/rules';
-import { useEffect, useId, useRef } from 'react';
+import { useId, useRef } from 'react';
+import { useDialogFocus } from '../../hooks/useDialogFocus/useDialogFocus.js';
 import { toPieceGlyph } from '../../utils/pieces.js';
-import { CANCEL_KEY, FOCUS_KEY, PROMOTION_LABELS, PROMOTION_TEXTS } from './constants.js';
+import { PROMOTION_LABELS, PROMOTION_TEXTS } from './constants.js';
 import './PromotionChooser.css';
 
 /**
@@ -14,22 +15,6 @@ import './PromotionChooser.css';
  */
 
 /**
- * Moves the focus to the next or the previous piece of the choice, from the last one back to the
- * first, so that the Tab key never leaves the choice.
- *
- * @param {object} params
- * @param {HTMLElement} params.choice The element of the choice.
- * @param {boolean} params.isBackward Whether Shift is held.
- */
-function cycleFocus({ choice, isBackward }) {
-  const buttons = [...choice.querySelectorAll('button')];
-  const index = buttons.indexOf(document.activeElement);
-  const step = isBackward ? -1 : 1;
-  const next = (index + step + buttons.length) % buttons.length;
-  buttons[next].focus();
-}
-
-/**
  * The choice of the new piece of a pawn that reaches its last rank, as the "Modales de partie"
  * artboard draws it: a dialog over the board, whose scrim covers the board only, with the four
  * pieces in the pawn's color. The queen takes the focus first, Tab stays inside the choice, and
@@ -40,29 +25,7 @@ function cycleFocus({ choice, isBackward }) {
 export function PromotionChooser({ color = 'white', onChoose, onCancel }) {
   const titleId = useId();
   const choiceRef = useRef(null);
-
-  useEffect(() => {
-    choiceRef.current?.querySelector('button')?.focus();
-  }, []);
-
-  // Escape cancels wherever the focus is, even after a click moved it out of the choice.
-  useEffect(() => {
-    /** @param {KeyboardEvent} event */
-    const handleDocumentKeyDown = (event) => {
-      if (event.key !== CANCEL_KEY) return;
-      event.preventDefault();
-      onCancel?.();
-    };
-    document.addEventListener('keydown', handleDocumentKeyDown);
-    return () => document.removeEventListener('keydown', handleDocumentKeyDown);
-  }, [onCancel]);
-
-  /** @param {import('react').KeyboardEvent} event */
-  const handleKeyDown = (event) => {
-    if (event.key !== FOCUS_KEY) return;
-    event.preventDefault();
-    cycleFocus({ choice: choiceRef.current, isBackward: event.shiftKey });
-  };
+  const handleKeyDown = useDialogFocus({ dialogRef: choiceRef, onCancel });
 
   /** @param {import('react').MouseEvent} event */
   const handleScrimClick = (event) => {
