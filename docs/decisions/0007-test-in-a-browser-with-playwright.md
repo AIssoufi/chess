@@ -141,6 +141,12 @@ In the pull request that closes #78:
   partie" followed by a reload shows the starting position, and that a saved game that is not
   JSON, of another version, or holds an illegal move gives the starting position without a
   console error and is forgotten. Without the replay on load, the first test fails.
+- Update of 2026-12-08 (#175): `capture-images.spec.js` writes the social preview and the README
+  screenshot from the built game, in Chromium only, and the suite skips it unless
+  `CAPTURE_IMAGES=1`, since it rewrites tracked files. It forgets the saved game before each load,
+  plays 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 at 1200x630 and at 1280x800, selects the knight on f3 and
+  only waits for the turn label and the photo: it checks nothing else. `contrast.spec.js` shares
+  its photo wait from `e2e/helpers/photo/`.
 
 ## Alternatives considered
 

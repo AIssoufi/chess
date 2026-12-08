@@ -134,6 +134,17 @@ pieces and the social icons. `contrast.spec.js` checks that every text of the ga
 4.5:1 of WCAG AA over any photo, and that the title, the footer and the social icons keep theirs
 over the pixels of the photo behind them.
 
+`capture-images.spec.js` rewrites the social preview `app/public/og-image.jpg` (1200x630) and the
+README screenshot `docs/screenshot.webp` (1280x800) from the production build: a game after three
+moves, with a knight selected and the photo kept blurred. The suite skips it, since it changes
+tracked files. Refresh both images after a visible change of the page, in Chromium only, and
+update the alt texts of `og:image:alt` in `app/index.html` and of the screenshot above if the
+scene changes:
+
+```bash
+CAPTURE_IMAGES=1 pnpm test:e2e e2e/capture-images.spec.js --project=chromium
+```
+
 Install the two browsers once, and again after an upgrade of `@playwright/test`:
 
 ```bash
@@ -193,7 +204,8 @@ docs/                Documentation, and the README screenshot (screenshot.webp)
   evolution.md       The tools and the architecture since 2018
 e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
                      forced colors, photo blur, footer, move marker, move list, piece cursor,
-                     promotion, game, game result and saved game specs, and helpers
+                     promotion, game, game result and saved game specs, the image capture,
+                     and helpers
 packages/            Packages of the pnpm workspace
   rules/             @chess/rules: the rules of chess, without DOM or network, and their tests
     src/             ES modules, no build step; index.js is the public API that package.json
