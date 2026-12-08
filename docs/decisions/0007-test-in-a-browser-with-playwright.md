@@ -209,6 +209,21 @@ In the pull request that closes #78:
   44 px icon buttons; at 320x568, the header stays inside the screen. Its 60 tests pass in the
   five projects, Firefox on macOS included, the keyboard test skipped on the two phones, with no
   `test.fixme`.
+- Update of 2026-12-08 (#295): `home.spec.js` checks the home of the React app. The title of the
+  page keeps `Jeu d'échecs`, which the uptime monitor looks for; each action of phase 2 opens its
+  route, and those that need an account or the server are disabled; each of the 64 squares of the
+  board of the hero is one eighth of its side, so that no glyph sets the size of a square. At
+  1440, 720, 719, 390 and 320 px wide, the page has no sideways scroll, shows its wide or its phone
+  layout on each side of 720 px, and keeps its square board inside the window. With a keyboard,
+  which the phones skip, every stop of the home after the header takes the 2 px `--brass-ink`
+  ring of the design system, WebKit reaching links on Option+Tab, and the time controls keep one
+  tab stop, the arrows, Home and End choosing among them. `app-shell.spec.js` expects the title
+  of the hero as the heading of the home. `design-system.spec.js` leaves out of its contrast
+  check the texts that WCAG 1.4.3 leaves out, those of a disabled control and of a picture
+  (`role="img"`), such as the pieces and coordinates of the board of the home, and out of its
+  font check the font of the pieces, which the Board component of the design system takes from
+  the system on purpose. The 315 tests of `e2e/web/` pass in the five projects, Firefox on
+  macOS included, with no `test.fixme`; 8 keyboard tests are skipped on the phones.
 
 ## Alternatives considered
 
