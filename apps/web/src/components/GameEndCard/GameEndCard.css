@@ -1,0 +1,81 @@
+/* The card of a finished game, on the ec-card class, as the "Fins de partie" artboard draws it. */
+.game-end-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-7);
+  box-shadow: var(--shadow-pop);
+  animation: game-end-card-enter 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.game-end-card__caption {
+  margin: 0;
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.game-end-card__title {
+  margin: 0;
+  font: var(--type-result);
+  letter-spacing: var(--type-result-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+.game-end-card__title--win {
+  color: var(--brass-ink);
+}
+
+.game-end-card__subtitle {
+  margin: 0 0 var(--space-3);
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  color: var(--ink-soft);
+}
+
+.game-end-card__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.game-end-card__actions > * {
+  flex: 1;
+}
+
+/* On a phone, the result takes the page title style, so that it fits the width of the card. */
+@media (max-width: 719px) {
+  .game-end-card {
+    padding: var(--space-5);
+  }
+
+  .game-end-card__title {
+    font: var(--type-title-1);
+    letter-spacing: var(--type-title-1-letter-spacing);
+  }
+}
+
+@keyframes game-end-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--space-4)) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(calc(-1 * var(--space-1))) scale(1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes game-end-card-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-end-card {
+    animation: game-end-card-fade 150ms linear;
+  }
+}

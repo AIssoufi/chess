@@ -1,0 +1,45 @@
+/*
+ * The game screen, as the "Partie locale" artboard lays it out: the board between its strips on
+ * the left, the side panel on the right, which goes under the board when the width runs out. On
+ * a phone, the board takes the full width minus the side margins of the page.
+ */
+.game-screen {
+  /* The widths of the artboard: a page of 1,320 px at most, a panel of 360 px at least. */
+  --game-screen-max-width: 1320px;
+  --game-panel-min-width: 360px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-7);
+  max-width: var(--game-screen-max-width);
+  margin: 0 auto;
+  padding: var(--space-7) clamp(var(--space-4), 4vw, var(--space-8)) var(--space-9);
+}
+
+.game-screen__board-column {
+  display: flex;
+  flex: 0 1 var(--board-game);
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.game-screen__panel {
+  display: flex;
+  flex: 1 1 var(--game-panel-min-width);
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (max-width: 719px) {
+  .game-screen {
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+  }
+
+  .game-screen__board-column {
+    flex-basis: 100%;
+  }
+}

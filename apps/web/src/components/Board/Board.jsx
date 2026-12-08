@@ -1,0 +1,123 @@
+import { isSquare } from '@chess/rules';
+import { useImperativeHandle, useRef, useState } from 'react';
+import { BoardSquare } from './BoardSquare/BoardSquare.jsx';
+import { BOARD_LABEL, DEFAULT_ACTIVE_SQUARE, FILE_ROW, RANK_COLUMN } from './constants.js';
+import { useFreshMove } from './hooks/useFreshMove/useFreshMove.js';
+import { useMoveAnimation } from './hooks/useMoveAnimation/useMoveAnimation.js';
+import { getDisplayRows, getNextSquare, isLightSquare } from './utils.js';
+import './Board.css';
+
+/**
+ * @typedef {object} BoardHandle
+ * @property {(square: string) => void} focusSquare Moves the keyboard focus to a square.
+ */
+
+/**
+ * @typedef {object} BoardProps
+ * @property {Readonly<Record<string, import('../../game/types.js').Piece>>} [pieces] The piece of
+ *   each square that holds one; an empty board without it.
+ * @property {'white' | 'black'} [orientation] The side shown at the bottom.
+ * @property {string | null} [selectedSquare] The square of the selected piece.
+ * @property {readonly string[]} [targets] The squares the selected piece can move to.
+ * @property {import('../../game/types.js').PlayedMove | null} [lastMove] The last move, whose
+ *   squares are highlighted, and which slides in when it was just played.
+ * @property {string | null} [checkSquare] The square of the king in check.
+ * @property {'white' | 'black' | null} [fallenKingColor] The color of a mated king, which tips
+ *   over.
+ * @property {boolean} [areKingsLit] Whether both kings light up, on a draw.
+ * @property {boolean} [isGlowing] Whether the board glows golden, on a win.
+ * @property {(square: string) => void} [onSquareClick] Called with a square when it is clicked,
+ *   tapped, or chosen with Enter or Space.
+ * @property {import('react').ReactNode} [children] What shows over the board, such as the
+ *   promotion choice, which then covers the board only.
+ * @property {import('react').Ref<BoardHandle>} [ref] Receives `focusSquare`.
+ */
+
+/**
+ * The chessboard of the design system: 8 × 8 buttons in a grid, a piece glyph on each occupied
+ * square, the squares of the last move, the selected piece and its possible moves (dots and
+ * rings), the king in check, and the coordinates in the corners. One square takes the Tab key, the
+ * arrows move the focus from square to square as the board is shown, and Enter or Space choose a
+ * square. The move just played slides in; the board does not know the rules nor the mode.
+ *
+ * @param {BoardProps} props
+ */
+export function Board({
+  pieces = {},
+  orientation = 'white',
+  selectedSquare = null,
+  targets = [],
+  lastMove = null,
+  checkSquare = null,
+  fallenKingColor = null,
+  areKingsLit = false,
+  isGlowing = false,
+  onSquareClick,
+  children = null,
+  ref,
+}) {
+  const boardRef = useRef(null);
+  const [activeSquare, setActiveSquare] = useState(
+    DEFAULT_ACTIVE_SQUARE[orientation] ?? DEFAULT_ACTIVE_SQUARE.white
+  );
+  const freshMove = useFreshMove(lastMove);
+  useMoveAnimation({ boardRef, freshMove, orientation });
+
+  /** @param {string} square */
+  const focusSquare = (square) => {
+    if (!isSquare(square)) return;
+    setActiveSquare(square);
+    boardRef.current?.querySelector(`[data-square="${square}"]`)?.focus();
+  };
+  useImperativeHandle(ref, () => ({ focusSquare }));
+
+  /** @param {import('react').KeyboardEvent} event */
+  const handleKeyDown = (event) => {
+    const nextSquare = getNextSquare({ square: activeSquare, event, orientation });
+    if (!nextSquare) return;
+    event.preventDefault();
+    focusSquare(nextSquare);
+  };
+
+  const lastMoveSquares = lastMove ? [lastMove.from, lastMove.to] : [];
+  const raisedSquares = [selectedSquare, lastMove?.to, lastMove?.rook?.to];
+  const boardClassName = isGlowing ? 'board board--glowing' : 'board';
+  return (
+    <div className={boardClassName} ref={boardRef}>
+      <div className="board__grid" role="grid" aria-label={BOARD_LABEL} onKeyDown={handleKeyDown}>
+        {getDisplayRows(orientation).map((row, rowIndex) => (
+          <div className="board__row" role="row" key={row[0]}>
+            {row.map((square, columnIndex) => {
+              const piece = pieces[square] ?? null;
+              const isKing = piece?.type === 'king';
+              const isTakenHere = freshMove?.capturedSquare === square;
+              return (
+                <BoardSquare
+                  key={square}
+                  square={square}
+                  piece={piece}
+                  isLight={isLightSquare(square)}
+                  isLastMove={lastMoveSquares.includes(square)}
+                  isSelected={square === selectedSquare}
+                  isTarget={targets.includes(square)}
+                  isCheck={square === checkSquare}
+                  isFallenKing={isKing && piece.color === fallenKingColor}
+                  isLitKing={isKing && areKingsLit}
+                  isRaised={raisedSquares.includes(square)}
+                  takenPiece={isTakenHere ? freshMove.captured : null}
+                  takenKey={freshMove?.ply}
+                  file={rowIndex === FILE_ROW ? square[0] : null}
+                  rank={columnIndex === RANK_COLUMN ? square[1] : null}
+                  isTabbable={square === activeSquare}
+                  onClick={onSquareClick}
+                  onFocus={setActiveSquare}
+                />
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      {children}
+    </div>
+  );
+}
