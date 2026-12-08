@@ -158,6 +158,10 @@ pnpm exec playwright install chromium firefox webkit
 pnpm test:e2e
 ```
 
+The three browsers serve the five projects of `playwright.config.js`: `chromium`, `firefox` and
+`webkit` on a desktop, `mobile-webkit` on an iPhone SE and `mobile-chromium` on a Pixel 7.
+`--project=<project>` runs one of them alone, such as `pnpm test:e2e --project=firefox`.
+
 A test that fails on an open layout issue is marked `test.fixme`, with the issue number in its
 title, and shows as skipped until that issue is fixed. Three layout tests are `test.fixme` in
 Firefox on macOS only, whose system fonts differ from those of the CI: CHESS-212-E1 of
