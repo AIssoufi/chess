@@ -81,6 +81,8 @@ The `app` project runs the tests of `test/`:
   - `redirect.test.js`: the page that redirects the old GitHub Pages URL;
   - `public-files.test.js`: the build copy of the root files, `robots.txt`, the sitemap and the
     HSTS header;
+  - `icons.test.js`: the favicons and the iOS touch icon that both pages declare, their PNG
+    sizes, and their files in the build;
   - `commitlint.test.js`: the ticket reference rule, the bot commits and the pull
     request titles of commitlint;
   - `e2e-helpers.test.js`: the helpers of the browser tests, the contrast ratios of WCAG
@@ -192,8 +194,9 @@ app/                 Vite root: the page, its styles and images
     status/          Status announcement: the last move, whose turn it is and the game outcome,
                      and the result of a finished game on its own
   public/            Files copied as they are to dist/: the Cloudflare Pages _headers, the
-                     404 page and its stylesheet, the favicon, the 1200x630 social preview
-                     image (og-image.jpg), robots.txt and the sitemap
+                     404 page and its stylesheet, the SVG favicon, its 32x32 PNG fallback and
+                     the 180x180 iOS touch icon (apple-touch-icon.png), the 1200x630 social
+                     preview image (og-image.jpg), robots.txt and the sitemap
 commitlint/          Ticket reference rule, bot commits and the pull request title config
 docs/                Documentation, and the README screenshot (screenshot.webp)
   ai-workflow/       How agents work on the project
@@ -297,14 +300,14 @@ Besides `Chessboard` and its values, `@chess/rules` exports the FEN and UCI func
     [Uptime monitor settings](#uptime-monitor-settings)).
   - **`live-check.yml`** is the deeper check: every hour on https://chess.issoufi.fr, or by hand
     on any host, it checks that the site serves its home page, the scripts and styles it links,
-    the social preview image and the favicon, the security headers (CSP with `script-src 'self'`
-    and HSTS from `app/public/_headers`, `nosniff` from Pages), an `immutable` cache on the
-    hashed script, a 404 on an unknown path, and that the old GitHub Pages URL still redirects to
-    it. Its hourly schedule is best effort: GitHub delays and drops scheduled runs under load,
-    and from October to December 2026 it ran about 3 times a day instead of 24, up to 27 hours
-    apart, so it cannot replace the monitor. GitHub emails a failed scheduled run to the last
-    person who changed its `cron` line. GitHub pauses the schedule after 60 days without
-    repository activity; re-enable it from the Actions tab.
+    the social preview image, the favicons and the iOS touch icon, the security headers (CSP
+    with `script-src 'self'` and HSTS from `app/public/_headers`, `nosniff` from Pages), an
+    `immutable` cache on the hashed script, a 404 on an unknown path, and that the old GitHub
+    Pages URL still redirects to it. Its hourly schedule is best effort: GitHub delays and drops
+    scheduled runs under load, and from October to December 2026 it ran about 3 times a day
+    instead of 24, up to 27 hours apart, so it cannot replace the monitor. GitHub emails a failed
+    scheduled run to the last person who changed its `cron` line. GitHub pauses the schedule
+    after 60 days without repository activity; re-enable it from the Actions tab.
 - **Dependabot** (`.github/dependabot.yml`): each week, one pull request bumps the GitHub Actions,
   one bumps the npm packages within their major, and each new major of a package gets its own.
   Their commits and titles start with `ci(deps):`, `build(deps):` or `build(deps-dev):` and a
