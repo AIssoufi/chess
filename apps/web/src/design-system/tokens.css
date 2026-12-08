@@ -100,6 +100,8 @@
   --board-select-light: #edc867;
   --board-select-dark: #c4a43e;
   --board-hint: rgba(14, 17, 15, 0.3);
+  --board-coord-on-light: #3d5a4b;
+  --board-coord-on-dark: #f5f1e8;
   --piece-white: #fbf8f1;
   --piece-black: #17201b;
   --piece-white-outline: 1.4px #1b201d;
@@ -142,6 +144,8 @@
   --board-select-light: #edc867;
   --board-select-dark: #c4a43e;
   --board-hint: rgba(14, 17, 15, 0.3);
+  --board-coord-on-light: #3d5a4b;
+  --board-coord-on-dark: #f5f1e8;
   --piece-white: #fbf8f1;
   --piece-black: #17201b;
   --piece-white-outline: 1.4px #1b201d;
@@ -185,6 +189,8 @@
     --board-select-light: #edc867;
     --board-select-dark: #c4a43e;
     --board-hint: rgba(14, 17, 15, 0.3);
+    --board-coord-on-light: #3d5a4b;
+    --board-coord-on-dark: #f5f1e8;
     --piece-white: #fbf8f1;
     --piece-black: #17201b;
     --piece-white-outline: 1.4px #1b201d;

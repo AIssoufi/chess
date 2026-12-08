@@ -1,5 +1,6 @@
 import { getSquareLabel } from '../../../game/labels/utils.js';
 import { getPieceGlyph } from '../../../game/pieces/utils.js';
+import { getCoordinateClassName } from '../utils.js';
 
 /**
  * @typedef {object} BoardSquareProps
@@ -66,6 +67,10 @@ export function BoardSquare({
     isLitKing && 'board__piece--lit',
   ];
   const hintClassName = piece ? 'board__hint board__hint--ring' : 'board__hint board__hint--dot';
+  const coordinateClassName = getCoordinateClassName({
+    isLight,
+    isHighlighted: isLastMove || isSelected,
+  });
   return (
     <button
       type="button"
@@ -97,12 +102,18 @@ export function BoardSquare({
         </span>
       )}
       {file && (
-        <span className="board__coordinate board__coordinate--file" aria-hidden="true">
+        <span
+          className={`${coordinateClassName} board__coordinate board__coordinate--file`}
+          aria-hidden="true"
+        >
           {file}
         </span>
       )}
       {rank && (
-        <span className="board__coordinate board__coordinate--rank" aria-hidden="true">
+        <span
+          className={`${coordinateClassName} board__coordinate board__coordinate--rank`}
+          aria-hidden="true"
+        >
           {rank}
         </span>
       )}

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getDisplayPosition, getDisplayRows, getNextSquare, isLightSquare } from './utils.js';
+import {
+  getCoordinateClassName,
+  getDisplayPosition,
+  getDisplayRows,
+  getNextSquare,
+  isLightSquare,
+} from './utils.js';
 
 describe('getDisplayPosition', () => {
   it.each([
@@ -88,4 +94,18 @@ describe('getNextSquare', () => {
   it.each([['z9'], [null], ['']])('returns null for the square %o', (square) => {
     expect(getNextSquare({ square, event: { key: 'ArrowUp' }, orientation: 'white' })).toBeNull();
   });
+});
+
+describe('getCoordinateClassName', () => {
+  it.each([
+    [true, false, 'ec-coord'],
+    [true, true, 'ec-coord'],
+    [false, false, 'ec-coord ec-coord--on-dark'],
+    [false, true, 'ec-coord ec-coord--on-dark-lit'],
+  ])(
+    'colors a coordinate on a square light: %s, highlighted: %s',
+    (isLight, isHighlighted, name) => {
+      expect(getCoordinateClassName({ isLight, isHighlighted })).toBe(name);
+    }
+  );
 });

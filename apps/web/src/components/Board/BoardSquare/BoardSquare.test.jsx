@@ -85,6 +85,30 @@ describe('BoardSquare', () => {
     expect(document.querySelector('.board__coordinate--rank').textContent).toBe('1');
   });
 
+  it('colors its coordinates to keep 4.5:1 on each state of the square', () => {
+    const { rerender } = render(<BoardSquare square="a1" file="a" rank="1" />);
+    const readClasses = () =>
+      [...document.querySelectorAll('.board__coordinate')].map((node) => node.className);
+
+    expect(readClasses()).toEqual([
+      'ec-coord ec-coord--on-dark board__coordinate board__coordinate--file',
+      'ec-coord ec-coord--on-dark board__coordinate board__coordinate--rank',
+    ]);
+
+    rerender(<BoardSquare square="a1" file="a" rank="1" isLastMove />);
+    expect(readClasses()[0]).toBe(
+      'ec-coord ec-coord--on-dark-lit board__coordinate board__coordinate--file'
+    );
+
+    rerender(<BoardSquare square="a1" file="a" rank="1" isSelected />);
+    expect(readClasses()[0]).toBe(
+      'ec-coord ec-coord--on-dark-lit board__coordinate board__coordinate--file'
+    );
+
+    rerender(<BoardSquare square="b1" file="b" isLight isSelected />);
+    expect(readClasses()).toEqual(['ec-coord board__coordinate board__coordinate--file']);
+  });
+
   it('calls onClick and onFocus with its square', () => {
     const onClick = vi.fn();
     const onFocus = vi.fn();

@@ -1,5 +1,5 @@
 import { BOARD_FILES, BOARD_SIZE, FIRST_RANK, isSquare } from '@chess/rules';
-import { NAVIGATION_STEPS, SHORTCUT_MODIFIERS } from './constants.js';
+import { COORDINATE_CLASSES, NAVIGATION_STEPS, SHORTCUT_MODIFIERS } from './constants.js';
 
 /** The number of shades of the squares, light and dark, which alternate. */
 const SQUARE_SHADE_COUNT = 2;
@@ -106,4 +106,23 @@ export function getNextSquare({ square, event, orientation }) {
   const column = clampToBoard(position.column + step.column);
   const row = clampToBoard(position.row + step.row);
   return getSquareAt({ column, row, orientation });
+}
+
+/**
+ * Returns the classes of the coordinate of a square, which keep 4.5:1 on each state of the square:
+ * the base class on a light square, plain or highlighted, its `--on-dark` modifier on a plain dark
+ * square, and its `--on-dark-lit` modifier on a dark square of the last move or of the selection,
+ * which turns pale.
+ *
+ * @param {object} params
+ * @param {boolean} params.isLight Whether the square is light.
+ * @param {boolean} params.isHighlighted Whether the last move or the selection highlights it.
+ * @returns {string} The classes of bundle.css, separated by a space.
+ * @example
+ * getCoordinateClassName({ isLight: false, isHighlighted: true }); // 'ec-coord ec-coord--on-dark-lit'
+ */
+export function getCoordinateClassName({ isLight, isHighlighted }) {
+  if (isLight) return COORDINATE_CLASSES.base;
+  const modifier = isHighlighted ? COORDINATE_CLASSES.onDarkLit : COORDINATE_CLASSES.onDark;
+  return `${COORDINATE_CLASSES.base} ${modifier}`;
 }

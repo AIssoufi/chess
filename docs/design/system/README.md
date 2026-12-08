@@ -32,16 +32,16 @@ a device set to light the light theme, so that its first paint is never dark.
 
 ## Colors
 
-| Role        | Tokens                                                                                 |
-| ----------- | -------------------------------------------------------------------------------------- |
-| Backgrounds | `ground` (page), `surface-1` (cards), `surface-2` (elements inside a card)             |
-| Lines       | `line`                                                                                 |
-| Text        | `ink`, `ink-soft`, `ink-muted`, `ink-faint` (from the strongest to the most discreet)  |
-| Accent      | `brass`, `brass-hover`, `on-brass` (text on brass), `brass-ink` (brass text)           |
-| Signals     | `sage` (success, online), `coral` (danger, loss, live)                                 |
-| Banners     | `warn-bg` / `warn-line`, `ok-bg` / `ok-line`, `danger-bg` / `danger-line`              |
-| Board       | `board-light`, `board-dark`, `board-last-*`, `board-select-*`, `board-hint`, `piece-*` |
-| Other       | `scrim`, `track-off`, `skeleton`, `skeleton-shine`                                     |
+| Role        | Tokens                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| Backgrounds | `ground` (page), `surface-1` (cards), `surface-2` (elements inside a card)                              |
+| Lines       | `line`                                                                                                  |
+| Text        | `ink`, `ink-soft`, `ink-muted`, `ink-faint` (from the strongest to the most discreet)                   |
+| Accent      | `brass`, `brass-hover`, `on-brass` (text on brass), `brass-ink` (brass text)                            |
+| Signals     | `sage` (success, online), `coral` (danger, loss, live)                                                  |
+| Banners     | `warn-bg` / `warn-line`, `ok-bg` / `ok-line`, `danger-bg` / `danger-line`                               |
+| Board       | `board-light`, `board-dark`, `board-last-*`, `board-select-*`, `board-hint`, `board-coord-*`, `piece-*` |
+| Other       | `scrim`, `track-off`, `skeleton`, `skeleton-shine`                                                      |
 
 Every text keeps a 4.5:1 contrast on its background in both themes. `ink-faint` is never used for
 an action.

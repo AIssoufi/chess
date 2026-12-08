@@ -58,12 +58,10 @@
 
 .board__square--light {
   background: var(--board-light);
-  color: var(--board-dark);
 }
 
 .board__square--dark {
   background: var(--board-dark);
-  color: var(--board-light);
 }
 
 .board__square--last.board__square--light {
@@ -172,9 +170,7 @@
 
 .board__coordinate {
   position: absolute;
-  font-family: var(--font-sans);
   font-size: var(--board-coordinate-size);
-  font-weight: 600;
   line-height: 1;
   pointer-events: none;
 }

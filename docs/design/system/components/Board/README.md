@@ -19,6 +19,18 @@ not the colors of the squares.
 | Possible capture            | ring 7 % thick in `board-hint`             |
 | King in check               | radial `coral` glow                        |
 
+## Coordinates
+
+The file letters along the bottom row and the rank numbers along the left column, in the corner
+of their square, keep 4.5:1 on every state of the square: players read them to write or call a
+move, even though screen readers skip them and read the name of each square instead.
+
+| Square                                      | Class                   | Color                  | Contrast         |
+| ------------------------------------------- | ----------------------- | ---------------------- | ---------------- |
+| Light, plain, last move or selected         | `ec-coord`              | `board-coord-on-light` | 5.11, 4.77, 4.73 |
+| Dark, plain                                 | `ec-coord--on-dark`     | `board-coord-on-dark`  | 5.02             |
+| Dark, last move or selected (it turns pale) | `ec-coord--on-dark-lit` | `piece-black`          | 5.02, 6.93       |
+
 ## Pieces
 
 Glyphs ♚ ♛ ♜ ♝ ♞ ♟ followed by U+FE0E (which prevents the emoji rendering), font `pieces`, 80 % of

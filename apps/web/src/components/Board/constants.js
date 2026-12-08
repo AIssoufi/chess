@@ -61,3 +61,13 @@ export const CASTLING_ROOK_ANIMATION = Object.freeze({
 
 /** The fade that replaces every animation when the device asks for reduced motion. */
 export const FADE_ANIMATION = Object.freeze({ durationMs: 150, easing: 'linear' });
+
+/**
+ * The classes of bundle.css that color a coordinate at 4.5:1 on its square (deviation #310): the
+ * base class on a light square, and a modifier on a dark one, plain or highlighted.
+ */
+export const COORDINATE_CLASSES = Object.freeze({
+  base: 'ec-coord',
+  onDark: 'ec-coord--on-dark',
+  onDarkLit: 'ec-coord--on-dark-lit',
+});
