@@ -1,0 +1,49 @@
+.home-modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.home-modes__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.home-modes__title {
+  margin: 0;
+  font: var(--type-title-2);
+  letter-spacing: var(--type-title-2-letter-spacing);
+}
+
+.home-modes__lead {
+  margin: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-muted);
+}
+
+/*
+ * The cards share a row while each keeps the 300 px of a column of the mockup, then wrap, and
+ * the cards of a row grow to fill it.
+ */
+.home-modes__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.home-modes__list > * {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+@media (width < 720px) {
+  .home-modes {
+    gap: var(--space-4);
+  }
+
+  .home-modes__list {
+    gap: var(--space-4);
+  }
+}

@@ -1,0 +1,34 @@
+/*
+ * The page of the home: content of the width of a page of the design system, 1,200 px at most,
+ * with its side margins around it, as the mockup does, and the 88 px between its sections. Under
+ * 720 px, the denser rhythm of "Mobile accueil".
+ */
+.home {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-9) clamp(var(--space-4), 4vw, var(--space-8)) var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+/*
+ * The parts that "Accueil" and "Mobile accueil" do not share: a text of each width, or a part that
+ * the phone leaves out. Two classes, so that they win over the display of any part.
+ */
+@media (width >= 720px) {
+  .home .home-narrow-only {
+    display: none;
+  }
+}
+
+@media (width < 720px) {
+  .home {
+    padding: var(--space-6) var(--space-4) var(--space-10);
+    gap: var(--space-7);
+  }
+
+  .home .home-wide-only {
+    display: none;
+  }
+}

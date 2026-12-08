@@ -9,9 +9,11 @@ import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
 import {
   ASSETS_PATH,
+  CONTRAST_EXEMPT_SELECTOR,
   DEFAULT_LINE_HEIGHT,
   DEVICE_THEMES,
   FONT_RESOURCE_TYPE,
+  PIECES_FONT_PROPERTY,
   UNKNOWN_PATH_SAMPLE,
   WEB_BASE_URL,
 } from '../helpers/web/constants.js';
@@ -91,14 +93,14 @@ function readThemeValues({ page, shownTheme }) {
 /**
  * Reads every visible text of the page, with what its legibility and its layout depend on: its
  * color, the background colors of the boxes around it, from `<html>` inward, its line height and
- * its font family.
+ * its font family, and whether it sits in an element of `CONTRAST_EXEMPT_SELECTOR`.
  *
  * @param {import('@playwright/test').Page} page The page.
  * @returns {Promise<{ text: string, color: string, layers: string[], lineHeight: string,
- *   fontFamily: string }[]>} The texts, in document order.
+ *   fontFamily: string, isContrastExempt: boolean }[]>} The texts, in document order.
  */
 function readPageTexts(page) {
-  return page.evaluate(() => {
+  return page.evaluate((exemptSelector) => {
     const texts = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
@@ -114,10 +116,27 @@ function readPageTexts(page) {
         layers.unshift(getComputedStyle(box).backgroundColor);
       }
       const { color, lineHeight, fontFamily } = getComputedStyle(element);
-      texts.push({ text: node.textContent.trim(), color, layers, lineHeight, fontFamily });
+      const isContrastExempt = element.closest(exemptSelector) !== null;
+      const text = node.textContent.trim();
+      texts.push({ text, color, layers, lineHeight, fontFamily, isContrastExempt });
     }
     return texts;
-  });
+  }, CONTRAST_EXEMPT_SELECTOR);
+}
+
+/**
+ * Reads the first family of the font of the chess pieces, which no text has to load.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<string>} The family, such as `'Segoe UI Symbol'`, or an empty string when the
+ *   page sets none.
+ */
+async function readPiecesFamily(page) {
+  const fontFamily = await page.evaluate(
+    (name) => getComputedStyle(document.documentElement).getPropertyValue(name),
+    PIECES_FONT_PROPERTY
+  );
+  return readFirstFamily(fontFamily);
 }
 
 /**
@@ -137,15 +156,18 @@ function readLoadedFamilies(page) {
 }
 
 /**
- * Checks that every text reaches the WCAG AA contrast on its background.
+ * Checks that every text reaches the WCAG AA contrast on its background, except those that WCAG
+ * leaves out: the texts of a disabled control or of a picture.
  *
  * @param {object} params
- * @param {{ text: string, color: string, layers: string[] }[]} params.texts The texts of the page.
+ * @param {{ text: string, color: string, layers: string[], isContrastExempt: boolean }[]}
+ *   params.texts The texts of the page.
  * @param {string} params.state What the page shows, for the message of a failure.
  */
 function expectReadableTexts({ texts, state }) {
-  expect(texts.length, state).toBeGreaterThan(0);
-  for (const { text, color, layers } of texts) {
+  const checkedTexts = texts.filter(({ isContrastExempt }) => !isContrastExempt);
+  expect(checkedTexts.length, state).toBeGreaterThan(0);
+  for (const { text, color, layers } of checkedTexts) {
     expect(getWorstContrast({ text: color, layers }), `${text} (${state})`).toBeGreaterThanOrEqual(
       AA_TEXT_CONTRAST_RATIO
     );
@@ -234,11 +256,13 @@ for (const theme of Object.values(THEMES)) {
         // The load event can come before React renders the screen, while no font is asked for
         // yet, so the fonts are read once the screen is there, until each one is in.
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        // The pieces take a font of the system, as the Board component wants: none to load.
+        const piecesFamily = await readPiecesFamily(page);
         const askedFamilies = [
           ...new Set(
             (await readPageTexts(page)).map(({ fontFamily }) => readFirstFamily(fontFamily))
           ),
-        ];
+        ].filter((family) => family !== piecesFamily);
 
         await expect
           .poll(async () => (await readLoadedFamilies(page)).map(readFirstFamily), {

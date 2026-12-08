@@ -30,3 +30,16 @@ export const FONT_RESOURCE_TYPE = 'font';
 
 /** A font family name between quotes, the name in the second group. */
 export const QUOTED_FAMILY_PATTERN = /^(['"])(.*)\1$/;
+
+/**
+ * The elements whose texts WCAG 1.4.3 (Contrast Minimum) leaves out: an inactive control, such as
+ * a disabled button, and a picture, such as the board of the home, whose glyphs and coordinates
+ * are part of the drawing.
+ */
+export const CONTRAST_EXEMPT_SELECTOR = ':disabled, [role="img"]';
+
+/**
+ * The custom property of the font of the chess pieces, which the design system takes from the
+ * system on purpose (docs/design/system/components/Board): the site never loads it.
+ */
+export const PIECES_FONT_PROPERTY = '--font-pieces';

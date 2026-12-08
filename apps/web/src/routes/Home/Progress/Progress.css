@@ -1,0 +1,75 @@
+/*
+ * The progress: a large card, its text and the sample profile side by side while each keeps the
+ * 380 px of a column of the mockup, then one above the other.
+ */
+.ec-card.home-progress {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8);
+}
+
+.home-progress__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.home-progress__title {
+  margin: 0;
+  font: var(--type-title-2);
+  letter-spacing: var(--type-title-2-letter-spacing);
+}
+
+.home-progress__lead {
+  margin: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.home-progress__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+/* Each point starts with a small brass square, a square of the board. */
+.home-progress__point {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.home-progress__point::before {
+  content: '';
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--brass);
+}
+
+/* "Mobile accueil": a denser card, its title a card title, and its button across the width. */
+@media (width < 720px) {
+  .ec-card.home-progress {
+    gap: var(--space-3);
+    padding: var(--space-5);
+  }
+
+  .home-progress__text {
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .home-progress__title {
+    font: var(--type-title-3);
+    letter-spacing: var(--type-title-3-letter-spacing);
+  }
+}

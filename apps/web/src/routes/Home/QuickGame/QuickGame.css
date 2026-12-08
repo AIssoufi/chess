@@ -1,0 +1,44 @@
+/*
+ * The quick game: a framed band without a background, its heading and its time controls on one
+ * row when they fit, its button below.
+ */
+.home-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+}
+
+.home-quick__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.home-quick__title {
+  margin: 0;
+  font: var(--type-title-3);
+  letter-spacing: var(--type-title-3-letter-spacing);
+}
+
+.home-quick__lead {
+  margin: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-muted);
+}
+
+@media (width < 720px) {
+  /* One line, so that the row of the time controls, which scrolls, never widens the column. */
+  .home-quick {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-5);
+  }
+}

@@ -1,0 +1,105 @@
+/*
+ * The card of a way to play, on the ec-card of the design system: its parts in a column, and its
+ * button pushed to the bottom, so that the buttons of a row of cards line up.
+ */
+.ec-card.home-mode {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.home-mode__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The glyph of the piece fills about 55 % of its square, outlined in the color of the page. */
+.home-mode__glyph {
+  display: grid;
+  place-items: center;
+  width: var(--space-9);
+  height: var(--space-9);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  font: calc(var(--space-9) * 0.55) / 1 var(--font-pieces);
+  color: var(--ink);
+  -webkit-text-stroke: 1px var(--ground);
+}
+
+.home-mode__tag {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.home-mode__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.home-mode__title {
+  margin: 0;
+  font: var(--type-title-3);
+  letter-spacing: var(--type-title-3-letter-spacing);
+}
+
+.home-mode__text {
+  margin: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.home-mode__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-soft);
+}
+
+.home-mode__point {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.home-mode__check {
+  flex: none;
+  color: var(--sage);
+}
+
+.ec-btn.home-mode__action {
+  margin-top: auto;
+}
+
+/* "Mobile accueil": a denser card, its glyph in a square of a touch target. */
+@media (width < 720px) {
+  .ec-card.home-mode {
+    gap: var(--space-3);
+    padding: var(--space-5);
+  }
+
+  .home-mode__glyph {
+    width: var(--icon-button);
+    height: var(--icon-button);
+    border-radius: var(--radius-md);
+    font-size: calc(var(--icon-button) * 0.6);
+  }
+
+  .home-mode__body {
+    gap: var(--space-1);
+  }
+}

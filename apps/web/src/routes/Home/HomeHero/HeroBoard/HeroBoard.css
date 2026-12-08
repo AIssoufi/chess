@@ -1,0 +1,149 @@
+/*
+ * The board of the hero, after the Board component of the design system: 8 x 8 tracks of a grid,
+ * so that the squares keep their size whatever the glyphs measure, and pieces at 80 % of a square.
+ * The grid is a size container: 10cqi is 80 % of one eighth of its width.
+ */
+.hero-board {
+  position: relative;
+  width: min(var(--board-hero), 100%);
+}
+
+.hero-board__grid {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  border-radius: var(--radius-board);
+  overflow: hidden;
+  box-shadow: var(--shadow-board);
+}
+
+.hero-board__square {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.hero-board__square--light {
+  background: var(--board-light);
+  color: var(--board-dark);
+}
+
+.hero-board__square--dark {
+  background: var(--board-dark);
+  color: var(--board-light);
+}
+
+.hero-board__square--light.hero-board__square--last-move {
+  background: var(--board-last-light);
+}
+
+.hero-board__square--dark.hero-board__square--last-move {
+  background: var(--board-last-dark);
+}
+
+.hero-board__piece {
+  font: 10cqi/1 var(--font-pieces);
+  color: var(--piece-black);
+}
+
+/* A white piece takes the 1.4 px outline of the Board component, in the color of black pieces. */
+.hero-board__piece--white {
+  color: var(--piece-white);
+  -webkit-text-stroke: 1.4px var(--piece-black);
+}
+
+/* The coordinates, in the color of the other squares: 16 % of a square, never under 10 px. */
+.hero-board__rank,
+.hero-board__file {
+  position: absolute;
+  font: 600 max(10px, 2cqi) / 1 var(--font-sans);
+}
+
+.hero-board__rank {
+  top: 4%;
+  left: 6%;
+}
+
+.hero-board__file {
+  right: 6%;
+  bottom: 4%;
+}
+
+/* The cards that float over two corners of the board. */
+.hero-board__card {
+  position: absolute;
+  margin: 0;
+  display: flex;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+}
+
+.hero-board__card--last-move {
+  left: calc(-1 * var(--space-8));
+  bottom: calc(-1 * var(--space-6));
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hero-board__card--turn {
+  right: calc(-1 * var(--space-7));
+  top: calc(-1 * var(--space-6));
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hero-board__caption {
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-faint);
+}
+
+.hero-board__move {
+  font: var(--type-mono);
+  letter-spacing: var(--type-mono-letter-spacing);
+  font-weight: 600;
+}
+
+.hero-board__turn {
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  font-weight: 600;
+}
+
+.hero-board__clock {
+  font: var(--type-mono-sm);
+  letter-spacing: var(--type-mono-sm-letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* "Mobile accueil": the board leaves a margin on each side, and only the turn floats over it. */
+@media (width < 720px) {
+  .hero-board {
+    width: min(var(--board-hero), 100% - var(--space-7));
+    margin-top: var(--space-2);
+  }
+
+  .hero-board__card--last-move,
+  .hero-board__clock {
+    display: none;
+  }
+
+  .hero-board__card--turn {
+    right: calc(-1 * var(--space-1));
+    top: calc(-1 * var(--space-4));
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    gap: var(--space-2);
+  }
+
+  .hero-board__turn {
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-letter-spacing);
+    font-weight: 600;
+  }
+}

@@ -105,12 +105,13 @@ The `web` project runs the tests of the React app, `apps/web`, on top of its Vit
 they compile the JSX as the build does:
 
 - in happy-dom, with Testing Library, each component's test beside it in its folder of
-  `apps/web/src/`: each screen of `routes/` and the title of its document, the
-  `PlaceholderScreen` they share, the routes of `App` (every path of phase 2, unknown paths, the
-  link back home, and the shell around every screen), the header of `App/AppShell/` (its logo,
-  its navigation, its theme control, a blocked or full storage included, and its link to the
-  code) and `main.jsx`, which shows the theme and renders the header and the screen of the address
-  of the page; `vitest.setup.js` unmounts what each test rendered;
+  `apps/web/src/`: each screen of `routes/` and the title of its document, the parts of the
+  home, such as its sections and their helpers, the `PlaceholderScreen` of the screens still to
+  build, the routes of `App` (every path of phase 2, unknown paths, the link back home, and the
+  shell around every screen), the header of `App/AppShell/` (its logo, its navigation, its theme
+  control, a blocked or full storage included, and its link to the code) and `main.jsx`, which
+  shows the theme and renders the header and the screen of the address of the page;
+  `vitest.setup.js` unmounts what each test rendered;
 - in happy-dom too, the theme module of `apps/web/src/design-system/theme/`: the device's theme on
   a first visit, dark when it states nothing, and the choice kept in `localStorage`, a blocked,
   missing or full storage and a kept value that is not a theme included, and the
@@ -204,14 +205,18 @@ The suite also builds the React app and serves `apps/web/dist/` on a second free
 specs of `e2e/web/`, whose pages get the policy of `_headers` from the test, with `addPagePolicy`,
 since that preview sends no header. `design-system.spec.js` checks the theme of a first visit,
 also as painted before the script runs, and the kept choice, and, on every screen in both themes,
-that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, has a line height set
-by the tokens, and is drawn in a font loaded from `/assets/` of the site, which makes no request
-to another origin. `app-shell.spec.js` checks that every screen sits under the header, whose logo
-leads home, and has the title of its document, that the theme control switches the theme and
-keeps the choice after a reload, that the keyboard reaches each control of the header, then the
-button of the not-found screen, with the `brass-ink` focus ring of the design system, and the
-size of the header on each side of 720 px and on the narrowest phone. The photo behind the page loses its blur, which WebKit paints slowly without a
-GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
+that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but those of a disabled
+control or of a picture, which WCAG leaves out, has a line height set by the tokens, and is drawn
+in a font loaded from `/assets/` of the site, the system font of the chess pieces aside, which
+makes no request to another origin. `app-shell.spec.js` checks that every screen sits under the
+header, whose logo leads home, and has the title of its document, that the theme control
+switches the theme and keeps the choice after a reload, that the keyboard reaches each control
+of the header, then the button of the not-found screen, with the `brass-ink` focus ring of the
+design system, and the size of the header on each side of 720 px and on the narrowest phone.
+`home.spec.js` checks that each action of phase 2 of the home opens its route, its layouts on
+each side of 720 px with no sideways scroll, the squares of its board, and its focus rings and
+time controls under a keyboard. The photo behind the page loses its blur, which WebKit paints
+slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
 [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
 check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
 of a desktop window, which take room from the page where the overlay ones of a phone take none.

@@ -9,6 +9,7 @@ import {
   TITLE_SEPARATOR,
 } from '../../apps/web/src/hooks/useDocumentTitle/constants.js';
 import { ROUTE_PATHS, SCREEN_NAMES } from '../../apps/web/src/routes/constants.js';
+import { HERO_TITLE } from '../../apps/web/src/routes/Home/HomeHero/constants.js';
 import { AA_NON_TEXT_CONTRAST_RATIO } from '../helpers/contrast/constants.js';
 import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
@@ -16,7 +17,7 @@ import { DEVICE_THEMES, UNKNOWN_PATH_SAMPLE, WEB_BASE_URL } from '../helpers/web
 
 /** Each screen of the app, with its heading and the title of its document. */
 const SCREENS = Object.freeze([
-  { path: ROUTE_PATHS.home, name: SCREEN_NAMES.home, title: SITE_TITLE },
+  { path: ROUTE_PATHS.home, name: HERO_TITLE, title: SITE_TITLE },
   ...['computerSettings', 'localGame', 'computerGame'].map((key) => ({
     path: ROUTE_PATHS[key],
     name: SCREEN_NAMES[key],
@@ -143,7 +144,7 @@ for (const { path, name, title } of SCREENS) {
     await header.getByRole('link', { name: LOGO_LINK_NAME }).click();
 
     await expect(page).toHaveURL(WEB_BASE_URL);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCREEN_NAMES.home);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(HERO_TITLE);
     await expect(page).toHaveTitle(SITE_TITLE);
   });
 }

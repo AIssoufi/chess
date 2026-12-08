@@ -1,0 +1,56 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { HeroBoard } from './HeroBoard.jsx';
+
+/** The number of squares of a board. */
+const SQUARE_COUNT = 64;
+
+describe('HeroBoard', () => {
+  it('shows the board as a picture, named after its position', () => {
+    render(<HeroBoard />);
+
+    const board = screen.getByRole('img', {
+      name: 'Échiquier après 1. e4 e5 2. Cf3, aux noirs de jouer',
+    });
+
+    expect(board.children).toHaveLength(SQUARE_COUNT);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('draws the 32 pieces of the position, each in the color of its side', () => {
+    const { container } = render(<HeroBoard />);
+
+    expect(container.querySelectorAll('.hero-board__piece--white')).toHaveLength(16);
+    expect(container.querySelectorAll('.hero-board__piece--black')).toHaveLength(16);
+    expect(container.querySelector('.hero-board__square--last-move .hero-board__piece')).not.toBe(
+      null
+    );
+  });
+
+  it('highlights the two squares of the last move', () => {
+    const { container } = render(<HeroBoard />);
+
+    expect(container.querySelectorAll('.hero-board__square--last-move')).toHaveLength(2);
+  });
+
+  it('writes the ranks and the files in the corners of the edge squares', () => {
+    const { container } = render(<HeroBoard />);
+
+    const ranks = [...container.querySelectorAll('.hero-board__rank')].map(
+      ({ textContent }) => textContent
+    );
+    const files = [...container.querySelectorAll('.hero-board__file')].map(
+      ({ textContent }) => textContent
+    );
+    expect(ranks).toEqual(['8', '7', '6', '5', '4', '3', '2', '1']);
+    expect(files.join('')).toBe('abcdefgh');
+  });
+
+  it('floats the last move and the side to move over the board', () => {
+    const { container } = render(<HeroBoard />);
+
+    const [lastMove, turn] = container.querySelectorAll('.hero-board__card');
+    expect(lastMove.textContent).toBe('Dernier coup2. Cf3');
+    expect(turn.textContent).toBe('Aux noirs de jouer04:52');
+  });
+});
