@@ -1,5 +1,5 @@
 import { createServer } from 'node:net';
-import { ANY_FREE_PORT, PREVIEW_HOST } from './constants.js';
+import { ANY_FREE_PORT, HEADER_LINE_SEPARATOR, PREVIEW_HOST } from './constants.js';
 
 /**
  * Asks the system for a TCP port that nothing listens on, by opening a server on port 0 and
@@ -19,9 +19,9 @@ export function findFreePort() {
 }
 
 /**
- * Reads the rules of a Cloudflare Pages `_headers` file: each unindented line is a URL pattern,
- * and the indented lines below it are its headers. A pattern written twice keeps the headers of
- * both blocks, since Pages applies every block that matches.
+ * Reads the rules of a Cloudflare `_headers` file: each unindented line is a URL pattern, and the
+ * indented lines below it are its headers. A pattern written twice keeps the headers of both
+ * blocks, since Cloudflare applies every block that matches.
  *
  * @param {string} text Content of the file.
  * @returns {Map<string, string[]>} The header lines of each URL pattern, trimmed.
@@ -65,4 +65,56 @@ export function findHeaderValue({ headers = [], name }) {
   const prefix = `${name.toLowerCase()}:`;
   const line = headers.find((header) => header.toLowerCase().startsWith(prefix));
   return line === undefined ? null : line.slice(prefix.length).trim();
+}
+
+/**
+ * Splits a header line of `_headers` into its name and its value, at the first colon, since a
+ * value may hold colons of its own, such as the URLs of a policy.
+ *
+ * @param {string} line A header line, such as `X-Content-Type-Options: nosniff`.
+ * @returns {{ name: string, value: string } | null} Its name and its value, trimmed, or `null`
+ *   when the line is not a string, has no colon or no name before it.
+ * @example
+ * splitHeaderLine('Referrer-Policy: strict-origin-when-cross-origin');
+ * // { name: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }
+ */
+export function splitHeaderLine(line) {
+  if (typeof line !== 'string') return null;
+
+  const separatorIndex = line.indexOf(HEADER_LINE_SEPARATOR);
+  const name = line.slice(0, separatorIndex).trim();
+  const hasName = separatorIndex !== -1 && name !== '';
+  if (!hasName) return null;
+
+  return { name, value: line.slice(separatorIndex + 1).trim() };
+}
+
+/**
+ * Lists the header lines of a `_headers` rule that a response does not carry with the same value.
+ *
+ * @param {object} params
+ * @param {Record<string, string>} [params.headers] The headers of the response, as Playwright
+ *   gives them: names in lowercase.
+ * @param {string[]} [params.lines] The header lines of a URL pattern, as `parseHeaderRules`
+ *   gives them.
+ * @returns {string[]} The lines whose header is missing or has another value, a line that is not
+ *   a header included; none when the response carries them all.
+ * @example
+ * findMissingHeaders({
+ *   headers: { 'x-content-type-options': 'nosniff' },
+ *   lines: ['X-Content-Type-Options: nosniff', 'Referrer-Policy: same-origin'],
+ * });
+ * // ['Referrer-Policy: same-origin']
+ */
+export function findMissingHeaders({ headers = {}, lines = [] }) {
+  const hasLines = Array.isArray(lines);
+  if (!hasLines) return [];
+
+  const sentHeaders = headers ?? {};
+  return lines.filter((line) => {
+    const header = splitHeaderLine(line);
+    if (header === null) return true;
+
+    return sentHeaders[header.name.toLowerCase()] !== header.value;
+  });
 }

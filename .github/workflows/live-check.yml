@@ -23,7 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      # A schedule has no inputs, so it checks the production host.
+      # The host that the old GitHub Pages URL redirects to, whatever host this run checks.
+      PRODUCTION_HOST: https://chess.issoufi.fr
+      # A schedule has no inputs, so it checks the production host. By hand, it can check another
+      # host serving the same site, such as the workers.dev URL of the Worker.
       HOST: ${{ inputs.host || 'https://chess.issoufi.fr' }}
       REDIRECT_URL: https://aissoufi.github.io/chess/
     steps:
@@ -83,7 +86,8 @@ jobs:
 
           echo "Redirect: $REDIRECT_URL"
           fetch --output redirect.html "$REDIRECT_URL"
-          grep --quiet --fixed-strings "<link rel=\"canonical\" href=\"$HOST/\" />" redirect.html
+          grep --quiet --fixed-strings "<link rel=\"canonical\" href=\"$PRODUCTION_HOST/\" />" \
+            redirect.html
           # The modules that the redirect page imports to keep the path, query and fragment.
           check_type "${REDIRECT_URL}utils.js" javascript
           check_type "${REDIRECT_URL}constants.js" javascript

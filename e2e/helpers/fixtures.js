@@ -3,7 +3,7 @@ import { test as base, expect } from '@playwright/test';
 import { CSP_HEADER_NAME, EVERY_PAGE_PATTERN, HEADERS_FILE } from './server/constants.js';
 import { findHeaderValue, parseHeaderRules } from './server/utils.js';
 
-/** The Content Security Policy that Cloudflare Pages sends with every page of the site. */
+/** The Content Security Policy that `_headers` sets on every page of the site. */
 const PAGE_POLICY = findHeaderValue({
   headers: parseHeaderRules(readFileSync(HEADERS_FILE, 'utf8')).get(EVERY_PAGE_PATTERN),
   name: CSP_HEADER_NAME,
@@ -33,11 +33,50 @@ function adoptPhotoBlurLift(style) {
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 }
 
+/** The name of the Content Security Policy header in the headers that Playwright reads. */
+const CSP_HEADER_KEY = CSP_HEADER_NAME.toLowerCase();
+
 /**
- * The Playwright `test`, with a page that gets the Content Security Policy of `_headers`, which
- * `vite preview` leaves out, that fails its test on any uncaught error or console error of the
- * game, a violation of that policy included, and that shows the photo without its blur unless the
- * test sets `keepPhotoBlur`.
+ * Reads the Content Security Policy that the server sent with a page.
+ *
+ * @param {import('@playwright/test').Response} response The response of a page.
+ * @returns {Promise<{ url: string, policy: string | null }>} The URL of the page and its policy,
+ *   `null` when the server sent none.
+ */
+async function readPagePolicy(response) {
+  const headers = await response.allHeaders();
+  return { url: response.url(), policy: headers[CSP_HEADER_KEY] ?? null };
+}
+
+/**
+ * Opens a page of the context without the Content Security Policy that the server sends: WebKit
+ * injects a stylesheet for each screenshot, and a canvas reads the screenshot from a `data:` URL,
+ * which that policy both refuses.
+ *
+ * @param {import('@playwright/test').BrowserContext} context The context of the test.
+ * @returns {Promise<import('@playwright/test').Page>} A page whose documents come without the
+ *   policy.
+ */
+export async function openPageWithoutPolicy(context) {
+  const page = await context.newPage();
+  await page.route('**/*', async (route) => {
+    const isPage = route.request().resourceType() === 'document';
+    if (!isPage) return route.continue();
+
+    const response = await route.fetch();
+    const headers = Object.fromEntries(
+      Object.entries(response.headers()).filter(([name]) => name !== CSP_HEADER_KEY)
+    );
+    await route.fulfill({ response, headers });
+  });
+  return page;
+}
+
+/**
+ * The Playwright `test`, with a page whose every document must come with the Content Security
+ * Policy of `_headers`, which the Worker sends, that fails its test on any uncaught error or
+ * console error of the game, a violation of that policy included, and that shows the photo without
+ * its blur unless the test sets `keepPhotoBlur`.
  */
 export const test = base.extend({
   // The tests that read the real background behind the texts, such as the contrast spec, keep the
@@ -53,17 +92,17 @@ export const test = base.extend({
   ],
   contentSecurityPolicy: [
     async ({ page }, use) => {
-      await page.route('**/*', async (route) => {
-        const isPage = route.request().resourceType() === 'document';
-        if (!isPage) return route.continue();
-
-        const response = await route.fetch();
-        await route.fulfill({
-          response,
-          headers: { ...response.headers(), [CSP_HEADER_NAME.toLowerCase()]: PAGE_POLICY },
-        });
+      const pagePolicies = [];
+      page.on('response', (response) => {
+        const isPage = response.request().resourceType() === 'document';
+        if (isPage) pagePolicies.push(readPagePolicy(response));
       });
       await use(PAGE_POLICY);
+
+      const pagesWithoutPolicy = (await Promise.all(pagePolicies)).filter(
+        ({ policy }) => policy !== PAGE_POLICY
+      );
+      expect(pagesWithoutPolicy).toEqual([]);
     },
     { auto: true },
   ],

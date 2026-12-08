@@ -1,4 +1,4 @@
-# Cloudflare Pages builds and deploys the game from its Git integration. This workflow only
+# Cloudflare builds and deploys the game from its Git integration. This workflow only
 # publishes the page that redirects the old GitHub Pages URL to https://chess.issoufi.fr.
 name: GitHub Pages redirect
 

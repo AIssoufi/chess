@@ -21,7 +21,7 @@ import {
   parseCssColor,
   toPixelBox,
 } from './helpers/contrast/utils.js';
-import { expect, test } from './helpers/fixtures.js';
+import { expect, openPageWithoutPolicy, test } from './helpers/fixtures.js';
 import { waitForPhoto } from './helpers/photo/utils.js';
 
 /** Turns played, so that the move list shows its moves. */
@@ -295,9 +295,9 @@ for (const viewport of LAYOUT_VIEWPORTS) {
     test('keeps the title, the footer and the social icons at WCAG AA over the photo', async ({
       context,
     }) => {
-      // A page of its own, out of the Content Security Policy of the fixtures: WebKit injects a
+      // A page of its own, out of the Content Security Policy of the site: WebKit injects a
       // stylesheet for each screenshot, which that policy refuses.
-      const page = await context.newPage();
+      const page = await openPageWithoutPolicy(context);
       await page.goto('/');
       await page.evaluate(() => document.fonts.ready);
       await waitForPhoto(page);

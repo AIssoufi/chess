@@ -57,6 +57,10 @@ jobs:
       # working, and test/build.test.js of the app checks that it fits the Content Security Policy.
       - run: pnpm --filter @chess/web build
 
+      # The Worker and the page it serves, as Workers Builds builds them before deploying; the e2e
+      # jobs build it again to test it.
+      - run: pnpm --filter @chess/server build
+
   # Reads the Playwright version of the lockfile, so the e2e job runs in the image of that exact
   # version: a bump of @playwright/test moves the image with it, and fails the job if the image
   # does not exist yet.

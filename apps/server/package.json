@@ -1,0 +1,23 @@
+{
+  "name": "@chess/server",
+  "version": "0.1.0",
+  "description": "The Cloudflare Worker that serves the site from chess.issoufi.fr",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "wrangler deploy --config dist/chess/wrangler.json",
+    "upload": "wrangler versions upload --config dist/chess/wrangler.json",
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.1",
+    "@cloudflare/vitest-plugin": "1.10.4",
+    "vite": "^8.4.1",
+    "vitest": "catalog:",
+    "wrangler": "4.171.1"
+  }
+}

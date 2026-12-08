@@ -11,8 +11,9 @@ const BASE_URL = `http://${PREVIEW_HOST}:${PORT}/`;
 
 /**
  * End-to-end tests of the built game in Chromium, Firefox and WebKit on desktop, and on a WebKit
- * and a Chromium touch phone: the suite builds the site, serves `dist/` with `vite preview` on a
- * free port, and plays it in a real browser, which computes the layout that happy-dom does not.
+ * and a Chromium touch phone: the suite builds the Worker of `apps/server` and the page it serves,
+ * runs both in workerd with `vite preview` on a free port, with the headers of `_headers`, and
+ * plays the game in a real browser, which computes the layout that happy-dom does not.
  */
 export default defineConfig({
   testDir: 'e2e',
@@ -30,7 +31,10 @@ export default defineConfig({
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `pnpm build && pnpm preview --host ${PREVIEW_HOST} --port ${PORT} --strictPort`,
+    command: [
+      'pnpm --filter @chess/server build',
+      `pnpm --filter @chess/server preview --host ${PREVIEW_HOST} --port ${PORT} --strictPort`,
+    ].join(' && '),
     url: BASE_URL,
     reuseExistingServer: false,
   },

@@ -38,6 +38,7 @@ export default defineConfig({
       // One entry per package: a new package adds its own.
       thresholds: {
         'app/js/**': { ...COVERAGE_THRESHOLDS },
+        'apps/server/src/**': { ...COVERAGE_THRESHOLDS },
         'apps/web/src/**': { ...COVERAGE_THRESHOLDS },
         'packages/rules/src/**': { ...COVERAGE_THRESHOLDS },
       },

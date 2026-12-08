@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 
 /** Folder whose files Vite copies to the root of the site. */
 const PUBLIC_DIR = fileURLToPath(import.meta.resolve('../app/public/'));
-/** Page that Cloudflare Pages serves with a 404 status at any unknown path. */
+/** Page that Cloudflare serves with a 404 status at any unknown path. */
 const SOURCE = readFileSync(join(PUBLIC_DIR, '404.html'), 'utf8');
 const EM_DASH = '\u2014';
 
