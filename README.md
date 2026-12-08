@@ -386,9 +386,9 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   every URL below `/chess/` to the same path, query and fragment on https://chess.issoufi.fr, and
   falls back to the home page without JavaScript.
 - **Live check**: two checks watch https://chess.issoufi.fr in production.
-  - An **uptime monitor** outside GitHub requests the home page every 5 minutes, looks for
+  - An **uptime monitor** outside GitHub requests the home page every 3 minutes, looks for
     `Jeu d'échecs` in it, and emails the owner when the page fails or loses that text, so an
-    outage is seen within minutes. The owner sets it up on their own account (see
+    outage is seen within minutes. It runs on the owner's Better Stack account (see
     [Uptime monitor settings](#uptime-monitor-settings)).
   - **`live-check.yml`** is the deeper check: every hour on https://chess.issoufi.fr, or by hand
     on any host, it checks that the site serves its home page, the scripts and styles it links,
@@ -437,20 +437,22 @@ to embed the game in another site. HSTS lasts one year and covers this host only
 
 ### Uptime monitor settings
 
-The uptime monitor is set up by hand in the UptimeRobot dashboard, on the owner's account, not in
+The uptime monitor is set up by hand in the Better Stack dashboard, on the owner's account, not in
 this repository. It does not depend on GitHub's scheduler, which `live-check.yml` waits on:
 
 | Setting       | Value                                                                    |
 | ------------- | ------------------------------------------------------------------------ |
-| Service       | UptimeRobot, free plan (personal, non-commercial use)                    |
-| Monitor type  | Keyword, alerting when the keyword does not exist                        |
+| Service       | Better Stack Uptime, free plan                                           |
+| Monitor name  | `Échecs accueil`                                                         |
+| Monitor type  | Keyword, alerting when the page does not contain the keyword             |
 | URL           | `https://chess.issoufi.fr/`                                              |
 | Keyword       | `Jeu d'échecs`, the title of the page, which `live-check.yml` checks too |
-| Interval      | 5 minutes, the shortest of the free plan                                 |
+| Interval      | 3 minutes                                                                |
 | Alert contact | The owner's email address                                                |
 
 A failed request, an error status or a page without the keyword counts as down. A new page title
-needs the new keyword in both the monitor and `live-check.yml`.
+needs the new keyword in both the monitor and `live-check.yml`. To stop the alerts, pause or delete
+the monitor in Better Stack, under Monitors › Échecs accueil.
 
 ## Conventions
 
