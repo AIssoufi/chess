@@ -194,6 +194,21 @@ In the pull request that closes #78:
   states no preference is left to the unit tests: under the `no-preference` color scheme,
   Chromium matches the light one, as browsers do when the system states nothing. Its 140 tests
   pass in the five projects, Firefox on macOS included, with no `test.fixme`.
+- Update of 2026-12-08 (#293): `e2e/web/app-shell.spec.js` tests the shell of the React app.
+  On each screen, the unknown path included, it checks that the header comes right before the
+  screen, that the document has its title (`Jeu d'échecs` alone on the home page) and that the
+  logo leads home. On a light and on a dark device, it switches the theme with the header
+  control and checks that the choice survives two reloads. On a desktop, where the keyboard
+  moves the focus (Option+Tab in WebKit, which skips links and buttons on Tab alone), it checks
+  in both themes that Tab reaches, on the not-found screen, the logo, « Jouer », the theme
+  control, the link to the code and the `.ec-btn` link back home, in that order, each with a 2 px
+  solid ring in `--brass-ink` that keeps the 3:1 of WCAG 1.4.11 on what is behind it, as the
+  designer decided in #299; the phones skip it, having no keyboard. It sets its own viewports: at
+  720x600, the header is 69 px high with the navigation, and the logo, « Jouer » and the controls
+  share one center line; at 719x600, the mobile header is 56 px high without the navigation, with
+  44 px icon buttons; at 320x568, the header stays inside the screen. Its 60 tests pass in the
+  five projects, Firefox on macOS included, the keyboard test skipped on the two phones, with no
+  `test.fixme`.
 
 ## Alternatives considered
 

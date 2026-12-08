@@ -10,4 +10,10 @@ describe('ComputerSettings', () => {
       "Réglages contre l'ordinateur"
     );
   });
+
+  it('names the document after the screen', () => {
+    render(<ComputerSettings />);
+
+    expect(document.title).toBe("Réglages contre l'ordinateur · Jeu d'échecs");
+  });
 });

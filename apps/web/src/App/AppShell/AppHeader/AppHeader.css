@@ -1,0 +1,31 @@
+/*
+ * The header of the « En-tête » artboard, with the closest tokens: 12 px above and below its
+ * controls (14 in the mockup, deviation #297), the side margins of a page, and the line under it.
+ * Under 720 px, the mobile header of the design system: 56 px high, 16 px on the left and 12 on
+ * the right.
+ */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-3) clamp(var(--space-4), 4vw, var(--space-8));
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (width < 720px) {
+  .app-header {
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    min-height: var(--space-9);
+    padding: 0 var(--space-3) 0 var(--space-4);
+  }
+}

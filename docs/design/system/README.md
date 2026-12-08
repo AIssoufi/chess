@@ -172,3 +172,7 @@ The copy of the mockup is the copy of the site. When a new text is needed:
 Full keyboard play, visible brass focus, an `aria-label` on each icon button, `role="status"` for
 the banners, `role="alertdialog"` for the network modals, and the moves played read aloud
 (« Cavalier prend en f7, échec »).
+
+Focus ring: 2 px `brass-ink`, offset 2 px. In the dark theme it is the brass of the mockup; in
+the light theme, the dark brass keeps 5:1 on `ground`, where brass has 1.7:1, under the 3:1 that
+WCAG asks of a focus indicator.

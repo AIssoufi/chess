@@ -26,4 +26,10 @@ describe('NotFound', () => {
     const link = screen.getByRole('link', { name: "Retour à l'accueil" });
     expect([...link.classList]).toEqual(['ec-btn', 'ec-btn--primary']);
   });
+
+  it('names the document after the screen', () => {
+    render(<NotFound />, { wrapper: MemoryRouter });
+
+    expect(document.title).toBe("Page introuvable · Jeu d'échecs");
+  });
 });

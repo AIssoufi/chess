@@ -1,0 +1,54 @@
+/*
+ * The logo of the header, after the « En-tête » artboard and, under 720 px, the mobile artboards,
+ * with the closest tokens: the mark is 32 px (30 in the mockup) and 24 px on a phone (26), the
+ * word in title-3 (20 px in the mockup) and in title-4 at the weight of the mockup on a phone
+ * (deviation #297).
+ */
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.header-logo__mark {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.header-logo__square--ivory {
+  background: var(--board-light);
+}
+
+.header-logo__square--sage {
+  background: var(--board-dark);
+}
+
+.header-logo__square--brass {
+  background: var(--brass);
+}
+
+.header-logo__word {
+  font: var(--type-title-3);
+  letter-spacing: var(--type-title-3-letter-spacing);
+}
+
+/* The mobile header of the design system, under 720 px. */
+@media (width < 720px) {
+  .header-logo__mark {
+    width: var(--space-6);
+    height: var(--space-6);
+  }
+
+  .header-logo__word {
+    font: var(--type-title-4);
+    font-weight: 700;
+    letter-spacing: var(--type-title-4-letter-spacing);
+  }
+}

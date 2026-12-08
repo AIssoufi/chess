@@ -10,4 +10,10 @@ describe('ComputerGame', () => {
       "Partie contre l'ordinateur"
     );
   });
+
+  it('names the document after the screen', () => {
+    render(<ComputerGame />);
+
+    expect(document.title).toBe("Partie contre l'ordinateur · Jeu d'échecs");
+  });
 });

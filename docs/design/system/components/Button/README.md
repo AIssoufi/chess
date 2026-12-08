@@ -19,4 +19,4 @@ Sizes: `ec-btn--sm` 40 px (`control-sm`), default 48 px (`control-md`), `ec-btn-
 
 - A link that changes the screen is an `<a class="ec-btn">`; an action in place is a `<button>`.
 - Disabled: the `disabled` attribute and a label that says why or until when.
-- Keyboard focus: a 2 px brass outline, never removed.
+- Keyboard focus: a 2 px `brass-ink` outline, offset 2 px, never removed.

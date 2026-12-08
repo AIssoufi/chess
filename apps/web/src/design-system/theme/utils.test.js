@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_THEME, THEME_ATTRIBUTE, THEMES } from './constants.js';
 import { DEVICE_APPEARANCES, stubDeviceAppearance } from './test-utils.js';
-import { applyTheme, isTheme, readDeviceTheme } from './utils.js';
+import { applyTheme, getOtherTheme, isTheme, readDeviceTheme, readShownTheme } from './utils.js';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -49,6 +49,54 @@ describe('readDeviceTheme', () => {
 
     expect(readDeviceTheme()).toBe(THEMES.dark);
   });
+});
+
+describe('readShownTheme', () => {
+  it.each([
+    [THEMES.dark, DEVICE_APPEARANCES.light],
+    [THEMES.light, DEVICE_APPEARANCES.dark],
+  ])('reads %s from data-theme, over a device of the %s appearance', (theme, appearance) => {
+    stubDeviceAppearance(appearance);
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
+
+    expect(readShownTheme()).toBe(theme);
+  });
+
+  it('follows a light device before the app sets data-theme', () => {
+    stubDeviceAppearance(DEVICE_APPEARANCES.light);
+
+    expect(readShownTheme()).toBe(THEMES.light);
+  });
+
+  it('is dark before the app sets data-theme on a device that states nothing', () => {
+    stubDeviceAppearance(DEVICE_APPEARANCES.none);
+
+    expect(readShownTheme()).toBe(THEMES.dark);
+  });
+
+  it.each(['', 'sepia', 'Light'])('follows the device when data-theme is %j', (value) => {
+    stubDeviceAppearance(DEVICE_APPEARANCES.light);
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, value);
+
+    expect(readShownTheme()).toBe(THEMES.light);
+  });
+});
+
+describe('getOtherTheme', () => {
+  it('leads from dark to light', () => {
+    expect(getOtherTheme(THEMES.dark)).toBe(THEMES.light);
+  });
+
+  it('leads from light to dark', () => {
+    expect(getOtherTheme(THEMES.light)).toBe(THEMES.dark);
+  });
+
+  it.each(['blue', '', 'Light', null, undefined, 42])(
+    'leads from %j, shown as the default theme, to light',
+    (value) => {
+      expect(getOtherTheme(value)).toBe(THEMES.light);
+    }
+  );
 });
 
 describe('applyTheme', () => {

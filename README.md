@@ -105,13 +105,16 @@ The `web` project runs the tests of the React app, `apps/web`, on top of its Vit
 they compile the JSX as the build does:
 
 - in happy-dom, with Testing Library, each component's test beside it in its folder of
-  `apps/web/src/`: each screen of `routes/`, the `PlaceholderScreen` they share, the routes of
-  `App` (every path of phase 2, unknown paths and the link back home) and `main.jsx`, which
-  shows the theme and renders the screen of the address of the page; `vitest.setup.js` unmounts
-  what each test rendered;
+  `apps/web/src/`: each screen of `routes/` and the title of its document, the
+  `PlaceholderScreen` they share, the routes of `App` (every path of phase 2, unknown paths, the
+  link back home, and the shell around every screen), the header of `App/AppShell/` (its logo,
+  its navigation, its theme control, a blocked or full storage included, and its link to the
+  code) and `main.jsx`, which shows the theme and renders the header and the screen of the address
+  of the page; `vitest.setup.js` unmounts what each test rendered;
 - in happy-dom too, the theme module of `apps/web/src/design-system/theme/`: the device's theme on
   a first visit, dark when it states nothing, and the choice kept in `localStorage`, a blocked,
-  missing or full storage and a kept value that is not a theme included;
+  missing or full storage and a kept value that is not a theme included, and the
+  `useDocumentTitle` hook of `apps/web/src/hooks/`;
 - in Node.js, `apps/web/test/build.test.js`: a production build in memory, whose `index.html`
   must hold no inline script, style element, style attribute nor event handler attribute, which
   the Content Security Policy of `app/public/_headers` would block, and whose stylesheet loads the
@@ -203,7 +206,11 @@ since that preview sends no header. `design-system.spec.js` checks the theme of 
 also as painted before the script runs, and the kept choice, and, on every screen in both themes,
 that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, has a line height set
 by the tokens, and is drawn in a font loaded from `/assets/` of the site, which makes no request
-to another origin. The photo behind the page loses its blur, which WebKit paints slowly without a
+to another origin. `app-shell.spec.js` checks that every screen sits under the header, whose logo
+leads home, and has the title of its document, that the theme control switches the theme and
+keeps the choice after a reload, that the keyboard reaches each control of the header, then the
+button of the not-found screen, with the `brass-ink` focus ring of the design system, and the
+size of the header on each side of 720 px and on the narrowest phone. The photo behind the page loses its blur, which WebKit paints slowly without a
 GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
 [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
 check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
@@ -301,17 +308,21 @@ apps/                Applications of the pnpm workspace
                      bundle.css, for `pnpm --filter @chess/web design-system`
     src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
                      its test and its stylesheet
-      App/           The routes of the app, in React Router's declarative mode
+      App/           The routes of the app, in React Router's declarative mode, inside the
+                     layout route of AppShell/: the header of the mockup (AppHeader/: the logo,
+                     the navigation, the theme control and the link to the code), then the screen
       components/    Components shared by the screens: PlaceholderScreen, which stands in for
                      a screen until its ticket builds it
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the
                      custom properties (tokens.css) and the ec- classes (bundle.css), both from
-                     docs/design/ and never edited here, and base.css; theme/ reads, shows and
-                     keeps the theme
+                     docs/design/ and never edited here, and base.css, with the focus ring;
+                     theme/ reads, shows and keeps the theme
+      hooks/         Hooks shared by the screens: useDocumentTitle, which names the document
+                     of a screen, the home screen keeping « Jeu d'échecs » alone
       main.jsx       Entry: shows the theme, then renders the app in a BrowserRouter into the
                      root element
       routes/        One folder per screen: Home, ComputerSettings, LocalGame, ComputerGame,
-                     and NotFound for an unknown path; constants.js holds their paths
+                     and NotFound for an unknown path; constants.js holds their paths and names
     test/            Tests outside the components: the Content Security Policy and the fonts of
                      the build, and the drift of tokens.css and bundle.css from docs/design/
     vite.config.js   Vite config: the React plugin
