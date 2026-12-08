@@ -1,3 +1,4 @@
+import { THEMES } from '../../apps/web/src/design-system/theme/constants.js';
 import { SAVED_GAME_KEY } from '../../apps/web/src/game/saved-game/constants.js';
 import { serializeSavedGame } from '../../apps/web/src/game/saved-game/utils.js';
 import {
@@ -9,6 +10,8 @@ import {
 } from '../../apps/web/src/game/test-utils.js';
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { press } from '../helpers/board/utils.js';
+import { AA_TEXT_CONTRAST_RATIO } from '../helpers/contrast/constants.js';
+import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
 import { WEB_BASE_URL } from '../helpers/web/constants.js';
 
@@ -25,6 +28,12 @@ const SCHOLARS_MATE = Object.freeze([
 
 /** The narrowest width where the panel stands beside the board, as GameScreen.css sets it. */
 const WIDE_LAYOUT_MIN_WIDTH_PX = 720;
+
+/** The hint of the promotion choice with a mouse or a trackpad, and on a touch screen alone. */
+const PROMOTION_HINTS = Object.freeze({
+  pointer: 'Échap annule le coup · Dame présélectionnée',
+  touch: 'Touchez à côté pour annuler · Dame présélectionnée',
+});
 
 /** How far below the top edge of the scrim of the promotion choice the test presses it. */
 const SCRIM_EDGE_OFFSET_PX = 8;
@@ -81,6 +90,8 @@ async function openKeptGame({ page, moves }) {
 test('plays a whole game by pressing the squares, then a new one', async ({ page }) => {
   await page.goto(ROUTE_PATHS.localGame);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Partie locale');
+  // Not before the app has a service worker (deviation #312).
+  await expect(page.getByText('Hors ligne possible')).toHaveCount(0);
 
   await press(getSquare({ page, square: 'e2' }));
   await expect(getSquare({ page, square: 'e2' })).toHaveAccessibleName(
@@ -130,6 +141,12 @@ test('asks for the new piece of a pawn on its last rank', async ({ page }) => {
 
   const choice = page.getByRole('dialog', { name: 'Promouvoir le pion en' });
   await expect(choice.getByRole('button', { name: 'Dame' })).toBeFocused();
+  // Each way of playing reads how to cancel with it (deviation #313).
+  const { hasTouch } = test.info().project.use;
+  const shownHint = hasTouch ? PROMOTION_HINTS.touch : PROMOTION_HINTS.pointer;
+  const hiddenHint = hasTouch ? PROMOTION_HINTS.pointer : PROMOTION_HINTS.touch;
+  await expect(choice.getByText(shownHint)).toBeVisible();
+  await expect(choice.getByText(hiddenHint)).toBeHidden();
   await press(choice.getByRole('button', { name: 'Cavalier' }));
 
   await expect(choice).toBeHidden();
@@ -225,6 +242,78 @@ test('fits the board in the width of the screen, with square squares', async ({ 
   if (isWide) expect(panel.x).toBeGreaterThanOrEqual(board.x + board.width);
   else expect(panel.y).toBeGreaterThanOrEqual(board.y + board.height);
 });
+
+/**
+ * Reads the coordinates of the board: the text of each, its color and the background colors of the
+ * boxes around it, from `<html>` inward.
+ *
+ * @param {import('@playwright/test').Page} page The page of the game.
+ * @returns {Promise<{ text: string, color: string, layers: string[] }[]>} The coordinates.
+ */
+function readCoordinates(page) {
+  return page.locator('.board__coordinate').evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const layers = [];
+      for (let box = node; box !== null; box = box.parentElement) {
+        layers.unshift(getComputedStyle(box).backgroundColor);
+      }
+      return { text: node.textContent, color: getComputedStyle(node).color, layers };
+    })
+  );
+}
+
+/**
+ * Checks that each coordinate of the board keeps the 4.5:1 of WCAG AA on its square.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.state What the board shows, for the message of a failure.
+ */
+async function expectReadableCoordinates({ page, state }) {
+  const coordinates = await readCoordinates(page);
+  expect(coordinates).toHaveLength(16);
+  for (const { text, color, layers } of coordinates) {
+    expect(getWorstContrast({ text: color, layers }), `${text} (${state})`).toBeGreaterThanOrEqual(
+      AA_TEXT_CONTRAST_RATIO
+    );
+  }
+}
+
+for (const theme of Object.values(THEMES)) {
+  test.describe(`in the ${theme} theme`, () => {
+    test.use({ colorScheme: theme });
+
+    test('keeps each coordinate at 4.5:1 on the squares of the last move and the selection', async ({
+      page,
+    }) => {
+      await page.goto(ROUTE_PATHS.localGame);
+      await expectReadableCoordinates({ page, state: 'at the start' });
+
+      // a2 and a4 are light squares, a1 and a3 dark ones, b1 is light and a3 dark.
+      await playMoves({ page, moves: [['a2', 'a4']] });
+      await expectReadableCoordinates({ page, state: 'last move on light squares' });
+
+      await playMoves({
+        page,
+        moves: [
+          ['h7', 'h6'],
+          ['a1', 'a3'],
+        ],
+      });
+      await expectReadableCoordinates({ page, state: 'last move on dark squares' });
+
+      await playMoves({ page, moves: [['h6', 'h5']] });
+      await press(getSquare({ page, square: 'b1' }));
+      await expectReadableCoordinates({ page, state: 'light square selected' });
+
+      await press(getSquare({ page, square: 'a3' }));
+      await expect(getSquare({ page, square: 'a3' })).toHaveAccessibleName(
+        'a3, tour blanche, sélectionnée'
+      );
+      await expectReadableCoordinates({ page, state: 'dark square selected' });
+    });
+  });
+}
 
 test.describe('with a keyboard', () => {
   test.skip(({ hasTouch }) => hasTouch, 'a touch screen has no keyboard to move the focus with');

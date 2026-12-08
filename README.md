@@ -219,25 +219,26 @@ since that preview sends no header. `design-system.spec.js` checks the theme of 
 also as painted before the script runs, and the kept choice, and, on every screen in both themes,
 that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but those of a disabled
 control, of a picture or of a decoration hidden from assistive technologies, which WCAG leaves
-out, has a line height set by the tokens, and is drawn
-in a font loaded from `/assets/` of the site, the system font of the chess pieces aside, which
-makes no request to another origin. It also lays out on the home a group of Choice tiles, which
-no screen shows yet, and checks that each tile and its two lines take the type of the tokens, not
-the default of a button, and, with a keyboard, the `brass-ink` ring of each tile.
-`app-shell.spec.js` checks that every screen sits under the
-header, whose logo leads home, and has the title of its document, that the theme control
-switches the theme and keeps the choice after a reload, that the keyboard reaches each control
-of the header, then the two buttons of the not-found screen, with the `brass-ink` focus ring of
-the design system, and the size of the header on each side of 720 px and on the narrowest phone.
-`home.spec.js` checks that each action of phase 2 of the home opens its route, its layouts on
-each side of 720 px with no sideways scroll, the squares of its board, and its focus rings and
-time controls under a keyboard. `not-found.spec.js` checks the not-found screen on a desktop in
-both themes, its buttons stacked across the screen on three phones, and its knight, which holds
-still when the device asks for reduced motion. `local-game.spec.js` plays the local game by
-clicks, taps and the keyboard: a checkmate and a new game, castling, en passant, a promotion
-chosen or cancelled, a stalemate and a draw kept in `localStorage`, a reload, the turned board,
-and a board that fits the width of each screen. The photo behind the page loses its blur, which
-WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
+out, the coordinates of the game board aside, which players read, has a line height set by the
+tokens, and is drawn in a font loaded from `/assets/` of the site, the system font of the chess
+pieces aside, which makes no request to another origin. It also lays out on the home a group of
+Choice tiles, which no screen shows yet, and checks that each tile and its two lines take the
+type of the tokens, not the default of a button, and, with a keyboard, the `brass-ink` ring of
+each tile. `app-shell.spec.js` checks that every screen sits under the header, whose logo leads
+home, and has the title of its document, that the theme control switches the theme and keeps the
+choice after a reload, that the keyboard reaches each control of the header, then the two
+buttons of the not-found screen, with the `brass-ink` focus ring of the design system, and the
+size of the header on each side of 720 px and on the narrowest phone. `home.spec.js` checks that
+each action of phase 2 of the home opens its route, its layouts on each side of 720 px with no
+sideways scroll, the squares of its board, and its focus rings and time controls under a
+keyboard. `not-found.spec.js` checks the not-found screen on a desktop in both themes, its
+buttons stacked across the screen on three phones, and its knight, which holds still when the
+device asks for reduced motion. `local-game.spec.js` plays the local game by clicks, taps and the
+keyboard: a checkmate and a new game, castling, en passant, a promotion chosen or cancelled, a
+stalemate and a draw kept in `localStorage`, a reload, the turned board, a board that fits the
+width of each screen, the coordinates at 4.5:1 on every state of their square, and the hint of
+the promotion choice for a mouse or for a touch screen. The photo behind the page loses its blur,
+which WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
 `contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists
 what they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic
 scrollbars of a desktop window, which take room from the page where the overlay ones of a phone
