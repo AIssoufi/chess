@@ -171,9 +171,6 @@ catalogs:
       specifier: ^5.1.2
       version: 5.1.2
 
-overrides:
-  minimatch: ^11.0.10
-
 importers:
 
   .:
