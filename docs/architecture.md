@@ -302,7 +302,20 @@ Each phase ships on its own, behind nothing.
    export, UCI, English SAN and PGN. The current page keeps working on top of the package.
 2. **New interface, without a server.** React app, design system, home, local game, game against
    the computer with Stockfish, settings kept in `localStorage`, offline. It replaces the current
-   page. Hosting moves to the Worker in this phase.
+   page. Hosting moves to the Worker in this phase. Every interface ticket of this phase follows
+   two rules:
+   - **Layout** ([#266](https://github.com/AIssoufi/chess/issues/266)): no layout depends on the
+     default line height nor on the width of the piece glyphs, which the system fonts draw
+     differently from one browser to another. Line heights and the tracks of the captured pieces
+     are set by the tokens. The browser tests pass in Firefox on macOS with no `test.fixme`, and
+     the three `test.fixme` of the current page leave with its specs.
+   - **Page title** ([#260](https://github.com/AIssoufi/chess/issues/260)): the served home page
+     keeps `Jeu d'échecs` in its title, which the Better Stack keyword monitor "Échecs accueil"
+     checks. A ticket that changes that title also updates the
+     [Uptime monitor settings](../README.md#uptime-monitor-settings) section of the README and
+     `live-check.yml`, which checks the title too, and asks the owner's super master session to
+     change the keyword in Better Stack, with a question sent through `ask-super.sh` of the
+     `repo-master` skill, not the designer.
 3. **Accounts.** Better Auth, D1, profile, history of local and computer games, settings in the
    account.
 4. **Online play.** `GameRoom`, lobby, quick pairing, challenges, invitations, ratings,
