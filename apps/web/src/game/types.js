@@ -55,7 +55,7 @@
 /**
  * @typedef {object} GameStatus
  * @property {string} title What the side panel says first, such as `Aux blancs de jouer`.
- * @property {string | null} detail What it adds after a dot, such as `votre roi est en échec`.
+ * @property {string | null} detail What it adds after a dot, such as `le roi blanc est en échec`.
  */
 
 /**

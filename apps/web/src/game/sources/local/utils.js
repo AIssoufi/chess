@@ -1,6 +1,6 @@
 import { GAME_OUTCOMES } from '../../constants.js';
 import { SIDE_LABELS } from '../../labels/constants.js';
-import { fillText, getLabel } from '../../labels/utils.js';
+import { fillText, getLabel, getPieceLabel } from '../../labels/utils.js';
 import { LOCAL_DRAW_TEXTS, LOCAL_TEXTS, PLIES_PER_TURN } from './constants.js';
 
 /**
@@ -39,7 +39,8 @@ export function getLocalEnding(view) {
 
 /**
  * Writes what the side panel of a local game says: the side to play, and whether its king is in
- * check or the other side has just taken a piece; once the game is over, its result.
+ * check or else whether the other side has just taken a piece, in the third person, since two
+ * players share the screen (deviation #308); once the game is over, its result.
  *
  * @param {object} params
  * @param {import('../../types.js').GameView} params.view The game.
@@ -52,7 +53,10 @@ export function getLocalStatus({ view, ending }) {
   if (ending) return { title: ending.title, detail: null };
   const { turn, outcome, lastMove } = view;
   const title = fillText({ text: LOCAL_TEXTS.turn, values: { side: SIDE_LABELS[turn] } });
-  if (outcome.isCheck) return { title, detail: LOCAL_TEXTS.check };
+  if (outcome.isCheck) {
+    const king = getPieceLabel({ type: 'king', color: turn });
+    return { title, detail: fillText({ text: LOCAL_TEXTS.check, values: { king } }) };
+  }
   if (!lastMove?.captured) return { title, detail: null };
   const side = SIDE_LABELS[lastMove.piece.color];
   const detail = fillText({ text: LOCAL_TEXTS.capture, values: { side, square: lastMove.to } });

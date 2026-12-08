@@ -63,7 +63,25 @@ describe('getLocalStatus', () => {
 
     expect(getLocalStatus({ view, ending: null })).toEqual({
       title: 'Aux noirs de jouer',
-      detail: 'votre roi est en échec',
+      detail: 'le roi noir est en échec',
+    });
+  });
+
+  it('names the white king in check too', () => {
+    const { view } = playGame(['f2f3', 'e7e5', 'g2g4', 'f8b4', 'e2e3', 'd8h4']);
+
+    expect(getLocalStatus({ view, ending: null })).toEqual({
+      title: 'Aux blancs de jouer',
+      detail: 'le roi blanc est en échec',
+    });
+  });
+
+  it('says the check alone after a capture that gives check', () => {
+    const { view } = playGame(['e2e4', 'e7e5', 'g1f3', 'd7d6', 'f1c4', 'h7h6', 'c4f7']);
+
+    expect(getLocalStatus({ view, ending: null })).toEqual({
+      title: 'Aux noirs de jouer',
+      detail: 'le roi noir est en échec',
     });
   });
 

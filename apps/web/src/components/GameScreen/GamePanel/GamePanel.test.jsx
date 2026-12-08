@@ -13,12 +13,12 @@ describe('GamePanel', () => {
   });
 
   it('shows the status, with its detail', () => {
-    const status = { title: 'Aux noirs de jouer', detail: 'votre roi est en échec' };
+    const status = { title: 'Aux noirs de jouer', detail: 'le roi noir est en échec' };
     const { container, rerender } = render(<GamePanel status={status} />);
 
     const line = container.querySelector('.game-panel__status');
     expect(line.className).toBe('game-panel__status');
-    expect(line.textContent).toBe('Aux noirs de jouer· votre roi est en échec');
+    expect(line.textContent).toBe('Aux noirs de jouer· le roi noir est en échec');
 
     rerender(<GamePanel status={{ title: 'Les noirs gagnent', detail: null }} isOver />);
 

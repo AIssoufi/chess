@@ -7,5 +7,5 @@ export const GAME_PANEL_TEXTS = Object.freeze({
   flip: 'Retourner le plateau',
 });
 
-/** What comes before the detail of the status, such as `· votre roi est en échec`. */
+/** What comes before the detail of the status, such as `· le roi blanc est en échec`. */
 export const STATUS_DETAIL_PREFIX = '· ';

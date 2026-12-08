@@ -18,7 +18,7 @@ export const LOCAL_PLAYERS = Object.freeze({
  */
 export const LOCAL_TEXTS = Object.freeze({
   turn: 'Aux {side} de jouer',
-  check: 'votre roi est en échec',
+  check: 'le {king} est en échec',
   capture: 'les {side} viennent de prendre en {square}',
   winner: 'Les {side} gagnent',
   checkmate: 'Échec et mat en {count} coups.',
