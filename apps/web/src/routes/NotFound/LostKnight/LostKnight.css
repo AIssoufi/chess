@@ -1,0 +1,79 @@
+/*
+ * The illustration of the « Erreur » artboard, with the closest tokens (deviation #320): square
+ * squares of 56 px, `space-9` (50 × 70 in the mockup), so the board is 224 × 112 px; the corners
+ * of a board; the knight at the 72 px of `type-result` (76 in the mockup), centered by the grid
+ * rather than by margins that depend on the width of its glyph.
+ */
+.lost-knight {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, var(--space-9));
+  grid-template-rows: repeat(2, var(--space-9));
+  border-radius: var(--radius-board);
+  overflow: hidden;
+}
+
+.lost-knight__square--light {
+  background: var(--board-light);
+}
+
+.lost-knight__square--dark {
+  background: var(--board-dark);
+}
+
+.lost-knight__piece {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/*
+ * A white piece of the design system: `piece-white` with a 1.4 px outline in `piece-black`, in the
+ * font of the pieces, which keep their colors in both themes (Board component, Pieces). It sways
+ * by 8 degrees on each side of its foot, over 3 s, as the artboard draws it.
+ */
+.lost-knight__glyph {
+  font: var(--type-result);
+  font-family: var(--font-pieces);
+  font-weight: normal;
+  letter-spacing: normal;
+  color: var(--piece-white);
+  -webkit-text-stroke: 1.4px var(--piece-black);
+  transform-origin: bottom center;
+  animation: lost-knight-sway 3s ease-in-out infinite;
+}
+
+/* The badge of the artboard: 40 px, the radius of the controls, a brass « ? » on the ground. */
+.lost-knight__badge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-md);
+  background: var(--ground);
+  font: var(--type-title-3);
+  letter-spacing: var(--type-title-3-letter-spacing);
+  color: var(--brass-ink);
+}
+
+@keyframes lost-knight-sway {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+/* A device that asks for reduced motion gets a knight that stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .lost-knight__glyph {
+    animation: none;
+  }
+}

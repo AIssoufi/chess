@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PIECE_GLYPHS, TEXT_PRESENTATION_SELECTOR } from './constants.js';
-import { toPieceGlyph } from './utils.js';
+import { PIECE_GLYPHS, TEXT_PRESENTATION_SELECTOR } from '../constants/pieces.js';
+import { toPieceGlyph } from './pieces.js';
 
 describe('toPieceGlyph', () => {
   it.each(Object.entries(PIECE_GLYPHS))('draws a %s with its solid glyph', (type, glyph) => {

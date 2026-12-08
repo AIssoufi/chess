@@ -2,7 +2,7 @@
  * What the page needs around the ec- classes of bundle.css. The browser draws its own controls and
  * scrollbars in the colors of the theme, and the body, which carries ec-root, fills the window
  * without the margin that browsers give it. Every element that the keyboard reaches shows the
- * focus ring of the design system, and an icon button keeps its size on a link.
+ * focus ring of the design system, and a button or an icon button keeps its size on a link.
  */
 :root,
 [data-theme='dark'] {
@@ -35,7 +35,11 @@ body {
   outline-offset: 2px;
 }
 
-/* The --icon-button side holds the border, as on a button, also on a link. */
+/*
+ * The --icon-button side, and the --control-* height of a button, hold the border, as on a
+ * button, also on a link.
+ */
+.ec-btn,
 .ec-icon-btn {
   box-sizing: border-box;
 }

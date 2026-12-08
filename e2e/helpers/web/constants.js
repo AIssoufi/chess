@@ -33,10 +33,11 @@ export const QUOTED_FAMILY_PATTERN = /^(['"])(.*)\1$/;
 
 /**
  * The elements whose texts WCAG 1.4.3 (Contrast Minimum) leaves out: an inactive control, such as
- * a disabled button, and a picture, such as the board of the home, whose glyphs and coordinates
- * are part of the drawing.
+ * a disabled button, a picture, such as the board of the home, whose glyphs and coordinates are
+ * part of the drawing, and a decoration hidden from assistive technologies, such as the lost
+ * knight of the not-found screen.
  */
-export const CONTRAST_EXEMPT_SELECTOR = ':disabled, [role="img"]';
+export const CONTRAST_EXEMPT_SELECTOR = ':disabled, [role="img"], [aria-hidden="true"]';
 
 /**
  * The custom property of the font of the chess pieces, which the design system takes from the

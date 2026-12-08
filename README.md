@@ -106,11 +106,13 @@ they compile the JSX as the build does:
 
 - in happy-dom, with Testing Library, each component's test beside it in its folder of
   `apps/web/src/`: each screen of `routes/` and the title of its document, the parts of the
-  home, such as its sections and their helpers, the `PlaceholderScreen` of the screens still to
-  build, the routes of `App` (every path of phase 2, unknown paths, the link back home, and the
-  shell around every screen), the header of `App/AppShell/` (its logo, its navigation, its theme
-  control, a blocked or full storage included, and its link to the code) and `main.jsx`, which
-  shows the theme and renders the header and the screen of the address of the page;
+  home, such as its sections and their helpers, the lost knight of the not-found screen, the
+  `PlaceholderScreen` of the screens still to build, the glyphs of the pieces of `utils/`, the
+  routes of `App` (every path of phase 2, unknown paths, the two links of the not-found screen,
+  and the shell around every screen), the header of `App/AppShell/` (its logo, its navigation,
+  its theme control, a blocked or full storage included, and its link to the code) and
+  `main.jsx`, which shows the theme and renders the header and the screen of the address of the
+  page;
   `vitest.setup.js` unmounts what each test rendered;
 - in happy-dom too, the theme module of `apps/web/src/design-system/theme/`: the device's theme on
   a first visit, dark when it states nothing, and the choice kept in `localStorage`, a blocked,
@@ -206,20 +208,24 @@ specs of `e2e/web/`, whose pages get the policy of `_headers` from the test, wit
 since that preview sends no header. `design-system.spec.js` checks the theme of a first visit,
 also as painted before the script runs, and the kept choice, and, on every screen in both themes,
 that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but those of a disabled
-control or of a picture, which WCAG leaves out, has a line height set by the tokens, and is drawn
+control, of a picture or of a decoration hidden from assistive technologies, which WCAG leaves
+out, has a line height set by the tokens, and is drawn
 in a font loaded from `/assets/` of the site, the system font of the chess pieces aside, which
 makes no request to another origin. `app-shell.spec.js` checks that every screen sits under the
 header, whose logo leads home, and has the title of its document, that the theme control
 switches the theme and keeps the choice after a reload, that the keyboard reaches each control
-of the header, then the button of the not-found screen, with the `brass-ink` focus ring of the
-design system, and the size of the header on each side of 720 px and on the narrowest phone.
+of the header, then the two buttons of the not-found screen, with the `brass-ink` focus ring of
+the design system, and the size of the header on each side of 720 px and on the narrowest phone.
 `home.spec.js` checks that each action of phase 2 of the home opens its route, its layouts on
 each side of 720 px with no sideways scroll, the squares of its board, and its focus rings and
-time controls under a keyboard. The photo behind the page loses its blur, which WebKit paints
-slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
-[ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
-check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
-of a desktop window, which take room from the page where the overlay ones of a phone take none.
+time controls under a keyboard. `not-found.spec.js` checks the not-found screen on a desktop in
+both themes, its buttons stacked across the screen on three phones, and its knight, which holds
+still when the device asks for reduced motion. The photo behind the page loses its blur, which
+WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
+`contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists
+what they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic
+scrollbars of a desktop window, which take room from the page where the overlay ones of a phone
+take none.
 `forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
 emulation, but paints the normal colors of the page. The `mobile-webkit` project runs the other
 specs on an emulated iPhone SE (320x568, touch), and the `mobile-chromium` project on an emulated
@@ -318,16 +324,19 @@ apps/                Applications of the pnpm workspace
                      the navigation, the theme control and the link to the code), then the screen
       components/    Components shared by the screens: PlaceholderScreen, which stands in for
                      a screen until its ticket builds it
+      constants/     Values shared by the screens: pieces.js, the glyph of each piece type
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the
                      custom properties (tokens.css) and the ec- classes (bundle.css), both from
-                     docs/design/ and never edited here, and base.css, with the focus ring;
-                     theme/ reads, shows and keeps the theme
+                     docs/design/ and never edited here, and base.css, with the focus ring and
+                     the size of a button on a link; theme/ reads, shows and keeps the theme
       hooks/         Hooks shared by the screens: useDocumentTitle, which names the document
                      of a screen, the home screen keeping « Jeu d'échecs » alone
       main.jsx       Entry: shows the theme, then renders the app in a BrowserRouter into the
                      root element
       routes/        One folder per screen: Home, ComputerSettings, LocalGame, ComputerGame,
                      and NotFound for an unknown path; constants.js holds their paths and names
+      utils/         Helpers shared by the screens: pieces.js, toPieceGlyph, which writes the
+                     glyph of a piece in its text presentation
     test/            Tests outside the components: the Content Security Policy and the fonts of
                      the build, and the drift of tokens.css and bundle.css from docs/design/
     vite.config.js   Vite config: the React plugin

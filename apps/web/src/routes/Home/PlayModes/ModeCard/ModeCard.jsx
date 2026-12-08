@@ -1,5 +1,5 @@
 import { HomeAction } from '../../HomeAction/HomeAction.jsx';
-import { toPieceGlyph } from '../../utils.js';
+import { toPieceGlyph } from '../../../../utils/pieces.js';
 import { CHECK_ICON_SIZE_PX, SMALL_ICON_STROKE_WIDTH } from '../constants.js';
 import './ModeCard.css';
 

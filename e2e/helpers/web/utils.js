@@ -32,3 +32,16 @@ export function isSameOrigin({ url, siteUrl }) {
     return false;
   }
 }
+
+/**
+ * Reads the box of an element of the page, in CSS pixels.
+ *
+ * @param {import('@playwright/test').Locator} locator The element.
+ * @returns {Promise<{ x: number, y: number, width: number, height: number }>} Its box.
+ * @throws {Error} When the element has no box, being hidden or out of the page.
+ */
+export async function readBox(locator) {
+  const box = await locator.boundingBox();
+  if (box === null) throw new Error(`No box for ${locator}`);
+  return box;
+}

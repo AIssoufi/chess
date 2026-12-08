@@ -1,4 +1,4 @@
-import { PIECE_GLYPHS, TEXT_PRESENTATION_SELECTOR } from './constants.js';
+import { PIECE_GLYPHS, TEXT_PRESENTATION_SELECTOR } from '../constants/pieces.js';
 
 /**
  * Gives the glyph that draws a piece type, in its text presentation.

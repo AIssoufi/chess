@@ -1,7 +1,85 @@
-/* The explanation under the title, in the lead style of the design system. */
+/*
+ * The not-found screen, after the « Erreur » artboard, with the closest tokens (deviation
+ * #320): 56 px above and below (72 in the mockup) and the side margins of a page, 24 px
+ * between the picture, the message and the buttons (28), 8 px between the buttons (10), the
+ * heading in `title-1` (44 px in the mockup) and the sentence no wider than `board-game`, 600 px
+ * (560), for want of a token of text width.
+ */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-9) clamp(var(--space-4), 4vw, var(--space-8));
+  text-align: center;
+}
+
+.not-found__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The « Erreur 404 » pill: 4 px above and below (6 in the mockup), 12 px on the sides. */
+.not-found__code {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font: var(--type-mono-sm);
+  letter-spacing: var(--type-mono-sm-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.not-found__title {
+  margin: 0;
+  font: var(--type-title-1);
+  letter-spacing: var(--type-title-1-letter-spacing);
+}
+
 .not-found__text {
-  margin: 0 0 var(--space-6);
+  max-width: var(--board-game);
+  margin: 0;
   font: var(--type-body-lg);
   letter-spacing: var(--type-body-lg-letter-spacing);
   color: var(--ink-muted);
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/*
+ * Under 720 px, the layout of the « Hors ligne » mobile artboard: 40 px above (48 in the mockup),
+ * 24 px on the sides and 88 px below (96), 20 px between the parts (18), the heading in
+ * `title-2`, the sentence in `body`, and the buttons stacked across the whole width.
+ */
+@media (width < 720px) {
+  .not-found {
+    gap: var(--space-5);
+    padding: var(--space-8) var(--space-6) var(--space-10);
+  }
+
+  .not-found__message {
+    gap: var(--space-5);
+  }
+
+  .not-found__title {
+    font: var(--type-title-2);
+    letter-spacing: var(--type-title-2-letter-spacing);
+  }
+
+  .not-found__text {
+    font: var(--type-body);
+    letter-spacing: var(--type-body-letter-spacing);
+  }
+
+  .not-found__actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
 }

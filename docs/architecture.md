@@ -88,6 +88,7 @@ Paths are in French: players see them. Each route maps to artboards of the mocku
 | `/parametres`        | Paramètres                                      | Yes              |
 | `/connexion`         | Connexion et inscription                        | No               |
 | `/invitation/:code`  | Opens the invited game, or "Partie introuvable" | No               |
+| Any other path       | Page introuvable, with the HTTP status 404      | No               |
 
 Modals, sheets, menus and toasts are states of these routes, not routes, except where a modal
 must survive a reload (none in the mockup). The "Carte des actions" artboard lists where every

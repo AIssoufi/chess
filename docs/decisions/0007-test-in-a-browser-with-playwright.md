@@ -233,6 +233,18 @@ In the pull request that closes #78:
   test expects the three links as the stops of the home, and the test of the time controls left
   with them. The 310 tests of `e2e/web/` pass in the five projects, Firefox on macOS included,
   with no `test.fixme`; 6 keyboard tests are skipped on the phones.
+- Update of 2026-12-08 (#278): `e2e/web/not-found.spec.js` tests the not-found screen of the
+  React app. At 1440x900, in both themes, it checks the order and the centering of the picture,
+  the « Erreur 404 » label, the heading and the sentence, the two 52 px buttons side by side, that
+  « Jouer » is not current and that the « ? » of the picture keeps the 4.5:1 of WCAG AA; each
+  button leads to its screen. At 719x900, 390x844 and 320x568, the buttons are stacked across the
+  screen, 24 px from its sides, and nothing scrolls sideways. The knight sways, and holds still
+  when the device asks for reduced motion. `app-shell.spec.js` reads the new heading of the
+  not-found screen and adds « Nouvelle partie » to the focus order, and `readBox` moves to
+  `e2e/helpers/web/utils.js`. `design-system.spec.js` also leaves out of its contrast check the
+  texts of a decoration hidden from assistive technologies (`aria-hidden="true"`), which WCAG
+  1.4.3 exempts, such as the lost knight, whose squares are not behind it in the tree; their line
+  heights are still checked. Its 45 tests pass in the five projects, with no `test.fixme`.
 
 ## Alternatives considered
 
