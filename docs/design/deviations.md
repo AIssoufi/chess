@@ -64,6 +64,37 @@ changes it.
 - Blocks: no
 - Decision: open
 
+### D-002. The touch icon and the PNG favicon are drawn from the current favicon
+
+- Found in: CHESS-194, 2026-12-08
+- Where: "Logo and favicon" of the [design system](system/README.md#logo-and-favicon),
+  [`assets/`](assets/README.md) and [#194](https://github.com/AIssoufi/chess/issues/194);
+  `app/public/apple-touch-icon.png`, `app/public/favicon-32.png`
+- Kind: contradiction
+- The design says: "The apple touch icon (180 px) and the manifest icons (192 and 512 px,
+  purpose `any maskable`) are PNG files generated from `app-icon.svg` at build time", with the
+  new mark (ivory, sage, sage, brass). #194, written for the current page, asks for a 180x180
+  `apple-touch-icon.png` "drawn from `favicon.svg`": the favicon that the site shows today, a
+  2 × 2 square in the colors of the board with a pawn on top.
+- The problem: the current page still shows that favicon in its tab, and the new mark arrives
+  with the React app of phase 2, which replaces the page. A touch icon drawn from
+  `app-icon.svg` now would put on the home screen a mark that the site does not show yet.
+  Generating the PNGs at build time also needs a rasterizer in the build, a new dependency, for
+  two files that phase 2 replaces.
+- Options:
+  - A. Draw both PNGs from the current `favicon.svg` once and commit them; phase 2 replaces them
+    with the PNGs generated from `app-icon.svg`, with the manifest and `theme-color`.
+  - B. Draw them from `app-icon.svg` now: the home screen shows the new mark before the site.
+  - C. Generate them from `favicon.svg` at build time now: the icons of A, plus a rasterizer in
+    the build.
+- Built meanwhile: A. The links are those of the design system, after the SVG favicon, on the
+  game page and the 404 page: `<link rel="icon" href="/favicon-32.png" sizes="32x32" />` and
+  `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`. The touch icon is the favicon
+  without its rounded corners: iOS rounds them itself and paints transparent pixels black. The
+  manifest and `theme-color` wait for phase 2 and its offline mode.
+- Blocks: no
+- Decision: open
+
 ## Decided entries
 
 None yet.
