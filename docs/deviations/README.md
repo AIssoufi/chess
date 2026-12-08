@@ -16,8 +16,10 @@ ticket qui l'a noté :
 Ceux qui ont le label `blocks-merge` retiennent le merge de leur ticket : traitez-les en premier.
 Ceux qui ont le label `needs-owner` attendent le propriétaire, pas le designer.
 
-Les fichiers `<KEY>.md` de ce dossier sont une archive : ils ne sont plus lus, et les sessions
-Claude n'y ajoutent plus rien (skill `ticket-deviations`). N'écrivez plus de
+Les fichiers `<KEY>.md` de ce dossier sont une archive, comme
+[`docs/design/deviations.md`](../design/deviations.md) pour les écarts de la refonte : ils ne sont
+plus lus, et les sessions Claude n'y ajoutent plus rien (skill `ticket-deviations`). Un écart
+entre la refonte et ce qui est construit est une issue comme les autres. N'écrivez plus de
 réponse dans un fichier (ni ligne « Réponse », ni fichier de réponses) : seule une réponse écrite
 sur son issue est vue. Une réponse déjà écrite dans un fichier se reporte sur l'issue de son
 écart ; l'issue d'un ancien écart cite son identifiant, par exemple

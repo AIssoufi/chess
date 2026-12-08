@@ -1,37 +1,15 @@
 # Deviations
 
-Every gap between the [design](README.md) or the [architecture](../architecture.md) and what is
-built, and the decision taken on it. The implementing agents write the entries; the owner's side
-writes the decisions. An entry stays here once decided, as the record of why the code differs from
-the mockup.
+This file is an archive: add nothing to it. A new gap between the design and what is built is a
+GitHub issue labelled `deviation`, a sub-issue of the ticket that finds it, which the designer or
+the owner answers on GitHub; [`docs/deviations/README.md`](../deviations/README.md) is the
+designer's guide to those issues, in French.
 
-## How to add an entry
+The entries below are the gaps between the [design](README.md) or the
+[architecture](../architecture.md) and what is built that were found until 2026-12-08, with the
+decision taken on each one, as the record of why the code differs from the mockup.
 
-Add it at the end of "Open entries", numbered after the last entry of the file, in the pull request
-of the ticket that found it, and name the entry in the pull request body. Then build the option
-marked "Built meanwhile" and go on: an open entry never blocks a ticket unless its "Blocks" line
-says so.
-
-```md
-### D-001. Short title of the gap
-
-- Found in: CHESS-<n>, <date>
-- Where: <artboard file(s), ADR or section of the architecture, code path>
-- Kind: missing | contradiction | not feasible | better option | unclear
-- The design says: <what the mockup, the design system or the architecture says, quoted or
-  pointed to precisely>
-- The problem: <why it cannot or should not be built as it is, with evidence>
-- Options: <A, B, C, with their cost and their effect on the players>
-- Built meanwhile: <the option in the code now, the closest to the design that is safe>
-- Blocks: no | <what cannot ship before a decision>
-- Decision: open
-```
-
-When the decision is taken, the entry moves to "Decided entries" with its `Decision` line
-filled in (the option chosen, by whom, the date) and, if the code must change, the ticket that
-changes it.
-
-## Open entries
+## Decided entries
 
 ### D-001. The page selectors of the model's constants files stay in the app
 
@@ -62,7 +40,9 @@ changes it.
 - Built meanwhile: B, which keeps the package free of the page while every file that moves keeps
   its history. Nothing changes for players.
 - Blocks: no
-- Decision: open
+- Decision: B, by the design side, 2026-12-08 (CHESS-258, in
+  [#259](https://github.com/AIssoufi/chess/pull/259)). The rules package holds no page constant;
+  the selectors stay with the current page, which phase 2 replaces.
 
 ### D-002. The touch icon and the PNG favicon are drawn from the current favicon
 
@@ -93,7 +73,10 @@ changes it.
   without its rounded corners: iOS rounds them itself and paints transparent pixels black. The
   manifest and `theme-color` wait for phase 2 and its offline mode.
 - Blocks: no
-- Decision: open
+- Decision: A, by the design side, 2026-12-08 (CHESS-258, in
+  [#259](https://github.com/AIssoufi/chess/pull/259)). The two PNG files follow the favicon that
+  the site shows; phase 2 generates them from `app-icon.svg` at build time, with the manifest and
+  `theme-color`, as the design system says.
 
 ### D-003. The rules write PGN but do not read it, so there is no PGN round trip
 
@@ -116,8 +99,6 @@ changes it.
 - Built meanwhile: A until #231, then B: #231, opened with #230 before this entry, reads SAN and
   PGN (`parseSan`, `parsePgn`), and the PGN tests make round trips (CHESS-231-E1).
 - Blocks: no
-- Decision: open
-
-## Decided entries
-
-None yet.
+- Decision: B, by the owner through #231, 2026-12-07, recorded by the design side on 2026-12-08
+  (CHESS-258, in [#259](https://github.com/AIssoufi/chess/pull/259)). `parseSan` and `parsePgn`
+  read what `toPgn` writes, and the PGN tests make round trips.

@@ -13,17 +13,19 @@ Actions and decisions are recorded in three places, from the most public to the 
 - **Decisions**: a change of tool or architecture writes an ADR in
   [`docs/decisions/`](../decisions/) and a step of [`docs/evolution.md`](../evolution.md) in the
   same pull request, as ESLint did in [#41](https://github.com/AIssoufi/chess/pull/41).
-- **Deviations of the redesign**: each gap between the redesign and what is built, with the
-  decision taken on it, in [`docs/design/deviations.md`](../design/deviations.md).
+- **Deviations of the redesign until 2026-12-08**: each gap between the redesign and what is
+  built, with the decision taken on it, in [`docs/design/deviations.md`](../design/deviations.md),
+  kept as an archive. The later gaps are deviation issues, as below.
 
 ## On GitHub
 
 - **Issues** keep the reason for each ticket and, in their comments, any change of scope.
-- **Deviation issues**: every other choice a ticket session made without an answer is an issue
-  labelled `deviation`, a sub-issue of its ticket, with the provisional choice, the question, the
-  `Décision :` comment that answered it and the pull request that applied it. The label stays on
-  the closed issues, so `is:issue label:deviation` lists every choice made alone. Until
-  2026-12-08 they were written in `docs/deviations/<KEY>.md`, kept as an archive.
+- **Deviation issues**: every choice a ticket session made without an answer, a gap between the
+  redesign and what is built included, is an issue labelled `deviation`, a sub-issue of its
+  ticket, with the provisional choice, the question, the `Décision :` comment that answered it
+  and the pull request that applied it. The label stays on the closed issues, so
+  `is:issue label:deviation` lists every choice made alone. Until 2026-12-08 they were written in
+  `docs/deviations/<KEY>.md`, kept as an archive.
 - **The `chess roadmap` project** keeps the priority and the status of each ticket.
 
 ## On the owner's machine

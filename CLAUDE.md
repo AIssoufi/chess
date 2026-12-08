@@ -42,12 +42,13 @@ the deployment and more conventions: read its "Conventions" section too.
   ADRs 0011 to 0018. The mockup's inline styles and copy are a picture, not code: build with the
   tokens and the `ec-` classes, and fix the French punctuation spaces.
 - When what you build differs from the mockup, the design system or the architecture, or when
-  they are wrong, unclear or silent, do not decide alone: add an entry to
-  [docs/design/deviations.md](docs/design/deviations.md), build the option it marks as "Built
-  meanwhile", and name the entry in the pull request.
-- Any other deviation of a ticket (an unclear ticket outside the redesign, a step that needs the
+  they are wrong, unclear or silent, do not decide alone: that gap is a deviation like any other.
+- Every deviation of a ticket (a gap of the redesign, an unclear ticket, a step that needs the
   owner, a bug found outside the ticket, a part left undone) is a GitHub issue labelled
-  `deviation`, a sub-issue of the ticket, opened through the `ticket-deviations` skill.
+  `deviation`, a sub-issue of the ticket, opened through the `ticket-deviations` skill. Build its
+  provisional choice, the closest to the design that is safe, and name the issue in the pull
+  request. `docs/design/deviations.md` only keeps the gaps written until 2026-12-08: never add
+  one to it.
 - Never edit `docs/design/mockup/`: it is an export of the design canvas.
 
 ## Pitfalls
