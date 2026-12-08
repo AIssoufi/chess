@@ -224,6 +224,15 @@ In the pull request that closes #78:
   font check the font of the pieces, which the Board component of the design system takes from
   the system on purpose. The 315 tests of `e2e/web/` pass in the five projects, Firefox on
   macOS included, with no `test.fixme`; 8 keyboard tests are skipped on the phones.
+- Update of 2026-12-08 (#301): the home shows only what works without a server, as the designer
+  decided. `home.spec.js` no longer expects disabled actions: it checks that the main landmark
+  holds no button, « Choisissez votre façon de jouer » as its only section, the three links of
+  phase 2 and none of the texts of the actions of phases 3 and 4 nor « bientôt ». Its phone
+  layout is told apart by the short text of the card of the computer, the hero having one lead
+  for every width now, and no longer by the profile preview, which left the page. The keyboard
+  test expects the three links as the stops of the home, and the test of the time controls left
+  with them. The 310 tests of `e2e/web/` pass in the five projects, Firefox on macOS included,
+  with no `test.fixme`; 6 keyboard tests are skipped on the phones.
 
 ## Alternatives considered
 
