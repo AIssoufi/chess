@@ -168,9 +168,9 @@ The three browsers serve the five projects of `playwright.config.js`: `chromium`
 
 A test that fails on an open layout issue is marked `test.fixme`, with the issue number in its
 title, and shows as skipped until that issue is fixed. Three layout tests are `test.fixme` in
-Firefox on macOS only, whose system fonts differ from those of the CI: CHESS-212-E1 of
-[`docs/deviations/CHESS-212.md`](docs/deviations/CHESS-212.md) names them. A failure writes its
-error context to `test-results/`, which Git and Prettier ignore.
+Firefox on macOS only, whose system fonts differ from those of the CI: the deviation
+CHESS-212-E1, [#266](https://github.com/AIssoufi/chess/issues/266), names them. A failure writes
+its error context to `test-results/`, which Git and Prettier ignore.
 
 ## Project structure
 
@@ -217,7 +217,8 @@ docs/                Documentation, and the README screenshot (screenshot.webp)
   architecture.md    Architecture of the redesign: its parts, its data and its build order
   decisions/         Decision records (ADRs)
   design/            Redesign: mockup, screens, design system, tokens and deviations
-  deviations/        The other deviations of each ticket, one file per ticket, in French
+  deviations/        The designer's guide to the deviation issues, in French, and the files
+                     where the deviations were written until 2026-12-08
   evolution.md       The tools and the architecture since 2018
 e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
                      forced colors, photo blur, footer, move marker, move list, piece cursor,
@@ -484,8 +485,10 @@ repository, from an issue to a deployment.
 The redesign of the game is specified in [docs/design/](docs/design/README.md), its mockup and
 design system, and in [docs/architecture.md](docs/architecture.md), with the decision records 0011
 to 0018. Gaps between the design and the build are kept in
-[docs/design/deviations.md](docs/design/deviations.md), and the other deviations of each ticket in
-`docs/deviations/<KEY>.md`.
+[docs/design/deviations.md](docs/design/deviations.md). The other deviations of each ticket are
+GitHub issues labelled `deviation`, which the designer and the owner answer on GitHub:
+[docs/ai-workflow/ticket-lifecycle.md](docs/ai-workflow/ticket-lifecycle.md) describes them, and
+[docs/deviations/README.md](docs/deviations/README.md) is the designer's guide, in French.
 
 ## History
 
