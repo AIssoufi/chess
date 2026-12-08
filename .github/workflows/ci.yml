@@ -31,6 +31,15 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Each Playwright project runs in a job of the e2e matrix: fails when the matrix leaves out a
+      # project of playwright.config.js, which would then never run, or names one it no longer has.
+      - name: Compare the e2e matrix with the Playwright projects
+        run: |
+          pnpm exec playwright test --list --reporter=json > "$RUNNER_TEMP/playwright-list.json"
+          diff -u --label playwright.config.js --label ci.yml \
+            <(jq -r '.config.projects[].name' "$RUNNER_TEMP/playwright-list.json" | sort) \
+            <(yq '.jobs.e2e.strategy.matrix.project[]' .github/workflows/ci.yml | sort)
+
       # Fails on an advisory of high or critical severity in any dependency of the lockfile.
       - run: pnpm audit --audit-level high
 
@@ -68,12 +77,21 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   # The official Playwright image ships the browsers and their system libraries, so nothing comes
-  # from apt, whose mirror sometimes stalls the runs.
+  # from apt, whose mirror sometimes stalls the runs. Each project runs in a job of its own, in
+  # parallel: the five projects in one job took 16.5 min, and would take 56 min on its 1695 tests
+  # at the slowest pace measured on a runner, 2 s per test.
   e2e:
+    name: e2e (${{ matrix.project }})
     needs: playwright-version
     runs-on: ubuntu-latest
-    # The slowest pace measured on a runner, 2 s per test, takes 27 min on 804 tests.
-    timeout-minutes: 30
+    # At that pace, the 339 tests of a project take 11 min.
+    timeout-minutes: 20
+    strategy:
+      # Lets the other projects finish when one fails, so a run names every engine that breaks.
+      fail-fast: false
+      matrix:
+        # Every project of playwright.config.js, as the check job verifies.
+        project: [chromium, firefox, webkit, mobile-webkit, mobile-chromium]
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
       # Shares the host's IPC namespace, as Playwright advises, so Chromium does not run out of
@@ -91,7 +109,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm test:e2e
+      # The container runs as root with a HOME of another user, where Firefox refuses to start.
+      - run: pnpm test:e2e --project=${{ matrix.project }}
+        env:
+          HOME: /root
 
   # package.json also supports Node.js 24, so the tests run on it too; audit, format, lint and
   # build stay on .nvmrc in the check job above, since their result does not depend on the

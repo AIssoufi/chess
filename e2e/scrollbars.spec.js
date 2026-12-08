@@ -28,6 +28,10 @@ test.skip(
   ({ browserName }) => browserName !== 'chromium',
   'only Chromium can be given classic scrollbars from the command line'
 );
+test.skip(
+  ({ isMobile }) => isMobile,
+  'a phone draws overlay scrollbars, which take no room from the page'
+);
 
 for (const viewport of SCROLLING_VIEWPORTS) {
   const { width, height } = viewport;

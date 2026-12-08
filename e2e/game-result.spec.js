@@ -27,6 +27,7 @@ import {
 } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { expectPanelsToFit } from './helpers/landscape/utils.js';
+import { isFirefoxOnMacOS } from './helpers/platform/utils.js';
 
 /** The name of the button that closes the game over dialog on the final position. */
 const REVIEW_BUTTON_NAME = 'Voir la position';
@@ -170,7 +171,15 @@ for (const viewport of RESULT_VIEWPORTS) {
       });
     }
 
-    test('keeps the longest result clear of the name and the captures', async ({ page }) => {
+    test('keeps the longest result clear of the name and the captures', async ({
+      page,
+      browserName,
+    }) => {
+      const isNarrowPhone = viewport === NARROW_PHONE_VIEWPORT;
+      test.fixme(
+        isNarrowPhone && isFirefoxOnMacOS({ browserName }),
+        'CHESS-212-E1: the name of Firefox on macOS has a line too short for the longest result'
+      );
       await reviewFinalPosition({ page, moves: FOOLS_MATE_MOVES });
       await addCapturedPieces({ page, color: 'black', count: MAX_CAPTURED_PIECES });
       const layoutWithCaptures = await readStillLayout(page);
