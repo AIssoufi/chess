@@ -76,29 +76,32 @@ export function buildBoardSquares(params) {
  * Builds the classes of a square of the board: its color, and the highlight of the last move.
  *
  * @param {Partial<BoardSquare> | null} [square] The square, as `buildBoardSquares` lists it.
- * @returns {string} The classes, such as `'hero-board__square hero-board__square--light'`.
+ * @returns {string} The classes, such as `'board-picture__square board-picture__square--light'`.
  */
 export function getSquareClassName(square) {
   const { isLight = false, isLastMove = false } = square ?? {};
-  const classNames = ['hero-board__square', `hero-board__square--${isLight ? 'light' : 'dark'}`];
-  if (isLastMove) classNames.push('hero-board__square--last-move');
+  const classNames = [
+    'board-picture__square',
+    `board-picture__square--${isLight ? 'light' : 'dark'}`,
+  ];
+  if (isLastMove) classNames.push('board-picture__square--last-move');
   return classNames.join(' ');
 }
 
 /**
- * Builds the classes of a piece of the board: its size on the board of the hero, and the color,
- * outline and shadow that the Board component of the design system gives each side.
+ * Builds the classes of a piece of the board: its size on the picture, and the color, outline and
+ * shadow that the Board component of the design system gives each side.
  *
  * @param {Partial<{ color: unknown }> | null} [piece] The piece, as `buildBoardSquares` gives it.
- * @returns {string} The classes, such as `'hero-board__piece ec-piece ec-piece--white'`, without
+ * @returns {string} The classes, such as `'board-picture__piece ec-piece ec-piece--white'`, without
  *   the class of a side for a piece of no known color.
  * @example
  * getPieceClassName({ type: 'knight', color: 'black' });
- * // 'hero-board__piece ec-piece ec-piece--black'
+ * // 'board-picture__piece ec-piece ec-piece--black'
  */
 export function getPieceClassName(piece) {
   const color = piece?.color;
-  const classNames = ['hero-board__piece', 'ec-piece'];
+  const classNames = ['board-picture__piece', 'ec-piece'];
   if (isColor(color)) classNames.push(`ec-piece--${color}`);
   return classNames.join(' ');
 }

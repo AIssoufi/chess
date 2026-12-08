@@ -1,10 +1,13 @@
 import { STARTING_FEN } from '@chess/rules';
 import { describe, expect, it } from 'vitest';
-import { HERO_FEN, HERO_LAST_MOVE } from './constants.js';
 import { buildBoardSquares, getPieceClassName, getSquareClassName } from './utils.js';
 
 /** The number of squares of a board. */
 const SQUARE_COUNT = 64;
+
+/** A position after 1. e4 e5 2. Cf3, black to move, and the squares of its last move. */
+const SAMPLE_FEN = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2';
+const SAMPLE_LAST_MOVE = Object.freeze(['g1', 'f3']);
 
 /**
  * Finds a square in a list that `buildBoardSquares` gave.
@@ -50,7 +53,7 @@ describe('buildBoardSquares', () => {
   });
 
   it('puts the pieces of the position on their squares, and nothing else', () => {
-    const squares = buildBoardSquares({ fen: HERO_FEN });
+    const squares = buildBoardSquares({ fen: SAMPLE_FEN });
 
     expect(findSquare({ squares, square: 'f3' }).piece).toEqual({
       type: 'knight',
@@ -62,7 +65,7 @@ describe('buildBoardSquares', () => {
   });
 
   it('highlights the squares of the last move only', () => {
-    const squares = buildBoardSquares({ fen: HERO_FEN, lastMove: HERO_LAST_MOVE });
+    const squares = buildBoardSquares({ fen: SAMPLE_FEN, lastMove: SAMPLE_LAST_MOVE });
 
     expect(squares.filter(({ isLastMove }) => isLastMove).map(({ square }) => square)).toEqual([
       'f3',
@@ -99,7 +102,7 @@ describe('buildBoardSquares', () => {
     ['null', null],
     ['an object', { from: 'g1', to: 'f3' }],
   ])('highlights nothing for a last move given as %s', (_case, lastMove) => {
-    const squares = buildBoardSquares({ fen: HERO_FEN, lastMove });
+    const squares = buildBoardSquares({ fen: SAMPLE_FEN, lastMove });
 
     expect(squares.some(({ isLastMove }) => isLastMove)).toBe(false);
   });
@@ -118,13 +121,13 @@ describe('buildBoardSquares', () => {
 describe('getSquareClassName', () => {
   it('gives a light square its color', () => {
     expect(getSquareClassName({ isLight: true, isLastMove: false })).toBe(
-      'hero-board__square hero-board__square--light'
+      'board-picture__square board-picture__square--light'
     );
   });
 
   it('highlights a dark square of the last move', () => {
     expect(getSquareClassName({ isLight: false, isLastMove: true })).toBe(
-      'hero-board__square hero-board__square--dark hero-board__square--last-move'
+      'board-picture__square board-picture__square--dark board-picture__square--last-move'
     );
   });
 
@@ -133,14 +136,14 @@ describe('getSquareClassName', () => {
     ['null', null],
     ['an empty square', {}],
   ])('gives a dark square without highlight for %s', (_case, square) => {
-    expect(getSquareClassName(square)).toBe('hero-board__square hero-board__square--dark');
+    expect(getSquareClassName(square)).toBe('board-picture__square board-picture__square--dark');
   });
 });
 
 describe('getPieceClassName', () => {
   it.each([
-    ['white', 'hero-board__piece ec-piece ec-piece--white'],
-    ['black', 'hero-board__piece ec-piece ec-piece--black'],
+    ['white', 'board-picture__piece ec-piece ec-piece--white'],
+    ['black', 'board-picture__piece ec-piece ec-piece--black'],
   ])('gives a %s piece the classes of its side', (color, classNames) => {
     expect(getPieceClassName({ type: 'knight', color })).toBe(classNames);
   });
@@ -154,6 +157,6 @@ describe('getPieceClassName', () => {
     ['a color that is not a string', { color: 1 }],
     ['an inherited key', { color: 'toString' }],
   ])('gives the classes of no side for %s', (_case, piece) => {
-    expect(getPieceClassName(piece)).toBe('hero-board__piece ec-piece');
+    expect(getPieceClassName(piece)).toBe('board-picture__piece ec-piece');
   });
 });
