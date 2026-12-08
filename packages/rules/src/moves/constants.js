@@ -79,3 +79,6 @@ export const PAWN_CAPTURE_FILE_STEPS = Object.freeze([-1, 1]);
 
 /** The piece types a pawn may be promoted to. */
 export const PROMOTION_PIECE_TYPES = Object.freeze(['queen', 'rook', 'bishop', 'knight']);
+
+/** The rank a pawn of each color is promoted on: the last rank in its direction. */
+export const PROMOTION_RANKS = Object.freeze({ white: '8', black: '1' });

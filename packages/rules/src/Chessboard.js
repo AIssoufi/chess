@@ -27,12 +27,9 @@ import {
   ROOK_DIRECTIONS,
   SPECIAL_MOVES,
 } from './moves/constants.js';
-import { isOpponentPiece } from './moves/utils.js';
+import { isOpponentPiece, isPromotionMove } from './moves/utils.js';
 import { BOARD_FILES } from './squares/constants.js';
 import { areCoordinatesOnBoard, getEnPassantCaptureSquare } from './squares/utils.js';
-
-/** Rank a pawn of each color is promoted on: the last rank in its direction. */
-const PROMOTION_RANKS = Object.freeze({ white: '8', black: '1' });
 
 function fileIndex(letter) {
   return BOARD_FILES.indexOf(letter);
@@ -474,7 +471,7 @@ export default class Chessboard {
     this.halfMoveClock = resetsHalfMoveClock ? 0 : this.halfMoveClock + 1;
 
     // ── Promotion ──
-    const promotion = piece.type === 'pawn' && to[1] === PROMOTION_RANKS[piece.color];
+    const promotion = isPromotionMove({ piece, to });
     if (promotion) {
       this.promotionSquare = to;
       // The turn passes after the promotion (through promote())
