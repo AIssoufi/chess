@@ -86,7 +86,8 @@
  * @property {GameView} view The game as the board and the panels show it.
  * @property {string} title The name of the mode, such as `Partie locale`.
  * @property {string} timeControl The time control, such as `Sans limite`.
- * @property {boolean} isOfflineCapable Whether the game needs no network.
+ * @property {boolean} isOfflineCapable Whether the game plays without network, the reload of its
+ *   page included, which the screen then says.
  * @property {Readonly<Record<Color, PlayerInfo>>} players The player of each color.
  * @property {Color | null} playableColor The side whose pieces the person at this screen may move
  *   now, `null` while it may move none.

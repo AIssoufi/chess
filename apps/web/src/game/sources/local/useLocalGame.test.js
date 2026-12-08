@@ -21,7 +21,7 @@ describe('useLocalGame', () => {
     expect(result.current).toMatchObject({
       title: 'Partie locale',
       timeControl: 'Sans limite',
-      isOfflineCapable: true,
+      isOfflineCapable: false,
       players: { white: { name: 'Blancs' }, black: { name: 'Noirs' } },
       playableColor: 'white',
       status: { title: 'Aux blancs de jouer', detail: null },

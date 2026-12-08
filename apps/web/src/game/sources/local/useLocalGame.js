@@ -66,7 +66,9 @@ export function useLocalGame() {
     return {
       view,
       ...LOCAL_GAME_INFO,
-      isOfflineCapable: true,
+      // The local game needs no network, but the page cannot reload without one until the app has
+      // a service worker: the screen says nothing of it until then (deviation #312).
+      isOfflineCapable: false,
       players: LOCAL_PLAYERS,
       playableColor: view.isOver ? null : view.turn,
       status: getLocalStatus({ view, ending }),
