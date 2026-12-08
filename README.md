@@ -274,13 +274,21 @@ Besides `Chessboard` and its values, `@chess/rules` exports the FEN and UCI func
   https://aissoufi.github.io/chess/, with a copy of its `index.html` as `404.html`. The page sends
   every URL below `/chess/` to the same path, query and fragment on https://chess.issoufi.fr, and
   falls back to the home page without JavaScript.
-- **Live check** (`live-check.yml`): every hour on https://chess.issoufi.fr, or by hand on any
-  host, checks that the site serves its home page, the scripts and styles it links, the social
-  preview image and the favicon, the security headers (CSP with `script-src 'self'` and HSTS
-  from `app/public/_headers`, `nosniff` from Pages), an `immutable` cache on the hashed
-  script, a 404 on an unknown path, and that the old GitHub Pages URL still redirects to it. GitHub
-  emails a failed scheduled run to the last person who changed its `cron` line. GitHub pauses
-  the schedule after 60 days without repository activity; re-enable it from the Actions tab.
+- **Live check**: two checks watch https://chess.issoufi.fr in production.
+  - An **uptime monitor** outside GitHub requests the home page every 5 minutes, looks for
+    `Jeu d'échecs` in it, and emails the owner when the page fails or loses that text, so an
+    outage is seen within minutes. The owner sets it up on their own account (see
+    [Uptime monitor settings](#uptime-monitor-settings)).
+  - **`live-check.yml`** is the deeper check: every hour on https://chess.issoufi.fr, or by hand
+    on any host, it checks that the site serves its home page, the scripts and styles it links,
+    the social preview image and the favicon, the security headers (CSP with `script-src 'self'`
+    and HSTS from `app/public/_headers`, `nosniff` from Pages), an `immutable` cache on the
+    hashed script, a 404 on an unknown path, and that the old GitHub Pages URL still redirects to
+    it. Its hourly schedule is best effort: GitHub delays and drops scheduled runs under load,
+    and from October to December 2026 it ran about 3 times a day instead of 24, up to 27 hours
+    apart, so it cannot replace the monitor. GitHub emails a failed scheduled run to the last
+    person who changed its `cron` line. GitHub pauses the schedule after 60 days without
+    repository activity; re-enable it from the Actions tab.
 - **Dependabot** (`.github/dependabot.yml`): each week, one pull request bumps the GitHub Actions,
   one bumps the npm packages within their major, and each new major of a package gets its own.
   Their commits and titles start with `ci(deps):`, `build(deps):` or `build(deps-dev):` and a
@@ -315,6 +323,23 @@ a page must hold no `<style>`, `style` attribute, inline script or event handler
 already sends `X-Content-Type-Options` and `Referrer-Policy`. Change `frame-ancestors` in that file
 to embed the game in another site. HSTS lasts one year and covers this host only, without
 `includeSubDomains` or `preload`, since this repository does not serve the parent `issoufi.fr`.
+
+### Uptime monitor settings
+
+The uptime monitor is set up by hand in the UptimeRobot dashboard, on the owner's account, not in
+this repository. It does not depend on GitHub's scheduler, which `live-check.yml` waits on:
+
+| Setting       | Value                                                                    |
+| ------------- | ------------------------------------------------------------------------ |
+| Service       | UptimeRobot, free plan (personal, non-commercial use)                    |
+| Monitor type  | Keyword, alerting when the keyword does not exist                        |
+| URL           | `https://chess.issoufi.fr/`                                              |
+| Keyword       | `Jeu d'échecs`, the title of the page, which `live-check.yml` checks too |
+| Interval      | 5 minutes, the shortest of the free plan                                 |
+| Alert contact | The owner's email address                                                |
+
+A failed request, an error status or a page without the keyword counts as down. A new page title
+needs the new keyword in both the monitor and `live-check.yml`.
 
 ## Conventions
 

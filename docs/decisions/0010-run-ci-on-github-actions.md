@@ -1,6 +1,6 @@
 # 0010. Run CI on GitHub Actions
 
-- Date: 2026-10-20, extended until 2026-10-28
+- Date: 2026-10-20, extended until 2026-12-08
 - Status: Accepted
 
 ## Context
@@ -40,6 +40,9 @@ Later pull requests extended it:
 - **Live check** (#83, `ae52069`): `live-check.yml` requests the home page, its scripts and
   styles, the social image and the favicon of `https://chess.issoufi.fr` every hour, and checks
   the GitHub Pages redirect.
+- **Uptime monitor** (#123): GitHub ran that hourly schedule about 3 times a day, up to 27 hours
+  apart, so a monitor outside GitHub, set up by hand on the owner's account, checks the home page
+  every 5 minutes and emails the owner; the README gives its settings.
 
 ## Alternatives considered
 
@@ -53,6 +56,8 @@ time.
 - Dependabot keeps the actions and the packages current, and the SHA pins keep a moved tag from
   changing the code that runs; it bumps neither the actionlint binary of `actionlint.yml` nor
   the Node.js versions of `.nvmrc` and the `test (node 24)` job.
-- The hourly live check reports a broken production site without waiting for a visitor.
+- The uptime monitor reports a broken home page within minutes, without waiting for a visitor,
+  and the live check, whenever GitHub's scheduler runs it, also reports broken assets, headers
+  or redirect.
 - Each workflow runs on GitHub's runners: their durations are measured in the pull requests and in
   [`evolution.md`](../evolution.md).
