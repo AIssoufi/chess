@@ -1,0 +1,115 @@
+/*
+ * The sheet of the "Mobile coups", "Mobile promotion" and "Mobile sheet" artboards, with the
+ * closest tokens: a scrim over the whole window, and a panel at its bottom with rounded top
+ * corners, a grip and a title. The grip is a button of the 44 px of a touch target, which closes
+ * the sheet.
+ */
+.sheet {
+  /* The grip of the artboards: a bar of 40 × 5 px. */
+  --sheet-grip-width: var(--space-8);
+  --sheet-grip-height: 5px;
+  /* The sheet leaves the top of the window visible, so that a long content scrolls inside it. */
+  --sheet-max-height: 85vh;
+
+  position: fixed;
+  inset: 0;
+  /* Over the board, whose layers go up to 3, and over the action bar of the game screen. */
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--scrim);
+  /* The sheet follows a finger that drags it, instead of the page scrolling behind it. */
+  touch-action: none;
+  animation: sheet-fade-in 200ms ease-out;
+}
+
+.sheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: var(--sheet-max-height);
+  box-sizing: border-box;
+  padding: 0 var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface-1);
+  color: var(--ink);
+  transform: translateY(var(--sheet-drag-offset, 0px));
+  transition: transform 200ms ease-out;
+  animation: sheet-slide-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The sheet follows the pointer without delay while the player drags it. */
+.sheet__panel[data-dragging] {
+  transition: none;
+}
+
+.sheet__panel--accented {
+  border-top-color: var(--brass);
+}
+
+/* The panel takes the focus only when nothing inside it can, and is no control itself. */
+.sheet__panel:focus {
+  outline: none;
+}
+
+.sheet__grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  width: var(--space-10);
+  height: var(--icon-button);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: grab;
+}
+
+.sheet__grip::before {
+  content: '';
+  width: var(--sheet-grip-width);
+  height: var(--sheet-grip-height);
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+
+.sheet__title {
+  margin: 0;
+  font: var(--type-title-3);
+  letter-spacing: var(--type-title-3-letter-spacing);
+}
+
+.sheet__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* A list of the content may shrink and scroll, so that the sheet keeps its greatest height. */
+  min-height: 0;
+}
+
+@keyframes sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-slide-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation-duration: 150ms;
+    animation-timing-function: linear;
+  }
+
+  .sheet__panel {
+    transition: none;
+    animation: sheet-fade-in 150ms linear;
+  }
+}
