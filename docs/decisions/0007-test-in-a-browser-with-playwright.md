@@ -245,6 +245,14 @@ In the pull request that closes #78:
   texts of a decoration hidden from assistive technologies (`aria-hidden="true"`), which WCAG
   1.4.3 exempts, such as the lost knight, whose squares are not behind it in the tree; their line
   heights are still checked. Its 45 tests pass in the five projects, with no `test.fixme`.
+- Update of 2026-12-08 (#303): `home.spec.js` finds the board of the hero by its exact name,
+  « Échiquier, position après 1. e4 e5 2. Cf3 », which no longer gives the side to move, as the
+  designer decided. A new test checks that the 16 pieces of each side take the outline of their
+  side, `--piece-white-outline` or `--piece-black-outline`, and the `--shadow-piece` shadow,
+  compared with a probe that reads those tokens, since browsers write a computed stroke and shadow
+  each their own way. It fails when the `ec-piece` rule loses its shadow. The 360 tests of
+  `e2e/web/` pass in the five projects, Firefox on macOS included, with no `test.fixme`; 6
+  keyboard tests are skipped on the phones.
 
 ## Alternatives considered
 
