@@ -47,10 +47,16 @@ export const CONTRAST_EXEMPT_SELECTOR = ':disabled, [role="img"], [aria-hidden="
 export const CONTRAST_CHECKED_SELECTOR = '.board__coordinate';
 
 /**
- * The custom property of the font of the chess pieces, which the design system takes from the
- * system on purpose (docs/design/system/components/Board): the site never loads it.
+ * The font of the chess pieces, which the site serves from its own files (#326): its family, the
+ * first of `--font-pieces`, and the path of its file in a build, with the hash that Vite gives it.
  */
-export const PIECES_FONT_PROPERTY = '--font-pieces';
+export const PIECES_FONT = Object.freeze({
+  family: 'Noto Sans Symbols 2',
+  pathPattern: /^\/assets\/noto-sans-symbols-2-pieces-[\w-]+\.woff2$/,
+});
+
+/** The first and the last code points of the chess pieces of Unicode, ♔ (U+2654) and ♟ (U+265F). */
+export const PIECE_CODE_POINTS = Object.freeze({ first: 0x2654, last: 0x265f });
 
 /** The style, the width and the offset of the focus ring of the design system. */
 export const FOCUS_RING = Object.freeze({ style: 'solid', width: '2px', offset: '2px' });

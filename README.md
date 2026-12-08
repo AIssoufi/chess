@@ -222,8 +222,10 @@ also as painted before the script runs, and the kept choice, and, on every scree
 that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but those of a disabled
 control, of a picture or of a decoration hidden from assistive technologies, which WCAG leaves
 out, the coordinates of the game board aside, which players read, has a line height set by the
-tokens, and is drawn in a font loaded from `/assets/` of the site, the system font of the chess
-pieces aside, which makes no request to another origin. It also lays out on the home a group of
+tokens, and is drawn in a font loaded from `/assets/` of the site, the chess pieces included,
+which makes no request to another origin. It checks that the screens with a board, and only
+those, preload the font of the pieces, and, in Chromium, whose DevTools protocol tells which font
+drew a text, that the site's font draws every piece. It also lays out on the home a group of
 Choice tiles, which no screen shows yet, and checks that each tile and its two lines take the
 type of the tokens, not the default of a button, and, with a keyboard, the `brass-ink` ring of
 each tile. `app-shell.spec.js` checks that every screen sits under the header, whose logo leads

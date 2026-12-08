@@ -18,7 +18,8 @@ import {
   DEVICE_THEMES,
   FOCUS_RING,
   FONT_RESOURCE_TYPE,
-  PIECES_FONT_PROPERTY,
+  PIECE_CODE_POINTS,
+  PIECES_FONT,
   UNKNOWN_PATH_SAMPLE,
   WEB_BASE_URL,
 } from '../helpers/web/constants.js';
@@ -68,6 +69,25 @@ const CHOICE_MAIN_TYPE = Object.freeze({
   fontSize: '18px',
   fontWeight: '600',
 });
+
+/** The screens that show a board, which preload the font of the pieces (#326). */
+const BOARD_SCREEN_PATHS = Object.freeze([ROUTE_PATHS.home, ROUTE_PATHS.localGame]);
+
+/** The screens that draw chess pieces: those with a board, and the not-found screen's knight. */
+const PIECE_SCREEN_PATHS = Object.freeze([...BOARD_SCREEN_PATHS, UNKNOWN_PATH_SAMPLE]);
+
+/** The preload of the font of the pieces, as React writes it: a WOFF2 font asked for with CORS. */
+const PIECES_FONT_PRELOAD = Object.freeze({
+  pathname: expect.stringMatching(PIECES_FONT.pathPattern),
+  crossOrigin: '',
+  type: 'font/woff2',
+});
+
+/** The font that draws a piece, as the DevTools protocol of Chromium names it. */
+const PIECES_PLATFORM_FONT = Object.freeze({ familyName: PIECES_FONT.family, isCustomFont: true });
+
+/** The attribute that marks each element holding a chess piece, for the DevTools protocol. */
+const PIECE_MARK_ATTRIBUTE = 'data-piece-probe';
 
 // The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
 test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
@@ -168,21 +188,6 @@ function readPageTexts(page) {
 }
 
 /**
- * Reads the first family of the font of the chess pieces, which no text has to load.
- *
- * @param {import('@playwright/test').Page} page The page.
- * @returns {Promise<string>} The family, such as `'Segoe UI Symbol'`, or an empty string when the
- *   page sets none.
- */
-async function readPiecesFamily(page) {
-  const fontFamily = await page.evaluate(
-    (name) => getComputedStyle(document.documentElement).getPropertyValue(name),
-    PIECES_FONT_PROPERTY
-  );
-  return readFirstFamily(fontFamily);
-}
-
-/**
  * Reads the families of the fonts that the page loaded, once every font it already asked for is
  * in: a font that no text has used yet is not asked for.
  *
@@ -196,6 +201,76 @@ function readLoadedFamilies(page) {
       .filter(({ status }) => status === 'loaded')
       .map(({ family }) => family);
   });
+}
+
+/**
+ * Reads the fonts that the page preloads, from the `<link rel="preload" as="font">` of its head.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<{ pathname: string, crossOrigin: string | null, type: string }[]>} Each
+ *   preload, the path of its font, its `crossorigin` attribute and its type, in document order.
+ */
+function readFontPreloads(page) {
+  return page.evaluate(() =>
+    [...document.head.querySelectorAll('link[rel="preload"][as="font"]')].map((link) => ({
+      pathname: new URL(link.href).pathname,
+      crossOrigin: link.getAttribute('crossorigin'),
+      type: link.type,
+    }))
+  );
+}
+
+/**
+ * Marks with `PIECE_MARK_ATTRIBUTE` the parent element of each text that holds a chess piece.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<number>} The number of texts that hold a piece.
+ */
+function markPieces(page) {
+  return page.evaluate(
+    ({ attribute, first, last }) => {
+      const isPiece = (character) => {
+        const codePoint = character.codePointAt(0);
+        return codePoint >= first && codePoint <= last;
+      };
+      let count = 0;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        const holdsPiece = [...node.textContent].some(isPiece);
+        if (!holdsPiece) continue;
+        node.parentElement.setAttribute(attribute, '');
+        count += 1;
+      }
+      return count;
+    },
+    { attribute: PIECE_MARK_ATTRIBUTE, ...PIECE_CODE_POINTS }
+  );
+}
+
+/**
+ * Reads, with the DevTools protocol of Chromium, the fonts that drew the texts of the elements
+ * that `markPieces` marked: the browser's own answer, which no style of the page can fake.
+ *
+ * @param {import('@playwright/test').Page} page The page, in Chromium.
+ * @returns {Promise<{ familyName: string, isCustomFont: boolean }[]>} Each font of each marked
+ *   element, in document order; `isCustomFont` tells a font of the site from one of the system.
+ */
+async function readPieceFonts(page) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const { root } = await session.send('DOM.getDocument');
+  const { nodeIds } = await session.send('DOM.querySelectorAll', {
+    nodeId: root.nodeId,
+    selector: `[${PIECE_MARK_ATTRIBUTE}]`,
+  });
+  const fonts = [];
+  for (const nodeId of nodeIds) {
+    const { fonts: nodeFonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+    fonts.push(...nodeFonts.map(({ familyName, isCustomFont }) => ({ familyName, isCustomFont })));
+  }
+  await session.detach();
+  return fonts;
 }
 
 /**
@@ -373,13 +448,12 @@ for (const theme of Object.values(THEMES)) {
         // The load event can come before React renders the screen, while no font is asked for
         // yet, so the fonts are read once the screen is there, until each one is in.
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        // The pieces take a font of the system, as the Board component wants: none to load.
-        const piecesFamily = await readPiecesFamily(page);
+        // The chess pieces too: the site serves their font since #326.
         const askedFamilies = [
           ...new Set(
             (await readPageTexts(page)).map(({ fontFamily }) => readFirstFamily(fontFamily))
           ),
-        ].filter((family) => family !== piecesFamily);
+        ];
 
         await expect
           .poll(async () => (await readLoadedFamilies(page)).map(readFirstFamily), {
@@ -396,6 +470,35 @@ for (const theme of Object.values(THEMES)) {
     }
   });
 }
+
+test.describe('the font of the pieces', () => {
+  for (const path of SCREEN_PATHS) {
+    const expectedPreloads = BOARD_SCREEN_PATHS.includes(path) ? [PIECES_FONT_PRELOAD] : [];
+
+    test(`is preloaded on ${path} if, and only if, the screen shows a board`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+      expect(await readFontPreloads(page)).toEqual(expectedPreloads);
+    });
+  }
+
+  for (const path of PIECE_SCREEN_PATHS) {
+    test(`draws every piece of ${path}`, async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'only Chromium tells which font drew a text');
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+      const pieceCount = await markPieces(page);
+
+      expect(pieceCount).toBeGreaterThan(0);
+      // Until the font is in, `font-display: swap` draws the pieces with a font of the system.
+      await expect
+        .poll(() => readPieceFonts(page))
+        .toEqual(Array.from({ length: pieceCount }, () => PIECES_PLATFORM_FONT));
+    });
+  }
+});
 
 // No screen of phase 2 shows a Choice group, so the tests lay one out on the home.
 test.describe('a Choice group of buttons', () => {
