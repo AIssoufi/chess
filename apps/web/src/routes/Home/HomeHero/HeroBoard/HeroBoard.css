@@ -43,15 +43,9 @@
   background: var(--board-last-dark);
 }
 
+/* The size of a piece; its color, outline and shadow come from the ec-piece classes. */
 .hero-board__piece {
   font: 10cqi/1 var(--font-pieces);
-  color: var(--piece-black);
-}
-
-/* A white piece takes the 1.4 px outline of the Board component, in the color of black pieces. */
-.hero-board__piece--white {
-  color: var(--piece-white);
-  -webkit-text-stroke: 1.4px var(--piece-black);
 }
 
 /* The coordinates, in the color of the other squares: 16 % of a square, never under 10 px. */

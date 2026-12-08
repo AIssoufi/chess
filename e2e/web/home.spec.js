@@ -1,5 +1,6 @@
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { HERO_TITLE } from '../../apps/web/src/routes/Home/HomeHero/constants.js';
+import { HERO_BOARD_LABEL } from '../../apps/web/src/routes/Home/HomeHero/HeroBoard/constants.js';
 import { expect, test } from '../helpers/fixtures.js';
 import { WEB_BASE_URL } from '../helpers/web/constants.js';
 
@@ -52,6 +53,18 @@ const BOARD_SIZE = 8;
 /** The rounding that a browser may give the side of a square, in CSS pixels. */
 const SQUARE_TOLERANCE_PX = 0.5;
 
+/** The number of pieces of each side in the position of the board of the hero. */
+const PIECES_PER_SIDE = 16;
+
+/** The outline token of each side, which the Board component gives its pieces (#303). */
+const PIECE_OUTLINE_TOKENS = Object.freeze({
+  white: '--piece-white-outline',
+  black: '--piece-black-outline',
+});
+
+/** The shadow token of every piece. */
+const PIECE_SHADOW_TOKEN = '--shadow-piece';
+
 /** The style and the width of the focus ring of the design system. */
 const FOCUS_RING = Object.freeze({ style: 'solid', width: '2px' });
 
@@ -78,13 +91,58 @@ const DEFAULT_NEXT_ELEMENT_KEY = 'Tab';
  *   height: number }[] }>} The sizes, in CSS pixels.
  */
 function readBoardBoxes(page) {
-  return page.getByRole('img', { name: /^Échiquier/ }).evaluate((board) => {
+  return getHeroBoard(page).evaluate((board) => {
     const toSize = (element) => {
       const { width, height } = element.getBoundingClientRect();
       return { width, height };
     };
     return { board: toSize(board), squares: [...board.children].map(toSize) };
   });
+}
+
+/**
+ * Finds the board of the hero, a picture named after its position.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {import('@playwright/test').Locator} The board.
+ */
+function getHeroBoard(page) {
+  return page.getByRole('img', { name: HERO_BOARD_LABEL, exact: true });
+}
+
+/**
+ * Reads the outline and the shadow of the pieces of each side of the board of the hero, and those
+ * that the tokens give, as `getComputedStyle` writes them, which differs between browsers.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<{ pieces: Record<string, object[]>, tokens: Record<string, object> }>} The
+ *   styles of the pieces and of the tokens, by side.
+ */
+function readPieceStyles(page) {
+  const tokens = { outlines: PIECE_OUTLINE_TOKENS, shadow: PIECE_SHADOW_TOKEN };
+  return getHeroBoard(page).evaluate((board, { outlines, shadow }) => {
+    const toStyle = (element) => {
+      const { webkitTextStrokeWidth, webkitTextStrokeColor, textShadow } =
+        getComputedStyle(element);
+      return { strokeWidth: webkitTextStrokeWidth, strokeColor: webkitTextStrokeColor, textShadow };
+    };
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const readTokens = (outline) => {
+      probe.style.webkitTextStroke = `var(${outline})`;
+      probe.style.textShadow = `var(${shadow})`;
+      return toStyle(probe);
+    };
+    const sides = Object.keys(outlines);
+    const result = {
+      pieces: Object.fromEntries(
+        sides.map((side) => [side, [...board.querySelectorAll(`.ec-piece--${side}`)].map(toStyle)])
+      ),
+      tokens: Object.fromEntries(sides.map((side) => [side, readTokens(outlines[side])])),
+    };
+    probe.remove();
+    return result;
+  }, tokens);
 }
 
 /**
@@ -172,6 +230,22 @@ test('draws the 64 squares of the board at one eighth of its side each', async (
       SQUARE_TOLERANCE_PX
     );
   }
+});
+
+test('outlines the pieces of each side and casts their shadow, after the tokens', async ({
+  page,
+}) => {
+  const { pieces, tokens } = await readPieceStyles(page);
+
+  for (const [side, styles] of Object.entries(pieces)) {
+    expect(styles, side).toHaveLength(PIECES_PER_SIDE);
+    expect(tokens[side].strokeWidth, side).not.toBe('0px');
+    expect(tokens[side].textShadow, side).not.toBe('none');
+    for (const style of styles) {
+      expect(style, side).toEqual(tokens[side]);
+    }
+  }
+  expect(tokens.white.strokeWidth).not.toBe(tokens.black.strokeWidth);
 });
 
 for (const { width, height, isNarrow } of LAYOUT_VIEWPORTS) {

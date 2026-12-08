@@ -1,6 +1,6 @@
 import { toPieceGlyph } from '../../../../utils/pieces.js';
 import { HERO_BOARD_LABEL, HERO_FEN, HERO_LAST_MOVE } from './constants.js';
-import { buildBoardSquares, getSquareClassName } from './utils.js';
+import { buildBoardSquares, getPieceClassName, getSquareClassName } from './utils.js';
 import './HeroBoard.css';
 
 /** The squares of the board of the hero, computed once: the position never changes. */
@@ -20,7 +20,7 @@ export function HeroBoard() {
         {HERO_SQUARES.map((square) => (
           <span key={square.square} className={getSquareClassName(square)}>
             {square.piece !== null && (
-              <span className={`hero-board__piece hero-board__piece--${square.piece.color}`}>
+              <span className={getPieceClassName(square.piece)}>
                 {toPieceGlyph(square.piece.type)}
               </span>
             )}

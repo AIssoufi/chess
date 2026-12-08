@@ -102,7 +102,10 @@
   --board-hint: rgba(14, 17, 15, 0.3);
   --piece-white: #fbf8f1;
   --piece-black: #17201b;
+  --piece-white-outline: 1.4px #1b201d;
+  --piece-black-outline: 0.6px rgba(255, 255, 255, 0.18);
   --shadow-board: 0 30px 70px rgba(0, 0, 0, 0.5);
+  --shadow-piece: 0 3px 6px rgba(0, 0, 0, 0.28);
   --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45);
   --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.6);
 }
@@ -141,7 +144,10 @@
   --board-hint: rgba(14, 17, 15, 0.3);
   --piece-white: #fbf8f1;
   --piece-black: #17201b;
+  --piece-white-outline: 1.4px #1b201d;
+  --piece-black-outline: 0.6px rgba(255, 255, 255, 0.18);
   --shadow-board: 0 24px 50px rgba(40, 32, 10, 0.18);
+  --shadow-piece: 0 3px 6px rgba(0, 0, 0, 0.28);
   --shadow-pop: 0 12px 30px rgba(40, 32, 10, 0.14);
   --shadow-modal: 0 24px 60px rgba(40, 32, 10, 0.2);
 }
@@ -181,7 +187,10 @@
     --board-hint: rgba(14, 17, 15, 0.3);
     --piece-white: #fbf8f1;
     --piece-black: #17201b;
+    --piece-white-outline: 1.4px #1b201d;
+    --piece-black-outline: 0.6px rgba(255, 255, 255, 0.18);
     --shadow-board: 0 24px 50px rgba(40, 32, 10, 0.18);
+    --shadow-piece: 0 3px 6px rgba(0, 0, 0, 0.28);
     --shadow-pop: 0 12px 30px rgba(40, 32, 10, 0.14);
     --shadow-modal: 0 24px 60px rgba(40, 32, 10, 0.2);
   }

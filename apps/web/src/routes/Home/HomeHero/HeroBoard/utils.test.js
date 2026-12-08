@@ -1,7 +1,7 @@
 import { STARTING_FEN } from '@chess/rules';
 import { describe, expect, it } from 'vitest';
 import { HERO_FEN, HERO_LAST_MOVE } from './constants.js';
-import { buildBoardSquares, getSquareClassName } from './utils.js';
+import { buildBoardSquares, getPieceClassName, getSquareClassName } from './utils.js';
 
 /** The number of squares of a board. */
 const SQUARE_COUNT = 64;
@@ -134,5 +134,26 @@ describe('getSquareClassName', () => {
     ['an empty square', {}],
   ])('gives a dark square without highlight for %s', (_case, square) => {
     expect(getSquareClassName(square)).toBe('hero-board__square hero-board__square--dark');
+  });
+});
+
+describe('getPieceClassName', () => {
+  it.each([
+    ['white', 'hero-board__piece ec-piece ec-piece--white'],
+    ['black', 'hero-board__piece ec-piece ec-piece--black'],
+  ])('gives a %s piece the classes of its side', (color, classNames) => {
+    expect(getPieceClassName({ type: 'knight', color })).toBe(classNames);
+  });
+
+  it.each([
+    ['no piece', undefined],
+    ['null', null],
+    ['a piece without color', { type: 'pawn' }],
+    ['a color in capitals', { color: 'White' }],
+    ['an unknown color', { color: 'red' }],
+    ['a color that is not a string', { color: 1 }],
+    ['an inherited key', { color: 'toString' }],
+  ])('gives the classes of no side for %s', (_case, piece) => {
+    expect(getPieceClassName(piece)).toBe('hero-board__piece ec-piece');
   });
 });

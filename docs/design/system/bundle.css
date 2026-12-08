@@ -469,6 +469,19 @@
   color: var(--on-brass);
 }
 
+/* Board pieces: color, outline and shadow; the board sets their font and size. */
+.ec-piece {
+  text-shadow: var(--shadow-piece);
+}
+.ec-piece--white {
+  color: var(--piece-white);
+  -webkit-text-stroke: var(--piece-white-outline);
+}
+.ec-piece--black {
+  color: var(--piece-black);
+  -webkit-text-stroke: var(--piece-black-outline);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ec-skeleton {
     animation: none;

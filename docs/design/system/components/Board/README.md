@@ -22,7 +22,16 @@ not the colors of the squares.
 ## Pieces
 
 Glyphs ♚ ♛ ♜ ♝ ♞ ♟ followed by U+FE0E (which prevents the emoji rendering), font `pieces`, 80 % of
-the square. White: `piece-white` with a 1.4 px `piece-black` outline. Black: `piece-black`.
+the square. The same in both themes, as the board:
+
+| Piece | Fill          | Outline (`-webkit-text-stroke`)          | Shadow (`text-shadow`) |
+| ----- | ------------- | ---------------------------------------- | ---------------------- |
+| White | `piece-white` | `piece-white-outline`, 1.4 px `#1b201d`  | `shadow-piece`         |
+| Black | `piece-black` | `piece-black-outline`, 0.6 px light line | `shadow-piece`         |
+
+The outline is not decoration: without it, a white piece fades into a light square, and a black
+one into a dark square. A piece takes the classes `ec-piece ec-piece--white` or
+`ec-piece ec-piece--black` of `bundle.css`; the board sets its font and its size.
 
 ## Interaction and accessibility
 
@@ -30,5 +39,8 @@ the square. White: `piece-white` with a 1.4 px `piece-black` outline. Black: `pi
   Enter chooses.
 - Click then click, or drag and drop. An illegal move shakes the piece for 200 ms and brings it
   back.
+- The board of the home screen has no action: it is a picture (`role="img"`), without buttons,
+  named after its position, « Échiquier, position après 1. e4 e5 2. Cf3 ». The side to move is
+  not in that name, since the card next to the board says it.
 - Sizes: 600 px in a game (desktop), 460 px on the home screen, full width minus 16 px on mobile.
 - Animations: see the Animations section of the design system README.
