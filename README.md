@@ -69,6 +69,10 @@ The `rules` project runs the tests of `packages/rules/test/` in Node.js:
   the move counts of reference positions, the SAN writer in English and in French with the Opera
   Game, the UCI functions with a round trip on every first move of those positions, and the PGN
   writer with the Opera Game and the Immortal Game, every way a game ends, and its tag values;
+- `san-reader.test.js` and `pgn-reader.test.js`: the SAN reader, with a round trip on every legal
+  move of the perft positions, and the PGN reader, with a round trip on every game of the PGN
+  writer tests, the annotations of other programs and each kind of malformed text; the reference
+  games of both PGN test files live in `helpers/pgn/`;
 - `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
   the helpers of the modules of the rules.
 
@@ -230,15 +234,18 @@ packages/            Packages of the pnpm workspace
       fen/           FEN reader (loadFen), writer (toFen) and the FEN of the starting position
       moves/         Piece steps, special moves, promotion piece types and ranks, and the
                      capture and promotion helpers
-      pgn/           PGN writer (toPgn), its tag pairs (tags.js) and its movetext
-                     (movetext.js), with its results and terminations
+      pgn/           PGN writer (toPgn) and reader (parsePgn, reader.js), its tokens
+                     (lexer.js), its tag pairs (tags.js) and its movetext (movetext.js), both
+                     ways, with its results, terminations and reader errors (errors.js)
       pieces/        Piece configs: Unicode symbol and starting squares
-      san/           SAN writer (toSan) in English and French, and the rival pieces that its
-                     disambiguation names (getRivalSquares)
+      san/           SAN writer (toSan) in English and French, the rival pieces that its
+                     disambiguation names (getRivalSquares), and in reader/ the English SAN
+                     reader (parseSan), whose constants the page bundle leaves out
       squares/       Board size and square helpers, such as the square an en passant capture
                      takes
       uci/           UCI moves: reader (parseUci), writer (toUci) and player (playUci)
     test/            Tests of the rules, perft included; helpers/ holds the perft positions
+                     and the reference games of the PGN tests
     vitest.config.js The Vitest project of the rules
 playwright.config.js Playwright config: the browsers, and the preview server on a free port
 redirect/            Page that redirects the old GitHub Pages URL to the new domain
@@ -249,8 +256,8 @@ vitest.config.js     Vitest config: the projects of the workspace and the covera
 
 ## The rules API
 
-Besides `Chessboard` and its values, `@chess/rules` exports the SAN writer, the FEN and UCI
-functions, and the PGN writer.
+Besides `Chessboard` and its values, `@chess/rules` exports the SAN writer and reader, the FEN
+and UCI functions, and the PGN writer and reader.
 
 The SAN writer serves the PGN, in standard English SAN (section 8.2.3 of the PGN standard), and
 the move lists, in French SAN:
@@ -266,6 +273,14 @@ the move lists, in French SAN:
 - `getRivalSquares({ game, from, to })`, called before the move, lists the other pieces of the
   same kind that could legally reach the target square, which `toSan` tells apart by file, then
   rank, then square.
+- `parseSan({ game, san })` reads a move in English SAN in the position of a game, without
+  playing it, and returns the legal move it names as `{ from, to, promotion }`, the shape of
+  `parseUci`, which `toUci` writes and `playUci` plays. It reads what `toSan` writes and the usual
+  variants: `0-0` and `0-0-0`, a promotion without `=` (`e8Q`), a needless file or rank (`Ngf3`),
+  and a `+` or `#` that it does not check, followed by `!`, `?`, `!!`, `??`, `!?` or `?!`. It
+  returns `null` for a game that is over or awaits a promotion, and for a SAN that is malformed
+  (French letters, a pawn capture without its file, `Kg1` for a castling), illegal, wrong about
+  its capture or its promotion, or ambiguous: it never guesses between two legal moves.
 
 The FEN and UCI functions:
 
@@ -313,6 +328,25 @@ shares:
   unfinished, `*` and `unterminated`.
 - It returns `null` when `moves` is not an array, `fen` is not a FEN that `loadFen` reads, or a
   move is not well-formed UCI or not legal where it is played.
+
+The PGN reader reads a stored game back, for the review screen to replay it move by move:
+
+- `parsePgn(pgn)` reads one game, as `toPgn` or another program writes it, and returns
+  `{ tags, fen, moves, result, game }`: every tag by its name (`{ Event: 'Paris', ECO: 'C60' }`),
+  unescaped; the FEN of the starting position, that of the `FEN` tag or `STARTING_FEN`; the moves
+  in UCI, as `toPgn` takes them; the result, one of `PGN_RESULTS`, from the game termination
+  marker, else the `Result` tag, else `*`; and the game once every move is played. It reads the
+  moves with `parseSan`, with or without their move numbers, and skips the comments (`{…}` and
+  `;` to the end of the line), the lines that start with `%`, the numeric annotation glyphs
+  (`$14`), the suffix annotations and the variations `(…)`, nested or not. Windows and old Mac OS
+  line ends and a byte order mark are read too.
+- It reads the whole game or throws `Invalid PGN: <reason>`, never returning a game replayed in
+  part: a value that is not a string, a text without a game, a comment, a string or a variation
+  never closed, a `}` or a `)` that closes nothing, an unexpected character, a malformed or
+  repeated tag pair, a `FEN` tag that `loadFen` refuses (its error is the `cause`), a move that
+  `parseSan` refuses, named with its number, such as
+  `move 12... Nf6 is malformed, illegal or ambiguous`, a result that differs from the `Result`
+  tag, and any text after the result, such as a second game.
 
 ## CI and deployment
 

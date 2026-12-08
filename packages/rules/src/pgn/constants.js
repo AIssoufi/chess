@@ -172,3 +172,56 @@ export const TOKEN_SEPARATOR = ' ';
 
 /** What ends each line of the PGN. */
 export const LINE_END = '\n';
+
+/**
+ * One token of PGN (section 7 of its standard), its kind in the name of the group that matches:
+ * white space, which in JavaScript includes the byte order mark that some Windows editors write
+ * at the start of a file; a line that starts with `%`, which the reader skips (section 6); a
+ * comment to the end of the line after `;` or between braces, which hold no brace; a string
+ * between quotes on one line, with `\"` and `\\` escaped; a numeric annotation glyph such as
+ * `$14`; a symbol, such as a tag name, a move number, a SAN with its suffix annotation or a
+ * result; one punctuation character, `[`, `]`, `(`, `)`, `.` or `*`; or a suffix annotation
+ * written apart from its move, such as `!?`.
+ *
+ * A line ends with `\n`, `\r\n` or `\r`, since `.` and `^` of a JavaScript pattern treat each of
+ * them as a line end. The pattern is sticky: each match starts where the last one ended.
+ */
+export const PGN_TOKEN_PATTERN =
+  /(?<space>\s+)|(?<escape>^%.*)|(?<lineComment>;.*)|(?<comment>\{[^}]*\})|(?<string>"(?:[^"\\\n\r]|\\.)*")|(?<nag>\$\d+)|(?<symbol>[A-Za-z0-9][\w+#=:/!?-]*)|(?<punctuation>[[\]().*])|(?<annotation>[!?]+)/my;
+
+/** The kinds of token that carry nothing for the reader: white space, escaped lines, comments. */
+export const SKIPPED_TOKEN_KINDS = Object.freeze(['space', 'escape', 'lineComment', 'comment']);
+
+/** What is wrong with a PGN whose next character starts no token, by that character. */
+export const UNREADABLE_CHARACTER_REASONS = Object.freeze({
+  '{': 'a comment opened by { is never closed',
+  '}': 'a } closes no comment',
+  '"': 'a string is never closed on its line',
+});
+
+/** The tokens that open and close a tag pair, such as `[Event "Paris"]`. */
+export const TAG_PAIR_DELIMITERS = Object.freeze({ start: '[', end: ']' });
+
+/** The number of tokens of a tag pair: `[`, the name, the value and `]`. */
+export const TAG_PAIR_TOKEN_COUNT = 4;
+
+/** A tag name: letters, digits and underscores only (section 8.1.1). */
+export const TAG_NAME_PATTERN = /^\w+$/;
+
+/** What opens and closes a string of PGN. */
+export const STRING_QUOTE = '"';
+
+/** A character escaped by a backslash in a string of PGN, the character in its group. */
+export const ESCAPE_SEQUENCE_PATTERN = /\\(.)/g;
+
+/** The tokens that open and close a variation, which the reader skips with what it holds. */
+export const VARIATION_DELIMITERS = Object.freeze({ start: '(', end: ')' });
+
+/** A move number of the movetext, such as the `12` of `12.` or of `12...`. */
+export const MOVE_NUMBER_PATTERN = /^\d+$/;
+
+/** The period of a move number indication, a token of its own (section 8.2.2.1). */
+export const MOVE_NUMBER_PERIOD = '.';
+
+/** The kinds of token that annotate a move: a numeric annotation glyph, a suffix such as `!`. */
+export const ANNOTATION_TOKEN_KINDS = Object.freeze(['nag', 'annotation']);
