@@ -112,7 +112,8 @@
   border: 1px solid var(--line);
   background: var(--ground);
   color: var(--ink);
-  font: 500 15px var(--font-sans);
+  font: var(--type-body);
+  font-weight: 500;
 }
 .ec-input:focus {
   outline: none;
@@ -151,7 +152,8 @@
   border-radius: 9px;
   background: transparent;
   color: var(--ink-muted);
-  font: 500 14px var(--font-sans);
+  font: var(--type-body-sm);
+  font-weight: 500;
   cursor: pointer;
 }
 .ec-tab[aria-selected='true'] {
@@ -180,7 +182,9 @@
   color: var(--on-brass);
 }
 .ec-choice__main {
-  font: 600 18px var(--font-mono);
+  font: var(--type-mono);
+  font-size: 18px;
+  font-weight: 600;
 }
 .ec-choice__sub {
   font-size: 13px;
@@ -194,7 +198,8 @@
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink-soft);
-  font: 500 14px var(--font-sans);
+  font: var(--type-body-sm);
+  font-weight: 500;
   cursor: pointer;
 }
 .ec-switch {
@@ -233,7 +238,8 @@
   text-align: center;
 }
 .ec-tile__value {
-  font: 600 20px var(--font-mono);
+  font: var(--type-stat);
+  font-size: 20px;
   color: var(--ink);
 }
 .ec-tile__label {
@@ -248,7 +254,8 @@
   gap: 6px;
   padding: 5px 10px;
   border-radius: var(--radius-sm);
-  font: 600 13px var(--font-sans);
+  font: var(--type-caption);
+  font-weight: 600;
 }
 .ec-badge--win {
   background: var(--ok-bg);
@@ -293,7 +300,8 @@
   border-radius: 50%;
   display: inline-grid;
   place-items: center;
-  font: 700 14px var(--font-sans);
+  font: var(--type-body-sm);
+  font-weight: 700;
   color: var(--piece-black);
   background: var(--board-light);
 }
@@ -324,11 +332,11 @@
   font-weight: 600;
 }
 .ec-player__elo {
-  font: 500 13px var(--font-mono);
+  font: var(--type-mono-sm);
   color: var(--ink-muted);
 }
 .ec-clock {
-  font: 600 28px var(--font-mono);
+  font: var(--type-clock);
   padding: 8px 14px;
   border-radius: var(--radius-md);
   background: var(--surface-2);
@@ -440,7 +448,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  font: 500 15px var(--font-mono);
+  font: var(--type-mono);
 }
 .ec-moves li {
   display: grid;
