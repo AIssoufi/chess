@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Chessboard, DRAW_REASONS, FIFTY_MOVE_RULE_HALF_MOVES } from '@chess/rules';
+import {
+  Chessboard,
+  DRAW_REASONS,
+  FIFTY_MOVE_RULE_HALF_MOVES,
+  getRivalSquares,
+} from '@chess/rules';
 import { getGameOutcome } from '../app/js/game-over/utils.js';
-import { getMoveNotation, getMoveTurns, getRivalSquares } from '../app/js/notation/utils.js';
+import { getMoveNotation, getMoveTurns } from '../app/js/notation/utils.js';
 
 const WHITE_PAWN = Object.freeze({ type: 'pawn', color: 'white' });
 const BLACK_PAWN = Object.freeze({ type: 'pawn', color: 'black' });
@@ -129,64 +134,19 @@ describe('getMoveNotation', () => {
     expect(getMoveNotation({ move, outcome: 'draw', isCheck: true })).toBe('O-O+');
   });
 
-  describe('a piece that another piece of its kind could replace', () => {
-    const move = { from: 'b1', to: 'd2', piece: WHITE_KNIGHT, captured: null };
-
-    it('is told apart by its file when the files differ', () => {
-      expect(getMoveNotation({ move, rivalSquares: ['f3'] })).toBe('Cbd2');
-      expect(getMoveNotation({ move, rivalSquares: ['f1'] })).toBe('Cbd2');
-    });
-
-    it('is told apart by its rank when the files are the same', () => {
-      const rookMove = { from: 'a1', to: 'a4', piece: WHITE_ROOK, captured: null };
-      expect(getMoveNotation({ move: rookMove, rivalSquares: ['a8'] })).toBe('T1a4');
-    });
-
-    it('is told apart by its square when another piece shares its file and one its rank', () => {
-      const queenMove = { from: 'd1', to: 'e2', piece: { type: 'queen', color: 'white' } };
-      expect(getMoveNotation({ move: queenMove, rivalSquares: ['d3', 'f1'] })).toBe('Dd1e2');
-    });
-
-    it('keeps the capture sign after what tells it apart', () => {
-      const capture = { ...move, captured: BLACK_PAWN };
-      expect(getMoveNotation({ move: capture, rivalSquares: ['f3'] })).toBe('Cbxd2');
-    });
-
-    it.each([
-      ['no rival', []],
-      ['its own square', ['b1']],
-      ['values that are not squares', ['z9', null, 3, {}]],
-      ['a list that is not an array', 'f3'],
-      ['a null list', null],
-    ])('is not told apart with %s', (_label, rivalSquares) => {
-      expect(getMoveNotation({ move, rivalSquares })).toBe('Cd2');
-    });
-
-    it('never tells a pawn apart, its file being written for a capture only', () => {
-      const pawnMove = { from: 'c4', to: 'd5', piece: WHITE_PAWN, captured: BLACK_PAWN };
-      expect(getMoveNotation({ move: pawnMove, rivalSquares: ['e4'] })).toBe('cxd5');
-    });
+  it('tells a piece apart from its rivals, as the SAN writer of the rules does', () => {
+    const move = { from: 'b1', to: 'd2', piece: WHITE_KNIGHT, captured: BLACK_PAWN };
+    const rookMove = { from: 'a1', to: 'a4', piece: WHITE_ROOK, captured: null };
+    expect(getMoveNotation({ move, rivalSquares: ['f3'] })).toBe('Cbxd2');
+    expect(getMoveNotation({ move: rookMove, rivalSquares: ['a8'] })).toBe('T1a4');
   });
 
   it.each([
     ['a promotion without its new piece', undefined],
     ['a promotion to a king', 'king'],
-    ['a promotion to a pawn', 'pawn'],
-    ['a promotion to an unknown type', 'dragon'],
-    ['a promotion to an inherited key', 'toString'],
   ])('returns null for %s', (_label, promotedType) => {
     const move = { from: 'e7', to: 'e8', piece: WHITE_PAWN, captured: null, promotion: true };
     expect(getMoveNotation({ move, promotedType })).toBeNull();
-  });
-
-  it.each([
-    ['false', false],
-    ['the string true', 'true'],
-    ['the number 1', 1],
-    ['null', null],
-  ])('ignores a new piece when the promotion of the move is %s', (_label, promotion) => {
-    const move = { from: 'e2', to: 'e4', piece: WHITE_PAWN, captured: null, promotion };
-    expect(getMoveNotation({ move, promotedType: 'queen' })).toBe('e4');
   });
 
   it.each([
@@ -194,71 +154,10 @@ describe('getMoveNotation', () => {
     ['null params', null],
     ['empty params', {}],
     ['a null move', { move: null }],
-    ['a move that is not an object', { move: 'e4' }],
-    ['an empty move', { move: {} }],
-    ['a move without a piece', { move: { from: 'e2', to: 'e4' } }],
-    ['a null piece', { move: { from: 'e2', to: 'e4', piece: null } }],
     ['an unknown piece type', { move: { from: 'e2', to: 'e4', piece: { type: 'dragon' } } }],
-    ['an inherited piece type', { move: { from: 'e2', to: 'e4', piece: { type: 'toString' } } }],
-    ['a missing target square', { move: { from: 'e2', piece: WHITE_PAWN } }],
     ['a target off the board', { move: { from: 'e2', to: 'e9', piece: WHITE_PAWN } }],
-    ['an origin off the board', { move: { from: 'i2', to: 'e4', piece: WHITE_PAWN } }],
-    ['an uppercase square', { move: { from: 'E2', to: 'E4', piece: WHITE_PAWN } }],
   ])('returns null for %s', (_label, params) => {
     expect(getMoveNotation(params)).toBeNull();
-  });
-});
-
-describe('getRivalSquares', () => {
-  it('lists the other pieces of the same kind that can reach the target square', () => {
-    playMoves([
-      ['g1', 'f3'],
-      ['e7', 'e5'],
-      ['d2', 'd3'],
-      ['e5', 'e4'],
-    ]);
-    expect(getRivalSquares({ game, from: 'b1', to: 'd2' })).toEqual(['f3']);
-    expect(getRivalSquares({ game, from: 'f3', to: 'd2' })).toEqual(['b1']);
-  });
-
-  it('lists no piece when no other piece of the same kind can reach the square', () => {
-    expect(getRivalSquares({ game, from: 'g1', to: 'f3' })).toEqual([]);
-    expect(getRivalSquares({ game, from: 'e2', to: 'e4' })).toEqual([]);
-  });
-
-  it('ignores the pieces of the other color', () => {
-    game.board.clear();
-    game.board.set('e1', { ...WHITE_KING, hasMoved: true });
-    game.board.set('e8', { type: 'king', color: 'black', hasMoved: true });
-    game.board.set('a1', { ...WHITE_ROOK, hasMoved: true });
-    game.board.set('h4', { type: 'rook', color: 'black', hasMoved: true });
-    expect(getRivalSquares({ game, from: 'a1', to: 'a4' })).toEqual([]);
-  });
-
-  it('keeps every square of the board, the Map being read through a snapshot', () => {
-    const squares = [...game.board.keys()];
-    getRivalSquares({ game, from: 'b1', to: 'c3' });
-    expect([...game.board.keys()].sort()).toEqual(squares.sort());
-  });
-
-  it.each([
-    ['missing params', undefined],
-    ['null params', null],
-    ['a missing game', { from: 'b1', to: 'c3' }],
-    ['a null game', { game: null, from: 'b1', to: 'c3' }],
-    ['a game without a board', { game: {}, from: 'b1', to: 'c3' }],
-  ])('returns no square for %s', (_label, params) => {
-    expect(getRivalSquares(params)).toEqual([]);
-  });
-
-  it.each([
-    ['an empty origin', 'e4', 'e5'],
-    ['an origin off the board', 'z9', 'c3'],
-    ['a missing origin', undefined, 'c3'],
-    ['a target off the board', 'b1', 'c9'],
-    ['a missing target', 'b1', undefined],
-  ])('returns no square for %s on a real game', (_label, from, to) => {
-    expect(getRivalSquares({ game, from, to })).toEqual([]);
   });
 });
 

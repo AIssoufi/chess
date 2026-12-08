@@ -64,9 +64,10 @@ describes. The tests are named `*.test.js`.
 
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
-- `chessboard.test.js`, `fen.test.js`, `perft.test.js` and `uci.test.js`: the board model and its
-  rules, the FEN reader and writer with their round trips, the move counts of reference
-  positions, and the UCI functions with a round trip on every first move of those positions;
+- `chessboard.test.js`, `fen.test.js`, `perft.test.js`, `san.test.js` and `uci.test.js`: the
+  board model and its rules, the FEN reader and writer with their round trips, the move counts of
+  reference positions, the SAN writer in English and in French with the Opera Game, and the UCI
+  functions with a round trip on every first move of those positions;
 - `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
   the helpers of the modules of the rules.
 
@@ -181,7 +182,7 @@ app/                 Vite root: the page, its styles and images
     main.js          Wiring: listens to the board, the promotion, the dialog and the new game
                      button, calls the modules, and replays the saved game on load
     new-game/        The selector of the button that starts a new game
-    notation/        French algebraic notation of a move, its rival pieces and the turns of the list
+    notation/        French SAN of the move list, through the rules, and the turns of the list
     PieceFactory.js  Creates the DOM node of a piece from its type and color
     promotion/       Promotion choice: a modal dialog that keeps the focus on the pieces of the
                      pawn color and reads the click
@@ -221,6 +222,8 @@ packages/            Packages of the pnpm workspace
       moves/         Piece steps, special moves, promotion piece types and ranks, and the
                      capture and promotion helpers
       pieces/        Piece configs: Unicode symbol and starting squares
+      san/           SAN writer (toSan) in English and French, and the rival pieces that its
+                     disambiguation names (getRivalSquares)
       squares/       Board size and square helpers, such as the square an en passant capture
                      takes
       uci/           UCI moves: reader (parseUci), writer (toUci) and player (playUci)
@@ -235,7 +238,25 @@ vitest.config.js     Vitest config: the projects of the workspace and the covera
 
 ## The rules API
 
-Besides `Chessboard` and its values, `@chess/rules` exports the FEN and UCI functions:
+Besides `Chessboard` and its values, `@chess/rules` exports the SAN writer, and the FEN and UCI
+functions.
+
+The SAN writer serves the PGN, in standard English SAN (section 8.2.3 of the PGN standard), and
+the move lists, in French SAN:
+
+- `toSan({ move, promotedType, isCheck, isCheckmate, rivalSquares, language })` writes a move
+  that `Chessboard#move` or `playUci` returned, such as `Nbd7`, `exd8=Q#` or `O-O-O`. `language`
+  is one of `SAN_LANGUAGES`, `'en'` (`K Q R B N`, the default) or `'fr'` (`R D T F C`); castling,
+  capture, promotion, check and mate signs are the same in both, and an en passant capture takes
+  no suffix. Pass the check and the mate of the side to play after the move, and, for a move of
+  `Chessboard#move`, the promoted type once the promotion is chosen: a move of `playUci` names it
+  in its `promotion`. It returns `null` for an unknown language, a malformed move or a promotion
+  without a valid new piece.
+- `getRivalSquares({ game, from, to })`, called before the move, lists the other pieces of the
+  same kind that could legally reach the target square, which `toSan` tells apart by file, then
+  rank, then square.
+
+The FEN and UCI functions:
 
 - `loadFen(fen)` builds a game from a FEN of four to six fields, whose halfmove clock and fullmove
   number default to 0 and 1. The game counts its position once for the repetition rule, has no

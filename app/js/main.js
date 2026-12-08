@@ -1,4 +1,4 @@
-import { Chessboard, toUci } from '@chess/rules';
+import { Chessboard, getRivalSquares, toUci } from '@chess/rules';
 import PieceFactory from './PieceFactory.js';
 import { GAME_OVER_DIALOG_SELECTOR } from './alerts/constants.js';
 import {
@@ -13,7 +13,7 @@ import { GAME_OVER_DIALOG_DELAY_MS } from './game-over/constants.js';
 import { getGameOutcome, getOutcomeAlert } from './game-over/utils.js';
 import { highlightLastMove } from './last-move/highlight.js';
 import { NEW_GAME_BUTTON_SELECTOR } from './new-game/constants.js';
-import { getMoveNotation, getRivalSquares } from './notation/utils.js';
+import { getMoveNotation } from './notation/utils.js';
 import { PROMOTION_CHOICE_SELECTOR } from './promotion/constants.js';
 import {
   getChosenPieceType,
