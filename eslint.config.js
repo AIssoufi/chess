@@ -11,7 +11,7 @@ import globals from 'globals';
  * the two never conflict.
  */
 export default [
-  { ignores: ['**/dist/', '**/coverage/', 'test-results/', 'playwright-report/'] },
+  { ignores: ['**/dist/', '**/coverage/', '**/.wrangler/', 'test-results/', 'playwright-report/'] },
   js.configs.recommended,
   {
     files: ['app/**/*.js', 'redirect/**/*.js'],

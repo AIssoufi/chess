@@ -163,6 +163,19 @@ In the pull request that closes #78:
   at the slowest pace measured on a runner, 2 s per test. The five jobs took 2.6 min
   (`chromium`) to 6.4 min (`webkit`) on the pull request. The `check` job fails when that matrix
   and `playwright.config.js` name different projects.
+- Update of 2026-12-08 (#281): the suite runs against the Worker of `apps/server`, which the
+  Cloudflare Vite plugin builds with the page and serves in workerd with `vite preview`, so the
+  pages get the headers of `_headers` from the server, as in production. The fixtures no longer
+  add the Content Security Policy to each page: a test fails when a page of the site comes
+  without the policy of `_headers`. The screenshots of `contrast.spec.js` come from a page that
+  removes it, `openPageWithoutPolicy`, since WebKit injects a stylesheet for each screenshot.
+  `headers.spec.js` asks the Worker, in desktop Chromium alone since no browser renders anything,
+  for the home page, the hashed script and stylesheet, the public files, an unknown path, the
+  navigation to one, `_headers` and `/index.html`, and checks the status, the content type and
+  every header of the rules of `_headers` that match. It also checks that the home page carries
+  `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`, which
+  Pages sent by itself and the Worker sends only because `_headers` sets them: without those two
+  lines, that test fails.
 
 ## Alternatives considered
 

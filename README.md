@@ -26,7 +26,10 @@ the final position, which keeps the result of the game on screen.
 | ESLint 10                      | Linting, with the recommended rules and those of React      |
 | Husky, lint-staged, commitlint | Git hooks: formatting, linting, commit format               |
 | pnpm 12, Node.js 26 and 24     | Package manager, with a workspace, and runtime              |
-| Cloudflare Pages               | Hosting, with a preview per branch                          |
+| Cloudflare Workers, Wrangler 4 | Hosting: the Worker of `apps/server` serves the site        |
+| Cloudflare Vite plugin         | Builds the Worker and its page, runs them in workerd        |
+| Cloudflare Vitest plugin       | Tests of the Worker, in workerd                             |
+| Cloudflare Pages               | Hosting of `chess.issoufi.fr` until it moves to the Worker  |
 
 ## Getting started
 
@@ -72,6 +75,23 @@ page, which the site serves until the app replaces it:
 Both dev servers default to port 5173: started together, the second one takes the next free
 port, which Vite prints.
 
+The Worker, `apps/server` (`@chess/server`), serves the current page from `app/` as its static
+assets. Its scripts, run with `pnpm --filter @chess/server <script>`, build and run both together
+in workerd, the runtime of Cloudflare Workers, with the 404 page of an unknown path, as in
+production:
+
+| Script    | Purpose                                                                      |
+| --------- | ---------------------------------------------------------------------------- |
+| `dev`     | Run the Worker and the page in workerd on port 5173, without `_headers`      |
+| `build`   | Build the page into `apps/server/dist/client/` and the Worker beside it      |
+| `preview` | Serve that build in workerd on port 4173, with the headers of `_headers`     |
+| `deploy`  | Deploy that build to Cloudflare: Workers Builds runs it on `master`          |
+| `upload`  | Upload that build as a version with its own preview URL, without deploying   |
+| `test`    | Run the tests of the Worker once; the root `pnpm test` runs them with others |
+
+The build also writes `app/.wrangler/deploy/config.json`, which Git ignores, beside the page it
+builds; `deploy` and `upload` name the generated `dist/chess/wrangler.json` instead.
+
 ## Tests
 
 `pnpm test` runs Vitest on the projects that `vitest.config.js` lists: `app`, the tests of the
@@ -90,6 +110,13 @@ they compile the JSX as the build does:
 - in Node.js, `apps/web/test/build.test.js`: a production build in memory, whose `index.html`
   must hold no inline script, style element, style attribute nor event handler attribute, which
   the Content Security Policy of `app/public/_headers` would block.
+
+The `server` project runs `apps/server/test/worker.test.js` in workerd, with the Cloudflare Vitest
+plugin: the bindings of `wrangler.jsonc`, and the files of `app/public/` as the static assets, so
+it needs no build. It asks the Worker for unknown paths, a navigation, `HEAD` and the methods that
+static assets refuse, and a public file, and checks the status, the French 404 page and every
+header that `_headers` sets on every page, which its Vitest config reads in Node.js and hands to
+the tests. V8 measures its coverage in workerd too.
 
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
@@ -121,7 +148,7 @@ The `app` project runs the tests of `test/`:
   - `commitlint.test.js`: the ticket reference rule, the bot commits and the pull
     request titles of commitlint;
   - `e2e-helpers.test.js`: the helpers of the browser tests, the contrast ratios of WCAG
-    included;
+    and the reading of `_headers` included;
   - `landscape-helpers.test.js`: the checks of the panels and capture zones of the landscape layout;
 - the tests that need a DOM run in happy-dom, chosen by a `// @vitest-environment happy-dom`
   comment on their first line:
@@ -154,10 +181,12 @@ runs it in the `check` job.
 ### Browser tests
 
 `pnpm test:e2e` runs Playwright on the production build, in Chromium, Firefox and WebKit, and on a
-WebKit and a Chromium phone. It builds the site, serves `dist/` with `vite preview` on a free
-port, and runs the `*.spec.js` files of `e2e/`. Each page gets the Content Security Policy of
-`app/public/_headers`, which `vite preview` does not send, and a test fails on any console error,
-a blocked script or style included. The photo behind the page loses its blur, which WebKit paints
+WebKit and a Chromium phone. It builds the Worker and its page (`pnpm --filter @chess/server
+build`), serves them in workerd with `vite preview` on a free port, and runs the `*.spec.js` files
+of `e2e/`. The Worker sends the headers of `app/public/_headers`: a test fails when a page comes
+without its Content Security Policy, and on any console error, a blocked script or style included.
+`headers.spec.js` checks, in desktop Chromium alone, the headers of the home page, of the hashed
+script and stylesheet, of the public files and of the 404 page, against the rules of `_headers`. The photo behind the page loses its blur, which WebKit paints
 slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
 [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
 check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
@@ -236,11 +265,19 @@ app/                 Vite root: the page, its styles and images
     squares/         The square nodes of the page (getSquareNode in nodes.js)
     status/          Status announcement: the last move, whose turn it is and the game outcome,
                      and the result of a finished game on its own
-  public/            Files copied as they are to dist/: the Cloudflare Pages _headers, the
+  public/            Files copied as they are to the build: the _headers of the static assets, the
                      404 page and its stylesheet, the SVG favicon, its 32x32 PNG fallback and
                      the 180x180 iOS touch icon (apple-touch-icon.png), the 1200x630 social
                      preview image (og-image.jpg), robots.txt and the sitemap
 apps/                Applications of the pnpm workspace
+  server/            @chess/server: the Cloudflare Worker that serves the site
+    src/index.js     Worker entry: hands a request that matched no static asset to the assets
+                     binding, which answers an unknown path with the 404 page
+    test/            Tests of the Worker, in workerd
+    vite.config.js   Vite config: the Cloudflare plugin builds the page of app/ as the static
+                     assets and the Worker beside it, into dist/
+    vitest.config.js The Vitest project of the Worker, with the Cloudflare plugin
+    wrangler.jsonc   Worker config: its name, its compatibility date and its static assets
   web/               @chess/web: the React app of the redesign, not served yet
     index.html       The page that Vite builds, around the root element of the app
     src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
@@ -267,8 +304,8 @@ docs/                Documentation, and the README screenshot (screenshot.webp)
   evolution.md       The tools and the architecture since 2018
 e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
                      forced colors, photo blur, footer, move marker, move list, piece cursor,
-                     promotion, game, game result and saved game specs, the image capture,
-                     and helpers
+                     promotion, game, game result, saved game and response header specs, the
+                     image capture, and helpers
 packages/            Packages of the pnpm workspace
   rules/             @chess/rules: the rules of chess, without DOM or network, and their tests
     src/             ES modules, no build step; index.js is the public API that package.json
@@ -402,8 +439,9 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   - `check`: compares the projects of `playwright.config.js` with the matrix of `e2e`, then runs
     `pnpm audit --audit-level high` (which fails on an advisory of high or critical severity),
     `pnpm format:check`, `pnpm lint`, `pnpm test:coverage` (which fails under the coverage
-    thresholds), `pnpm build` and `pnpm --filter @chess/web build`, the build of the React app,
-    on the Node.js version of `.nvmrc` (26);
+    thresholds), `pnpm build`, `pnpm --filter @chess/web build`, the build of the React app, and
+    `pnpm --filter @chess/server build`, the build of the Worker, on the Node.js version of
+    `.nvmrc` (26);
   - `test (node 24)`: `pnpm test` again on Node.js 24;
   - `playwright-version`: reads the exact `@playwright/test` version of the lockfile;
   - `e2e (chromium)`, `e2e (firefox)`, `e2e (webkit)`, `e2e (mobile-webkit)` and
@@ -421,11 +459,17 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   `e2e/zz-measure.spec.js` on `webkit` and `chromium` in the Playwright image of the lockfile, and
   uploads `test-results` as an artifact. It measures a layout on Linux WebKit, which macOS does not
   reproduce; `CLAUDE.md` gives the steps.
-- **Cloudflare Pages** deploys the game from its Git integration: `master` to
-  https://chess.issoufi.fr, and every other branch to a preview URL, linked from its pull request.
-  The build is served from the root of the domain, so Vite keeps its default `base` of `/`. An
-  unknown path answers 404 with `app/public/404.html`, a French page that links back to the game;
-  `pnpm preview` serves the game page there instead.
+- **The Worker** (`apps/server`) serves the game: Workers Builds, the Git integration of Cloudflare
+  Workers, builds it and deploys `master`, and uploads every other branch as a version with its
+  own preview URL (see [Worker settings](#worker-settings)). The page is served from the root of
+  the domain, so Vite keeps its default `base` of `/`. An unknown path answers 404 with
+  `app/public/404.html`, a French page that links back to the game, through the
+  `not_found_handling` of `wrangler.jsonc`; the root `pnpm preview` serves the game page there
+  instead.
+- **Cloudflare Pages** serves https://chess.issoufi.fr until the domain moves to the Worker: it
+  deploys the root `pnpm build` of `master` there, and every other branch to a preview URL, linked
+  from its pull request (see [Cloudflare Pages settings](#cloudflare-pages-settings)). Both hosts
+  read the same `_headers`, so the site keeps its headers on either.
 - **GitHub Pages redirect** (`deploy.yml`): on a push to `master` that changes `redirect/` or the
   workflow, or when run by hand, publishes `redirect/` to the old URL,
   https://aissoufi.github.io/chess/, with a copy of its `index.html` as `404.html`. The page sends
@@ -437,11 +481,12 @@ The PGN reader reads a stored game back, for the review screen to replay it move
     outage is seen within minutes. It runs on the owner's Better Stack account (see
     [Uptime monitor settings](#uptime-monitor-settings)).
   - **`live-check.yml`** is the deeper check: every hour on https://chess.issoufi.fr, or by hand
-    on any host, it checks that the site serves its home page, the scripts and styles it links,
-    the social preview image, the favicons and the iOS touch icon, the security headers (CSP
-    with `script-src 'self'` and HSTS from `app/public/_headers`, `nosniff` from Pages), an
-    `immutable` cache on the hashed script, a 404 on an unknown path, and that the old GitHub
-    Pages URL still redirects to it. Its hourly schedule is best effort: GitHub delays and drops
+    on any host, such as the `workers.dev` URL of the Worker, it checks that the site serves its
+    home page, the scripts and styles it links, the social preview image, the favicons and the
+    iOS touch icon, the security headers of `app/public/_headers` (CSP with `script-src 'self'`,
+    HSTS and `nosniff`), an `immutable` cache on the hashed script, a 404 on an unknown path, and
+    that the old GitHub Pages URL still redirects to https://chess.issoufi.fr, whatever the host
+    checked. Its hourly schedule is best effort: GitHub delays and drops
     scheduled runs under load, and from October to December 2026 it ran about 3 times a day
     instead of 24, up to 27 hours apart, so it cannot replace the monitor. GitHub emails a failed
     scheduled run to the last person who changed its `cron` line. GitHub pauses the schedule
@@ -452,10 +497,36 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   capitalized `Bump`, which the commit and title checks let through; other capitalized subjects
   still fail.
 
+### Worker settings
+
+`apps/server/wrangler.jsonc` sets the Worker: its name, `chess`, its entry, its compatibility date
+and its static assets, which the Cloudflare Vite plugin points at the page it builds. Workers
+Builds and the domain are set up by hand in the Cloudflare dashboard, on the owner's account, not
+in this repository:
+
+| Setting                       | Value                                                            |
+| ----------------------------- | ---------------------------------------------------------------- |
+| Worker name                   | `chess`, the `name` of `wrangler.jsonc`, which builds require    |
+| Git repository                | `AIssoufi/chess`                                                 |
+| Production branch             | `master`                                                         |
+| Root directory                | Empty, the repository root, for the pnpm workspace               |
+| Build command                 | `pnpm --filter @chess/server build`                              |
+| Deploy command                | `pnpm --filter @chess/server run deploy`                         |
+| Builds for other branches     | Enabled                                                          |
+| Non-production deploy command | `pnpm --filter @chess/server run upload`                         |
+| Node.js and pnpm versions     | Read from `.nvmrc` (26) and `packageManager` (12.16.1)           |
+| Build variables               | None                                                             |
+| Domains                       | `chess.<account subdomain>.workers.dev`, then `chess.issoufi.fr` |
+
+Until `chess.issoufi.fr` moves from Pages to the Worker, the Worker answers on its `workers.dev`
+URL alone: run `live-check.yml` by hand with that URL as its host to check it serves the same
+site. The deviation issues of #281 follow those steps, the move of the domain and the fate of the
+Pages project, and this section records them once done.
+
 ### Cloudflare Pages settings
 
 The Pages project and its custom domain are set up in the Cloudflare dashboard, not in this
-repository:
+repository, until the domain moves to the Worker:
 
 | Setting                | Value                                                     |
 | ---------------------- | --------------------------------------------------------- |
@@ -473,13 +544,20 @@ repository:
 `PNPM_VERSION` lives in the Pages settings, outside the repository: update it by hand whenever
 `packageManager` changes.
 
-`app/public/_headers` sets the response headers: a one-year immutable cache for the hashed files
-of `/assets/`, and a Content Security Policy, a Permissions Policy and HSTS on every page. The
-policy only allows the scripts, styles, images and requests of the site itself, never inline code:
-a page must hold no `<style>`, `style` attribute, inline script or event handler attribute. Pages
-already sends `X-Content-Type-Options` and `Referrer-Policy`. Change `frame-ancestors` in that file
-to embed the game in another site. HSTS lasts one year and covers this host only, without
-`includeSubDomains` or `preload`, since this repository does not serve the parent `issoufi.fr`.
+### Response headers
+
+`app/public/_headers` sets the response headers of the static assets, which the Worker and Pages
+both read: a one-year immutable cache for the hashed files of `/assets/`, and a Content Security
+Policy, a Permissions Policy, HSTS, `X-Content-Type-Options: nosniff` and `Referrer-Policy:
+strict-origin-when-cross-origin` on every page. Pages sent the last two by itself, the Worker does
+not; nor does it send the `Access-Control-Allow-Origin: *` of Pages. The policy only allows the
+scripts, styles, images and requests of the site itself, never inline code: a page must hold no
+`<style>`, `style` attribute, inline script or event handler attribute. Change `frame-ancestors`
+in that file to embed the game in another site. HSTS lasts one year and covers this host only,
+without `includeSubDomains` or `preload`, since this repository does not serve the parent
+`issoufi.fr`. The rules apply to what the static assets answer, through the assets binding too,
+but not to a response that the code of the Worker builds itself: such a response sets its own
+headers.
 
 ### Uptime monitor settings
 
@@ -526,8 +604,10 @@ the monitor in Better Stack, under Monitors › Échecs accueil.
   version of `vitest`, `@vitest/coverage-v8` and `happy-dom` once, and each `package.json` asks
   for `catalog:`, so that every package of the workspace runs the same Vitest, with the same
   DOM: change those versions in the catalog, where Dependabot bumps them too. pnpm runs no build
-  script of a dependency unless the package is listed in `allowBuilds` of that file; no
-  dependency needs one.
+  script of a dependency unless the package is listed as `true` in `allowBuilds` of that file; no
+  dependency needs one. Those of `esbuild` and `workerd`, which Wrangler and the Cloudflare
+  plugins bring, are listed as `false`: they only check the binary that pnpm installs from the
+  platform package, and pnpm 12 fails an install on a build script that the file does not name.
 
 ## Documentation
 

@@ -23,7 +23,13 @@ import { CSS_URL_PATTERN } from '../e2e/helpers/photo/constants.js';
 import { MACOS_PLATFORM } from '../e2e/helpers/platform/constants.js';
 import { isFirefoxOnMacOS } from '../e2e/helpers/platform/utils.js';
 import { PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
-import { findFreePort, findHeaderValue, parseHeaderRules } from '../e2e/helpers/server/utils.js';
+import {
+  findFreePort,
+  findHeaderValue,
+  findMissingHeaders,
+  parseHeaderRules,
+  splitHeaderLine,
+} from '../e2e/helpers/server/utils.js';
 
 const HIGHEST_PORT = 65535;
 
@@ -265,6 +271,89 @@ describe('findHeaderValue', () => {
     ['a name that is not a string', { headers, name: 1 }],
   ])('gives null for %s', (_case, params) => {
     expect(findHeaderValue(params)).toBeNull();
+  });
+});
+
+describe('splitHeaderLine', () => {
+  it('splits a line into its trimmed name and value', () => {
+    expect(splitHeaderLine('  X-Content-Type-Options:   nosniff ')).toEqual({
+      name: 'X-Content-Type-Options',
+      value: 'nosniff',
+    });
+  });
+
+  it('splits at the first colon only, so a value keeps its own colons', () => {
+    expect(splitHeaderLine('Content-Security-Policy: img-src https://a.test:8080')).toEqual({
+      name: 'Content-Security-Policy',
+      value: 'img-src https://a.test:8080',
+    });
+  });
+
+  it('gives an empty value to a header without one', () => {
+    expect(splitHeaderLine('X-Empty:')).toEqual({ name: 'X-Empty', value: '' });
+  });
+
+  it.each([
+    ['a line without a colon', 'X-One 1'],
+    ['a line without a name', ': 1'],
+    ['a line of spaces before the colon', '   : 1'],
+    ['an empty line', ''],
+    ['null', null],
+    ['undefined', undefined],
+    ['a number', 1],
+  ])('gives null for %s', (_case, line) => {
+    expect(splitHeaderLine(line)).toBeNull();
+  });
+});
+
+describe('findMissingHeaders', () => {
+  const lines = ['X-Content-Type-Options: nosniff', 'Referrer-Policy: same-origin'];
+
+  it('finds none when the response carries every header with its value', () => {
+    const headers = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin' };
+
+    expect(findMissingHeaders({ headers, lines })).toEqual([]);
+  });
+
+  it('lists a header that the response leaves out', () => {
+    expect(findMissingHeaders({ headers: { 'x-content-type-options': 'nosniff' }, lines })).toEqual(
+      ['Referrer-Policy: same-origin']
+    );
+  });
+
+  it('lists a header that the response sends with another value', () => {
+    const headers = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
+
+    expect(findMissingHeaders({ headers, lines })).toEqual(['Referrer-Policy: same-origin']);
+  });
+
+  it('does not take a value that only holds the expected one', () => {
+    const headers = {
+      'x-content-type-options': 'nosniff, nosniff',
+      'referrer-policy': 'same-origin',
+    };
+
+    expect(findMissingHeaders({ headers, lines })).toEqual(['X-Content-Type-Options: nosniff']);
+  });
+
+  it('lists a line that is not a header, which no response can carry', () => {
+    expect(findMissingHeaders({ headers: {}, lines: ['not a header'] })).toEqual(['not a header']);
+  });
+
+  it.each([
+    ['missing headers', { lines }],
+    ['null headers', { headers: null, lines }],
+  ])('lists every line for %s', (_case, params) => {
+    expect(findMissingHeaders(params)).toEqual(lines);
+  });
+
+  it.each([
+    ['no lines', { headers: {} }],
+    ['empty lines', { headers: {}, lines: [] }],
+    ['lines that are not a list', { headers: {}, lines: 'X-One: 1' }],
+    ['null lines', { headers: {}, lines: null }],
+  ])('finds none for %s', (_case, params) => {
+    expect(findMissingHeaders(params)).toEqual([]);
   });
 });
 

@@ -11,7 +11,7 @@ const VITE_CONFIG = fileURLToPath(import.meta.resolve('../vite.config.js'));
 /** Folder whose files Vite copies to the root of the site. */
 const PUBLIC_DIR = fileURLToPath(import.meta.resolve('../app/public/'));
 const SITE_URL = 'https://chess.issoufi.fr/';
-/** The game page, and the page that Cloudflare Pages serves at any unknown path. */
+/** The game page, and the page that Cloudflare serves at any unknown path. */
 const PAGES = [
   { name: 'index.html', source: fileURLToPath(import.meta.resolve('../app/index.html')) },
   { name: '404.html', source: join(PUBLIC_DIR, '404.html') },

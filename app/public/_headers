@@ -1,7 +1,7 @@
-# Response headers of Cloudflare Pages, see
-# https://developers.cloudflare.com/pages/configuration/headers/
-# Pages already sends X-Content-Type-Options: nosniff and Referrer-Policy:
-# strict-origin-when-cross-origin on every response.
+# Response headers of the static assets, which the Worker of apps/server and Cloudflare Pages both
+# read, see https://developers.cloudflare.com/workers/static-assets/headers/
+# Pages sends X-Content-Type-Options and Referrer-Policy by itself, the Worker does not: this file
+# sets them, so the site keeps them on either host.
 
 # Vite puts a content hash in every file name under /assets/, so a new build never reuses a URL.
 /assets/*
@@ -19,7 +19,11 @@
 # - object-src 'none' forbids plugins (<object>, <embed>).
 # HSTS covers this host only: no includeSubDomains or preload, since this repository does not
 # serve the parent issoufi.fr.
+# X-Content-Type-Options keeps a browser from running a file as another type than the one served,
+# and Referrer-Policy sends only the origin of the site to another site.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
   Permissions-Policy: camera=(), geolocation=(), microphone=()
   Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

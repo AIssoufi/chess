@@ -6,6 +6,12 @@ packages:
 
 minimumReleaseAge: 1440
 
+# The postinstall scripts of esbuild and workerd, which Wrangler and the Cloudflare plugins bring,
+# only check the binary that pnpm already installs from their platform package, so they never run.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
 # Declared once here and referred to as `catalog:` in each package.json, so that every package of
 # the workspace runs the same Vitest, with the same DOM. Change the versions here, never in a
 # package.json.
