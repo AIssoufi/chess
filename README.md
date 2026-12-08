@@ -184,6 +184,7 @@ docs/                Documentation, and the README screenshot (screenshot.webp)
   architecture.md    Architecture of the redesign: its parts, its data and its build order
   decisions/         Decision records (ADRs)
   design/            Redesign: mockup, screens, design system, tokens and deviations
+  deviations/        The other deviations of each ticket, one file per ticket, in French
   evolution.md       The tools and the architecture since 2018
 e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
                      forced colors, photo blur, footer, move marker, move list, piece cursor,

@@ -1,7 +1,15 @@
 import { COLORS } from '@chess/rules';
 import { BOARD_SELECTOR, RESULT_SELECTOR } from '../app/js/rendering/constants.js';
-import { FRAME_SELECTOR, LAYOUT_VIEWPORTS } from './helpers/board/constants.js';
-import { addCapturedPieces, addMoves } from './helpers/board/utils.js';
+import {
+  CHECKMATE_TITLE,
+  FOOLS_MATE_MOVES,
+  FRAME_SELECTOR,
+  LAYOUT_VIEWPORTS,
+  NEW_GAME_BUTTON_NAME,
+  PROMOTION_MOVES,
+  PROMOTION_TITLE,
+} from './helpers/board/constants.js';
+import { addCapturedPieces, addMoves, playMoves } from './helpers/board/utils.js';
 import {
   AA_LARGE_TEXT_CONTRAST_RATIO,
   AA_NON_TEXT_CONTRAST_RATIO,
@@ -59,6 +67,19 @@ const HIDDEN_PAINT = 'transparent';
 const CSS_URL_PATTERN = /url\("(.+)"\)/;
 
 /**
+ * The color that WebKit gives a button on iPhone and iPad, `-apple-system-blue` of the light
+ * appearance, as `getComputedStyle` writes it: 1.86:1 on the orange of the game buttons. The
+ * desktop WebKit that emulates the iPhone gives `ButtonText` instead, as Chromium does.
+ */
+const IOS_BUTTON_COLOR = 'rgb(0, 122, 255)';
+
+/**
+ * The default of iOS, brought back under every rule of the game: `:where()` weighs nothing, so
+ * only a button whose rules set no color keeps it, as under the stylesheet of the browser.
+ */
+const IOS_BUTTON_STYLE = `:where(button) { color: ${IOS_BUTTON_COLOR}; }`;
+
+/**
  * Waits until the photo of `body::before` is decoded, so that the screenshots show it rather than
  * the dark background color of the body, which every target would pass over. A missing photo fails.
  *
@@ -73,6 +94,67 @@ function waitForPhoto(page) {
     photo.src = url;
     await photo.decode();
   }, CSS_URL_PATTERN.source);
+}
+
+/**
+ * Adds a style to the current document, as the fixtures do. A test runs it as an init script, so
+ * in every document the page loads, before its own scripts; the sheet is built from a script,
+ * since the Content Security Policy of the page refuses an inline style.
+ *
+ * @param {string} style The style to add.
+ */
+function adoptStyle(style) {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(style);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}
+
+/**
+ * Reads the color of the label of a button and the background colors of the boxes around it,
+ * from the root of the page inward, the button's own last.
+ *
+ * @param {import('@playwright/test').Locator} button The button.
+ * @returns {Promise<{ color: string, layers: string[] }>} The colors, as computed.
+ */
+function readButtonColors(button) {
+  return button.evaluate((element) => {
+    const layers = [];
+    for (let box = element; box !== null; box = box.parentElement) {
+      layers.unshift(getComputedStyle(box).backgroundColor);
+    }
+    return { color: getComputedStyle(element).color, layers };
+  });
+}
+
+/**
+ * Checks that the label of each button keeps the color of the game rather than the blue of iOS,
+ * and reaches a WCAG ratio against its background, at rest and under the pointer, which turns
+ * the pieces of the promotion choice orange.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Locator} params.buttons The buttons, at least one.
+ * @param {number} params.minRatio The lowest contrast ratio of their labels.
+ * @returns {Promise<void>}
+ */
+async function expectReadableButtons({ buttons, minRatio }) {
+  // `all()` lists the buttons at once: a dialog opened by the last move may not show them yet.
+  await expect(buttons.first()).toBeVisible();
+  for (const button of await buttons.all()) {
+    const name = (await button.getAttribute('aria-label')) ?? (await button.innerText());
+    const atRest = await readButtonColors(button);
+    await button.hover();
+    const hovered = await readButtonColors(button);
+
+    const states = [
+      ['at rest', atRest],
+      ['hovered', hovered],
+    ];
+    for (const [state, { color, layers }] of states) {
+      const label = `${name} (${state})`;
+      expect(color, label).not.toBe(IOS_BUTTON_COLOR);
+      expect(getWorstContrast({ text: color, layers }), label).toBeGreaterThanOrEqual(minRatio);
+    }
+  }
 }
 
 /**
@@ -258,3 +340,42 @@ for (const viewport of LAYOUT_VIEWPORTS) {
     });
   });
 }
+
+// Every button gets the blue that WebKit gives buttons on iOS, under the rules of the game, so
+// that a rule losing its color shows that blue in every project, as on an iPhone (#193).
+test.describe('with the button color of Safari on iOS', () => {
+  // These tests read computed colors, not pixels: the photo behind needs no blur, which makes
+  // WebKit on the Linux CI image slow to play a game.
+  test.use({ keepPhotoBlur: false });
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(adoptStyle, IOS_BUTTON_STYLE);
+    await page.goto('/');
+  });
+
+  test('keeps the label of the new game button dark and at WCAG AA', async ({ page }) => {
+    await expectReadableButtons({
+      buttons: page.getByRole('button', { name: NEW_GAME_BUTTON_NAME }),
+      minRatio: AA_TEXT_CONTRAST_RATIO,
+    });
+  });
+
+  test('keeps the labels of the game over dialog dark and at WCAG AA', async ({ page }) => {
+    await playMoves({ page, moves: FOOLS_MATE_MOVES });
+
+    await expectReadableButtons({
+      buttons: page.getByRole('dialog', { name: CHECKMATE_TITLE }).getByRole('button'),
+      minRatio: AA_TEXT_CONTRAST_RATIO,
+    });
+  });
+
+  // The pieces, 3.5rem high, are large text.
+  test('keeps the pieces of the promotion choice dark and at WCAG AA', async ({ page }) => {
+    await playMoves({ page, moves: PROMOTION_MOVES });
+
+    await expectReadableButtons({
+      buttons: page.getByRole('dialog', { name: PROMOTION_TITLE }).getByRole('button'),
+      minRatio: AA_LARGE_TEXT_CONTRAST_RATIO,
+    });
+  });
+});

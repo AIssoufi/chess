@@ -129,6 +129,12 @@ In the pull request that closes #78:
   orange and the icon turns orange; on `mobile-webkit`, where a tap leaves the pointer there, both
   keep their resting look. Without `@media (hover: hover)` around their rules, both touch tests
   fail.
+- Update of 2026-12-08 (#193): `contrast.spec.js` gives every button the blue that WebKit gives
+  buttons on iPhone and iPad, `rgb(0, 122, 255)`, in a `:where(button)` rule that any rule of the
+  game overrides, since the iPhone emulation keeps the colors of desktop WebKit. It then reads the
+  label of the new game button and of the buttons of the checkmate dialog, at 4.5:1, and the
+  pieces of the promotion choice, at 3:1, at rest and under the pointer: none may keep that blue.
+  Without its color, either rule fails these tests in every project.
 
 ## Alternatives considered
 
