@@ -342,7 +342,8 @@ apps/                Applications of the pnpm workspace
                      glyph of a piece in its text presentation
     test/            Tests outside the components: the Content Security Policy and the fonts of
                      the build, and the drift of tokens.css and bundle.css from docs/design/
-    vite.config.js   Vite config: the React plugin
+    vite.config.js   Vite config: the React plugin, kept off the sources of @chess/rules so that
+                     their coverage matches their own tests
     vitest.config.js The Vitest project of the app, on top of its Vite config
     vitest.setup.js  Unmounts what each test rendered
 commitlint/          Ticket reference rule, bot commits and the pull request title config
