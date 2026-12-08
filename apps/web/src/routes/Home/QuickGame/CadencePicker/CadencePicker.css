@@ -1,0 +1,46 @@
+/*
+ * The time controls in one row of compact Choice tiles, as the home draws them: a touch target
+ * high, their text aligned left. The tiles are buttons, which take the font of the browser:
+ * each one sets its own, so that no text keeps the normal line height of a font.
+ */
+.home-cadences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.home-cadences .ec-choice {
+  min-height: var(--icon-button);
+  padding: var(--space-2) var(--space-3);
+  align-items: flex-start;
+  border-radius: var(--radius-md);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+}
+
+.home-cadences .ec-choice__main {
+  font: var(--type-mono);
+  letter-spacing: var(--type-mono-letter-spacing);
+  font-weight: 600;
+}
+
+/*
+ * "Mobile accueil": one row that scrolls sideways to the edges of the card, with room above and
+ * below for the focus ring, which the scrolling box would clip.
+ */
+@media (width < 720px) {
+  .home-cadences {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(-1 * var(--space-5));
+    padding: var(--space-1) var(--space-5);
+  }
+
+  .home-cadences .ec-choice {
+    flex: none;
+    min-width: calc(var(--space-9) + var(--space-4));
+    min-height: var(--space-9);
+    align-items: center;
+  }
+}

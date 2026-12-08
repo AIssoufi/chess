@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { HERO_TITLE } from '../routes/Home/HomeHero/constants.js';
 import { App } from './App.jsx';
 
 /**
@@ -32,7 +33,7 @@ function getScreenTitle() {
 
 describe('App', () => {
   it.each([
-    ['/', 'Accueil'],
+    ['/', HERO_TITLE],
     ['/ordinateur', "Réglages contre l'ordinateur"],
     ['/partie/locale', 'Partie locale'],
     ['/partie/ordinateur', "Partie contre l'ordinateur"],
@@ -65,7 +66,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('link', { name: "Retour à l'accueil" }));
 
-    expect(getScreenTitle()).toBe('Accueil');
+    expect(getScreenTitle()).toBe(HERO_TITLE);
   });
 
   it.each(EVERY_SCREEN_ROUTE)('renders %s inside the shell, under the header', (route) => {
@@ -81,7 +82,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Échecs, accueil' }));
 
-    expect(getScreenTitle()).toBe('Accueil');
+    expect(getScreenTitle()).toBe(HERO_TITLE);
     expect(screen.getAllByRole('banner')).toHaveLength(1);
   });
 

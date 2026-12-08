@@ -1,0 +1,96 @@
+/*
+ * The hero: the text and the board side by side, each column at least as wide as the hero board,
+ * so that they wrap one above the other on a narrower screen.
+ */
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-9);
+}
+
+.home-hero__text {
+  flex: 1 1 var(--board-hero);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.home-hero__pill {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.home-hero__title {
+  margin: 0;
+  font: var(--type-display);
+  letter-spacing: var(--type-display-letter-spacing);
+}
+
+/* The lead keeps a measure of about 70 characters, as the 520 px of the mockup. */
+.home-hero__lead {
+  margin: 0;
+  max-width: 31em;
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.home-hero__rules {
+  margin: 0;
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.home-hero__board {
+  flex: 1 1 var(--board-hero);
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* "Mobile accueil": one column, the title of a page and the actions across the whole width. */
+@media (width < 720px) {
+  .home-hero {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .home-hero__text {
+    flex: none;
+    gap: var(--space-4);
+  }
+
+  .home-hero__title {
+    font: var(--type-title-1);
+    letter-spacing: var(--type-title-1-letter-spacing);
+  }
+
+  .home-hero__actions {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .home-hero__board {
+    flex: none;
+  }
+}
