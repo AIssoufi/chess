@@ -135,6 +135,12 @@ In the pull request that closes #78:
   label of the new game button and of the buttons of the checkmate dialog, at 4.5:1, and the
   pieces of the promotion choice, at 3:1, at rest and under the pointer: none may keep that blue.
   Without its color, either rule fails these tests in every project.
+- Update of 2026-12-08 (#136): `saved-game.spec.js` plays four captures and a promotion to a
+  queen that gives check, reloads the page, and finds the same pieces on every square, move list,
+  captures and side to move, the check marked, then plays on. It also checks that "Nouvelle
+  partie" followed by a reload shows the starting position, and that a saved game that is not
+  JSON, of another version, or holds an illegal move gives the starting position without a
+  console error and is forgotten. Without the replay on load, the first test fails.
 
 ## Alternatives considered
 
