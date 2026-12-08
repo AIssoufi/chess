@@ -178,7 +178,11 @@
   background: transparent;
   color: var(--ink-soft);
   cursor: pointer;
-  font-family: var(--font-sans);
+  font: var(--type-caption);
+}
+.ec-choice:focus-visible {
+  outline: 2px solid var(--brass-ink);
+  outline-offset: 2px;
 }
 .ec-choice[aria-checked='true'] {
   background: var(--brass);
@@ -191,7 +195,7 @@
   font-weight: 600;
 }
 .ec-choice__sub {
-  font-size: 13px;
+  font: var(--type-caption);
 }
 .ec-chip {
   display: inline-flex;

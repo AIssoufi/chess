@@ -25,10 +25,10 @@ body {
 }
 
 /*
- * The focus ring of the design system, which bundle.css gives .ec-btn and .ec-icon-btn, on every
- * other element that the keyboard reaches, such as a link of the header: 2 px of brass-ink, the
- * brass of the dark theme and, in the light theme, the dark brass, which keeps a contrast of 5:1
- * on the ground where brass has 1.7:1 (deviation #299).
+ * The focus ring of the design system, which bundle.css gives .ec-btn, .ec-icon-btn and
+ * .ec-choice, on every other element that the keyboard reaches, such as a link of the header: 2 px
+ * of brass-ink, the brass of the dark theme and, in the light theme, the dark brass, which keeps a
+ * contrast of 5:1 on the ground where brass has 1.7:1 (deviation #299).
  */
 :focus-visible {
   outline: 2px solid var(--brass-ink);

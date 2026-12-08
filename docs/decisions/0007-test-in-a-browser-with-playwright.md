@@ -253,6 +253,18 @@ In the pull request that closes #78:
   each their own way. It fails when the `ec-piece` rule loses its shadow. The 360 tests of
   `e2e/web/` pass in the five projects, Firefox on macOS included, with no `test.fixme`; 6
   keyboard tests are skipped on the phones.
+- Update of 2026-12-08 (#304): the Choice tile of the design system sets its own type and focus
+  ring, as the designer decided. No screen of phase 2 shows one, so `design-system.spec.js` puts
+  a `role="radiogroup"` group of two `<button type="button" role="radio">` tiles at the start of
+  the home, the second one checked. It checks that each tile and its second line have the
+  family, size, weight and line height of the `caption` style, and its main line those of `mono`
+  at 18 px in 600, as a probe outside any button has them, where a button would keep its own font
+  and the `normal` line height (#266). With a keyboard, which the phones skip, in both themes, it
+  checks that the next-element key reaches each tile with a 2 px solid ring in `--brass-ink`,
+  offset 2 px, that keeps the 3:1 of WCAG 1.4.11 on what is behind it. `readFocusedElement`, the
+  focus ring and the next-element key move from `app-shell.spec.js` to `e2e/helpers/web/`. The
+  215 tests of `design-system.spec.js` and `app-shell.spec.js` pass in the five projects,
+  Firefox on macOS included, with no `test.fixme`; 8 keyboard tests are skipped on the phones.
 
 ## Alternatives considered
 

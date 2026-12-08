@@ -14,8 +14,13 @@ import { NOT_FOUND_TEXTS } from '../../apps/web/src/routes/NotFound/constants.js
 import { AA_NON_TEXT_CONTRAST_RATIO } from '../helpers/contrast/constants.js';
 import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
-import { DEVICE_THEMES, UNKNOWN_PATH_SAMPLE, WEB_BASE_URL } from '../helpers/web/constants.js';
-import { readBox } from '../helpers/web/utils.js';
+import {
+  DEVICE_THEMES,
+  FOCUS_RING,
+  UNKNOWN_PATH_SAMPLE,
+  WEB_BASE_URL,
+} from '../helpers/web/constants.js';
+import { getNextElementKey, readBox, readFocusedElement } from '../helpers/web/utils.js';
 
 /** Each screen of the app, with its heading and the title of its document. */
 const SCREENS = Object.freeze([
@@ -71,54 +76,8 @@ const ICON_BUTTON_SIDE_PX = 44;
 /** The side of the mark of the logo, `space-7` on a wide screen and `space-6` on a phone. */
 const MARK_SIDES_PX = Object.freeze({ wide: 32, phone: 24 });
 
-/** The width of the focus ring, as `.ec-btn` of the design system draws it. */
-const FOCUS_RING_WIDTH = '2px';
-
-/**
- * The key that moves the focus to the next element of the page, links and buttons included:
- * Safari, and so WebKit, skips them on Tab alone, and reaches them on Option+Tab.
- */
-const NEXT_ELEMENT_KEYS = Object.freeze({ webkit: 'Alt+Tab' });
-
-/** The key that moves the focus to the next element in the other browsers. */
-const DEFAULT_NEXT_ELEMENT_KEY = 'Tab';
-
 // The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
 test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
-
-/**
- * Reads the element that has the focus: its name, whether it shows the keyboard focus, its ring,
- * the color of `--brass-ink` and the backgrounds behind it, from `<html>` inward.
- *
- * @param {import('@playwright/test').Page} page The page.
- * @returns {Promise<{ name: string, isFocusVisible: boolean, outlineStyle: string,
- *   outlineWidth: string, outlineColor: string, brassInk: string, layers: string[] }>} What it
- *   shows.
- */
-function readFocusedElement(page) {
-  return page.evaluate(() => {
-    const element = document.activeElement;
-    const style = getComputedStyle(element);
-    const probe = document.createElement('span');
-    probe.style.color = 'var(--brass-ink)';
-    document.body.append(probe);
-    const brassInk = getComputedStyle(probe).color;
-    probe.remove();
-    const layers = [];
-    for (let box = element.parentElement; box !== null; box = box.parentElement) {
-      layers.unshift(getComputedStyle(box).backgroundColor);
-    }
-    return {
-      name: element.getAttribute('aria-label') ?? element.textContent.trim(),
-      isFocusVisible: element.matches(':focus-visible'),
-      outlineStyle: style.outlineStyle,
-      outlineWidth: style.outlineWidth,
-      outlineColor: style.outlineColor,
-      brassInk,
-      layers,
-    };
-  });
-}
 
 for (const { path, name, title } of SCREENS) {
   test(`shows ${path} under the header, whose logo leads home`, async ({ page }) => {
@@ -187,7 +146,7 @@ test.describe('with the keyboard', () => {
       await page.emulateMedia({ colorScheme: theme });
       await page.goto(UNKNOWN_PATH_SAMPLE);
       await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, theme);
-      const nextKey = NEXT_ELEMENT_KEYS[browserName] ?? DEFAULT_NEXT_ELEMENT_KEY;
+      const nextKey = getNextElementKey(browserName);
       const focusOrder = [
         LOGO_LINK_NAME,
         PLAY_LINK_NAME,
@@ -203,8 +162,8 @@ test.describe('with the keyboard', () => {
         const focused = await readFocusedElement(page);
         expect(focused.name).toBe(expectedName);
         expect(focused.isFocusVisible, expectedName).toBe(true);
-        expect(focused.outlineStyle, expectedName).toBe('solid');
-        expect(focused.outlineWidth, expectedName).toBe(FOCUS_RING_WIDTH);
+        expect(focused.outlineStyle, expectedName).toBe(FOCUS_RING.style);
+        expect(focused.outlineWidth, expectedName).toBe(FOCUS_RING.width);
         expect(focused.outlineColor, expectedName).toBe(focused.brassInk);
         expect(
           getWorstContrast({ text: focused.outlineColor, layers: focused.layers }),
