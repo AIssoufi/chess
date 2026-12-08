@@ -1,21 +1,26 @@
-import { getOpponent, isPromotionMove } from '@chess/rules';
+import { getOpponent, isColor, isPromotionMove } from '@chess/rules';
 import { GAME_OUTCOMES } from '../../game/constants.js';
-import { SQUARE_ACTIONS } from './constants.js';
+import { DEFAULT_PERSPECTIVE, SQUARE_ACTIONS } from './constants.js';
 
 /**
  * Returns the side shown at the bottom of the board.
  *
  * @param {object} params
  * @param {'white' | 'black'} params.turn The side to play.
+ * @param {unknown} params.perspective The side of the person at the screen, at the bottom unless
+ *   the board turns; white for a value that is not a color.
  * @param {boolean} params.flipsEachTurn Whether the board turns to the side to play at each move.
  * @param {boolean} params.isFlipped Whether the player turned the board around.
  * @returns {'white' | 'black'} The side at the bottom.
  * @example
- * getBottomColor({ turn: 'black', flipsEachTurn: false, isFlipped: false }); // 'white'
- * getBottomColor({ turn: 'black', flipsEachTurn: true, isFlipped: false }); // 'black'
+ * getBottomColor({ turn: 'black', perspective: 'white', flipsEachTurn: false, isFlipped: false });
+ * // 'white'
+ * getBottomColor({ turn: 'black', perspective: 'white', flipsEachTurn: true, isFlipped: false });
+ * // 'black'
  */
-export function getBottomColor({ turn, flipsEachTurn, isFlipped }) {
-  const baseColor = flipsEachTurn ? turn : 'white';
+export function getBottomColor({ turn, perspective, flipsEachTurn, isFlipped }) {
+  const ownColor = isColor(perspective) ? perspective : DEFAULT_PERSPECTIVE;
+  const baseColor = flipsEachTurn ? turn : ownColor;
   return isFlipped ? getOpponent(baseColor) : baseColor;
 }
 

@@ -8,6 +8,7 @@ import './PlayerStrip.css';
 /**
  * @typedef {object} PlayerStripProps
  * @property {string} [name] The name of the player.
+ * @property {string} [detail] What follows the name, such as `niveau 4` for the computer.
  * @property {'white' | 'black'} [color] The color of the player, whose king the avatar shows.
  * @property {readonly string[]} [capturedTypes] The types of the pieces the player took, in the
  *   order to show them.
@@ -20,13 +21,14 @@ import './PlayerStrip.css';
 
 /**
  * The strip of a player, above or below the board (docs/design/system/components/PlayerStrip):
- * the avatar with the king of the player's color, the name, the pieces taken, as glyphs on fixed
- * tracks, and the material advantage. It does not know the mode of the game.
+ * the avatar with the king of the player's color, the name and what follows it, the pieces taken,
+ * as glyphs on fixed tracks, and the material advantage. It does not know the mode of the game.
  *
  * @param {PlayerStripProps} props
  */
 export function PlayerStrip({
   name = '',
+  detail = '',
   color = 'white',
   capturedTypes = [],
   advantage = 0,
@@ -50,7 +52,10 @@ export function PlayerStrip({
           </span>
         </span>
         <div className="player-strip__text">
-          <span className="ec-player__name player-strip__name">{name}</span>
+          <span className="ec-player__name player-strip__name">
+            {name}
+            {detail && <span className="ec-player__elo player-strip__detail">{` ${detail}`}</span>}
+          </span>
           <span className="player-strip__captures">
             <span className="player-strip__captured" aria-hidden="true">
               {capturedTypes.map((type, index) => (

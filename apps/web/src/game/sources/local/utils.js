@@ -1,7 +1,8 @@
 import { GAME_OUTCOMES } from '../../constants.js';
+import { countTurns, getDrawEnding } from '../../endings/utils.js';
 import { SIDE_LABELS } from '../../labels/constants.js';
-import { fillText, getLabel, getPieceLabel } from '../../labels/utils.js';
-import { LOCAL_DRAW_TEXTS, LOCAL_TEXTS, PLIES_PER_TURN } from './constants.js';
+import { fillText, getPieceLabel } from '../../labels/utils.js';
+import { LOCAL_TEXTS } from './constants.js';
 
 /**
  * Writes the result of a finished local game for its end of game card: the winner of a
@@ -17,24 +18,14 @@ import { LOCAL_DRAW_TEXTS, LOCAL_TEXTS, PLIES_PER_TURN } from './constants.js';
  */
 export function getLocalEnding(view) {
   if (!view.isOver) return null;
-  const { outcome, color, winner, drawReason } = view.outcome;
-  if (outcome === GAME_OUTCOMES.checkmate) {
-    const count = String(Math.ceil(view.moves.length / PLIES_PER_TURN));
-    return {
-      title: fillText({ text: LOCAL_TEXTS.winner, values: { side: SIDE_LABELS[winner] } }),
-      subtitle: fillText({ text: LOCAL_TEXTS.checkmate, values: { count } }),
-      isWin: true,
-    };
-  }
-  if (outcome === GAME_OUTCOMES.stalemate) {
-    return {
-      title: LOCAL_TEXTS.stalemateTitle,
-      subtitle: fillText({ text: LOCAL_TEXTS.stalemate, values: { side: SIDE_LABELS[color] } }),
-      isWin: false,
-    };
-  }
-  const subtitle = getLabel({ labels: LOCAL_DRAW_TEXTS, key: drawReason }) ?? '';
-  return { title: LOCAL_TEXTS.drawTitle, subtitle, isWin: false };
+  const { outcome, winner } = view.outcome;
+  if (outcome !== GAME_OUTCOMES.checkmate) return getDrawEnding(view);
+  const count = String(countTurns(view.moves));
+  return {
+    title: fillText({ text: LOCAL_TEXTS.winner, values: { side: SIDE_LABELS[winner] } }),
+    subtitle: fillText({ text: LOCAL_TEXTS.checkmate, values: { count } }),
+    isWin: true,
+  };
 }
 
 /**

@@ -13,8 +13,8 @@ import './GameStatus.css';
 const EMPTY_STATUS = Object.freeze({ title: '', detail: null });
 
 /**
- * The status of a game, as its source words it: a dot that pulses while the game goes on, its
- * title, such as « Aux blancs de jouer », then its detail after a dot. It is a box in the side
+ * The status of a game, as its source words it: a dot that pulses while the game goes on, or a
+ * spinner while the other player thinks, such as the computer, its title, such as « Aux blancs de jouer », then its detail after a dot. It is a box in the side
  * panel of the "Partie locale" artboard and a line on a phone.
  *
  * @param {GameStatusProps} props
@@ -29,7 +29,11 @@ export function GameStatus({ status = EMPTY_STATUS, isOver = false, isCompact = 
     .join(' ');
   return (
     <p className={className}>
-      <span className="game-status__dot" aria-hidden="true" />
+      {status?.isPending ? (
+        <span className="game-status__spinner" aria-hidden="true" />
+      ) : (
+        <span className="game-status__dot" aria-hidden="true" />
+      )}
       <span className="game-status__title">{status?.title ?? ''}</span>
       {status?.detail && (
         <span className="game-status__detail">{`${STATUS_DETAIL_PREFIX}${status.detail}`}</span>

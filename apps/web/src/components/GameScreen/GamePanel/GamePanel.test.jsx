@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { playGame } from '../../../game/test-utils.js';
 import { GamePanel } from './GamePanel.jsx';
@@ -10,6 +11,21 @@ describe('GamePanel', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
     expect(screen.getByText('· Sans limite')).toBeDefined();
     expect(screen.getByText('Hors ligne possible')).toBeDefined();
+  });
+
+  it('links to the settings of the game, and only when it has some', () => {
+    const { rerender } = render(<GamePanel title="Contre l’ordinateur" timeControl="niveau 4" />, {
+      wrapper: MemoryRouter,
+    });
+
+    expect(screen.queryByRole('link', { name: 'Changer' })).toBeNull();
+
+    rerender(
+      <GamePanel title="Contre l’ordinateur" timeControl="niveau 4" settingsPath="/ordinateur" />
+    );
+
+    expect(screen.getByText('· niveau 4')).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Changer' }).getAttribute('href')).toBe('/ordinateur');
   });
 
   it('shows the status, with its detail', () => {

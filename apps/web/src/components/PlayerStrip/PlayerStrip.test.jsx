@@ -27,6 +27,21 @@ describe('PlayerStrip', () => {
     );
   });
 
+  it('shows what follows the name, such as the level of the computer', () => {
+    render(<PlayerStrip name="Ordinateur" detail="niveau 4" color="black" />);
+
+    const name = document.querySelector('.player-strip__name');
+    expect(name.textContent).toBe('Ordinateur niveau 4');
+    expect(screen.getByText('niveau 4').className).toBe('ec-player__elo player-strip__detail');
+  });
+
+  it('shows the name alone without a detail', () => {
+    render(<PlayerStrip name="Vous" />);
+
+    expect(document.querySelector('.player-strip__name').textContent).toBe('Vous');
+    expect(document.querySelector('.player-strip__detail')).toBeNull();
+  });
+
   it('shows the pieces taken in the other color, and names them for screen readers', () => {
     const { container } = render(
       <PlayerStrip name="Blancs" color="white" capturedTypes={['pawn', 'bishop']} advantage={4} />
