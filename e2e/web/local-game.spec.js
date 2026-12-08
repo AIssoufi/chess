@@ -8,12 +8,17 @@ import {
   REPETITION,
   STALEMATE,
 } from '../../apps/web/src/game/test-utils.js';
+import { PHONE_LAYOUT_QUERY } from '../../apps/web/src/components/GameScreen/constants.js';
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { press } from '../helpers/board/utils.js';
-import { AA_TEXT_CONTRAST_RATIO } from '../helpers/contrast/constants.js';
+import {
+  AA_NON_TEXT_CONTRAST_RATIO,
+  AA_TEXT_CONTRAST_RATIO,
+} from '../helpers/contrast/constants.js';
 import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
-import { WEB_BASE_URL } from '../helpers/web/constants.js';
+import { FOCUS_RING, WEB_BASE_URL } from '../helpers/web/constants.js';
+import { expectReadableTexts, readFocusedElement, readPageTexts } from '../helpers/web/utils.js';
 
 /** The scholar's mate, white mates on its fourth move: each move as its two squares. */
 const SCHOLARS_MATE = Object.freeze([
@@ -26,13 +31,14 @@ const SCHOLARS_MATE = Object.freeze([
   ['h5', 'f7'],
 ]);
 
-/** The narrowest width where the panel stands beside the board, as GameScreen.css sets it. */
-const WIDE_LAYOUT_MIN_WIDTH_PX = 720;
-
-/** The hint of the promotion choice with a mouse or a trackpad, and on a touch screen alone. */
+/**
+ * The hint of the promotion choice with a mouse or a trackpad, and on a touch screen alone: over
+ * the board, and in the sheet of a phone.
+ */
 const PROMOTION_HINTS = Object.freeze({
   pointer: 'Échap annule le coup · Dame présélectionnée',
   touch: 'Touchez à côté pour annuler · Dame présélectionnée',
+  sheetTouch: 'Glisser la feuille vers le bas annule le coup.',
 });
 
 /** How far below the top edge of the scrim of the promotion choice the test presses it. */
@@ -40,6 +46,24 @@ const SCRIM_EDGE_OFFSET_PX = 8;
 
 /** How far apart the width and the height of a square may be, for the rounding of the layout. */
 const SQUARE_SIDE_TOLERANCE_PX = 1;
+
+/** A window of a desktop as narrow as a phone, where the game takes the layout of a phone. */
+const NARROW_WINDOW = Object.freeze({ width: 390, height: 844 });
+
+/** The smallest side of a control that a finger presses, as WCAG 2.5.5 and the tokens set it. */
+const TOUCH_TARGET_MIN_PX = 44;
+
+/**
+ * How far a swipe moves the sheet of the moves down: past the quarter of its height with seven
+ * turns, and short of the bottom of the window of an iPhone SE, where a mouse would leave the page.
+ */
+const SHEET_SWIPE_PX = 200;
+
+/** How far a short swipe moves the sheet down, under the 64 px that close it. */
+const SHEET_SHORT_SWIPE_PX = 24;
+
+/** How many steps a swipe takes, so that the sheet follows the pointer as a finger moves it. */
+const SHEET_SWIPE_STEPS = 10;
 
 // The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
 test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
@@ -87,6 +111,39 @@ async function openKeptGame({ page, moves }) {
   await page.reload();
 }
 
+/**
+ * Tells whether the page lays the game out for a phone, under the 720 px of `PHONE_LAYOUT_QUERY`.
+ *
+ * @param {import('@playwright/test').Page} page The page of the game.
+ * @returns {Promise<boolean>} `true` under 720 px.
+ */
+function isPhoneLayout(page) {
+  return page.evaluate((query) => matchMedia(query).matches, PHONE_LAYOUT_QUERY);
+}
+
+/**
+ * Checks the list of every move: in the side panel of a desktop, or on a phone in the sheet that
+ * « Coups » of the action bar opens, which the check closes again with its grip.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.text The text of the list, or a part of it.
+ * @param {boolean} [params.isPart] Whether `text` is only a part of the list.
+ */
+async function expectMoveList({ page, text, isPart = false }) {
+  const isPhone = await isPhoneLayout(page);
+  if (isPhone) await press(page.getByRole('button', { name: 'Coups', exact: true }));
+
+  const list = page.getByRole('list', { name: 'Coups' });
+  if (isPart) await expect(list).toContainText(text);
+  else await expect(list).toHaveText(text);
+
+  if (!isPhone) return;
+  const sheet = page.getByRole('dialog', { name: 'Coups' });
+  await press(sheet.getByRole('button', { name: 'Fermer' }));
+  await expect(sheet).toBeHidden();
+}
+
 test('plays a whole game by pressing the squares, then a new one', async ({ page }) => {
   await page.goto(ROUTE_PATHS.localGame);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Partie locale');
@@ -102,12 +159,14 @@ test('plays a whole game by pressing the squares, then a new one', async ({ page
   await expect(getSquare({ page, square: 'e2' })).toHaveAccessibleName('e2, pion blanc');
 
   await playMoves({ page, moves: SCHOLARS_MATE.slice(0, -1) });
-  await expect(page.getByRole('list', { name: 'Coups' })).toHaveText('1.e4e52.Fc4Cc63.Dh5Cf6');
+  await expectMoveList({ page, text: '1.e4e52.Fc4Cc63.Dh5Cf6' });
 
   await playMoves({ page, moves: SCHOLARS_MATE.slice(-1) });
 
-  // The end of game card takes the place of the panel and its move list.
+  // The end of game card takes the place of the panel and its move list, or of the line of the
+  // moves on a phone.
   await expect(page.getByRole('list', { name: 'Coups' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Voir tous les coups' })).toBeHidden();
   const card = page.getByRole('region', { name: 'Les blancs gagnent' });
   await expect(card).toContainText('Partie locale · Sans limite');
   await expect(card).toContainText('Échec et mat en 4 coups.');
@@ -126,7 +185,7 @@ test('castles and takes en passant', async ({ page }) => {
 
   await expect(getSquare({ page, square: 'g1' })).toHaveAccessibleName('g1, roi blanc');
   await expect(getSquare({ page, square: 'f1' })).toHaveAccessibleName('f1, tour blanche');
-  await expect(page.getByRole('list', { name: 'Coups' })).toContainText('8.O-O');
+  await expectMoveList({ page, text: '8.O-O', isPart: true });
 
   await openKeptGame({ page, moves: BEFORE_EN_PASSANT });
   await playMoves({ page, moves: [['e5', 'd6']] });
@@ -141,17 +200,21 @@ test('asks for the new piece of a pawn on its last rank', async ({ page }) => {
 
   const choice = page.getByRole('dialog', { name: 'Promouvoir le pion en' });
   await expect(choice.getByRole('button', { name: 'Dame' })).toBeFocused();
-  // Each way of playing reads how to cancel with it (deviation #313).
+  // Each way of playing reads how to cancel with it (deviation #313), and the sheet of a phone
+  // cancels with a swipe down.
   const { hasTouch } = test.info().project.use;
-  const shownHint = hasTouch ? PROMOTION_HINTS.touch : PROMOTION_HINTS.pointer;
-  const hiddenHint = hasTouch ? PROMOTION_HINTS.pointer : PROMOTION_HINTS.touch;
+  const touchHint = (await isPhoneLayout(page))
+    ? PROMOTION_HINTS.sheetTouch
+    : PROMOTION_HINTS.touch;
+  const shownHint = hasTouch ? touchHint : PROMOTION_HINTS.pointer;
+  const hiddenHint = hasTouch ? PROMOTION_HINTS.pointer : touchHint;
   await expect(choice.getByText(shownHint)).toBeVisible();
   await expect(choice.getByText(hiddenHint)).toBeHidden();
   await press(choice.getByRole('button', { name: 'Cavalier' }));
 
   await expect(choice).toBeHidden();
   await expect(getSquare({ page, square: 'a8' })).toHaveAccessibleName('a8, cavalier blanc');
-  await expect(page.getByRole('list', { name: 'Coups' })).toContainText('5.bxa8=C');
+  await expectMoveList({ page, text: '5.bxa8=C', isPart: true });
 });
 
 test('cancels a promotion with a press beside the choice', async ({ page }) => {
@@ -161,8 +224,8 @@ test('cancels a promotion with a press beside the choice', async ({ page }) => {
   const choice = page.getByRole('dialog', { name: 'Promouvoir le pion en' });
   await expect(choice).toBeVisible();
   // The middle of the top edge of the scrim, away from the choice and from the rounded corners of
-  // the board, which clip the scrim.
-  const scrim = page.locator('.promotion-chooser');
+  // the board, which clip the scrim; on a phone, the scrim of the sheet covers the window.
+  const scrim = page.locator((await isPhoneLayout(page)) ? '.sheet' : '.promotion-chooser');
   const { width } = await scrim.boundingBox();
   const position = { x: width / 2, y: SCRIM_EDGE_OFFSET_PX };
   const { hasTouch } = test.info().project.use;
@@ -175,11 +238,11 @@ test('cancels a promotion with a press beside the choice', async ({ page }) => {
 test('keeps the game in progress over a reload', async ({ page }) => {
   await page.goto(ROUTE_PATHS.localGame);
   await playMoves({ page, moves: SCHOLARS_MATE.slice(0, 2) });
-  await expect(page.getByRole('list', { name: 'Coups' })).toHaveText('1.e4e5');
+  await expectMoveList({ page, text: '1.e4e5' });
 
   await page.reload();
 
-  await expect(page.getByRole('list', { name: 'Coups' })).toHaveText('1.e4e5');
+  await expectMoveList({ page, text: '1.e4e5' });
   await expect(getSquare({ page, square: 'e5' })).toHaveAccessibleName('e5, pion noir');
   await expect(page.getByText('Aux blancs de jouer', { exact: true })).toBeVisible();
 });
@@ -202,9 +265,7 @@ test('ends a stalemate and a draw with their own card, then reviews the board', 
   await press(draw.getByRole('button', { name: 'Revoir' }));
 
   await expect(draw).toBeHidden();
-  await expect(page.getByRole('list', { name: 'Coups' })).toHaveText(
-    '1.Cf3Cf62.Cg1Cg83.Cf3Cf64.Cg1Cg8'
-  );
+  await expectMoveList({ page, text: '1.Cf3Cf62.Cg1Cg83.Cf3Cf64.Cg1Cg8' });
 });
 
 test('turns the board around, and to the side to play when asked to', async ({ page }) => {
@@ -238,9 +299,105 @@ test('fits the board in the width of the screen, with square squares', async ({ 
 
   const board = await page.getByRole('region', { name: 'Plateau' }).boundingBox();
   const panel = await page.getByRole('complementary').boundingBox();
-  const isWide = innerWidth >= WIDE_LAYOUT_MIN_WIDTH_PX;
-  if (isWide) expect(panel.x).toBeGreaterThanOrEqual(board.x + board.width);
-  else expect(panel.y).toBeGreaterThanOrEqual(board.y + board.height);
+  if (await isPhoneLayout(page)) expect(panel.y).toBeGreaterThanOrEqual(board.y + board.height);
+  else expect(panel.x).toBeGreaterThanOrEqual(board.x + board.width);
+});
+
+/**
+ * Reads the distance from the bottom of the action bar of a phone to the bottom of the window.
+ *
+ * @param {import('@playwright/test').Page} page The page of the game.
+ * @returns {Promise<number>} The distance in CSS pixels, 0 when the bar sits at the bottom.
+ */
+function readActionBarGap(page) {
+  return page
+    .getByRole('navigation', { name: 'Actions de partie' })
+    .evaluate((bar) => window.innerHeight - bar.getBoundingClientRect().bottom);
+}
+
+/**
+ * Swipes the sheet down from its title, as a finger drags it.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {import('@playwright/test').Locator} params.sheet The sheet.
+ * @param {number} params.distance How far down the pointer moves, in CSS pixels.
+ */
+async function swipeSheetDown({ page, sheet, distance }) {
+  // The sheet slides in, and back after a short swipe: the title stands still once it is done.
+  await sheet.evaluate((element) =>
+    Promise.all(element.getAnimations().map(({ finished }) => finished))
+  );
+  const title = await sheet.getByRole('heading', { level: 2 }).boundingBox();
+  const x = title.x + title.width / 2;
+  const y = title.y + title.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + distance, { steps: SHEET_SWIPE_STEPS });
+  await page.mouse.up();
+}
+
+test.describe('on the screen of a phone', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(ROUTE_PATHS.localGame);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Partie locale');
+    test.skip(!(await isPhoneLayout(page)), 'a desktop has no action bar nor sheet');
+  });
+
+  test('keeps the action bar at the bottom, with controls a finger can press', async ({ page }) => {
+    const bar = page.getByRole('navigation', { name: 'Actions de partie' });
+    const controls = [
+      bar.getByRole('button', { name: 'Coups' }),
+      bar.getByRole('button', { name: 'Retourner le plateau' }),
+      page.getByRole('button', { name: 'Voir tous les coups' }),
+    ];
+    for (const control of controls) {
+      const { width, height } = await control.boundingBox();
+      expect(Math.min(width, height), await control.innerText()).toBeGreaterThanOrEqual(
+        TOUCH_TARGET_MIN_PX
+      );
+    }
+    expect(Math.abs(await readActionBarGap(page))).toBeLessThanOrEqual(SQUARE_SIDE_TOLERANCE_PX);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+    expect(Math.abs(await readActionBarGap(page))).toBeLessThanOrEqual(SQUARE_SIDE_TOLERANCE_PX);
+  });
+
+  test('opens every move from the line of the moves, and closes them with a press above', async ({
+    page,
+  }) => {
+    await playMoves({ page, moves: SCHOLARS_MATE.slice(0, 2) });
+    const line = page.getByRole('button', { name: 'Voir tous les coups' });
+    await expect(line).toHaveText('1.e4e5');
+
+    await press(line);
+    const sheet = page.getByRole('dialog', { name: 'Coups' });
+    await expect(sheet.getByRole('list', { name: 'Coups' })).toHaveText('1.e4e5');
+    const scrim = page.locator('.sheet');
+    const { width } = await scrim.boundingBox();
+    const position = { x: width / 2, y: SCRIM_EDGE_OFFSET_PX };
+    const { hasTouch } = test.info().project.use;
+    await (hasTouch ? scrim.tap({ position }) : scrim.click({ position }));
+
+    await expect(sheet).toBeHidden();
+  });
+
+  test('closes the sheet of the moves with a swipe down, and keeps it after a short one', async ({
+    page,
+  }) => {
+    await openKeptGame({ page, moves: BEFORE_CASTLING });
+    await press(page.getByRole('button', { name: 'Coups', exact: true }));
+    const sheet = page.getByRole('dialog', { name: 'Coups' });
+    await expect(sheet.getByRole('list', { name: 'Coups' })).toContainText('6.Fe3Fe6');
+
+    await swipeSheetDown({ page, sheet, distance: SHEET_SHORT_SWIPE_PX });
+    await expect(sheet).toBeVisible();
+    await expect(sheet).not.toHaveAttribute('data-dragging');
+
+    await swipeSheetDown({ page, sheet, distance: SHEET_SWIPE_PX });
+    await expect(sheet).toBeHidden();
+  });
 });
 
 /**
@@ -312,6 +469,28 @@ for (const theme of Object.values(THEMES)) {
       );
       await expectReadableCoordinates({ page, state: 'dark square selected' });
     });
+
+    test.describe('on the screen of a phone', () => {
+      test.use({ viewport: NARROW_WINDOW });
+
+      test('keeps every text of the sheets at 4.5:1', async ({ page }) => {
+        await openKeptGame({ page, moves: BEFORE_PROMOTION });
+
+        await press(page.getByRole('button', { name: 'Coups', exact: true }));
+        const moves = page.getByRole('dialog', { name: 'Coups' });
+        await expect(moves).toBeVisible();
+        const sheetTexts = await readPageTexts({ page, rootSelector: '.sheet' });
+        expectReadableTexts({ texts: sheetTexts, state: 'sheet of the moves' });
+        await press(moves.getByRole('button', { name: 'Fermer' }));
+        await expect(moves).toBeHidden();
+
+        await playMoves({ page, moves: [['b7', 'a8']] });
+        const choice = page.getByRole('dialog', { name: 'Promouvoir le pion en' });
+        await expect(choice).toBeVisible();
+        const choiceTexts = await readPageTexts({ page, rootSelector: '.sheet' });
+        expectReadableTexts({ texts: choiceTexts, state: 'sheet of the promotion' });
+      });
+    });
   });
 }
 
@@ -341,5 +520,59 @@ test.describe('with a keyboard', () => {
     await expect(choice).toBeHidden();
     await expect(getSquare({ page, square: 'b7' })).toBeFocused();
     await expect(getSquare({ page, square: 'b8' })).toHaveAccessibleName('b8, vide');
+  });
+
+  test.describe('on the screen of a phone', () => {
+    test.use({ viewport: NARROW_WINDOW });
+
+    test('keeps the focus in the sheet of « Coups », then gives it back', async ({ page }) => {
+      await openKeptGame({ page, moves: ['e2e4', 'e7e5'] });
+      const action = page.getByRole('button', { name: 'Coups', exact: true });
+      await action.focus();
+      await page.keyboard.press('Enter');
+
+      const sheet = page.getByRole('dialog', { name: 'Coups' });
+      const list = sheet.getByRole('list', { name: 'Coups' });
+      const grip = sheet.getByRole('button', { name: 'Fermer' });
+      await expect(list).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(grip).toBeFocused();
+      const ring = await readFocusedElement(page);
+      expect(ring.isFocusVisible).toBe(true);
+      expect(ring.outlineStyle).toBe(FOCUS_RING.style);
+      expect(ring.outlineWidth).toBe(FOCUS_RING.width);
+      expect(ring.outlineColor).toBe(ring.brassInk);
+      expect(
+        getWorstContrast({ text: ring.outlineColor, layers: ring.layers })
+      ).toBeGreaterThanOrEqual(AA_NON_TEXT_CONTRAST_RATIO);
+      await page.keyboard.press('Tab');
+      await expect(list).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(grip).toBeFocused();
+      await page.keyboard.press('Escape');
+
+      await expect(sheet).toBeHidden();
+      await expect(action).toBeFocused();
+    });
+
+    test('chooses the new piece of a pawn in a sheet, then gives the focus to its square', async ({
+      page,
+    }) => {
+      await openKeptGame({ page, moves: BEFORE_PROMOTION });
+      await getSquare({ page, square: 'b7' }).focus();
+
+      for (const key of ['Enter', 'ArrowUp', 'ArrowLeft', 'Enter']) await page.keyboard.press(key);
+      const choice = page.getByRole('dialog', { name: 'Promouvoir le pion en' });
+      await expect(page.locator('.sheet')).toBeVisible();
+      await expect(choice.getByRole('button', { name: 'Dame' })).toBeFocused();
+      await expect(choice.getByText(PROMOTION_HINTS.pointer)).toBeVisible();
+      await page.keyboard.press('Tab');
+      await expect(choice.getByRole('button', { name: 'Tour' })).toBeFocused();
+      await page.keyboard.press('Enter');
+
+      await expect(choice).toBeHidden();
+      await expect(getSquare({ page, square: 'a8' })).toHaveAccessibleName('a8, tour blanche');
+      await expect(getSquare({ page, square: 'a8' })).toBeFocused();
+    });
   });
 });

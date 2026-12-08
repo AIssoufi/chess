@@ -118,9 +118,13 @@ they compile the JSX as the build does:
 - in happy-dom too, the game screen and its parts in `components/`: the board (the names of its
   squares, the arrows as it is shown, the marks of the selection, the last move, the check and
   the end of the game, the piece just taken), the animation of the move just played, the player
-  strips, the move list, the promotion choice (Escape, Tab kept inside, the scrim), the end of
-  game card and the panel, then whole games of the local game: a move, a promotion played or
-  cancelled, the turned board, a checkmate, a stalemate, the review and a new game;
+  strips, the move list and its line of the last moves, the promotion choice (Escape, Tab kept
+  inside, the scrim) over the board or in a sheet, the `Sheet` of the mobile artboards (its
+  grip, its scrim, Escape, the focus kept inside and given back, and the swipe down that closes
+  it), the end of game card, the panel of a desktop, and the title, the status, the panel and
+  the action bar of a phone, then whole games of the local game: a move, a promotion played or
+  cancelled, the turned board, a checkmate, a stalemate, the review and a new game, and the
+  layout of a phone under 720 px;
 - the game of `game/`, beside each module: the moves played and replayed, in French notation,
   bad moves and bad saved games included; the view of a game, its labels and the live region's
   sentences; the captured pieces and the material; the saved game, its format and a blocked,
@@ -128,7 +132,7 @@ they compile the JSX as the build does:
 - in happy-dom too, the theme module of `apps/web/src/design-system/theme/`: the device's theme on
   a first visit, dark when it states nothing, and the choice kept in `localStorage`, a blocked,
   missing or full storage and a kept value that is not a theme included, and the
-  `useDocumentTitle` hook of `apps/web/src/hooks/`;
+  `useDocumentTitle`, `useDialogFocus` and `useMediaQuery` hooks of `apps/web/src/hooks/`;
 - in Node.js, `apps/web/test/build.test.js`: a production build in memory, whose `index.html`
   must hold no inline script, style element, style attribute nor event handler attribute, which
   the Content Security Policy of `app/public/_headers` would block, and whose stylesheet loads the
@@ -241,7 +245,10 @@ device asks for reduced motion. `local-game.spec.js` plays the local game by cli
 keyboard: a checkmate and a new game, castling, en passant, a promotion chosen or cancelled, a
 stalemate and a draw kept in `localStorage`, a reload, the turned board, a board that fits the
 width of each screen, the coordinates at 4.5:1 on every state of their square, and the hint of
-the promotion choice for a mouse or for a touch screen. The photo behind the page loses its blur,
+the promotion choice for a mouse or for a touch screen; on a phone, the action bar at the bottom
+of the window, the sheets of the moves and of the promotion, opened and closed by a press, a
+swipe or the keyboard, with the focus kept inside and given back, and their texts at 4.5:1 in
+both themes. The photo behind the page loses its blur,
 which WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
 `contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists
 what they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic

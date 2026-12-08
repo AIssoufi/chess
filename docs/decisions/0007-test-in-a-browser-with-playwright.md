@@ -297,6 +297,23 @@ In the pull request that closes #78:
   `design-system.spec.js` pass in the five projects, Firefox on macOS included, with no
   `test.fixme`; the drawing test is skipped outside Chromium (9) and the keyboard tests on the
   phones (4).
+- Update of 2026-12-09 (#314): under 720 px, the game screen takes the layout of the mobile
+  artboards, so `e2e/web/local-game.spec.js` reads the moves in the sheet that « Coups » of the
+  action bar opens on a phone, closed again with its grip, presses the scrim of the promotion
+  sheet to cancel it, and reads the hint of that sheet on a touch screen. On the phones, new
+  tests check that the action bar sits at the bottom of the window, before and after a scroll to
+  the end of the page, with controls of 44 px at least, that the line of the moves opens them all
+  and that a press above the sheet closes it, and that a swipe of the sheet down closes it once
+  past the quarter of its height but leaves it after a short one. The swipe waits for the slide
+  of the sheet to end, or it starts below the title and ends under the window, where no
+  `pointerup` comes. With a keyboard, in a desktop window of 390x844, the sheet of the moves takes
+  the focus on its list, keeps Tab and Shift+Tab inside, rings its grip in `--brass-ink` at 3:1,
+  and gives the focus back to « Coups » with Escape; the promotion sheet takes the focus on the
+  queen and gives it to the square of the new piece. In both themes, at that width, every text of
+  both sheets keeps 4.5:1. `readPageTexts`, which can now read a part of the page, and
+  `expectReadableTexts` move from `design-system.spec.js` to `e2e/helpers/web/`. Of its 95 tests
+  in the five projects, 78 pass, Firefox on macOS included, with no `test.fixme`, and 17 are
+  skipped: the 9 tests of the phones on the desktops, and the 8 keyboard tests on the phones.
 
 ## Alternatives considered
 
