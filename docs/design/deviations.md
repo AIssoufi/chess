@@ -33,6 +33,10 @@ changes it.
 
 ## Open entries
 
+None.
+
+## Decided entries
+
 ### D-001. The page selectors of the model's constants files stay in the app
 
 - Found in: CHESS-226, 2026-12-07
@@ -62,7 +66,7 @@ changes it.
 - Built meanwhile: B, which keeps the package free of the page while every file that moves keeps
   its history. Nothing changes for players.
 - Blocks: no
-- Decision: open
+- Decision: B, by the design side, 2026-12-08 (CHESS-258). The rules package holds no page constant; the selectors stay with the current page, which phase 2 replaces.
 
 ### D-002. The touch icon and the PNG favicon are drawn from the current favicon
 
@@ -93,7 +97,7 @@ changes it.
   without its rounded corners: iOS rounds them itself and paints transparent pixels black. The
   manifest and `theme-color` wait for phase 2 and its offline mode.
 - Blocks: no
-- Decision: open
+- Decision: A, by the design side, 2026-12-08 (CHESS-258). The two PNG files follow the favicon that the site shows; phase 2 generates them from `app-icon.svg` at build time, with the manifest and `theme-color`, as the design system says.
 
 ### D-003. The rules write PGN but do not read it, so there is no PGN round trip
 
@@ -116,8 +120,4 @@ changes it.
 - Built meanwhile: A until #231, then B: #231, opened with #230 before this entry, reads SAN and
   PGN (`parseSan`, `parsePgn`), and the PGN tests make round trips (CHESS-231-E1).
 - Blocks: no
-- Decision: open
-
-## Decided entries
-
-None yet.
+- Decision: B, by the owner through #231, 2026-12-07, recorded by the design side on 2026-12-08 (CHESS-258). `parseSan` and `parsePgn` read what `toPgn` writes, and the PGN tests make round trips.
