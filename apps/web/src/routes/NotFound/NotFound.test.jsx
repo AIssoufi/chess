@@ -19,4 +19,11 @@ describe('NotFound', () => {
 
     expect(screen.getByRole('link', { name: "Retour à l'accueil" }).getAttribute('href')).toBe('/');
   });
+
+  it('shows the link back home as the primary button of the design system', () => {
+    render(<NotFound />, { wrapper: MemoryRouter });
+
+    const link = screen.getByRole('link', { name: "Retour à l'accueil" });
+    expect([...link.classList]).toEqual(['ec-btn', 'ec-btn--primary']);
+  });
 });

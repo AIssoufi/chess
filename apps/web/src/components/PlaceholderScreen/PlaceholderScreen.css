@@ -1,0 +1,10 @@
+/* The page of a placeholder screen: the top padding and side margins of a page of the design system. */
+.placeholder-screen {
+  padding: var(--space-8) clamp(var(--space-4), 4vw, var(--space-8));
+}
+
+.placeholder-screen__title {
+  margin: 0 0 var(--space-4);
+  font: var(--type-title-1);
+  letter-spacing: var(--type-title-1-letter-spacing);
+}

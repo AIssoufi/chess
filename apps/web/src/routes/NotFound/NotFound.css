@@ -1,0 +1,7 @@
+/* The explanation under the title, in the lead style of the design system. */
+.not-found__text {
+  margin: 0 0 var(--space-6);
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  color: var(--ink-muted);
+}
