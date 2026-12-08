@@ -35,11 +35,10 @@ merged it, as in [#39](https://github.com/AIssoufi/chess/pull/39).
 ## When the plan changes
 
 - A question the ticket does not answer becomes a deviation: the session takes the choice that is
-  cheapest to undo, notes it, and keeps going. The gaps between the redesign and what is built go
-  to [`docs/design/deviations.md`](../design/deviations.md), as `CLAUDE.md` says. Every other
-  deviation is a GitHub issue labelled `deviation`, a sub-issue of its ticket, written in French
-  for the designer and the owner: what the sources say, the provisional choice the code makes
-  meanwhile, and one question.
+  cheapest to undo, notes it, and keeps going. Every deviation, a gap between the redesign and
+  what is built included, is a GitHub issue labelled `deviation`, a sub-issue of its ticket,
+  written in French for the designer and the owner: what the sources say, the provisional choice
+  the code makes meanwhile, and one question.
 - The labels of the issue carry its state. `needs-designer` waits for the designer, `needs-owner`
   for what only the owner can give (a secret, an account, a permission, a product decision), and
   `blocks-merge` marks the rare deviation whose provisional choice is not safe to merge: its
@@ -55,7 +54,9 @@ merged it, as in [#39](https://github.com/AIssoufi/chess/pull/39).
 - Until 2026-12-08 the deviations were written in `docs/deviations/<KEY>.md`, one file per ticket,
   and answered on their `Réponse` line. Those files are an archive: the entries nobody had
   answered became issues, which quote their old identifier, as
-  [#266](https://github.com/AIssoufi/chess/issues/266) quotes CHESS-212-E1.
+  [#266](https://github.com/AIssoufi/chess/issues/266) quotes CHESS-212-E1. The gaps of the
+  redesign were written in [`docs/design/deviations.md`](../design/deviations.md) until the same
+  date; its three entries carry their decision, and it is an archive too.
 - A problem outside the ticket is noted too, never added to the pull request:
   [#37](https://github.com/AIssoufi/chess/issues/37) was found while writing the tests of
   [#19](https://github.com/AIssoufi/chess/issues/19).

@@ -11,7 +11,7 @@ What the redesigned game looks like and how it behaves, for the agents who build
 | [`system/`](system/)             | The design system: rules, `bundle.css`, reference `tokens.css`, 16 components  |
 | [`tokens.json`](tokens.json)     | Every value of the design system: colors of both themes, type, spacing, radii… |
 | [`assets/`](assets/)             | Favicon, app icon and horizontal logo                                          |
-| [`deviations.md`](deviations.md) | Every gap between this design and what is built, and the decision taken on it  |
+| [`deviations.md`](deviations.md) | Archive of the gaps found until 2026-12-08; new ones are `deviation` issues    |
 
 ## The product
 
@@ -110,6 +110,8 @@ Full keyboard play on the board (arrows, Enter), always visible focus, each squa
 
 The mockup and the architecture cannot foresee everything. When an agent has to build something
 that differs from them, or finds them wrong, unclear, contradictory or incomplete, it does not
-decide alone: it adds an entry to [`deviations.md`](deviations.md), builds the closest safe
-option, and goes on. The owner's side decides each entry, and the decision is written in the same
-file.
+decide alone: it opens the gap as a deviation of its ticket, a GitHub issue labelled `deviation`,
+builds the closest safe option, and goes on. The designer or the owner answers each issue on
+GitHub ([the designer's guide](../deviations/README.md), in French), and a decision that changes
+the design is carried into these sources. [`deviations.md`](deviations.md) keeps the gaps written
+until 2026-12-08, with the decision taken on each one.
