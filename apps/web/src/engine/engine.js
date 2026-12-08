@@ -58,6 +58,19 @@ function startStockfishWorker() {
 }
 
 /**
+ * Gives an engine whose worker could not start: each search fails, as after an error of the worker.
+ *
+ * @returns {Engine} The engine, whose `cancel` and `terminate` do nothing.
+ */
+function createFailedEngine() {
+  return {
+    findMove: () => Promise.reject(new Error(ENGINE_FAILURE_MESSAGE)),
+    cancel: () => {},
+    terminate: () => {},
+  };
+}
+
+/**
  * Starts the engine of the computer in a Web Worker, at the strength of a level, and speaks UCI
  * with it (ADR 0017). Each search hands it the moves played from the starting position and reads
  * its `bestmove`; the searches answer in the order they were asked, so a search given up still
@@ -66,7 +79,8 @@ function startStockfishWorker() {
  *
  * @param {CreateEngineParams} params
  * @returns {Engine} The engine.
- * @throws {RangeError} For a level that is not one of the computer.
+ * @throws {RangeError} For a level that is not one of the computer. A worker that cannot start
+ *   throws nothing: the searches of the engine fail instead.
  * @example
  * const engine = createEngine({ level: 4 });
  * await engine.findMove(['e2e4']); // 'e7e5', or another reply of black
@@ -76,7 +90,13 @@ export function createEngine({ level, createWorker = startStockfishWorker }) {
   const settings = getEngineLevel(level);
   if (settings === null) throw new RangeError(`Not a level of the computer: ${level}`);
 
-  const worker = createWorker();
+  let worker;
+  try {
+    worker = createWorker();
+  } catch {
+    // A browser without Web Workers, or one that refuses the script, gets an engine that fails.
+    return createFailedEngine();
+  }
   /** @type {Search[]} The searches whose `bestmove` has not come yet, in the order of their `go`. */
   const awaitingAnswer = [];
   /** @type {Set<Search>} The searches whose promise has not settled yet. */

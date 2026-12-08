@@ -35,9 +35,9 @@ function getScreenTitle() {
 describe('App', () => {
   it.each([
     ['/', HERO_TITLE],
-    ['/ordinateur', "Réglages contre l'ordinateur"],
+    ['/ordinateur', 'Contre l’ordinateur'],
     ['/partie/locale', 'Partie locale'],
-    ['/partie/ordinateur', "Partie contre l'ordinateur"],
+    ['/partie/ordinateur', 'Contre l’ordinateur'],
     ['/parametres', 'Paramètres'],
   ])('renders the screen of %s', (route, title) => {
     renderAt(route);

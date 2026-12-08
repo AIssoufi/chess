@@ -28,7 +28,7 @@ describe('main', () => {
     const root = document.getElementById('root');
     expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe(THEMES.dark);
     expect(document.documentElement.getAttribute(MOTION_ATTRIBUTE)).toBe('full');
-    expect(root.querySelector('h1').textContent).toBe("Partie contre l'ordinateur");
+    expect(root.querySelector('h1').textContent).toBe('Contre l’ordinateur');
     expect(root.firstElementChild).toBe(screen.getByRole('banner'));
     expect(screen.getByRole('main').parentElement).toBe(root);
     expect(screen.getByRole('button', { name: 'Passer au thème clair' })).not.toBeNull();

@@ -333,4 +333,17 @@ describe('a failure of the worker', () => {
 
     expect(search).toEqual({ isSettled: true, value: null });
   });
+
+  it('fails every search when the worker cannot start, and stops nothing', async () => {
+    const createWorker = vi.fn(() => {
+      throw new ReferenceError('Worker is not defined');
+    });
+    const engine = createEngine({ level: 4, createWorker });
+
+    await expect(engine.findMove([])).rejects.toThrow(ENGINE_FAILURE_MESSAGE);
+    expect(() => {
+      engine.cancel();
+      engine.terminate();
+    }).not.toThrow();
+  });
 });

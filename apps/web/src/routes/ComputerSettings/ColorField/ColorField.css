@@ -1,0 +1,80 @@
+/*
+ * The choice of the color, after the "Ordinateur" artboard: three tiles of the same width, the
+ * chosen one ringed in brass on the second surface, where a Choice of the design system is filled.
+ */
+.color-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.color-field__legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  font-weight: 600;
+}
+
+.color-field__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.color-field__choices .ec-choice {
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  color: var(--ink);
+}
+
+.color-field__choices .ec-choice[aria-checked='true'] {
+  background: var(--surface-2);
+  border-color: var(--brass);
+  color: var(--ink);
+}
+
+.color-field__choices .ec-choice__sub {
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  font-weight: 600;
+}
+
+/* The king of a side, 40 px high as on the artboard, in the colors of the pieces of that side. */
+.color-field__king {
+  font: 40px/1 var(--font-pieces);
+}
+
+.color-field__random {
+  font: var(--type-title-2);
+  letter-spacing: var(--type-title-2-letter-spacing);
+  line-height: 40px;
+  color: var(--brass-ink);
+}
+
+/* "Mobile ordinateur": the legend as a heading, lower tiles and smaller signs. */
+@media (width < 720px) {
+  .color-field__legend {
+    font: var(--type-title-3);
+    letter-spacing: var(--type-title-3-letter-spacing);
+  }
+
+  .color-field__choices .ec-choice {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .color-field__choices .ec-choice__sub {
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-letter-spacing);
+    font-weight: 600;
+  }
+
+  .color-field__king {
+    font-size: 30px;
+  }
+
+  .color-field__random {
+    line-height: 30px;
+  }
+}

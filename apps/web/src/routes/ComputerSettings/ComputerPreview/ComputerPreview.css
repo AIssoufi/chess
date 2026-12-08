@@ -1,0 +1,60 @@
+/*
+ * The side of the settings: the board at the hero size (420 px on the artboard, which has no
+ * token), then the card of the opponent across its width. Hidden on a phone, as "Mobile
+ * ordinateur" draws the screen.
+ */
+.computer-preview {
+  flex: 1 1 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.computer-preview__board {
+  width: min(var(--board-hero), 100%);
+}
+
+.computer-preview__card {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+}
+
+/* The chip of the computer: a processor in brass, on the second surface. */
+.computer-preview__avatar {
+  flex: none;
+  width: var(--control-md);
+  height: var(--control-md);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--brass-ink);
+}
+
+.computer-preview__avatar svg {
+  width: 26px;
+  height: 26px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.computer-preview__name {
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  font-weight: 600;
+}
+
+@media (width < 720px) {
+  .computer-preview {
+    display: none;
+  }
+}
