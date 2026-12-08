@@ -91,7 +91,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The container runs as root with a HOME of another user, where Firefox refuses to start.
       - run: pnpm test:e2e
+        env:
+          HOME: /root
 
   # package.json also supports Node.js 24, so the tests run on it too; audit, format, lint and
   # build stay on .nvmrc in the check job above, since their result does not depend on the
