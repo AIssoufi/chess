@@ -56,7 +56,7 @@
   margin: 0;
   font: var(--type-body-sm);
   letter-spacing: var(--type-body-sm-letter-spacing);
-  color: var(--ink-muted);
+  color: var(--ink-faint);
 }
 
 .home-hero__board {
