@@ -7,20 +7,23 @@ Actions and decisions are recorded in three places, from the most public to the 
 - **Ticket references**: the branch `CHESS-<n>`, the `Refs: CHESS-<n>` trailer of each commit and
   the `Closes #<n>` of each pull request all name the ticket. `git log --grep 'Refs: CHESS-12'`
   lists the commits of [#12](https://github.com/AIssoufi/chess/issues/12).
-- **Pull request bodies**: what changed, how it was tested and what was not, and the deviations
-  noted for the ticket. Until 2026-12-07 they also gave the verdict of the review sub-agents, as
+- **Pull request bodies**: what changed, how it was tested and what was not, and the deviation
+  issues of the ticket. Until 2026-12-07 they also gave the verdict of the review sub-agents, as
   in [#41](https://github.com/AIssoufi/chess/pull/41).
 - **Decisions**: a change of tool or architecture writes an ADR in
   [`docs/decisions/`](../decisions/) and a step of [`docs/evolution.md`](../evolution.md) in the
   same pull request, as ESLint did in [#41](https://github.com/AIssoufi/chess/pull/41).
-- **Deviations**: each choice a ticket session made without an answer, with the options and the
-  owner's decision once taken. The gaps of the redesign are kept in
-  [`docs/design/deviations.md`](../design/deviations.md), and the other deviations of each ticket
-  in `docs/deviations/<KEY>.md`.
+- **Deviations of the redesign**: each gap between the redesign and what is built, with the
+  decision taken on it, in [`docs/design/deviations.md`](../design/deviations.md).
 
 ## On GitHub
 
 - **Issues** keep the reason for each ticket and, in their comments, any change of scope.
+- **Deviation issues**: every other choice a ticket session made without an answer is an issue
+  labelled `deviation`, a sub-issue of its ticket, with the provisional choice, the question, the
+  `Décision :` comment that answered it and the pull request that applied it. The label stays on
+  the closed issues, so `is:issue label:deviation` lists every choice made alone. Until
+  2026-12-08 they were written in `docs/deviations/<KEY>.md`, kept as an archive.
 - **The `chess roadmap` project** keeps the priority and the status of each ticket.
 
 ## On the owner's machine

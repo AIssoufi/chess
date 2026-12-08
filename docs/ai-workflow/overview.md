@@ -7,7 +7,9 @@ requests from then on were written by an agent.
 ## In short
 
 - The **owner** decides what the game should become, sets the priorities and answers the
-  deviations.
+  deviations only the owner can settle.
+- The **designer**, a Claude Cowork session, answers on GitHub the other deviations: the issues
+  labelled `deviation` where a ticket session noted a choice it made alone.
 - A **master agent** starts one ticket session per open issue, most urgent first, and keeps the
   free slots filled.
 - Each **ticket session** takes one ticket from the issue to the merge, in its own Git worktree:
@@ -31,18 +33,19 @@ workers had their changes reviewed by sub-agents: the pull requests linked below
 - **Small, reviewable steps**: a ticket holds one change; anything found on the way is noted
   instead of growing the pull request, as [#37](https://github.com/AIssoufi/chess/issues/37) was
   while tests were added in [#39](https://github.com/AIssoufi/chess/pull/39).
-- **No session waits**: a question nobody has answered yet becomes a deviation with a provisional
-  choice, so the ticket and the others keep moving while the owner decides.
+- **No session waits**: a question nobody has answered yet becomes a deviation issue with a
+  provisional choice, so the ticket and the others keep moving while the designer or the owner
+  decides.
 
 ## Pages
 
-| Page                                    | Topic                                             |
-| --------------------------------------- | ------------------------------------------------- |
-| [Roles](roles.md)                       | Who decides what: owner, master, ticket sessions  |
-| [Ticket lifecycle](ticket-lifecycle.md) | From an issue to a deployment                     |
-| [Reviews](reviews.md)                   | The browser check, the tests, what blocks a merge |
-| [Journal](journal.md)                   | How actions and decisions are recorded            |
-| [Tooling](tooling.md)                   | The tools the agents share on this repository     |
+| Page                                    | Topic                                                      |
+| --------------------------------------- | ---------------------------------------------------------- |
+| [Roles](roles.md)                       | Who decides what: owner, designer, master, ticket sessions |
+| [Ticket lifecycle](ticket-lifecycle.md) | From an issue to a deployment                              |
+| [Reviews](reviews.md)                   | The browser check, the tests, what blocks a merge          |
+| [Journal](journal.md)                   | How actions and decisions are recorded                     |
+| [Tooling](tooling.md)                   | The tools the agents share on this repository              |
 
 The agents' own instructions live outside this repository; these pages describe what a reader of
 the history needs to know.

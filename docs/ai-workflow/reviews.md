@@ -51,5 +51,6 @@ for a horizontal scroll.
 - A red check: the CI, the commit message check or the Cloudflare Pages build.
 - An acceptance criterion that fails in the browser and is not the subject of a deviation.
 - A branch that lacks the latest `master`, until the session rebases it and the CI passes again.
-- A blocking deviation of the ticket that the owner has not answered yet.
+- A deviation of the ticket labelled `blocks-merge` that still waits for its answer, under
+  `needs-designer` or `needs-owner`.
 - A change outside the ticket: it is noted as a deviation instead.
