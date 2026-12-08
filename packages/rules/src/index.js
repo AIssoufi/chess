@@ -23,7 +23,7 @@ export { STARTING_FEN } from './fen/constants.js';
 export { loadFen, toFen } from './fen/utils.js';
 
 export { PROMOTION_PIECE_TYPES, SPECIAL_MOVES } from './moves/constants.js';
-export { isOpponentPiece } from './moves/utils.js';
+export { isOpponentPiece, isPromotionMove } from './moves/utils.js';
 
 export { PGN_RESULTS, PGN_TERMINATIONS } from './pgn/constants.js';
 export { parsePgn } from './pgn/reader.js';
