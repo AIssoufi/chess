@@ -21,8 +21,9 @@ the deployment and more conventions: read its "Conventions" section too.
   movement.
 - The page and its tests import the rules from `@chess/rules`, whose `src/index.js` lists the
   public API; a value missing there is added to it, never imported from a path inside the package.
-  `packages/rules` imports nothing from `app/` and holds no French text shown to players nor page
-  selector, and ESLint gives its sources no browser or Node.js global.
+  `packages/rules` imports nothing from `app/` and holds no French text shown to players, the piece
+  letters of the French SAN aside, nor page selector, and ESLint gives its sources no browser or
+  Node.js global.
 - Code, comments, JSDoc, docs and commits are in English; text shown to players stays in French.
   A value that reaches the page goes through a French label, such as `COLOR_LABELS` or
   `SPECIAL_MOVE_LABELS` of `app/js/labels/constants.js`, never the English value itself.

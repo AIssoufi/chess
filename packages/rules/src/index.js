@@ -1,8 +1,8 @@
 /**
  * The public API of `@chess/rules`: the board model and the values and helpers that the page and
- * its tests read, and the FEN and UCI functions that the engine and the server of the redesign
- * will call. Everything else of the package stays internal, so a module can move inside it
- * without breaking a caller.
+ * its tests read, the SAN writer of the move lists and of the PGN, and the FEN and UCI functions
+ * that the engine and the server of the redesign will call. Everything else of the package stays
+ * internal, so a module can move inside it without breaking a caller.
  */
 
 export { default as Chessboard } from './Chessboard.js';
@@ -24,6 +24,9 @@ export { loadFen, toFen } from './fen/utils.js';
 
 export { PROMOTION_PIECE_TYPES, SPECIAL_MOVES } from './moves/constants.js';
 export { isOpponentPiece } from './moves/utils.js';
+
+export { SAN_LANGUAGES } from './san/constants.js';
+export { getRivalSquares, toSan } from './san/utils.js';
 
 export { BOARD_FILES, BOARD_SIZE, FIRST_RANK, SQUARE_PATTERN } from './squares/constants.js';
 export { isSquare } from './squares/utils.js';
