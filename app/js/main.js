@@ -1,4 +1,4 @@
-import { Chessboard } from '@chess/rules';
+import { Chessboard, toUci } from '@chess/rules';
 import PieceFactory from './PieceFactory.js';
 import { GAME_OVER_DIALOG_SELECTOR } from './alerts/constants.js';
 import {
@@ -34,6 +34,8 @@ import {
   renderStatus,
 } from './rendering/render.js';
 import { renderResult } from './rendering/result.js';
+import { clearSavedMoves, readSavedMoves, saveMoves } from './saved-game/storage.js';
+import { replayMoves } from './saved-game/utils.js';
 import { CLICK_ACTIONS, NO_SELECTION } from './selection/constants.js';
 import { highlightSelection } from './selection/highlight.js';
 import { getClickAction, getSelection } from './selection/utils.js';
@@ -52,6 +54,9 @@ let lastMove = null;
 let lastRivalSquares = [];
 // The notation of each move of the game, in the order they were played
 let notations = [];
+// Each move of the game in UCI, its promotion chosen, in the order they were played: the moves
+// that `localStorage` keeps, so that a reload finds the game
+let playedMoves = [];
 // The timer that opens the game over dialog, which a new game started meanwhile cancels
 let gameOverTimer = null;
 
@@ -91,8 +96,7 @@ function hideCheck() {
 // ─── Move list ──────────────────────────────────────────────────────────────
 
 // Writes the last move, once its promotion is chosen, at the end of the move list
-function recordLastMove({ outcome, isCheck }) {
-  const promotedType = lastMove.promotion ? game.getPiece(lastMove.to)?.type : undefined;
+function recordLastMove({ promotedType, outcome, isCheck }) {
   const notation = getMoveNotation({
     move: lastMove,
     promotedType,
@@ -104,12 +108,22 @@ function recordLastMove({ outcome, isCheck }) {
   renderMoveList({ notations });
 }
 
+// ─── Saved game ─────────────────────────────────────────────────────────────
+
+// Adds the last move, once its promotion is chosen, to the game that `localStorage` keeps
+function saveLastMove(promotedType) {
+  playedMoves.push(toUci({ from: lastMove.from, to: lastMove.to, promotion: promotedType }));
+  saveMoves(playedMoves);
+}
+
 // ─── After each move ────────────────────────────────────────────────────────
 
 function afterMove() {
   const { outcome, color, winner, isCheck, drawReason } = getGameOutcome({ game });
+  const promotedType = lastMove.promotion ? game.getPiece(lastMove.to)?.type : undefined;
   renderStatus({ game, lastMove, outcome, color, winner, isCheck, drawReason });
-  recordLastMove({ outcome, isCheck });
+  recordLastMove({ promotedType, outcome, isCheck });
+  saveLastMove(promotedType);
   if (isCheck) showCheck(color);
 
   const alertName = getOutcomeAlert(outcome);
@@ -151,7 +165,7 @@ promotionWrapper.addEventListener('keydown', keepFocusOnPieces);
 // board ignores clicks until "Nouvelle partie".
 gameOverDialog.addEventListener('close', () => {
   hideGameOverAlerts(gameOverDialog);
-  if (shouldStartNewGame(gameOverDialog.returnValue)) initialize();
+  if (shouldStartNewGame(gameOverDialog.returnValue)) startNewGame();
   else renderResult(getGameOutcome({ game }));
 });
 
@@ -194,17 +208,25 @@ boardNode.addEventListener('click', (event) => {
 
 // ─── New game ───────────────────────────────────────────────────────────────
 
-document.querySelector(NEW_GAME_BUTTON_SELECTOR).addEventListener('click', () => initialize());
+document.querySelector(NEW_GAME_BUTTON_SELECTOR).addEventListener('click', () => startNewGame());
 
 // ─── Initialization ─────────────────────────────────────────────────────────
 
-function initialize() {
+// Brings the game back to its starting position, without its pending promotion nor the timer of
+// its game over dialog, and renders nothing
+function resetGame() {
   clearTimeout(gameOverTimer);
   hidePromotionChoice(promotionWrapper);
   game.initialize();
   lastMove = null;
   lastRivalSquares = [];
   notations = [];
+  playedMoves = [];
+}
+
+// Renders the whole game: the board, the move list, the captures, the side to move, the check,
+// the status, and the result of a finished game, as "Voir la position" shows it
+function renderGame() {
   renderMoveList({ notations });
   renderBoard();
   renderCaptures({ game, factory });
@@ -213,9 +235,31 @@ function initialize() {
   renderCurrentPlayer({ color: game.currentColor, isOver: game.isOver });
   const gameOutcome = getGameOutcome({ game });
   renderStatus({ game, lastMove, ...gameOutcome });
+  if (gameOutcome.isCheck) showCheck(gameOutcome.color);
   renderResult(gameOutcome);
+}
+
+// Starts a new game and forgets the one that `localStorage` keeps
+function startNewGame() {
+  resetGame();
+  clearSavedMoves();
+  renderGame();
+}
+
+// Replays the game that `localStorage` keeps, without reopening its game over dialog; a game that
+// is missing, unreadable or illegal gives a new game instead
+function restoreGame() {
+  resetGame();
+  const savedGame = replayMoves({ game, moves: readSavedMoves() });
+  if (!savedGame) {
+    startNewGame();
+    return;
+  }
+
+  ({ moves: playedMoves, notations, lastMove } = savedGame);
+  renderGame();
 }
 
 showCopyrightYear();
 enableBoardNavigation(boardNode);
-initialize();
+restoreGame();
