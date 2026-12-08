@@ -27,19 +27,3 @@ export const CASTLING_ROOK_FILES = Object.freeze({
   [SPECIAL_MOVES.kingsideCastling]: Object.freeze({ from: 'h', to: 'f' }),
   [SPECIAL_MOVES.queensideCastling]: Object.freeze({ from: 'a', to: 'd' }),
 });
-
-/** The solid glyph of each piece type, which the color of its text paints white or black. */
-export const PIECE_GLYPHS = Object.freeze({
-  king: '♚',
-  queen: '♛',
-  rook: '♜',
-  bishop: '♝',
-  knight: '♞',
-  pawn: '♟',
-});
-
-/**
- * The variation selector that follows each piece glyph, so that no browser draws it as an emoji
- * (U+FE0E, docs/design/system/components/Board).
- */
-export const TEXT_PRESENTATION_SELECTOR = String.fromCodePoint(0xfe0e);

@@ -1,23 +1,4 @@
-import {
-  CAPTURED_PIECE_ORDER,
-  PIECE_GLYPHS,
-  PIECE_VALUES,
-  TEXT_PRESENTATION_SELECTOR,
-} from '../constants.js';
-
-/**
- * Returns the glyph of a piece, followed by the selector that keeps it out of the emoji style.
- *
- * @param {unknown} type The type of the piece.
- * @returns {string} The glyph, such as `'♞︎'`, or an empty string for an unknown type.
- * @example
- * getPieceGlyph('knight'); // '♞︎'
- * getPieceGlyph('dragon'); // ''
- */
-export function getPieceGlyph(type) {
-  const isKnownType = typeof type === 'string' && Object.hasOwn(PIECE_GLYPHS, type);
-  return isKnownType ? `${PIECE_GLYPHS[type]}${TEXT_PRESENTATION_SELECTOR}` : '';
-}
+import { CAPTURED_PIECE_ORDER, PIECE_VALUES } from '../constants.js';
 
 /**
  * Lists the pieces that a color took from the other, as the player strip shows them: the pawns

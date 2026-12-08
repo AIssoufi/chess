@@ -1,6 +1,6 @@
 import { PROMOTION_PIECE_TYPES } from '@chess/rules';
 import { useEffect, useId, useRef } from 'react';
-import { getPieceGlyph } from '../../game/pieces/utils.js';
+import { toPieceGlyph } from '../../utils/pieces.js';
 import { CANCEL_KEY, FOCUS_KEY, PROMOTION_LABELS, PROMOTION_TEXTS } from './constants.js';
 import './PromotionChooser.css';
 
@@ -97,7 +97,7 @@ export function PromotionChooser({ color = 'white', onChoose, onCancel }) {
                 className={`promotion-chooser__glyph promotion-chooser__glyph--${color}`}
                 aria-hidden="true"
               >
-                {getPieceGlyph(type)}
+                {toPieceGlyph(type)}
               </span>
             </button>
           ))}

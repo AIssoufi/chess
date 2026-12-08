@@ -348,7 +348,7 @@ apps/                Applications of the pnpm workspace
       game/          The game behind the screen, without React components: moves/ plays and
                      replays the moves with @chess/rules, view/ reads what the screen shows,
                      labels/ the French names of the squares and the live region's sentences,
-                     pieces/ the glyphs and the material, saved-game/ the game kept in
+                     pieces/ the pieces taken and the material, saved-game/ the game kept in
                      localStorage (ec-game, as the current page), sources/local/ the local game
                      source (useLocalGame), and types.js the game source and its view
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the

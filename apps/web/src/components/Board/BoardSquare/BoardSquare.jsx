@@ -1,5 +1,5 @@
 import { getSquareLabel } from '../../../game/labels/utils.js';
-import { getPieceGlyph } from '../../../game/pieces/utils.js';
+import { toPieceGlyph } from '../../../utils/pieces.js';
 import { getCoordinateClassName } from '../utils.js';
 
 /**
@@ -89,7 +89,7 @@ export function BoardSquare({
           className={`board__taken board__piece--${takenPiece.color}`}
           aria-hidden="true"
         >
-          {getPieceGlyph(takenPiece.type)}
+          {toPieceGlyph(takenPiece.type)}
         </span>
       )}
       {piece && (
@@ -98,7 +98,7 @@ export function BoardSquare({
           data-piece=""
           aria-hidden="true"
         >
-          {getPieceGlyph(piece.type)}
+          {toPieceGlyph(piece.type)}
         </span>
       )}
       {file && (

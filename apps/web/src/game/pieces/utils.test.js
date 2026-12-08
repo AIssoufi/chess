@@ -1,23 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TEXT_PRESENTATION_SELECTOR } from '../constants.js';
 import { BEFORE_PROMOTION, playGame } from '../test-utils.js';
-import { getCapturedTypes, getMaterialAdvantage, getPieceGlyph } from './utils.js';
-
-describe('getPieceGlyph', () => {
-  it('gives the solid glyph of a type, in its text style', () => {
-    expect(getPieceGlyph('knight')).toBe(`♞${TEXT_PRESENTATION_SELECTOR}`);
-    expect(getPieceGlyph('king')).toBe(`♚${TEXT_PRESENTATION_SELECTOR}`);
-  });
-
-  it.each([
-    ['an unknown type', 'dragon'],
-    ['a key of the prototype', 'toString'],
-    ['a value that is not a string', 7],
-    ['undefined', undefined],
-  ])('gives an empty glyph for %s', (_case, type) => {
-    expect(getPieceGlyph(type)).toBe('');
-  });
-});
+import { getCapturedTypes, getMaterialAdvantage } from './utils.js';
 
 describe('getCapturedTypes', () => {
   it('lists the pieces a color took, the pawns first', () => {

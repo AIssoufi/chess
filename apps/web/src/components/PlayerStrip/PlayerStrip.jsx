@@ -1,6 +1,6 @@
 import { getOpponent } from '@chess/rules';
 import { getPieceLabel } from '../../game/labels/utils.js';
-import { getPieceGlyph } from '../../game/pieces/utils.js';
+import { toPieceGlyph } from '../../utils/pieces.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
 import { ADVANTAGE_SIGN, CAPTURES_LABEL, CAPTURES_SEPARATOR } from './constants.js';
 import './PlayerStrip.css';
@@ -46,7 +46,7 @@ export function PlayerStrip({
           aria-hidden="true"
         >
           <span className={`player-strip__king player-strip__glyph--${color}`}>
-            {getPieceGlyph('king')}
+            {toPieceGlyph('king')}
           </span>
         </span>
         <div className="player-strip__text">
@@ -55,7 +55,7 @@ export function PlayerStrip({
             <span className="player-strip__captured" aria-hidden="true">
               {capturedTypes.map((type, index) => (
                 <span key={index} className={`player-strip__glyph--${takenColor}`}>
-                  {getPieceGlyph(type)}
+                  {toPieceGlyph(type)}
                 </span>
               ))}
             </span>
