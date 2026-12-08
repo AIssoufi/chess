@@ -23,12 +23,20 @@ describe('PlayModes', () => {
     expect(screen.getByRole('region', { name: 'Choisissez votre façon de jouer' })).not.toBeNull();
   });
 
-  it('shows the three ways to play, in the order of the mockup', () => {
+  it('shows the two ways to play that work without a server, in the order of the mockup', () => {
     renderModes();
 
     expect(
       screen.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent)
-    ).toEqual(['Même écran', 'En ligne', 'Contre l’ordinateur']);
+    ).toEqual(['Même écran', 'Contre l’ordinateur']);
+  });
+
+  it('counts those two modes in its lead, which no longer asks for an account', () => {
+    const { container } = renderModes();
+
+    expect(container.querySelector('.home-modes__lead.home-wide-only').textContent).toBe(
+      "Deux modes, une seule interface. Aucun compte n'est nécessaire."
+    );
   });
 
   it.each([
@@ -42,9 +50,11 @@ describe('PlayModes', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(title);
   });
 
-  it('keeps the lobby disabled until online play comes', () => {
+  it('leaves out the online mode and its lobby until online play comes', () => {
     renderModes();
 
-    expect(screen.getByRole('button', { name: 'Ouvrir le salon (bientôt)' }).disabled).toBe(true);
+    expect(screen.queryByRole('heading', { name: 'En ligne' })).toBeNull();
+    expect(screen.queryByText(/salon/i)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

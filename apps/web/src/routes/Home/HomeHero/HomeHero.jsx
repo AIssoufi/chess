@@ -7,10 +7,11 @@ import './HomeHero.css';
 
 /**
  * The top of the home: the "Gratuit et open source" pill, the title of the page, its lead, the
- * main actions and the board of the hero, side by side on a wide screen and one above the other
- * under 720 px, where the lead is the shorter one of "Mobile accueil" and the line on the rules is
- * left out. "Jouer maintenant" opens the local game; "Créer un compte" waits for the accounts of
- * phase 3. It needs a router around it, for its link.
+ * main action and the board of the hero, side by side on a wide screen and one above the other
+ * under 720 px, where the line on the rules is left out. "Jouer maintenant" opens the local game.
+ * Until the accounts of phase 3, the title and the lead speak only of the ways to play that exist,
+ * and "Créer un compte" is left out, as the designer decided in #301. It needs a router around it,
+ * for its link.
  */
 export function HomeHero() {
   return (
@@ -21,24 +22,14 @@ export function HomeHero() {
           Gratuit et open source
         </p>
         <h1 className="home-hero__title">{HERO_TITLE}</h1>
-        <p className="home-hero__lead home-wide-only">
-          Une partie à deux sur le même écran, un ami défié par simple lien, ou l&apos;ordinateur
-          réglé à votre niveau. Avec un compte, chaque victoire compte pour votre classement.
-        </p>
-        <p className="home-hero__lead home-narrow-only">
-          Sur le même écran, avec un ami par lien, ou contre l’ordinateur. Avec un compte, chaque
-          victoire compte.
+        <p className="home-hero__lead">
+          Une partie à deux sur le même écran, ou l&apos;ordinateur réglé à votre niveau.
         </p>
         <div className="home-hero__actions">
           <HomeAction
             label="Jouer maintenant"
             to={ROUTE_PATHS.localGame}
             variant={ACTION_VARIANTS.primary}
-            size={ACTION_SIZES.large}
-          />
-          <HomeAction
-            label="Créer un compte"
-            variant={ACTION_VARIANTS.secondary}
             size={ACTION_SIZES.large}
           />
         </div>

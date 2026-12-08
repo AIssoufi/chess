@@ -32,24 +32,24 @@ describe('HomeAction', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
   });
 
-  it('waits for its phase as a disabled button when it leads nowhere yet', () => {
-    renderAction({ label: 'Ouvrir le salon', variant: 'primary', size: 'large' });
+  it('takes the large size of the design system', () => {
+    renderAction({ label: 'Jouer maintenant', to: '/partie/locale', size: 'large' });
 
-    const button = screen.getByRole('button', { name: 'Ouvrir le salon (bientôt)' });
-    expect(button.disabled).toBe(true);
-    expect(button.getAttribute('type')).toBe('button');
-    expect(button.className).toBe('ec-btn ec-btn--primary ec-btn--lg');
-    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('link').className).toBe('ec-btn ec-btn--secondary ec-btn--lg');
   });
 
   it.each([
+    ['a missing path', undefined],
     ['an empty path', ''],
     ['a relative path', 'salon'],
+    ['an address of another site', 'https://example.com/'],
     ['null', null],
-  ])('treats %s as an action that waits for its phase', (_case, to) => {
-    renderAction({ label: 'Créer un compte', to });
+  ])('renders nothing for %s, neither a link nor a disabled button', (_case, to) => {
+    const { container } = renderAction({ label: 'Ouvrir le salon', to, variant: 'primary' });
 
-    expect(screen.getByRole('button', { name: 'Créer un compte (bientôt)' }).disabled).toBe(true);
+    expect(container.childElementCount).toBe(0);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('adds the classes of the caller', () => {
@@ -62,12 +62,17 @@ describe('HomeAction', () => {
     expect(screen.getByRole('link').className).toBe('ec-btn ec-btn--secondary home-mode__action');
   });
 
-  it('renders a disabled secondary button without props', () => {
-    renderAction({});
+  it('renders an empty secondary link when it has only its path', () => {
+    renderAction({ to: '/partie/locale' });
 
-    const button = screen.getByRole('button');
-    expect(button.textContent).toBe('(bientôt)');
-    expect(button.disabled).toBe(true);
-    expect(button.className).toBe('ec-btn ec-btn--secondary');
+    const link = screen.getByRole('link');
+    expect(link.textContent).toBe('');
+    expect(link.className).toBe('ec-btn ec-btn--secondary');
+  });
+
+  it('renders nothing without props', () => {
+    const { container } = renderAction({});
+
+    expect(container.childElementCount).toBe(0);
   });
 });
