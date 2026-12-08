@@ -115,7 +115,7 @@ describe('Board', () => {
     rerender(<Board pieces={after.pieces} lastMove={after.lastMove} />);
 
     const taken = getSquare('d5').querySelector('.board__taken');
-    expect(taken.className).toContain('board__piece--black');
+    expect(taken.className).toContain('ec-piece--black');
     expect(taken.textContent).toMatch(/^♟/);
   });
 

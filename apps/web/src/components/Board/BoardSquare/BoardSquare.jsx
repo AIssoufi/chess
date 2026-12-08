@@ -62,7 +62,8 @@ export function BoardSquare({
   ];
   const pieceClassNames = [
     'board__piece',
-    `board__piece--${piece?.color}`,
+    'ec-piece',
+    `ec-piece--${piece?.color}`,
     isFallenKing && 'board__piece--fallen',
     isLitKing && 'board__piece--lit',
   ];
@@ -86,7 +87,7 @@ export function BoardSquare({
       {takenPiece && (
         <span
           key={takenKey}
-          className={`board__taken board__piece--${takenPiece.color}`}
+          className={`board__taken ec-piece ec-piece--${takenPiece.color}`}
           aria-hidden="true"
         >
           {toPieceGlyph(takenPiece.type)}

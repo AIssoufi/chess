@@ -23,7 +23,7 @@ describe('BoardSquare', () => {
     expect(square.className).toBe('board__square board__square--light');
     expect(square.tabIndex).toBe(0);
     const piece = square.querySelector('[data-piece]');
-    expect(piece.className).toBe('board__piece board__piece--white');
+    expect(piece.className).toBe('board__piece ec-piece ec-piece--white');
     expect(piece.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -58,7 +58,7 @@ describe('BoardSquare', () => {
         'board__square--check board__square--raised'
     );
     expect(square.querySelector('[data-piece]').className).toBe(
-      'board__piece board__piece--black board__piece--fallen board__piece--lit'
+      'board__piece ec-piece ec-piece--black board__piece--fallen board__piece--lit'
     );
   });
 
@@ -73,7 +73,7 @@ describe('BoardSquare', () => {
     );
 
     const taken = document.querySelector('.board__taken');
-    expect(taken.className).toBe('board__taken board__piece--black');
+    expect(taken.className).toBe('board__taken ec-piece ec-piece--black');
     expect(taken.textContent).toMatch(/^♛/);
     expect(taken.nextElementSibling.dataset.piece).toBe('');
   });

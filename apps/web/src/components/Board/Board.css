@@ -121,15 +121,6 @@
   transition: transform 120ms ease-out;
 }
 
-.board__piece--white {
-  color: var(--piece-white);
-  -webkit-text-stroke: 1.4px var(--piece-black);
-}
-
-.board__piece--black {
-  color: var(--piece-black);
-}
-
 .board__square--selected .board__piece {
   transform: translateY(var(--board-selection-lift)) scale(var(--board-selection-scale));
 }
