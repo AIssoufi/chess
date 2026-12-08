@@ -43,8 +43,8 @@ Later pull requests extended it:
   styles, the social image and the favicon of `https://chess.issoufi.fr` every hour, and checks
   the GitHub Pages redirect.
 - **Uptime monitor** (#123): GitHub ran that hourly schedule about 3 times a day, up to 27 hours
-  apart, so a monitor outside GitHub, set up by hand on the owner's account, checks the home page
-  every 5 minutes and emails the owner; the README gives its settings.
+  apart, so a Better Stack monitor outside GitHub, set up by hand on the owner's account, checks
+  the home page every 3 minutes and emails the owner; the README gives its settings.
 
 ## Alternatives considered
 
