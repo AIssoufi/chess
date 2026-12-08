@@ -7,6 +7,17 @@ describe('toPieceGlyph', () => {
     expect(toPieceGlyph(type)).toBe(`${glyph}${TEXT_PRESENTATION_SELECTOR}`);
   });
 
+  it.each([
+    ['king', '♚'],
+    ['queen', '♛'],
+    ['rook', '♜'],
+    ['bishop', '♝'],
+    ['knight', '♞'],
+    ['pawn', '♟'],
+  ])('draws a %s with the solid glyph of Unicode, whatever its color', (type, glyph) => {
+    expect([...toPieceGlyph(type)][0]).toBe(glyph);
+  });
+
   it('asks for the text presentation of the glyph', () => {
     expect([...toPieceGlyph('pawn')].at(-1).codePointAt(0)).toBe(0xfe0e);
   });

@@ -1,16 +1,19 @@
+import { bishop, king, knight, pawn, queen, rook } from '@chess/rules';
+
 /**
  * The solid glyph of each piece type, which every piece of the app is drawn with, such as those of
  * the board of the hero, of the cards of the game modes and of the picture of the not-found
  * screen: the design system draws every piece with the black glyphs of Unicode and gives the white
- * ones their color in CSS (docs/design/system/components/Board).
+ * ones their color in CSS (docs/design/system/components/Board). The glyphs come from the pieces
+ * of `@chess/rules`, which hold the symbol of each piece.
  */
 export const PIECE_GLYPHS = Object.freeze({
-  king: '♚',
-  queen: '♛',
-  rook: '♜',
-  bishop: '♝',
-  knight: '♞',
-  pawn: '♟',
+  king: king.piece.black,
+  queen: queen.piece.black,
+  rook: rook.piece.black,
+  bishop: bishop.piece.black,
+  knight: knight.piece.black,
+  pawn: pawn.piece.black,
 });
 
 /**
