@@ -1,10 +1,11 @@
 /*
- * The three fonts of the design system, self-hosted (ADR 0018): the variable WOFF2 file of the
- * Latin subset of each @fontsource-variable package, which Vite copies under /assets/ with a hash
- * in its name. Each face takes the family name that tokens.json gives, so that --font-display,
- * --font-sans and --font-mono reach it; the browser downloads a face only once a text uses it.
- * The unicode-range is the Latin one of the packages, which holds every French letter, œ included,
- * and the spaces and quotes of French typography.
+ * The four fonts of the design system, self-hosted (ADR 0018), which Vite copies under /assets/
+ * with a hash in their names. Each face takes the family name that tokens.json gives, so that
+ * --font-display, --font-sans, --font-mono and --font-pieces reach it; the browser downloads a face
+ * only once a text uses it.
+ * The three fonts of the texts are the variable WOFF2 file of the Latin subset of each
+ * @fontsource-variable package. Their unicode-range is the Latin one of the packages, which holds
+ * every French letter, œ included, and the spaces and quotes of French typography.
  */
 @font-face {
   font-family: 'Space Grotesk';
@@ -40,4 +41,19 @@
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * The font of the chess pieces (#326): Noto Sans Symbols 2, reduced to the twelve pieces, U+2654 to
+ * U+265F, by `pnpm --filter @chess/web pieces-font`, about 6 KB with its license next to it in
+ * fonts/. The same glyphs on every system, so that the outline of the white pieces never covers
+ * the inner lines of a system font. The screens that show a board preload it (preloadPiecesFont).
+ */
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./fonts/noto-sans-symbols-2-pieces.woff2') format('woff2');
+  unicode-range: U+2654-265F;
 }

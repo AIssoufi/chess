@@ -34,7 +34,8 @@ move, even though screen readers skip them and read the name of each square inst
 ## Pieces
 
 Glyphs ♚ ♛ ♜ ♝ ♞ ♟ followed by U+FE0E (which prevents the emoji rendering), font `pieces`, 80 % of
-the square. The same in both themes, as the board:
+the square: Noto Sans Symbols 2, which the site serves, so that the outline never covers the inner
+lines of a system font (#326). The same in both themes, as the board:
 
 | Piece | Fill          | Outline (`-webkit-text-stroke`)          | Shadow (`text-shadow`) |
 | ----- | ------------- | ---------------------------------------- | ---------------------- |

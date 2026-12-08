@@ -39,12 +39,24 @@ async function findInlineCode(html) {
   return openingTags;
 }
 
-/** The font files that the design system bundles: the Latin subset of each variable font. */
-const FONT_FILE_PATTERN =
+/** The font files of the texts that the design system bundles: the Latin subset of each one. */
+const TEXT_FONT_FILE_PATTERN =
   /^assets\/(?:space-grotesk|inter|jetbrains-mono)-latin-wght-normal-[\w-]+\.woff2$/;
 
-/** The number of fonts of the design system: Space Grotesk, Inter and JetBrains Mono. */
-const FONT_COUNT = 3;
+/** The number of fonts of the texts: Space Grotesk, Inter and JetBrains Mono. */
+const TEXT_FONT_COUNT = 3;
+
+/** The file of the font of the chess pieces, the subset of Noto Sans Symbols 2 (#326). */
+const PIECES_FONT_FILE_PATTERN = /^assets\/noto-sans-symbols-2-pieces-[\w-]+\.woff2$/;
+
+/** The number of fonts of the design system: those of the texts and the font of the pieces. */
+const FONT_COUNT = TEXT_FONT_COUNT + 1;
+
+/**
+ * The most that the font of the pieces may weigh: the subset of the twelve pieces weighs about
+ * 6 KB, the whole symbols file of its package 380 KB.
+ */
+const PIECES_FONT_MAX_BYTES = 10 * 1024;
 
 /** Every `url()` of a stylesheet, its address in the first group, quoted or not. */
 const CSS_URL_PATTERN = /url\(\s*(['"]?)([^'")]*)\1\s*\)/g;
@@ -159,13 +171,25 @@ describe('the build of the app', () => {
     expect(await findInlineCode(html)).toEqual([]);
   });
 
-  it('bundles the Latin subset of the three fonts of the design system, and no other font', () => {
+  it('bundles the four fonts of the design system, and no other font', () => {
     const fonts = files
       .map(({ fileName }) => fileName)
       .filter((fileName) => /\.(?:woff2?|ttf|otf|eot)$/.test(fileName));
 
+    const textFonts = fonts.filter((font) => TEXT_FONT_FILE_PATTERN.test(font));
+    const piecesFonts = fonts.filter((font) => PIECES_FONT_FILE_PATTERN.test(font));
+
     expect(fonts).toHaveLength(FONT_COUNT);
-    for (const font of fonts) expect(font).toMatch(FONT_FILE_PATTERN);
+    expect(textFonts).toHaveLength(TEXT_FONT_COUNT);
+    expect(piecesFonts).toHaveLength(1);
+  });
+
+  it('bundles the font of the pieces reduced to the twelve pieces', () => {
+    const piecesFonts = files.filter(({ fileName }) => PIECES_FONT_FILE_PATTERN.test(fileName));
+
+    expect(piecesFonts).toHaveLength(1);
+    expect(piecesFonts[0].source.byteLength).toBeGreaterThan(0);
+    expect(piecesFonts[0].source.byteLength).toBeLessThanOrEqual(PIECES_FONT_MAX_BYTES);
   });
 
   it('loads every font of its stylesheet from the files of the site', () => {

@@ -285,6 +285,18 @@ In the pull request that closes #78:
   hidden from assistive technologies out of its 4.5:1 check, the glyphs of the pieces included,
   but reads the coordinates of the game board all the same (`CONTRAST_CHECKED_SELECTOR`): screen
   readers skip them, but players name the squares by them.
+- Update of 2026-12-09 (#326): the site serves the font of the pieces, as the designer decided,
+  so `design-system.spec.js` no longer leaves the pieces out of its font check: on every screen,
+  in both themes, the face of Noto Sans Symbols 2 must load from `/assets/`, as those of the
+  texts. On each screen, it checks that the head preloads that font, as a WOFF2 font asked for
+  with CORS, on the home and the local game, which show a board, and on no other screen. In
+  Chromium alone, whose DevTools protocol tells which font drew a text, it checks on the home,
+  the local game and the not-found screen that every text holding a piece was drawn with that
+  font, a font of the site, and not with one of the system: with the pieces left out of the
+  subset, Chromium on macOS draws them with Menlo, and the test fails. The 195 tests of
+  `design-system.spec.js` pass in the five projects, Firefox on macOS included, with no
+  `test.fixme`; the drawing test is skipped outside Chromium (9) and the keyboard tests on the
+  phones (4).
 
 ## Alternatives considered
 

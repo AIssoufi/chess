@@ -18,7 +18,7 @@ the final position, which keeps the result of the game on screen.
 | ------------------------------ | ----------------------------------------------------------- |
 | JavaScript (ES modules)        | Game model and UI of the served page, no framework          |
 | React 19, React Router 8       | Interface of the redesign in `apps/web`, not served yet     |
-| Fontsource variable fonts      | Space Grotesk, Inter and JetBrains Mono, self-hosted        |
+| Fontsource fonts               | Self-hosted fonts of the texts and of the chess pieces      |
 | Vite 8                         | Dev server and production build                             |
 | Vitest 5, happy-dom 21         | Unit tests, with a DOM for the UI                           |
 | Testing Library 16             | Component tests of the React app                            |
@@ -73,6 +73,7 @@ page, which the site serves until the app replaces it:
 | `preview`       | Serve that build on http://localhost:4173/                                 |
 | `test`          | Run its tests once; `pnpm test` at the root runs them with the others, too |
 | `design-system` | Write its `tokens.css` and `bundle.css` again from `docs/design/`          |
+| `pieces-font`   | Write the font of the chess pieces again from its package, with fontTools  |
 
 Both dev servers default to port 5173: started together, the second one takes the next free
 port, which Vite prints.
@@ -131,7 +132,8 @@ they compile the JSX as the build does:
 - in Node.js, `apps/web/test/build.test.js`: a production build in memory, whose `index.html`
   must hold no inline script, style element, style attribute nor event handler attribute, which
   the Content Security Policy of `app/public/_headers` would block, and whose stylesheet loads the
-  Latin subset of the three fonts, and nothing else, from `/assets/`;
+  Latin subset of the three fonts of the texts and the font of the chess pieces, a subset of at
+  most 10 KB, and nothing else, from `/assets/`;
 - in Node.js, `apps/web/test/design-system.test.js`: the generator of `tokens.css`, and a check
   that fails when `tokens.css` or `bundle.css` of the app drift from `docs/design/`: the same
   output as the generator, every color and shadow of `tokens.json` in each theme, and every value
@@ -220,8 +222,10 @@ also as painted before the script runs, and the kept choice, and, on every scree
 that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but those of a disabled
 control, of a picture or of a decoration hidden from assistive technologies, which WCAG leaves
 out, the coordinates of the game board aside, which players read, has a line height set by the
-tokens, and is drawn in a font loaded from `/assets/` of the site, the system font of the chess
-pieces aside, which makes no request to another origin. It also lays out on the home a group of
+tokens, and is drawn in a font loaded from `/assets/` of the site, the chess pieces included,
+which makes no request to another origin. It checks that the screens with a board, and only
+those, preload the font of the pieces, and, in Chromium, whose DevTools protocol tells which font
+drew a text, that the site's font draws every piece. It also lays out on the home a group of
 Choice tiles, which no screen shows yet, and checks that each tile and its two lines take the
 type of the tokens, not the default of a button, and, with a keyboard, the `brass-ink` ring of
 each tile. `app-shell.spec.js` checks that every screen sits under the header, whose logo leads
@@ -333,7 +337,8 @@ apps/                Applications of the pnpm workspace
   web/               @chess/web: the React app of the redesign, not served yet
     index.html       The page that Vite builds, around the root element of the app
     scripts/         design-system/: writes tokens.css from docs/design/tokens.json and copies
-                     bundle.css, for `pnpm --filter @chess/web design-system`
+                     bundle.css, for `pnpm --filter @chess/web design-system`; pieces-font/:
+                     writes the font of the pieces, for `pnpm --filter @chess/web pieces-font`
     src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
                      its test and its stylesheet
       App/           The routes of the app, in React Router's declarative mode, inside the
@@ -354,7 +359,9 @@ apps/                Applications of the pnpm workspace
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the
                      custom properties (tokens.css) and the ec- classes (bundle.css), both from
                      docs/design/ and never edited here, and base.css, with the focus ring and
-                     the size of a button on a link; theme/ reads, shows and keeps the theme
+                     the size of a button on a link; theme/ reads, shows and keeps the theme;
+                     fonts/ holds the font of the chess pieces, generated by `pieces-font`, and
+                     its license, and pieces-font/ preloads it on the screens with a board
       hooks/         Hooks shared by the screens: useDocumentTitle, which names the document
                      of a screen, the home screen keeping « Jeu d'échecs » alone
       main.jsx       Entry: shows the theme, then renders the app in a BrowserRouter into the
@@ -724,6 +731,14 @@ the monitor in Better Stack, under Monitors › Échecs accueil.
   `apps/web/test/design-system.test.js` fails until then. A text sets its font with a type style
   of the tokens, `font: var(--type-<style>)`, which gives it a line height, and its letter spacing
   with `--type-<style>-letter-spacing`.
+- The font of the chess pieces,
+  `apps/web/src/design-system/fonts/noto-sans-symbols-2-pieces.woff2`, is the subset of the
+  twelve pieces of the `@fontsource/noto-sans-symbols-2` package, never edited by hand. After a
+  change of the version of that package, run `pnpm --filter @chess/web pieces-font` and commit
+  the font and its license: the script needs `pyftsubset` of fontTools with its WOFF2 support
+  (`pip install 'fonttools[woff]'`), which neither the build nor the CI needs. A component that
+  shows a board calls `preloadPiecesFont` of `apps/web/src/design-system/pieces-font/` while it
+  renders.
 - The theme of the app is `data-theme` on `<html>`, `dark` or `light`: on a first visit, that of
   the device, and dark when it asks for none; a choice is kept under the `ec-theme` key of
   `localStorage`, through `chooseTheme` of `apps/web/src/design-system/theme/theme.js`.

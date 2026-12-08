@@ -276,6 +276,9 @@ importers:
         specifier: ^8.5.3
         version: 8.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@fontsource/noto-sans-symbols-2':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -284,16 +287,16 @@ importers:
         version: 16.3.3(@testing-library/dom@10.4.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.1(@types/node@25.5.0)(jiti@2.6.1)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.6.1)(yaml@2.9.1))
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
       vite:
         specifier: ^8.4.1
-        version: 8.4.1(@types/node@25.5.0)(jiti@2.6.1)(yaml@2.9.1)
+        version: 8.4.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.6.1)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@25.5.0)(jiti@2.6.1)(yaml@2.9.1))
+        version: 5.1.2(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.6.1)(yaml@2.9.1))
 
   packages/rules:
     devDependencies:
@@ -792,6 +795,9 @@ packages:
 
   '@fontsource-variable/space-grotesk@5.3.1':
     resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
+
+  '@fontsource/noto-sans-symbols-2@5.3.1':
+    resolution: {integrity: sha512-KoVuzgu5nrWo1wE/iSZF7UNABx9V9TNZnkvHc90xGnE++n65VMYQyCrW9VKjv14hMu13JnyCie9lNhT+c7vsmg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2839,6 +2845,8 @@ snapshots:
 
   '@fontsource-variable/space-grotesk@5.3.1': {}
 
+  '@fontsource/noto-sans-symbols-2@5.3.1': {}
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -3137,10 +3145,10 @@ snapshots:
     dependencies:
       '@types/yargs-parser': 21.0.3
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.1(@types/node@25.5.0)(jiti@2.6.1)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.6.1)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.1(@types/node@25.5.0)(jiti@2.6.1)(yaml@2.9.1)
+      vite: 8.4.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.6.1)(yaml@2.9.1)
 
   '@vitest/coverage-v8@5.1.2(vitest@5.1.2)':
     dependencies:

@@ -1,5 +1,6 @@
 import { isSquare } from '@chess/rules';
 import { useImperativeHandle, useRef, useState } from 'react';
+import { preloadPiecesFont } from '../../design-system/pieces-font/pieces-font.js';
 import { BoardSquare } from './BoardSquare/BoardSquare.jsx';
 import { BOARD_LABEL, DEFAULT_ACTIVE_SQUARE, FILE_ROW, RANK_COLUMN } from './constants.js';
 import { useFreshMove } from './hooks/useFreshMove/useFreshMove.js';
@@ -39,6 +40,7 @@ import './Board.css';
  * rings), the king in check, and the coordinates in the corners. One square takes the Tab key, the
  * arrows move the focus from square to square as the board is shown, and Enter or Space choose a
  * square. The move just played slides in; the board does not know the rules nor the mode.
+ * It preloads the font of the pieces, so that only the screens with a board ask for it early.
  *
  * @param {BoardProps} props
  */
@@ -56,6 +58,7 @@ export function Board({
   children = null,
   ref,
 }) {
+  preloadPiecesFont();
   const boardRef = useRef(null);
   const [activeSquare, setActiveSquare] = useState(
     DEFAULT_ACTIVE_SQUARE[orientation] ?? DEFAULT_ACTIVE_SQUARE.white
