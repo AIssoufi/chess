@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { knight, pawn } from '@chess/rules';
 import { GAME_OVER_DIALOG_DELAY_MS } from '../app/js/game-over/constants.js';
+import { SAVED_GAME_KEY, SAVED_GAME_VERSION } from '../app/js/saved-game/constants.js';
 
 const INDEX_PAGE = readFileSync(fileURLToPath(import.meta.resolve('../app/index.html')), 'utf8');
 const PAGE_BODY = INDEX_PAGE.match(/<body>([\s\S]*)<\/body>/)[1];
@@ -155,10 +156,15 @@ async function loadPage({ beforeMain } = {}) {
   await import('../app/js/main.js');
 }
 
-beforeEach(() => loadPage());
+beforeEach(() => {
+  // happy-dom keeps one `localStorage` per test file: each test starts without a saved game.
+  localStorage.clear();
+  return loadPage();
+});
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe('main.js start', () => {
@@ -1045,5 +1051,294 @@ describe('main.js keyboard and screen readers', () => {
     document.querySelector('.promotion__wrapper p').click();
 
     expect(document.activeElement).toBe(promotionButton('queen'));
+  });
+});
+
+describe('main.js saved game', () => {
+  const dialog = () => document.querySelector('.alert__wrapper');
+  const promotionModal = () => document.querySelector('.promotion__wrapper');
+  const newGameButton = () => document.querySelector('.new-game');
+  const savedText = () => localStorage.getItem(SAVED_GAME_KEY);
+
+  /**
+   * Writes the moves of a game in UCI, as the saved game keeps them.
+   *
+   * @param {string[][]} moves Pairs of `[from, to]` positions.
+   * @returns {string[]} The moves, such as `'e2e4'`.
+   */
+  const toUciMoves = (moves) => moves.map(([from, to]) => `${from}${to}`);
+
+  /**
+   * Keeps a game in `localStorage`, as a previous visit would have.
+   *
+   * @param {unknown} moves The moves to keep, possibly invalid.
+   */
+  function keepGame(moves) {
+    localStorage.setItem(SAVED_GAME_KEY, JSON.stringify({ version: SAVED_GAME_VERSION, moves }));
+  }
+
+  /**
+   * Lists the types of the pieces that a color has captured, as its zone shows them.
+   *
+   * @param {string} color `white` or `black`.
+   * @returns {string[]} The types, in the order shown.
+   */
+  function capturedTypes(color) {
+    return [...document.querySelectorAll(`#${color}-captures .piece`)].map(
+      (node) => node.dataset.type
+    );
+  }
+
+  /** @returns {object} What the page shows of the game, to compare before and after a reload. */
+  function readShownGame() {
+    const positions = [...document.querySelectorAll('.container-squares .square')].map(
+      (node) => node.dataset.position
+    );
+    return {
+      pieces: positions.map((position) => [position, pieceOn(position)]),
+      turns: moveListTurns(),
+      whiteCaptures: capturedTypes('white'),
+      blackCaptures: capturedTypes('black'),
+      whiteCaptureCount: document.getElementById('white-capture-count').textContent,
+      blackCaptureCount: document.getElementById('black-capture-count').textContent,
+      currentPlayer: currentPlayer(),
+      lastMove: squaresWithClass('last-move'),
+      check: squaresWithClass('check'),
+      status: document.querySelector('.game-status').textContent,
+      result: resultLine(),
+    };
+  }
+
+  /** Checks that the page shows the starting position, without moves nor a saved game. */
+  function expectStartingPosition() {
+    expect(document.querySelectorAll('.container-squares .piece')).toHaveLength(32);
+    expect(pieceOn('e2')).toEqual({ type: 'pawn', color: 'white' });
+    expect(pieceOn('d8')).toEqual({ type: 'queen', color: 'black' });
+    expect(pieceOn('e4')).toBeNull();
+    expect(moveListTurns()).toEqual([]);
+    expect(squaresWithClass('last-move')).toEqual([]);
+    expect(capturedTypes('white')).toEqual([]);
+    expect(currentPlayer()).toBe('white');
+    expect(resultLine()).toBe('');
+    expect(savedText()).toBeNull();
+  }
+
+  it('keeps nothing before the first move', () => {
+    square('e2').click();
+
+    expect(savedText()).toBeNull();
+  });
+
+  it('keeps each move in UCI as soon as it is played', () => {
+    play([
+      ['e2', 'e4'],
+      ['d7', 'd5'],
+    ]);
+
+    expect(JSON.parse(savedText())).toEqual({ version: 1, moves: ['e2e4', 'd7d5'] });
+  });
+
+  it('finds the position, the move list, the captures and the side to move after a reload', async () => {
+    play([
+      ['e2', 'e4'],
+      ['d7', 'd5'],
+      ['e4', 'd5'],
+      ['d8', 'd5'],
+      ['b1', 'c3'],
+    ]);
+    const shownGame = readShownGame();
+
+    await loadPage();
+
+    expect(readShownGame()).toEqual(shownGame);
+    expect(pieceOn('d5')).toEqual({ type: 'queen', color: 'black' });
+    expect(moveListTurns()).toEqual(['e4 d5', 'exd5 Dxd5', 'Cc3']);
+    expect(capturedTypes('white')).toEqual(['pawn']);
+    expect(capturedTypes('black')).toEqual(['pawn']);
+    expect(squaresWithClass('last-move')).toEqual(['b1', 'c3']);
+    expect(currentPlayer()).toBe('black');
+  });
+
+  it('keeps the piece chosen for a promotion', async () => {
+    play(MOVES_BEFORE_PROMOTION);
+    play([['e7', 'd8']]);
+    promotionModal().querySelector('[data-type="knight"]').click();
+    const shownGame = readShownGame();
+
+    await loadPage();
+
+    expect(readShownGame()).toEqual(shownGame);
+    expect(pieceOn('d8')).toEqual({ type: 'knight', color: 'white' });
+    expect(moveListTurns().at(-1)).toBe('exd8=C');
+    expect(savedText()).toContain('"e7d8n"');
+  });
+
+  it('drops a move whose promotion is still to choose, and lets the pawn move again', async () => {
+    play(MOVES_BEFORE_PROMOTION);
+    play([['e7', 'd8']]);
+
+    await loadPage();
+
+    expect(promotionModal().open).toBe(false);
+    expect(pieceOn('e7')).toEqual({ type: 'pawn', color: 'white' });
+    expect(pieceOn('d8')).toEqual({ type: 'queen', color: 'black' });
+    expect(moveListTurns()).toHaveLength(4);
+    expect(currentPlayer()).toBe('white');
+
+    play([['e7', 'd8']]);
+    expect(promotionModal().open).toBe(true);
+  });
+
+  it('marks the king in check after a reload', async () => {
+    play([
+      ['e2', 'e4'],
+      ['f7', 'f5'],
+      ['d1', 'h5'],
+    ]);
+
+    await loadPage();
+
+    expect(squaresWithClass('check')).toEqual(['e8']);
+    expect(moveListTurns()).toEqual(['e4 f5', 'Dh5+']);
+    expect(document.querySelector('.game-status').textContent).toContain('échec');
+  });
+
+  it('goes on from the game found after a reload, and keeps the moves of both visits', async () => {
+    play([['e2', 'e4']]);
+    await loadPage();
+
+    play([['e7', 'e5']]);
+    await loadPage();
+
+    expect(moveListTurns()).toEqual(['e4 e5']);
+    expect(JSON.parse(savedText()).moves).toEqual(['e2e4', 'e7e5']);
+  });
+
+  it('shows a finished game with its result, without its dialog, and ignores the board', async () => {
+    keepGame(toUciMoves(FOOLS_MATE));
+    vi.useFakeTimers();
+
+    await loadPage();
+    vi.advanceTimersByTime(GAME_OVER_DIALOG_DELAY_MS);
+
+    expect(dialog().open).toBe(false);
+    expect(resultLine()).toBe('Échec et mat, les noirs gagnent.');
+    expect(squaresWithClass('check')).toEqual(['e1']);
+    expect(moveListTurns()).toEqual(['f3 e5', 'g4 Dh4#']);
+    square('a2').click();
+    expect(squaresWithClass('selected')).toEqual([]);
+  });
+
+  it('keeps a finished game reviewed with "Voir la position"', async () => {
+    vi.useFakeTimers();
+    play(FOOLS_MATE);
+    vi.advanceTimersByTime(GAME_OVER_DIALOG_DELAY_MS);
+    dialog().querySelector('.checkmate [value="review"]').click();
+    const shownGame = readShownGame();
+
+    await loadPage();
+
+    expect(readShownGame()).toEqual(shownGame);
+  });
+
+  it('forgets a finished game closed with "Rejouer"', async () => {
+    vi.useFakeTimers();
+    play(FOOLS_MATE);
+    vi.advanceTimersByTime(GAME_OVER_DIALOG_DELAY_MS);
+    dialog().querySelector('.checkmate [value="replay"]').click();
+
+    expect(savedText()).toBeNull();
+    await loadPage();
+
+    expectStartingPosition();
+  });
+
+  it('forgets the game with "Nouvelle partie", even with a promotion to choose', async () => {
+    play(MOVES_BEFORE_PROMOTION);
+    play([['e7', 'd8']]);
+
+    newGameButton().click();
+
+    expect(savedText()).toBeNull();
+    await loadPage();
+    expectStartingPosition();
+  });
+
+  it.each([
+    ['text that is not JSON', '{"version":1,"moves":["e2e4"'],
+    ['JSON that is not an object', '42'],
+    ['another version', '{"version":2,"moves":["e2e4"]}'],
+    ['moves that are not a list', '{"version":1,"moves":"e2e4"}'],
+    ['a move that is not a string', '{"version":1,"moves":[42]}'],
+    ['a move that is not UCI', '{"version":1,"moves":["e2-e4"]}'],
+    ['an illegal move', '{"version":1,"moves":["e2e5"]}'],
+    ['a legal move, then an illegal one', '{"version":1,"moves":["e2e4","e2e4"]}'],
+  ])('starts a new game from %s, and forgets it', async (_, text) => {
+    localStorage.setItem(SAVED_GAME_KEY, text);
+
+    await loadPage();
+
+    expectStartingPosition();
+  });
+
+  it('starts a new game from a promotion without its piece', async () => {
+    keepGame([...toUciMoves(MOVES_BEFORE_PROMOTION), 'e7d8']);
+
+    await loadPage();
+
+    expectStartingPosition();
+    expect(promotionModal().open).toBe(false);
+  });
+
+  it('starts a new game from a move after the end of the game', async () => {
+    keepGame([...toUciMoves(FOOLS_MATE), 'a2a3']);
+
+    await loadPage();
+
+    expectStartingPosition();
+  });
+
+  it('leaves the other keys of the storage alone', () => {
+    localStorage.setItem('ec-theme', 'light');
+    play([['e2', 'e4']]);
+
+    newGameButton().click();
+
+    expect(localStorage.getItem('ec-theme')).toBe('light');
+  });
+
+  it('plays without a saved game when the storage refuses the access', async () => {
+    vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    });
+
+    await loadPage();
+    expect(document.querySelectorAll('.container-squares .piece')).toHaveLength(32);
+    play([['e2', 'e4']]);
+    expect(pieceOn('e4')).toEqual({ type: 'pawn', color: 'white' });
+    newGameButton().click();
+    expect(pieceOn('e4')).toBeNull();
+  });
+
+  it('plays on, unsaved, when the storage is full', async () => {
+    // A whole fake storage: happy-dom binds the methods of `localStorage` once it has been used,
+    // so a spy on `Storage.prototype` misses it after any earlier test that saved a move.
+    const fullStorage = {
+      getItem: () => null,
+      setItem: vi.fn(() => {
+        throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      }),
+      removeItem: () => {},
+    };
+    vi.spyOn(globalThis, 'localStorage', 'get').mockReturnValue(fullStorage);
+
+    play([['e2', 'e4']]);
+    expect(fullStorage.setItem).toHaveBeenCalledOnce();
+    expect(pieceOn('e4')).toEqual({ type: 'pawn', color: 'white' });
+    expect(moveListTurns()).toEqual(['e4']);
+    expect(currentPlayer()).toBe('black');
+
+    await loadPage();
+    expectStartingPosition();
   });
 });

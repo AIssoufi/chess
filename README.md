@@ -75,6 +75,7 @@ The `app` project runs the tests of `test/`:
 - the tests that need no DOM run in Node.js:
   - `alert-choices.test.js`, `board-navigation.test.js`, `game-over.test.js`, `labels.test.js`,
     `notation.test.js` and `status.test.js`: the helpers of the game modules of `app/js/`;
+  - `saved-game.test.js`: the format of the saved game and the replay of its moves;
   - `accessibility-style.test.js`: the reduced motion and the square focus of the stylesheet;
   - `not-found-page.test.js`: the French 404 page, parsed with happy-dom's `DOMParser`;
   - `redirect.test.js`: the page that redirects the old GitHub Pages URL;
@@ -92,7 +93,8 @@ The `app` project runs the tests of `test/`:
     names;
   - `french-punctuation.test.js`: the French punctuation of the shown texts;
   - `copyright.test.js`: the footer year;
-  - `main.test.js`: the UI controller;
+  - `main.test.js`: the UI controller, the game found after a reload included;
+  - `saved-game-storage.test.js`: the saved game in `localStorage`, full or refused included;
   - `piece-factory.test.js`: the piece factory;
   - `rendering.test.js`: the pieces, square labels, status, result, captures, check, game over
     board and move list;
@@ -164,7 +166,7 @@ app/                 Vite root: the page, its styles and images
                      readers, the colors, the draw reasons and the special moves
     last-move/       Marks the start and target squares of the last move on the board
     main.js          Wiring: listens to the board, the promotion, the dialog and the new game
-                     button, calls the modules
+                     button, calls the modules, and replays the saved game on load
     new-game/        The selector of the button that starts a new game
     notation/        French algebraic notation of a move, its rival pieces and the turns of the list
     PieceFactory.js  Creates the DOM node of a piece from its type and color
@@ -172,6 +174,8 @@ app/                 Vite root: the page, its styles and images
                      pawn color and reads the click
     rendering/       Renders the pieces, square labels, status, result, captures, check and the
                      move list, with the selectors of the board, its squares and the panels
+    saved-game/      Keeps the moves of the game in localStorage (key ec-game) after each move,
+                     and replays them on load, so that a reload finds the game in progress
     selection/       Selected square, its moves and their highlight, and what a click does
     squares/         The square nodes of the page (getSquareNode in nodes.js)
     status/          Status announcement: the last move, whose turn it is and the game outcome,
@@ -189,7 +193,7 @@ docs/                Documentation, and the README screenshot (screenshot.webp)
   evolution.md       The tools and the architecture since 2018
 e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
                      forced colors, photo blur, footer, move marker, move list, piece cursor,
-                     promotion, game and game result specs, and helpers
+                     promotion, game, game result and saved game specs, and helpers
 packages/            Packages of the pnpm workspace
   rules/             @chess/rules: the rules of chess, without DOM or network, and their tests
     src/             ES modules, no build step; index.js is the public API that package.json
