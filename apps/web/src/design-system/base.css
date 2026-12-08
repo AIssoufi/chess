@@ -1,7 +1,8 @@
 /*
  * What the page needs around the ec- classes of bundle.css. The browser draws its own controls and
  * scrollbars in the colors of the theme, and the body, which carries ec-root, fills the window
- * without the margin that browsers give it.
+ * without the margin that browsers give it. Every element that the keyboard reaches shows the
+ * focus ring of the design system, and an icon button keeps its size on a link.
  */
 :root,
 [data-theme='dark'] {
@@ -21,4 +22,19 @@
 
 body {
   margin: 0;
+}
+
+/*
+ * The focus ring of .ec-btn, in brass-ink: the brass of the dark theme, and in the light theme the
+ * dark brass, which keeps a contrast of 5:1 on the ground where brass has 1.7:1. bundle.css gives
+ * .ec-btn its own ring, and none to the other controls, such as .ec-icon-btn.
+ */
+:focus-visible {
+  outline: 2px solid var(--brass-ink);
+  outline-offset: 2px;
+}
+
+/* The --icon-button side holds the border, as on a button, also on a link. */
+.ec-icon-btn {
+  box-sizing: border-box;
 }

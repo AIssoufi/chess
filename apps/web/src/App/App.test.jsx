@@ -16,6 +16,15 @@ function renderAt(route) {
   );
 }
 
+/** A path of each screen: every route of phase 2, and an unknown path for the not-found screen. */
+const EVERY_SCREEN_ROUTE = Object.freeze([
+  '/',
+  '/ordinateur',
+  '/partie/locale',
+  '/partie/ordinateur',
+  '/salon',
+]);
+
 /** The text of the only heading of the screen. */
 function getScreenTitle() {
   return screen.getByRole('heading', { level: 1 }).textContent;
@@ -57,5 +66,42 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('link', { name: "Retour à l'accueil" }));
 
     expect(getScreenTitle()).toBe('Accueil');
+  });
+
+  it.each(EVERY_SCREEN_ROUTE)('renders %s inside the shell, under the header', (route) => {
+    const { container } = renderAt(route);
+
+    expect(container.childElementCount).toBe(2);
+    expect(container.firstElementChild).toBe(screen.getByRole('banner'));
+    expect(container.lastElementChild).toBe(screen.getByRole('main'));
+  });
+
+  it.each(EVERY_SCREEN_ROUTE)('goes back to the home screen from the logo of %s', (route) => {
+    renderAt(route);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Échecs, accueil' }));
+
+    expect(getScreenTitle()).toBe('Accueil');
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+  });
+
+  it.each([
+    ['/', "Jeu d'échecs"],
+    ['/ordinateur', "Réglages contre l'ordinateur · Jeu d'échecs"],
+    ['/partie/locale', "Partie locale · Jeu d'échecs"],
+    ['/partie/ordinateur', "Partie contre l'ordinateur · Jeu d'échecs"],
+    ['/salon', "Page introuvable · Jeu d'échecs"],
+  ])('gives the document of %s its title', (route, title) => {
+    renderAt(route);
+
+    expect(document.title).toBe(title);
+  });
+
+  it('gives the document the title of the next screen after a move', () => {
+    renderAt('/salon');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Échecs, accueil' }));
+
+    expect(document.title).toBe("Jeu d'échecs");
   });
 });

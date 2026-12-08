@@ -1,0 +1,34 @@
+/*
+ * The main navigation of the « En-tête » artboard, with the closest tokens: a link is 40 px high,
+ * with 16 px on each side (14 in the mockup) and the 12 px radius of the controls (10).
+ */
+.main-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.main-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-sm);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  font: var(--type-body);
+  font-weight: 500;
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.main-nav__link:is([aria-current='page'], [aria-current='true']) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* Under 720 px, the mobile header of the design system leaves the navigation to a bottom bar. */
+@media (width < 720px) {
+  .main-nav {
+    display: none;
+  }
+}
