@@ -483,7 +483,11 @@ body::before {
   margin: 0;
 }
 
-/* The buttons of the dialog, and the new game button under the move list, which looks like them */
+/*
+ * The buttons of the dialog, and the new game button under the move list, which looks like them.
+ * Their label gets the color of the dialog titles: Safari on iPhone and iPad would otherwise paint
+ * it in the system blue of its buttons, at 1.9:1 on this orange.
+ */
 .alert__wrapper button,
 .new-game {
   font-size: 1.2rem;
@@ -492,6 +496,7 @@ body::before {
   max-width: 100%;
   padding: 0 1rem;
   font-family: var(--display-font);
+  color: #222;
   background-color: #ff9800;
   border-radius: 5px;
   border: none;
@@ -681,13 +686,17 @@ body::before {
   gap: 1rem;
 }
 
-/* 80px buttons, narrower on phones so that the four of them fit on one line */
+/*
+ * 80px buttons, narrower on phones so that the four of them fit on one line. Their pieces take the
+ * dark color of the orange buttons, rather than the system blue that Safari on iOS gives buttons.
+ */
 .promotion__pieces button {
   font-size: 3.5rem;
   width: min(80px, 20vw);
   height: 80px;
   border: none;
   border-radius: 10px;
+  color: #222;
   background-color: #fff;
   cursor: pointer;
   transition: transform 0.1s;
