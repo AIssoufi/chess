@@ -289,6 +289,10 @@ Elo per cadence, in `apps/server/src/ratings/`, as pure functions:
 - Durable Objects and REST handlers: Vitest with `@cloudflare/vitest-plugin` (the former
   `@cloudflare/vitest-pool-workers`, renamed and no longer updated), against a local D1.
 - Components: Vitest with happy-dom and Testing Library.
+- No layout of the new interface depends on the default line height or on the width of a glyph
+  that the site does not serve: line heights and the tracks of the captured pieces come from the
+  tokens, and every spec passes in Firefox on macOS without `test.fixme`
+  ([#266](https://github.com/AIssoufi/chess/issues/266)).
 - Playwright on the build, as today, in Chromium, Firefox and WebKit, with the phone projects. An
   online game is played with two browser contexts; a third one spectates and comments, and the
   test checks that the players never receive the comments. The contrast, focus and layout checks
