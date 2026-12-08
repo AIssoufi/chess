@@ -233,7 +233,10 @@ the design system, and the size of the header on each side of 720 px and on the 
 each side of 720 px with no sideways scroll, the squares of its board, and its focus rings and
 time controls under a keyboard. `not-found.spec.js` checks the not-found screen on a desktop in
 both themes, its buttons stacked across the screen on three phones, and its knight, which holds
-still when the device asks for reduced motion. The photo behind the page loses its blur, which
+still when the device asks for reduced motion. `local-game.spec.js` plays the local game by
+clicks, taps and the keyboard: a checkmate and a new game, castling, en passant, a promotion
+chosen or cancelled, a stalemate and a draw kept in `localStorage`, a reload, the turned board,
+and a board that fits the width of each screen. The photo behind the page loses its blur, which
 WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
 `contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists
 what they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic

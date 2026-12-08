@@ -265,6 +265,18 @@ In the pull request that closes #78:
   focus ring and the next-element key move from `app-shell.spec.js` to `e2e/helpers/web/`. The
   215 tests of `design-system.spec.js` and `app-shell.spec.js` pass in the five projects,
   Firefox on macOS included, with no `test.fixme`; 8 keyboard tests are skipped on the phones.
+- Update of 2026-12-08 (#294): `e2e/web/local-game.spec.js` tests the local game of the React
+  app, pressing the squares as each project does, a click or a tap. It plays the scholar's mate
+  after a selection undone, reads the move list, the end of game card and the live region, then
+  starts a new game; it castles, takes en passant, promotes a pawn to a knight, and cancels a
+  promotion with a press on the scrim. Games kept in `localStorage` under `ec-game`, as the
+  current page keeps them, bring a stalemate and a draw by repetition, each with its own card,
+  and the review of the board; a reload keeps the game in progress. It turns the board, by hand
+  and at each move, and checks at the viewport of each project that the board fits the width of
+  the screen with square squares, the panel beside it from 720 px and below it under that width.
+  On a desktop, it plays a move with the arrows and Enter, and cancels a promotion with Escape,
+  which gives the focus back to the pawn; the phones skip those two. Its 50 tests pass in the five
+  projects, Firefox on macOS included, with no `test.fixme`.
 
 ## Alternatives considered
 
