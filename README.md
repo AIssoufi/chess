@@ -14,17 +14,17 @@ the final position, which keeps the result of the game on screen.
 
 ## Tech stack
 
-| Tool                           | Role                                               |
-| ------------------------------ | -------------------------------------------------- |
-| JavaScript (ES modules)        | Game model and UI, no framework                    |
-| Vite 8                         | Dev server and production build                    |
-| Vitest 5, happy-dom 21         | Unit tests, with a DOM for the UI                  |
-| Playwright 1.64                | Browser tests in Chromium and WebKit, on the build |
-| Prettier 3                     | Code formatting                                    |
-| ESLint 10                      | Linting, with the recommended rules                |
-| Husky, lint-staged, commitlint | Git hooks: formatting, linting, commit format      |
-| pnpm 12, Node.js 26 and 24     | Package manager, with a workspace, and runtime     |
-| Cloudflare Pages               | Hosting, with a preview per branch                 |
+| Tool                           | Role                                                        |
+| ------------------------------ | ----------------------------------------------------------- |
+| JavaScript (ES modules)        | Game model and UI, no framework                             |
+| Vite 8                         | Dev server and production build                             |
+| Vitest 5, happy-dom 21         | Unit tests, with a DOM for the UI                           |
+| Playwright 1.64                | Browser tests in Chromium, Firefox and WebKit, on the build |
+| Prettier 3                     | Code formatting                                             |
+| ESLint 10                      | Linting, with the recommended rules                         |
+| Husky, lint-staged, commitlint | Git hooks: formatting, linting, commit format               |
+| pnpm 12, Node.js 26 and 24     | Package manager, with a workspace, and runtime              |
+| Cloudflare Pages               | Hosting, with a preview per branch                          |
 
 ## Getting started
 
@@ -119,23 +119,25 @@ runs it in the `check` job.
 
 ### Browser tests
 
-`pnpm test:e2e` runs Playwright on the production build, in Chromium, WebKit and a WebKit phone.
-It builds the site, serves `dist/` with `vite preview` on a free port, and runs the `*.spec.js`
-files of `e2e/`. Each page gets the Content Security Policy of `app/public/_headers`, which
-`vite preview` does not send, and a test fails on any console error, a blocked script or style
-included. The photo behind the page loses its blur, which WebKit paints slowly without a GPU,
-except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
+`pnpm test:e2e` runs Playwright on the production build, in Chromium, Firefox and WebKit, and on a
+WebKit and a Chromium phone. It builds the site, serves `dist/` with `vite preview` on a free
+port, and runs the `*.spec.js` files of `e2e/`. Each page gets the Content Security Policy of
+`app/public/_headers`, which `vite preview` does not send, and a test fails on any console error,
+a blocked script or style included. The photo behind the page loses its blur, which WebKit paints
+slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
 [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
-check. `scrollbars.spec.js` runs in Chromium only, launched with the classic scrollbars of a
-desktop window, which take room from the page where overlay ones take none. So does
-`forced-colors.spec.js`: WebKit matches the media query under emulation, but paints the normal
-colors of the page. The `mobile-webkit` project runs the other specs on an emulated iPhone SE
-(320x568, touch), where the helpers tap the squares and buttons instead of clicking them, and
-skips the mouse hover tests and the keyboard tests of `promotion.spec.js`, since a touch screen
-has no mouse nor Tab key; it checks instead that a tap leaves no hover look on the promotion
-pieces and the social icons. `contrast.spec.js` checks that every text of the game frame outside the board keeps the
-4.5:1 of WCAG AA over any photo, and that the title, the footer and the social icons keep theirs
-over the pixels of the photo behind them.
+check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
+of a desktop window, which take room from the page where the overlay ones of a phone take none.
+`forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
+emulation, but paints the normal colors of the page. The `mobile-webkit` project runs the other
+specs on an emulated iPhone SE (320x568, touch), and the `mobile-chromium` project on an emulated
+Android phone, a Pixel 7 (412x839, touch). There the helpers tap the squares and buttons instead
+of clicking them, and the phones skip the mouse hover tests and the keyboard tests of
+`promotion.spec.js`, since a touch screen has no mouse nor Tab key; they check instead that a tap
+leaves no hover look on the promotion pieces and the social icons. `contrast.spec.js` checks that
+every text of the game frame outside the board keeps the 4.5:1 of WCAG AA over any photo, and
+that the title, the footer and the social icons keep theirs over the pixels of the photo behind
+them.
 
 `capture-images.spec.js` rewrites the social preview `app/public/og-image.jpg` (1200x630) and the
 README screenshot `docs/screenshot.webp` (1280x800) from the production build: a game after three
@@ -148,16 +150,18 @@ scene changes:
 CAPTURE_IMAGES=1 pnpm test:e2e e2e/capture-images.spec.js --project=chromium
 ```
 
-Install the two browsers once, and again after an upgrade of `@playwright/test`:
+Install the three browsers once, and again after an upgrade of `@playwright/test`:
 
 ```bash
-pnpm exec playwright install chromium webkit
+pnpm exec playwright install chromium firefox webkit
 pnpm test:e2e
 ```
 
 A test that fails on an open layout issue is marked `test.fixme`, with the issue number in its
-title, and shows as skipped until that issue is fixed. A failure writes its error context to
-`test-results/`, which Git and Prettier ignore.
+title, and shows as skipped until that issue is fixed. Three layout tests are `test.fixme` in
+Firefox on macOS only, whose system fonts differ from those of the CI: CHESS-212-E1 of
+[`docs/deviations/CHESS-212.md`](docs/deviations/CHESS-212.md) names them. A failure writes its
+error context to `test-results/`, which Git and Prettier ignore.
 
 ## Project structure
 
@@ -283,17 +287,20 @@ The FEN and UCI functions:
 
 ## CI and deployment
 
-- **CI** (`ci.yml`): on every pull request and push to `master`, runs four jobs; `check`,
-  `test (node 24)` and `e2e` install with the frozen lockfile first:
-  - `check`: `pnpm audit --audit-level high` (which fails on an advisory of high or critical
-    severity), `pnpm format:check`, `pnpm lint`, `pnpm test:coverage` (which fails under the
-    coverage thresholds) and `pnpm build`, on the Node.js version of `.nvmrc` (26);
+- **CI** (`ci.yml`): on every pull request and push to `master`, runs four jobs, the last one once
+  per Playwright project; `check`, `test (node 24)` and `e2e` install with the frozen lockfile
+  first:
+  - `check`: compares the projects of `playwright.config.js` with the matrix of `e2e`, then runs
+    `pnpm audit --audit-level high` (which fails on an advisory of high or critical severity),
+    `pnpm format:check`, `pnpm lint`, `pnpm test:coverage` (which fails under the coverage
+    thresholds) and `pnpm build`, on the Node.js version of `.nvmrc` (26);
   - `test (node 24)`: `pnpm test` again on Node.js 24;
   - `playwright-version`: reads the exact `@playwright/test` version of the lockfile;
-  - `e2e`: `pnpm test:e2e` in the official Playwright image of that version, which ships the
-    browsers and their system libraries. A bump of the package moves the image with it, and the
-    job fails while no image exists for the new version. Its log gives one line per test with
-    its duration.
+  - `e2e (chromium)`, `e2e (firefox)`, `e2e (webkit)`, `e2e (mobile-webkit)` and
+    `e2e (mobile-chromium)`: `pnpm test:e2e --project=<project>` in parallel, in the official
+    Playwright image of that version, which ships the browsers and their system libraries. A bump
+    of the package moves the image with it, and the jobs fail while no image exists for the new
+    version. Their log gives one line per test with its duration.
 - **Commit messages** (`commit-messages.yml`): on every pull request, and when its title changes,
   runs commitlint on each commit that the base branch lacks, and on the title with
   `commitlint/pr-title.config.js`, which needs no ticket reference.

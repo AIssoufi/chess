@@ -147,6 +147,22 @@ In the pull request that closes #78:
   plays 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 at 1200x630 and at 1280x800, selects the knight on f3 and
   only waits for the turn label and the photo: it checks nothing else. `contrast.spec.js` shares
   its photo wait from `e2e/helpers/photo/`.
+- Update of 2026-12-08 (#212): a `firefox` project runs the specs in Desktop Firefox, and a
+  `mobile-chromium` project on an emulated Android phone, a Pixel 7 (412x839, `isMobile` and
+  `hasTouch`), which the helpers play with taps as on `mobile-webkit`. The phones skip
+  `scrollbars.spec.js`, since a phone draws overlay scrollbars that take no room from the page,
+  and the hover test of `forced-colors.spec.js`. Firefox paints the forced colors under emulation,
+  so that spec runs there too: without them, its hover test fails in Firefox as in Chromium. The
+  move list test at 667x375 allows `GRID_TOLERANCE_PX` between the list and the board, where
+  Firefox reads 531.00002 for an edge at 531. Firefox on macOS lays out the system fonts
+  otherwise, so the longest result at 320x568 and the 15 captured pawns at 640x320 are
+  `test.fixme` there only, under CHESS-212-E1 of `docs/deviations/CHESS-212.md`. In the CI, the
+  test step sets `HOME=/root`, without which Firefox refuses to start as root in the container,
+  and each project runs in an `e2e` job of its own, in parallel: the five projects in one job took
+  16.5 min, against 11.5 min for the three before (the median of 11 runs), and would take 56 min
+  at the slowest pace measured on a runner, 2 s per test. The five jobs took 2.6 min
+  (`chromium`) to 6.4 min (`webkit`) on the pull request. The `check` job fails when that matrix
+  and `playwright.config.js` name different projects.
 
 ## Alternatives considered
 

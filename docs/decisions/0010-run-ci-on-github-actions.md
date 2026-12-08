@@ -36,7 +36,9 @@ Later pull requests extended it:
 - **Browser tests** (#111, `94bcec7`): the `e2e` job runs in the official
   `mcr.microsoft.com/playwright` image, whose tag a `playwright-version` job reads from the exact
   `@playwright/test` version of the lockfile, so a bump of the package moves the image with it
-  (see [0007](0007-test-in-a-browser-with-playwright.md)).
+  (see [0007](0007-test-in-a-browser-with-playwright.md)). Since #212, one `e2e` job runs per
+  Playwright project, in parallel, and `check` fails when that matrix and `playwright.config.js`
+  name different projects.
 - **Live check** (#83, `ae52069`): `live-check.yml` requests the home page, its scripts and
   styles, the social image and the favicon of `https://chess.issoufi.fr` every hour, and checks
   the GitHub Pages redirect.
