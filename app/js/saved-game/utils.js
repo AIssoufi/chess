@@ -1,6 +1,6 @@
-import { Chessboard, parseUci, playUci } from '@chess/rules';
+import { Chessboard, getRivalSquares, parseUci, playUci } from '@chess/rules';
 import { getGameOutcome } from '../game-over/utils.js';
-import { getMoveNotation, getRivalSquares } from '../notation/utils.js';
+import { getMoveNotation } from '../notation/utils.js';
 import { SAVED_GAME_VERSION } from './constants.js';
 
 /**

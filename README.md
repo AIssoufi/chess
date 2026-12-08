@@ -182,7 +182,7 @@ app/                 Vite root: the page, its styles and images
     main.js          Wiring: listens to the board, the promotion, the dialog and the new game
                      button, calls the modules, and replays the saved game on load
     new-game/        The selector of the button that starts a new game
-    notation/        French algebraic notation of a move, its rival pieces and the turns of the list
+    notation/        French SAN of the move list, through the rules, and the turns of the list
     PieceFactory.js  Creates the DOM node of a piece from its type and color
     promotion/       Promotion choice: a modal dialog that keeps the focus on the pieces of the
                      pawn color and reads the click
