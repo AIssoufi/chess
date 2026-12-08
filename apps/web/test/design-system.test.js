@@ -510,12 +510,13 @@ describe('the design system of the app', () => {
     }
   });
 
-  it('holds every custom property of the reference tokens.css, with the same value', async () => {
+  it('holds the custom properties of the reference tokens.css, no more and no less', async () => {
     const reference = readCustomProperties(await readFile(REFERENCE_TOKENS_CSS_FILE, 'utf8'));
     const rules = readCustomProperties(await readFile(TOKENS_CSS_FILE, 'utf8'));
 
-    expect([...rules.keys()]).toEqual([DEVICE_RULE_KEY, ...reference.keys()]);
+    expect([...rules.keys()]).toEqual([...reference.keys()]);
     for (const [selector, properties] of reference) {
+      expect([...rules.get(selector).keys()], selector).toEqual([...properties.keys()]);
       for (const [name, value] of properties) {
         const label = `${name} of ${selector}`;
         expect(normalizeValue(rules.get(selector).get(name)), label).toBe(normalizeValue(value));
