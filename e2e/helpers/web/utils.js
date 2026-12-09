@@ -1,12 +1,13 @@
 import { expect } from '@playwright/test';
 import { GAME_TITLE_TEXTS } from '../../../apps/web/src/components/GameScreen/GameTitle/constants.js';
 import { ROUTE_PATHS } from '../../../apps/web/src/routes/constants.js';
-import { AA_TEXT_CONTRAST_RATIO } from '../contrast/constants.js';
+import { AA_NON_TEXT_CONTRAST_RATIO, AA_TEXT_CONTRAST_RATIO } from '../contrast/constants.js';
 import { getWorstContrast } from '../contrast/utils.js';
 import {
   CONTRAST_CHECKED_SELECTOR,
   CONTRAST_EXEMPT_SELECTOR,
   DEFAULT_NEXT_ELEMENT_KEY,
+  FOCUS_RING,
   NEXT_ELEMENT_KEYS,
   QUOTED_FAMILY_PATTERN,
 } from './constants.js';
@@ -191,4 +192,21 @@ export async function openScreen({ page, path }) {
   await page.getByRole('button', { name: /^Commencer/ }).click();
   await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.computerGame}$`));
   await expect(page.getByRole('link', { name: GAME_TITLE_TEXTS.settings })).toBeVisible();
+}
+
+/**
+ * Checks the focus ring of the focused element: shown, in the brass ink of the design system, and
+ * at the 3:1 of WCAG on what lies behind it.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ */
+export async function expectBrassFocusRing(page) {
+  const ring = await readFocusedElement(page);
+  expect(ring.isFocusVisible, ring.name).toBe(true);
+  expect(ring.outlineStyle).toBe(FOCUS_RING.style);
+  expect(ring.outlineWidth).toBe(FOCUS_RING.width);
+  expect(ring.outlineColor).toBe(ring.brassInk);
+  expect(getWorstContrast({ text: ring.outlineColor, layers: ring.layers })).toBeGreaterThanOrEqual(
+    AA_NON_TEXT_CONTRAST_RATIO
+  );
 }

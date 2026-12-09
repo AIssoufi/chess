@@ -1,3 +1,4 @@
+import { THEMES } from '../../apps/web/src/design-system/theme/constants.js';
 import { ENGINE_FILES, ENGINE_FOLDER } from '../../apps/web/src/engine/constants.js';
 import { NBSP } from '../../apps/web/src/game/labels/constants.js';
 import { COMPUTER_LEVELS } from '../../apps/web/src/game/levels/constants.js';
@@ -8,9 +9,15 @@ import { describeLevel } from '../../apps/web/src/routes/ComputerSettings/LevelF
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { press } from '../helpers/board/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
-import { expectMoveList, isPhoneLayout } from '../helpers/game-screen/utils.js';
+import { expectMoveList, getGameAction, isPhoneLayout } from '../helpers/game-screen/utils.js';
 import { WEB_BASE_URL } from '../helpers/web/constants.js';
-import { readBox } from '../helpers/web/utils.js';
+import {
+  expectBrassFocusRing,
+  expectReadableTexts,
+  getNextElementKey,
+  readBox,
+  readPageTexts,
+} from '../helpers/web/utils.js';
 
 /** How long the real engine may take to answer on a slow runner, level 1 thinking 0.3 s. */
 const ENGINE_REPLY_TIMEOUT_MS = 20_000;
@@ -31,7 +38,24 @@ const MOVE_PATTERNS = Object.freeze({
   afterComputerOpening: /^1\.\S+$/,
   /** A first move of white, 1... e6, which no first move of white can prevent, and a reply. */
   afterBlackReply: /^1\.\S+e62\.\S+$/,
+  /** 1. Cf3 and a reply of black. */
+  afterKnightReply: /^1\.Cf3\S+$/,
+  /** A first move of white, 1... d6, which no first move of white can prevent, and a reply. */
+  afterOtherBlackReply: /^1\.\S+d62\.\S+$/,
 });
+
+/** The squares of the pieces of black that may move first: the pawns, and the knights. */
+const BLACK_FIRST_MOVERS = Object.freeze([
+  ...['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((file) => [`${file}7`, 'pion noir']),
+  ['b8', 'cavalier noir'],
+  ['g8', 'cavalier noir'],
+]);
+
+/** How far apart two boxes on one row may sit, for the rounding of the layout, in pixels. */
+const ROW_TOLERANCE_PX = 1;
+
+/** The smallest side of a control that a finger presses, as WCAG 2.5.5 and the tokens set it. */
+const TOUCH_TARGET_MIN_PX = 44;
 
 // The preview of apps/web sends no header, so the pages and the worker of the engine get the
 // policy of _headers from the test: the engine must run under 'wasm-unsafe-eval' alone.
@@ -125,12 +149,9 @@ test('resigns the game of the player once confirmed, even while the engine think
   page,
 }) => {
   await startGame({ page, level: 'Niveau 8, Grand maître', color: 'Noirs' });
-  const actions = (await isPhoneLayout(page))
-    ? page.getByRole('navigation', { name: 'Actions de partie' })
-    : page.getByRole('complementary');
-  await expect(actions.getByRole('button', { name: 'Annuler le coup' })).toHaveCount(0);
-  await expect(actions.getByRole('button', { name: 'Déclarer nulle' })).toHaveCount(0);
-  const opener = actions.getByRole('button', { name: 'Abandonner', exact: true });
+  await expect(await getGameAction({ page, name: 'Annuler le coup' })).toBeDisabled();
+  await expect(await getGameAction({ page, name: 'Déclarer nulle' })).toHaveCount(0);
+  const opener = await getGameAction({ page, name: 'Abandonner' });
   await press(opener);
 
   const modal = page.getByRole('dialog', { name: `Abandonner la partie${NBSP}?` });
@@ -144,6 +165,122 @@ test('resigns the game of the player once confirmed, even while the engine think
   await expect(card).toContainText('Vous abandonnez au 1er coup.');
   await expect(page.locator('.board--glowing')).toHaveCount(0);
   await expect(getSquare({ page, square: 'e8' }).locator('.board__piece--fallen')).toHaveCount(1);
+});
+
+test('takes back the reply of the engine with the move of the player, down to the start', async ({
+  page,
+}) => {
+  await startGame({ page, level: 'Niveau 1, Débutant', color: 'Blancs' });
+  const undo = await getGameAction({ page, name: 'Annuler le coup' });
+  await expect(undo).toBeDisabled();
+  const timeout = ENGINE_REPLY_TIMEOUT_MS;
+  await playMove({ page, from: 'e2', to: 'e4' });
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterFirstReply, timeout });
+  await playMove({ page, from: 'd2', to: 'd4' });
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterSecondReply, timeout });
+
+  await press(undo);
+
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterFirstReply });
+  await expect(getSquare({ page, square: 'd2' })).toHaveAccessibleName('d2, pion blanc');
+  await expect(getSquare({ page, square: 'd4' })).toHaveAccessibleName('d4, vide');
+  await expect(page.getByText(COMPUTER_TEXTS.playerTurn, { exact: true })).toBeVisible();
+  await expect(undo).toBeEnabled();
+
+  await press(undo);
+
+  await expect(getSquare({ page, square: 'e2' })).toHaveAccessibleName('e2, pion blanc');
+  for (const [square, piece] of BLACK_FIRST_MOVERS) {
+    await expect(getSquare({ page, square })).toHaveAccessibleName(`${square}, ${piece}`);
+  }
+  await expect(undo).toBeDisabled();
+});
+
+test('takes back the move of the player alone while the engine thinks, and drops its reply', async ({
+  page,
+}) => {
+  await startGame({ page, level: 'Niveau 8, Grand maître', color: 'Noirs' });
+  const undo = await getGameAction({ page, name: 'Annuler le coup' });
+  const timeout = ENGINE_REPLY_TIMEOUT_MS;
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterComputerOpening, timeout });
+  await expect(undo).toBeDisabled();
+  await playMove({ page, from: 'e7', to: 'e6' });
+  // Level 8 thinks 3 s over each move: time enough to take the move back during the search.
+  await expect(page.getByText(COMPUTER_TEXTS.thinking, { exact: true })).toBeVisible();
+
+  await press(undo);
+
+  await expect(getSquare({ page, square: 'e7' })).toHaveAccessibleName('e7, pion noir');
+  await expect(page.getByText(COMPUTER_TEXTS.playerTurn, { exact: true })).toBeVisible();
+  await expect(undo).toBeDisabled();
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterComputerOpening });
+  // The reply to 1... e6 never comes: the next one answers 1... d6, and the engine still plays.
+  await playMove({ page, from: 'd7', to: 'd6' });
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterOtherBlackReply, timeout });
+  await expect(page.getByText(COMPUTER_TEXTS.failed)).toHaveCount(0);
+});
+
+test('puts « Annuler le coup » before « Abandonner » on one row, as the artboards do', async ({
+  page,
+}) => {
+  await startGame({ page, level: 'Niveau 1, Débutant', color: 'Blancs' });
+  const undo = await readBox(await getGameAction({ page, name: 'Annuler le coup' }));
+  const resign = await readBox(await getGameAction({ page, name: 'Abandonner' }));
+
+  expect(Math.abs(undo.y - resign.y)).toBeLessThanOrEqual(ROW_TOLERANCE_PX);
+  expect(resign.x).toBeGreaterThan(undo.x + undo.width - ROW_TOLERANCE_PX);
+  if (await isPhoneLayout(page)) {
+    expect(Math.min(undo.width, undo.height)).toBeGreaterThanOrEqual(TOUCH_TARGET_MIN_PX);
+  }
+});
+
+for (const theme of Object.values(THEMES)) {
+  test.describe(`in the ${theme} theme`, () => {
+    test.use({ colorScheme: theme });
+
+    test('keeps « Annuler le coup » at 4.5:1 once the player has moved', async ({ page }) => {
+      await startGame({ page, level: 'Niveau 1, Débutant', color: 'Blancs' });
+      await playMove({ page, from: 'e2', to: 'e4' });
+      const timeout = ENGINE_REPLY_TIMEOUT_MS;
+      await expectMoveList({ page, text: MOVE_PATTERNS.afterFirstReply, timeout });
+      await expect(await getGameAction({ page, name: 'Annuler le coup' })).toBeEnabled();
+
+      const isPhone = await isPhoneLayout(page);
+      const texts = await readPageTexts({
+        page,
+        rootSelector: isPhone ? '.game-action-bar' : '.game-panel__actions--wrap',
+      });
+
+      expect(texts.map(({ text }) => text)).toContain(isPhone ? 'Annuler' : 'Annuler le coup');
+      expectReadableTexts({ texts, state: 'actions of the game' });
+    });
+  });
+}
+
+test.describe('with a keyboard', () => {
+  test.skip(({ hasTouch }) => hasTouch, 'a touch screen has no keyboard to move the focus with');
+
+  test('rings « Annuler le coup », then gives the focus to the piece that came back', async ({
+    page,
+    browserName,
+  }) => {
+    await startGame({ page, level: 'Niveau 1, Débutant', color: 'Blancs' });
+    await playMove({ page, from: 'g1', to: 'f3' });
+    const timeout = ENGINE_REPLY_TIMEOUT_MS;
+    await expectMoveList({ page, text: MOVE_PATTERNS.afterKnightReply, timeout });
+    const undo = page.getByRole('complementary').getByRole('button', { name: 'Annuler le coup' });
+
+    // The list of the moves takes the focus, then the next element is the first action.
+    await page.getByRole('list', { name: 'Coups' }).focus();
+    await page.keyboard.press(getNextElementKey(browserName));
+    await expect(undo).toBeFocused();
+    await expectBrassFocusRing(page);
+    await page.keyboard.press('Enter');
+
+    await expect(getSquare({ page, square: 'g1' })).toHaveAccessibleName('g1, cavalier blanc');
+    await expect(getSquare({ page, square: 'g1' })).toBeFocused();
+    await expect(undo).toBeDisabled();
+  });
 });
 
 test('opens the settings on a direct visit of the game, in place of its entry', async ({

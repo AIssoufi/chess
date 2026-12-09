@@ -36,3 +36,19 @@ export async function expectMoveList({ page, text, isPart = false, timeout }) {
   await press(sheet.getByRole('button', { name: 'Fermer' }));
   await expect(sheet).toBeHidden();
 }
+
+/**
+ * Finds an action of the game in progress: in the side panel of a desktop, or in the action bar
+ * of a phone.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.name The full name of the action, such as `Annuler le coup`.
+ * @returns {Promise<import('@playwright/test').Locator>} The button of the action.
+ */
+export async function getGameAction({ page, name }) {
+  const actions = (await isPhoneLayout(page))
+    ? page.getByRole('navigation', { name: 'Actions de partie' })
+    : page.getByRole('complementary');
+  return actions.getByRole('button', { name, exact: true });
+}
