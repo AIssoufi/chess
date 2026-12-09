@@ -1,4 +1,4 @@
-import { ROUTE_PATHS } from '../../constants.js';
+import { ROUTE_PATHS, SIGN_UP_PATH } from '../../constants.js';
 import { ACTION_SIZES, ACTION_VARIANTS } from '../constants.js';
 import { HomeAction } from '../HomeAction/HomeAction.jsx';
 import { HERO_TITLE } from './constants.js';
@@ -8,12 +8,16 @@ import './HomeHero.css';
 /**
  * The top of the home: the "Gratuit et open source" pill, the title of the page, its lead, the
  * main action and the board of the hero, side by side on a wide screen and one above the other
- * under 720 px, where the line on the rules is left out. "Jouer maintenant" opens the local game.
- * Until the accounts of phase 3, the title and the lead speak only of the ways to play that exist,
- * and "Créer un compte" is left out, as the designer decided in #301. It needs a router around it,
- * for its link.
+ * under 720 px, where the line on the rules is left out. "Jouer maintenant" opens the local game,
+ * and « Créer un compte », for a visitor only (#301), the sign-up. Until online play, the title
+ * and the lead speak only of the ways to play that exist (#301). It needs a router around it, for
+ * its links.
+ *
+ * @param {object} props
+ * @param {boolean} [props.showsSignUp] Whether « Créer un compte » shows, for a visitor; hidden by
+ *   default.
  */
-export function HomeHero() {
+export function HomeHero({ showsSignUp = false }) {
   return (
     <section className="home-hero">
       <div className="home-hero__text">
@@ -32,6 +36,14 @@ export function HomeHero() {
             variant={ACTION_VARIANTS.primary}
             size={ACTION_SIZES.large}
           />
+          {showsSignUp && (
+            <HomeAction
+              label="Créer un compte"
+              to={SIGN_UP_PATH}
+              variant={ACTION_VARIANTS.secondary}
+              size={ACTION_SIZES.large}
+            />
+          )}
         </div>
         <p className="home-hero__rules home-wide-only">
           Roque, prise en passant, promotion, pat et nulles&nbsp;: toutes les règles officielles.

@@ -1,0 +1,57 @@
+/*
+ * « E-mail à confirmer » of "Compte modales": the warning banner of the design system, its
+ * envelope of 20 px in brass, the title, then the address in the soft ink of a banner text and
+ * the button under them.
+ */
+.ec-banner.email-confirmation {
+  align-items: flex-start;
+}
+
+.email-confirmation__icon {
+  display: flex;
+  flex: none;
+  color: var(--brass-ink);
+}
+
+.email-confirmation__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.email-confirmation__title {
+  margin: 0;
+  font: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+.email-confirmation__text,
+.email-confirmation__status {
+  margin: 0;
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-soft);
+}
+
+.email-confirmation__email {
+  overflow-wrap: anywhere;
+}
+
+.email-confirmation__status:empty {
+  display: none;
+}
+
+.email-confirmation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.email-confirmation__error {
+  margin: 0;
+}
