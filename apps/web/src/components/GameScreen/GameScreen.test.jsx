@@ -1,7 +1,7 @@
 import { BOARD_FILES, BOARD_SIZE } from '@chess/rules';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeEngine } from '../../engine/test-utils.js';
 import { NBSP } from '../../game/labels/constants.js';
 import { SAVED_GAME_KEY } from '../../game/saved-game/constants.js';
@@ -11,6 +11,7 @@ import { useLocalGame } from '../../game/sources/local/useLocalGame.js';
 import { BEFORE_CASTLING, BEFORE_PROMOTION, FOOLS_MATE, STALEMATE } from '../../game/test-utils.js';
 import { SETTINGS_STORAGE_KEY } from '../../settings/constants.js';
 import { settingsStore, updateSettings } from '../../settings/store.js';
+import { stubAnimationFrames, stubCanvasContext, stubLayout } from '../ParticleLayer/test-utils.js';
 import { GameScreen } from './GameScreen.jsx';
 
 /** The window of a phone, under the 720 px of the mobile layout. */
@@ -52,6 +53,9 @@ function clickSquares(...squares) {
 
 /** The box of the board in the tests of a drag: 600 px from the top left, 75 px a square. */
 const BOARD_RECT = Object.freeze({ left: 0, top: 0, width: 600, height: 600 });
+
+/** The box of every element in the tests of the particles: a square of 75 px. */
+const SQUARE_BOX = Object.freeze({ left: 300, top: 75, width: 75, height: 75 });
 
 /** The pointer of a mouse, the main one of the screen. */
 const MOUSE = Object.freeze({ pointerId: 1, isPrimary: true, button: 0 });
@@ -903,6 +907,89 @@ describe('GameScreen', () => {
     act(() => window.happyDOM.setViewport(DESKTOP_VIEWPORT));
     expect(screen.getByRole('main').className).toBe('game-screen');
     expect(screen.queryByRole('navigation', { name: 'Actions de partie' })).toBeNull();
+  });
+
+  describe('particles', () => {
+    let frames;
+    let context;
+    let restoreLayout;
+
+    beforeEach(() => {
+      // happy-dom passes no custom property down to the children, as browsers do.
+      const theme = document.head.appendChild(document.createElement('style'));
+      theme.textContent = '.particle-layer { --brass: #e3b448; --piece-white: #fbf8f1; }';
+      frames = stubAnimationFrames();
+      context = stubCanvasContext();
+      restoreLayout = stubLayout({ box: SQUARE_BOX, canvasSize: { width: 1024, height: 900 } });
+    });
+
+    afterEach(() => {
+      restoreLayout();
+      vi.restoreAllMocks();
+      document.head.replaceChildren();
+    });
+
+    /** Runs the frames asked for, a while after now. */
+    const runFrameSoon = () => frames.runFrame(window.performance.now() + 100);
+
+    it('lays a layer of particles over the screen, that screen readers skip', () => {
+      renderGame();
+
+      const layer = screen.getByRole('main').querySelector(':scope > canvas.particle-layer');
+      expect(layer.getAttribute('aria-hidden')).toBe('true');
+      expect(frames.countPending()).toBe(0);
+    });
+
+    it('bursts the piece just taken into its ripple and its shards', () => {
+      renderGame(['e2e4', 'd7d5']);
+
+      clickSquares('e4', 'd5');
+      runFrameSoon();
+
+      expect(context.countCalls('arc')).toBe(1);
+      expect(context.countCalls('fill')).toBe(12);
+    });
+
+    it('bursts nothing for a capture found on a reload, nor for a move that takes nothing', () => {
+      renderGame(['e2e4', 'd7d5', 'e4d5']);
+      expect(frames.countPending()).toBe(0);
+
+      clickSquares('g8', 'f6');
+
+      expect(frames.countPending()).toBe(0);
+      expect(context.calls).toEqual([]);
+    });
+
+    it('drops confetti when the game is won, and wipes them for a new game', () => {
+      renderGame(FOOLS_MATE.slice(0, -1));
+
+      clickSquares('d8', 'h4');
+      expect(frames.countPending()).toBe(1);
+      frames.runFrame(window.performance.now() + 1500);
+      expect(context.countCalls('fill')).toBeGreaterThan(0);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Rejouer' }));
+      expect(frames.countPending()).toBe(0);
+    });
+
+    it('drops no confetti for a game found won after a reload', () => {
+      renderGame(FOOLS_MATE);
+
+      expect(screen.getByRole('region', { name: 'Les noirs gagnent' })).toBeDefined();
+      expect(frames.countPending()).toBe(0);
+    });
+
+    it('lays the layer over the screen of a phone too', () => {
+      window.happyDOM.setViewport(PHONE_VIEWPORT);
+      renderGame(['e2e4', 'd7d5']);
+
+      expect(
+        screen.getByRole('main').querySelector(':scope > canvas.particle-layer')
+      ).not.toBeNull();
+      clickSquares('e4', 'd5');
+      runFrameSoon();
+      expect(context.countCalls('arc')).toBe(1);
+    });
   });
 
   describe('on a phone', () => {

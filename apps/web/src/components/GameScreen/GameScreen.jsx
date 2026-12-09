@@ -8,6 +8,7 @@ import { updateSettings } from '../../settings/store.js';
 import { Board } from '../Board/Board.jsx';
 import { GameEndCard } from '../GameEndCard/GameEndCard.jsx';
 import { Modal } from '../Modal/Modal.jsx';
+import { ParticleLayer } from '../ParticleLayer/ParticleLayer.jsx';
 import { PlayerStrip } from '../PlayerStrip/PlayerStrip.jsx';
 import { PromotionChooser } from '../PromotionChooser/PromotionChooser.jsx';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
@@ -22,6 +23,7 @@ import {
 import { GamePanel } from './GamePanel/GamePanel.jsx';
 import { useGameActions } from './hooks/useGameActions/useGameActions.js';
 import { useReview } from './hooks/useReview/useReview.js';
+import { useWinConfetti } from './hooks/useWinConfetti/useWinConfetti.js';
 import { PhoneGameLayout } from './PhoneGameLayout/PhoneGameLayout.jsx';
 import {
   getBottomColor,
@@ -69,11 +71,15 @@ import './GameScreen.css';
  * review happens in the sheet of the moves, which « Revoir » opens, and goes on under the board
  * once the sheet is closed.
  *
+ * A layer of particles covers the screen: a piece taken bursts into shards on its square, and the
+ * game won drops confetti, unless the page reduces its motion.
+ *
  * @param {GameScreenProps} props
  */
 export function GameScreen({ source }) {
   const { view, players, ending } = source;
   const boardRef = useRef(null);
+  const particlesRef = useRef(null);
   const isPhone = useMediaQuery(PHONE_LAYOUT_QUERY);
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
@@ -82,6 +88,7 @@ export function GameScreen({ source }) {
   const [isMoveSheetOpen, setIsMoveSheetOpen] = useState(false);
   const { settings } = useSettings();
   const review = useReview(view);
+  useWinConfetti({ isWon: ending?.isWin === true, particlesRef });
   const flipsEachTurn = Boolean(source.canFlipEachTurn) && settings.flipsBoardInLocalGame;
   const clearSelection = () => {
     setSelectedSquare(null);
@@ -156,6 +163,9 @@ export function GameScreen({ source }) {
     playSquareMove(action);
     return true;
   };
+
+  /** @param {{ box: DOMRect }} capture The box of the square of the piece just taken. */
+  const handleCapture = ({ box }) => particlesRef.current?.burst(box);
 
   /** @param {string} promotion */
   const handlePromotionChoice = (promotion) => {
@@ -258,6 +268,7 @@ export function GameScreen({ source }) {
         draggableSquares={draggableSquares}
         onPieceDragStart={handlePieceDragStart}
         onPieceDrop={handlePieceDrop}
+        onCapture={handleCapture}
       >
         {!isPhone && promotionChooser}
         {!isPhone && actionModal}
@@ -278,6 +289,7 @@ export function GameScreen({ source }) {
   ) : null;
   const announcement = isReviewShown ? getReviewAnnouncement(shownView) : getAnnouncement(view);
   const liveRegion = <VisuallyHidden role="status">{announcement}</VisuallyHidden>;
+  const particleLayer = <ParticleLayer ref={particlesRef} />;
   const flip = () => setIsFlipped(!isFlipped);
   const panel = {
     status: source.status,
@@ -308,6 +320,7 @@ export function GameScreen({ source }) {
         {promotionChooser}
         {actionModal}
         {liveRegion}
+        {particleLayer}
       </PhoneGameLayout>
     );
   }
@@ -333,6 +346,7 @@ export function GameScreen({ source }) {
       </aside>
       {showsEndCard && <VisuallyHidden as="h1">{source.title}</VisuallyHidden>}
       {liveRegion}
+      {particleLayer}
     </main>
   );
 }
