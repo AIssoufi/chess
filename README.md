@@ -488,7 +488,7 @@ apps/                Applications of the pnpm workspace
                      calls the API of the Worker, store.js and storage.js keep the hint of a
                      session (ec-signed-in), errors.js names the French messages of its codes,
                      hooks/ reads the account with TanStack Query (useAccount) and starts or
-                     ends a session (useAccountSession), and test-utils.jsx answers the API in
+                     ends a session (useAccountSession), and test-utils.js answers the API in
                      the component tests
       App/           The routes of the app, in React Router's declarative mode, inside the
                      QueryClientProvider of TanStack Query and the layout route of AppShell/:
@@ -861,6 +861,9 @@ expired; the reset one, through `/api/auth/reset-password/<token>`, to `/connexi
 opens « Choisir un nouveau mot de passe », or `/connexion?error=INVALID_TOKEN`. The browser tests
 answer the API in place of the Worker (`e2e/helpers/account/`), with successes only, since the
 fixtures fail on the console error of any 4xx or 5xx answer: the component tests cover the errors.
+They also open the links of the e-mails with the service worker in control, which the Worker of the
+tests, without a secret, answers with 503: the fixtures leave out such an answer of the API opened
+as a page, which is no page of the app.
 
 The accounts use these resources of the owner's Cloudflare account; `wrangler.jsonc` binds them,
 its `previews` block for the Worker Previews:
@@ -987,6 +990,8 @@ build:
 manifest, and the engine of `/engine/`, its WebAssembly and its license, about 2.4 MB. After one
 visit, the app loads without a network: the worker answers every address of the app with the
 precached `index.html`, and the local game and the game against the computer play to their end.
+It leaves the addresses of the API, under `/api/`, to the Worker (`navigateFallbackDenylist`), so
+that the links of the e-mails of the accounts reach it from a browser that knows the site (#459).
 While the device is offline, an address that needs the server, an unknown path of phase 2
 included, shows the « Hors ligne » state, whose « Réessayer » loads the page again; the app shows
 the page of the address again as soon as the network comes back.

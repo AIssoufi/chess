@@ -4,6 +4,7 @@ import { THEMES } from '../apps/web/src/design-system/theme/constants.js';
 import { SITE_TITLE, TITLE_SEPARATOR } from '../apps/web/src/hooks/useDocumentTitle/constants.js';
 import { ROUTE_PATHS, SCREEN_NAMES, SIGN_UP_PATH } from '../apps/web/src/routes/constants.js';
 import { EMAIL_CONFIRMATION_TEXTS } from '../apps/web/src/routes/Home/EmailConfirmation/constants.js';
+import { NOT_FOUND_TEXTS } from '../apps/web/src/routes/NotFound/constants.js';
 import { FORGOT_PASSWORD_TEXTS } from '../apps/web/src/routes/SignIn/ForgotPasswordDialog/constants.js';
 import { NEW_PASSWORD_TEXTS } from '../apps/web/src/routes/SignIn/NewPasswordDialog/constants.js';
 import { SIGN_IN_TEXTS } from '../apps/web/src/routes/SignIn/constants.js';
@@ -33,6 +34,32 @@ const RESET_LINK_PATH = `${ROUTE_PATHS.signIn}?token=${RESET_TOKEN}`;
 
 /** The address that the link of the confirmation e-mail leads to, once the address is confirmed. */
 const CONFIRMED_LINK_PATH = '/?adresse=confirmee';
+
+/**
+ * The links of the e-mails of the accounts, as Better Auth writes them: the confirmation of an
+ * address, then a new password. The Worker checks their token, then redirects to the app.
+ */
+const EMAIL_LINKS = Object.freeze([
+  {
+    name: 'confirmation',
+    path: `/api/auth/verify-email?${new URLSearchParams({
+      token: RESET_TOKEN,
+      callbackURL: CONFIRMED_LINK_PATH,
+    })}`,
+  },
+  {
+    name: 'new password',
+    path: `/api/auth/reset-password/${RESET_TOKEN}?${new URLSearchParams({
+      callbackURL: ROUTE_PATHS.signIn,
+    })}`,
+  },
+]);
+
+/** The content type of a page, which the Worker never gives an answer of the API. */
+const PAGE_CONTENT_TYPE = 'text/html';
+
+/** How long the service worker may take to precache the app and control the page. */
+const SERVICE_WORKER_TIMEOUT_MS = 30_000;
 
 /** The name of the button of the account menu, for the sample account. */
 const MENU_BUTTON_NAME = 'Issoufi, menu du compte';
@@ -257,6 +284,29 @@ test.describe('a visitor', () => {
     ).toBeVisible();
     await expect(page.getByRole('region', { name: EMAIL_CONFIRMATION_TEXTS.title })).toHaveCount(0);
   });
+});
+
+test.describe('the links of the e-mails, once the service worker controls the site', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  for (const { name, path } of EMAIL_LINKS) {
+    test(`reach the Worker with the link of ${name}, not the page of the app`, async ({ page }) => {
+      await page.goto(ROUTE_PATHS.home);
+      await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, {
+        timeout: SERVICE_WORKER_TIMEOUT_MS,
+      });
+      const linkUrl = new URL(path, SITE_URL).href;
+      const linkResponse = page.waitForResponse((response) => response.url() === linkUrl);
+
+      await page.goto(path);
+
+      // The Worker of the tests has no secret: its API answers 503 in JSON, where the site
+      // redirects to the app. Either way, never the page of the app from the service worker.
+      const response = await linkResponse;
+      expect(response.headers()['content-type'] ?? '').not.toContain(PAGE_CONTENT_TYPE);
+      await expect(page.getByText(NOT_FOUND_TEXTS.heading)).toHaveCount(0);
+    });
+  }
 });
 
 test.describe('a player signed in', () => {

@@ -1,6 +1,8 @@
 import { createServer } from 'node:net';
 import {
   ANY_FREE_PORT,
+  API_PATH_PREFIX,
+  FAILED_RESOURCE_ERROR_START,
   HEADER_LINE_SEPARATOR,
   NOT_FOUND_RESOURCE_ERROR,
   PREVIEW_HOST,
@@ -175,4 +177,48 @@ export function isNotFoundPageError({ text, url, notFoundPages = [] }) {
   const isNotFoundMessage = text === NOT_FOUND_RESOURCE_ERROR;
   const isNotFoundPage = [...(notFoundPages ?? [])].includes(url);
   return isNotFoundMessage && isNotFoundPage;
+}
+
+/**
+ * Tells whether an address is one of the API of the Worker, under `/api/`, rather than a page of
+ * the app.
+ *
+ * @param {unknown} url An absolute address, such as that of a response.
+ * @returns {boolean} Whether its path starts with `/api/`; `false` for a value that is not an
+ *   absolute address.
+ * @example
+ * isApiUrl('http://127.0.0.1:4173/api/auth/verify-email?token=abc'); // true
+ */
+export function isApiUrl(url) {
+  try {
+    return new URL(url).pathname.startsWith(API_PATH_PREFIX);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tells whether a console error only reports the error status of an answer of the API that the
+ * browser opened as a page, as it does for a link of an e-mail: the Worker of the browser tests
+ * has no secret, so the API answers such a link with 503.
+ *
+ * @param {object} params
+ * @param {unknown} params.text The text of the console error.
+ * @param {unknown} params.url The address of the resource that the error is about, as the
+ *   `location()` of the message gives it.
+ * @param {Iterable<string>} [params.apiPages] The addresses of the API that the browser opened as
+ *   pages.
+ * @returns {boolean} Whether the error is the status message of one of these pages; `false` for any
+ *   other error, and for an error status of the API that a script of the page asked for.
+ * @example
+ * isApiPageError({
+ *   text: `${FAILED_RESOURCE_ERROR_START}503 (Service Unavailable)`,
+ *   url: 'http://127.0.0.1:4173/api/auth/verify-email?token=abc',
+ *   apiPages: ['http://127.0.0.1:4173/api/auth/verify-email?token=abc'],
+ * }); // true
+ */
+export function isApiPageError({ text, url, apiPages = [] }) {
+  const isStatusMessage = typeof text === 'string' && text.startsWith(FAILED_RESOURCE_ERROR_START);
+  const isApiPage = [...(apiPages ?? [])].includes(url);
+  return isStatusMessage && isApiPage;
 }

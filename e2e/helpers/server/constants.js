@@ -29,8 +29,20 @@ export const CSP_HEADER_NAME = 'Content-Security-Policy';
 export const NOT_FOUND_STATUS = 404;
 
 /**
+ * The start of the console error that Chromium and WebKit log for a resource answered with an
+ * error status, a page included, which Firefox does not log; the status and its reason follow.
+ */
+export const FAILED_RESOURCE_ERROR_START =
+  'Failed to load resource: the server responded with a status of ';
+
+/**
+ * The paths of the API of the Worker, whose answers are JSON or the redirects of the links of the
+ * e-mails, never a page of the app.
+ */
+export const API_PATH_PREFIX = '/api/';
+
+/**
  * The console error that Chromium and WebKit log for a resource answered with 404, a page
  * included, which Firefox does not log.
  */
-export const NOT_FOUND_RESOURCE_ERROR =
-  'Failed to load resource: the server responded with a status of 404 (Not Found)';
+export const NOT_FOUND_RESOURCE_ERROR = `${FAILED_RESOURCE_ERROR_START}404 (Not Found)`;
