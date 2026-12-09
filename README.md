@@ -854,6 +854,11 @@ from `mail.issoufi.fr`, the domain verified there. Run the commands in `apps/ser
 API token of the account; no secret is ever written in the repository. Without one of them, the
 routes of the accounts answer 503 `ACCOUNTS_UNAVAILABLE`, and the rest of the site works.
 
+A preview takes the secrets of the base config when it is created, and keeps none that were set
+later, even through a new deployment: a preview created before the secrets answers 503 until it is
+deleted (`wrangler preview delete --name <branch>`) and created again by the next push of its
+branch (`git push origin --delete <branch>`, then push it again).
+
 `apps/server/migrations/` holds the numbered SQL migrations of the database: the tables of Better
 Auth, which its CLI generated (`pnpm dlx auth@1.7.30 generate`), then `profile`, the pseudo of each
 player. `deploy:production` applies the new ones to `chess` with `wrangler d1 migrations apply DB
