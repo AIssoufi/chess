@@ -22,6 +22,8 @@ const CARD_TABS = Object.freeze([
  * @property {import('react').ReactNode} [notice] A banner at the top of the sign-in form.
  * @property {() => void} [onSignedIn] Called once a sign-in or a sign-up started a session.
  * @property {(email: string) => void} [onForgotPassword] Called by « Mot de passe oublié ? ».
+ * @property {string} [initialEmail] The address that the sign-in starts with; a new one starts
+ *   the sign-in form again with it, as after a new password.
  */
 
 /**
@@ -39,6 +41,7 @@ export function SignInCard({
   notice = null,
   onSignedIn,
   onForgotPassword,
+  initialEmail = '',
 }) {
   const baseId = useId();
   const signInIds = getTabIds({ baseId, tabId: SIGN_IN_TABS.signIn });
@@ -55,7 +58,13 @@ export function SignInCard({
         onSelect={onTabChange}
       />
       <div id={signInIds.panel} role="tabpanel" aria-labelledby={signInIds.tab} hidden={isSignUp}>
-        <SignInForm notice={notice} onSignedIn={onSignedIn} onForgotPassword={onForgotPassword} />
+        <SignInForm
+          key={initialEmail}
+          initialEmail={initialEmail}
+          notice={notice}
+          onSignedIn={onSignedIn}
+          onForgotPassword={onForgotPassword}
+        />
       </div>
       <div id={signUpIds.panel} role="tabpanel" aria-labelledby={signUpIds.tab} hidden={!isSignUp}>
         <SignUpForm onSignedUp={onSignedIn} />

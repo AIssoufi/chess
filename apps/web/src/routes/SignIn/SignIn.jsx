@@ -45,8 +45,9 @@ function renderNotice(notice) {
  * artboards: the pitch, then the card of the sign-in and the sign-up, side by side on a wide
  * screen and one above the other under 720 px. A sign-in or a sign-up leads home, signed in. The
  * link of the e-mail of « Mot de passe oublié » opens « Choisir un nouveau mot de passe » here,
- * then the sign-in with the new password; an expired one says so above the form. A player already
- * signed in goes home.
+ * then the sign-in with the new password, its address already typed when the account was signed
+ * in on this page (deviation #451); an expired one says so above the form. A player already signed
+ * in goes home.
  */
 function SignInScreen() {
   useDocumentTitle(SCREEN_NAMES.signIn);
@@ -55,9 +56,10 @@ function SignInScreen() {
   const [resetToken, setResetToken] = useState(resetLink.token);
   const [notice, setNotice] = useState(resetLink.hasFailed ? NOTICES.linkFailed : NOTICES.none);
   const [forgotEmail, setForgotEmail] = useState(null);
+  const [knownEmail, setKnownEmail] = useState('');
   const isPhone = useMediaQuery(PHONE_LAYOUT_QUERY);
   const navigate = useNavigate();
-  const { status } = useAccount();
+  const { status, account } = useAccount();
   const { startSession, endSession } = useAccountSession();
   const tab = readTab(searchParams);
 
@@ -75,6 +77,7 @@ function SignInScreen() {
   };
 
   const handlePasswordSaved = () => {
+    setKnownEmail(account?.email ?? '');
     endSession();
     setResetToken(null);
     setNotice(NOTICES.passwordSaved);
@@ -90,6 +93,7 @@ function SignInScreen() {
         notice={renderNotice(notice)}
         onSignedIn={handleSignedIn}
         onForgotPassword={(email) => setForgotEmail(email)}
+        initialEmail={knownEmail}
       />
       {forgotEmail !== null && (
         <ForgotPasswordDialog

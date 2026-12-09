@@ -65,6 +65,21 @@ describe('SignInCard', () => {
     expect(screen.getByRole('textbox', { name: 'Adresse e-mail' }).value).toBe('adam@exemple.fr');
   });
 
+  it('starts the sign-in again with a new initial address', () => {
+    const { rerender } = renderCard();
+    const getSignIn = () => within(screen.getByRole('tabpanel'));
+    fireEvent.change(getSignIn().getByLabelText('Mot de passe'), {
+      target: { value: 'ancien2026' },
+    });
+
+    rerender(<SignInCard initialEmail="adam@exemple.fr" />);
+
+    expect(getSignIn().getByRole('textbox', { name: 'Adresse e-mail' }).value).toBe(
+      'adam@exemple.fr'
+    );
+    expect(getSignIn().getByLabelText('Mot de passe').value).toBe('');
+  });
+
   it('shows its notice above the sign-in, and passes on « Mot de passe oublié »', () => {
     const onForgotPassword = vi.fn();
     renderCard({ notice: <p role="status">Mot de passe enregistré.</p>, onForgotPassword });

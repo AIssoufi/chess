@@ -18,6 +18,8 @@ import { hasErrors, validateCurrentPassword, validateEmail } from '../../utils/v
  *   with the address typed, so that the dialog starts with it.
  * @property {import('react').ReactNode} [notice] A banner above the fields, such as the expiry of
  *   the link of an e-mail or a new password saved.
+ * @property {string} [initialEmail] The address that the field starts with, such as that of the
+ *   account whose password just changed; empty by default, and for a value that is not a string.
  */
 
 /**
@@ -30,8 +32,8 @@ import { hasErrors, validateCurrentPassword, validateEmail } from '../../utils/v
  *
  * @param {SignInFormProps} props
  */
-export function SignInForm({ onSignedIn, onForgotPassword, notice = null }) {
-  const [email, setEmail] = useState('');
+export function SignInForm({ onSignedIn, onForgotPassword, notice = null, initialEmail = '' }) {
+  const [email, setEmail] = useState(() => (typeof initialEmail === 'string' ? initialEmail : ''));
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const emailRef = useRef(null);
