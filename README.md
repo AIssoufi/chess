@@ -20,6 +20,7 @@ the final position, which keeps the result of the game on screen.
 | React 19, React Router 8       | Interface of the redesign in `apps/web`, not served yet     |
 | Fontsource fonts               | Self-hosted fonts of the texts and of the chess pieces      |
 | vite-plugin-pwa 2, Workbox 7   | Service worker of `apps/web`, which keeps it for offline    |
+| sharp 0.35                     | Icons of `apps/web`, drawn from the logo at build time      |
 | Vite 8                         | Dev server and production build                             |
 | Vitest 5, happy-dom 21         | Unit tests, with a DOM for the UI                           |
 | Testing Library 16             | Component tests of the React app                            |
@@ -174,10 +175,16 @@ they compile the JSX as the build does:
   `index.html` must hold no inline script, style element, style attribute nor event handler
   attribute, which the Content Security Policy of `app/public/_headers` would block, and whose
   stylesheet loads the Latin subset of the three fonts of the texts and the font of the chess
-  pieces, a subset of at most 10 KB, and nothing else, from `/assets/`; and its service worker,
-  `sw.js` at the root, which precaches every other file of the build, the engine and its license
-  included, takes the open pages at once and reloads none, and which only the script of the page
-  registers;
+  pieces, a subset of at most 10 KB, and nothing else, from `/assets/`; the head of its page,
+  which links the favicons, the iOS touch icon, the web app manifest and a `theme-color` per
+  appearance, and the manifest itself and the icons at their sizes; and its service worker,
+  `sw.js` at the root, which precaches every other file of the build, the engine and its license,
+  the manifest and the icons included, takes the open pages at once and reloads none, and which
+  only the script of the page registers;
+- in Node.js, `apps/web/test/app-icons.test.js`: the icons that the Vite plugin of
+  `scripts/app-icons/` writes to `public/`, each at its size, the mark of `app-icon.svg` on the
+  dark `ground` and inside the safe zone of a maskable icon, and the plugin itself, which tests
+  skip;
 - in Node.js, `apps/web/test/preview-headers.test.js`: the Vite plugin that makes `vite preview`
   of the app send the headers of `app/public/_headers`, its patterns, a splat or an exact path;
 - in Node.js, `apps/web/test/engine-files.test.js`: the copy of the engine, its WebAssembly and its
@@ -318,7 +325,11 @@ unknown path shows the « Hors ligne » state, which leads to the local game and
 the computer and turns back to the not-found screen with the network; the spec checks its texts at
 4.5:1 with a line height of the tokens in both themes, the `brass-ink` ring of each control, its
 picture and its two cards on a desktop, and its tile and its buttons stacked across three phones
-with no sideways scroll. The photo behind the page loses its blur, which WebKit paints slowly
+with no sideways scroll. `install.spec.js` checks, in Chromium, the installability criteria on the
+manifest as Chromium parsed it (`Page.getAppManifest`), since `Page.getInstallabilityErrors` no
+longer reports them; in every browser, that the icons come as pictures and stay available offline
+with the manifest, and that `theme-color` follows the theme of the device, of the header switch and
+of each tile of the settings. The photo behind the page loses its blur, which WebKit paints slowly
 without a GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`. [ADR
 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they check.
 `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars of a
@@ -410,16 +421,20 @@ apps/                Applications of the pnpm workspace
     vitest.config.js The Vitest project of the Worker, with the Cloudflare plugin
     wrangler.jsonc   Worker config: its name, its compatibility date and its static assets
   web/               @chess/web: the React app of the redesign, not served yet
-    index.html       The page that Vite builds, around the root element of the app
-    public/engine/   Not tracked: the Stockfish script, its WebAssembly and its license (COPYING),
-                     which the engine-files plugin copies from the stockfish package
+    index.html       The page that Vite builds, around the root element of the app, with the
+                     links of the icons and a theme-color per appearance of the device
+    public/          Not tracked: engine/, the Stockfish script, its WebAssembly and its license
+                     (COPYING), which the engine-files plugin copies from the stockfish package,
+                     and the icons, which the app-icons plugin draws from docs/design/assets/
     scripts/         design-system/: writes tokens.css from docs/design/tokens.json and copies
                      bundle.css, for `pnpm --filter @chess/web design-system`; pieces-font/:
                      writes the font of the pieces, for `pnpm --filter @chess/web pieces-font`;
                      engine/: the Vite plugin that copies the engine to public/engine/ when Vite
                      starts; strength/, which measures the Elo of the levels, for
                      `pnpm --filter @chess/web engine-strength`; preview-headers/: the Vite
-                     plugin that makes `vite preview` send the headers of app/public/_headers
+                     plugin that makes `vite preview` send the headers of app/public/_headers;
+                     app-icons/: the Vite plugin that draws the favicons, the iOS touch icon
+                     and the icons of the manifest in public/ when Vite starts, with sharp
     src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
                      its test and its stylesheet
       App/           The routes of the app, in React Router's declarative mode, inside the
@@ -472,13 +487,14 @@ apps/                Applications of the pnpm workspace
                      device and the other tabs
       utils/         Helpers shared by the screens: pieces.js, toPieceGlyph, which writes the
                      glyph of a piece in its text presentation
-    test/            Tests outside the components: the Content Security Policy, the fonts and
-                     the service worker of the build, the plugin of the preview headers, and
-                     the drift of tokens.css and bundle.css from docs/design/
+    test/            Tests outside the components: the Content Security Policy, the fonts, the
+                     icons, the manifest and the service worker of the build, the plugins of the
+                     app icons and of the preview headers, and the drift of tokens.css,
+                     bundle.css and the theme colors from docs/design/
     vite.config.js   Vite config: the React plugin, kept off the sources of @chess/rules so that
-                     their coverage matches their own tests, the plugin of the engine files,
-                     vite-plugin-pwa, which builds the service worker, and the plugin of the
-                     preview headers
+                     their coverage matches their own tests, the plugins of the engine files and
+                     of the app icons, vite-plugin-pwa, which builds the web app manifest and the
+                     service worker, and the plugin of the preview headers
     vitest.config.js The Vitest project of the app, on top of its Vite config
     vitest.setup.js  Unmounts what each test rendered
 commitlint/          Ticket reference rule, bot commits and the pull request title config
@@ -787,13 +803,22 @@ that the code of the Worker builds itself: such a response sets its own headers.
 The React app of `apps/web` registers a service worker, `sw.js`, that `vite-plugin-pwa` builds with
 Workbox, once its page has loaded, in a production build alone. The site serves `app/` until the
 switch to the React app, so no visitor gets that worker yet. It precaches every file of the build:
-`index.html`, the hashed scripts, stylesheet and fonts of `/assets/`, and the engine of `/engine/`,
-its WebAssembly and its license, about 2.4 MB. After one visit, the app loads without a network:
-the worker answers every address of the app with the precached `index.html`, and the local game
-and the game against the computer play to their end. While the device is offline, an address that
-needs the server, an unknown path of phase 2 included, shows the « Hors ligne » state, whose
-« Réessayer » loads the page again; the app shows the page of the address again as soon as the
-network comes back.
+`index.html`, the hashed scripts, stylesheet and fonts of `/assets/`, the icons and the web app
+manifest, and the engine of `/engine/`, its WebAssembly and its license, about 2.4 MB. After one
+visit, the app loads without a network: the worker answers every address of the app with the
+precached `index.html`, and the local game and the game against the computer play to their end.
+While the device is offline, an address that needs the server, an unknown path of phase 2
+included, shows the « Hors ligne » state, whose « Réessayer » loads the page again; the app shows
+the page of the address again as soon as the network comes back.
+
+The app can be installed. `vite-plugin-pwa` writes `manifest.webmanifest` and links it from the
+page: « Jeu d'échecs », short name « Échecs », in French, opened at `/` as a standalone app, with
+the `ground` of the dark theme as its colors (deviation #382). A Vite plugin of
+`apps/web/scripts/app-icons/` draws the icons from `docs/design/assets/` with sharp each time Vite
+starts, as D-002 decided: `favicon.svg` and `favicon-32.png` from `favicon.svg`, and the iOS touch
+icon (180 px) and the icons of the manifest (192 and 512 px, `any maskable`) from `app-icon.svg`.
+The page gives a `theme-color` per appearance of the device, then the app sets both to the
+`ground` of the theme it shows, so that the theme chosen in the header or the settings wins.
 
 A deployment reaches the visitors in four steps, without breaking a game in progress:
 
