@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { Link, MemoryRouter, Route, Routes } from 'react-router';
+import { Link, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AccountTestProviders, createAccountWrapper } from '../../account/test-utils.js';
 import { THEME_ATTRIBUTE } from '../../design-system/theme/constants.js';
 import { DEVICE_APPEARANCES, stubDeviceAppearance } from '../../design-system/theme/test-utils.js';
 import { AppShell } from './AppShell.jsx';
@@ -27,7 +28,7 @@ describe('AppShell', () => {
   it('renders without props the header alone, when no route is below it', () => {
     stubDeviceAppearance(DEVICE_APPEARANCES.dark);
 
-    const { container } = render(<AppShell />, { wrapper: MemoryRouter });
+    const { container } = render(<AppShell />, { wrapper: createAccountWrapper() });
 
     expect(container.childElementCount).toBe(1);
     expect(screen.getByRole('banner')).toBe(container.firstElementChild);
@@ -37,13 +38,13 @@ describe('AppShell', () => {
     stubDeviceAppearance(DEVICE_APPEARANCES.dark);
 
     const { container } = render(
-      <MemoryRouter initialEntries={['/partie/locale']}>
+      <AccountTestProviders initialEntries={['/partie/locale']}>
         <Routes>
           <Route element={<AppShell />}>
             <Route path="/partie/locale" element={<main>Partie locale</main>} />
           </Route>
         </Routes>
-      </MemoryRouter>
+      </AccountTestProviders>
     );
 
     expect([...container.children].map((element) => element.tagName)).toEqual(['HEADER', 'MAIN']);
@@ -54,14 +55,14 @@ describe('AppShell', () => {
     stubDeviceAppearance(DEVICE_APPEARANCES.dark);
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <AccountTestProviders initialEntries={['/']}>
         <Routes>
           <Route element={<AppShell />}>
             <Route path="/" element={<Link to="/ordinateur">Défier l’ordinateur</Link>} />
             <Route path="/ordinateur" element={<main>Contre l’ordinateur</main>} />
           </Route>
         </Routes>
-      </MemoryRouter>
+      </AccountTestProviders>
     );
     expect(scrollTo).not.toHaveBeenCalled();
 
@@ -76,7 +77,7 @@ describe('AppShell', () => {
     /** Renders the shell at a path, with a screen for each route that the tests visit. */
     const renderShellAt = (pathname) =>
       render(
-        <MemoryRouter initialEntries={[pathname]}>
+        <AccountTestProviders initialEntries={[pathname]}>
           <Routes>
             <Route element={<AppShell />}>
               <Route path="/" element={<main>Accueil</main>} />
@@ -85,7 +86,7 @@ describe('AppShell', () => {
               <Route path="/parametres" element={<main>Paramètres</main>} />
             </Route>
           </Routes>
-        </MemoryRouter>
+        </AccountTestProviders>
       );
 
     // The real queries of happy-dom, which read the window, rather than those of the appearance.
@@ -132,9 +133,9 @@ describe('AppShell', () => {
     window.happyDOM.setViewport(LOW_DESKTOP_VIEWPORT);
 
     render(
-      <MemoryRouter initialEntries={['/partie/locale']}>
+      <AccountTestProviders initialEntries={['/partie/locale']}>
         <AppShell />
-      </MemoryRouter>
+      </AccountTestProviders>
     );
 
     expect(screen.getByRole('banner')).toBeDefined();

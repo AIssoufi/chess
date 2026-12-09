@@ -1,3 +1,4 @@
+import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEME_TOGGLE_LABELS } from '../apps/web/src/App/AppShell/AppHeader/ThemeToggle/constants.js';
 import {
   THEME_ATTRIBUTE,
@@ -50,6 +51,12 @@ const SETTINGS_LINK_NAME = SCREEN_NAMES.settings;
 /** The label of the link to the code of the site. */
 const SOURCE_CODE_LINK_NAME = 'Code source sur GitHub (nouvel onglet)';
 
+/** The link of the header to the sign-in screen, for a visitor, on a wide screen and on a phone. */
+const SIGN_IN_LINK_NAMES = Object.freeze({
+  wide: ACCOUNT_ENTRY_TEXTS.signIn,
+  phone: ACCOUNT_ENTRY_TEXTS.signInShort,
+});
+
 /** The only entry of the navigation of phase 2. */
 const PLAY_LINK_NAME = 'Jouer';
 
@@ -67,6 +74,9 @@ const PHONE_VIEWPORT = Object.freeze({ width: 719, height: 600 });
 
 /** The narrowest phone of the suite, an iPhone SE. */
 const NARROWEST_VIEWPORT = Object.freeze({ width: 320, height: 568 });
+
+/** The phone of the mobile artboards of the mockup. */
+const ARTBOARD_PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
 /** The link of the home to the settings of a game against the computer, at its bottom. */
 const COMPUTER_LINK_NAME = 'Défier l’ordinateur';
@@ -183,6 +193,7 @@ test.describe('with the keyboard', () => {
         THEME_TOGGLE_LABELS[theme],
         SETTINGS_LINK_NAME,
         SOURCE_CODE_LINK_NAME,
+        SIGN_IN_LINK_NAMES.wide,
         BACK_HOME_LINK_NAME,
         NEW_GAME_LINK_NAME,
       ];
@@ -265,14 +276,34 @@ test.describe('on a phone', () => {
   test.describe('on the narrowest phone', () => {
     test.use({ viewport: NARROWEST_VIEWPORT });
 
-    test('keeps the header inside the screen', async ({ page }) => {
+    test('keeps the header inside the screen, with the mark of the logo alone', async ({
+      page,
+    }) => {
       await page.goto(UNKNOWN_PATH_SAMPLE);
 
       const header = page.getByRole('banner');
-      const source = await readBox(header.getByRole('link', { name: SOURCE_CODE_LINK_NAME }));
-      expect(source.x + source.width).toBeLessThanOrEqual(NARROWEST_VIEWPORT.width);
+      const signIn = await readBox(header.getByRole('link', { name: SIGN_IN_LINK_NAMES.phone }));
+      expect(signIn.x + signIn.width).toBeLessThanOrEqual(NARROWEST_VIEWPORT.width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
         NARROWEST_VIEWPORT.width
+      );
+      await expect(header.getByRole('link', { name: LOGO_LINK_NAME })).toBeVisible();
+      await expect(header.locator('.header-logo__word')).toBeHidden();
+    });
+  });
+
+  test.describe('on the phone of the mobile artboards', () => {
+    test.use({ viewport: ARTBOARD_PHONE_VIEWPORT });
+
+    test('shows the word of the logo beside the mark, and « Connexion »', async ({ page }) => {
+      await page.goto(UNKNOWN_PATH_SAMPLE);
+
+      const header = page.getByRole('banner');
+      await expect(header.locator('.header-logo__word')).toBeVisible();
+      const signIn = await readBox(header.getByRole('link', { name: SIGN_IN_LINK_NAMES.phone }));
+      expect(signIn.x + signIn.width).toBeLessThanOrEqual(ARTBOARD_PHONE_VIEWPORT.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+        ARTBOARD_PHONE_VIEWPORT.width
       );
     });
   });

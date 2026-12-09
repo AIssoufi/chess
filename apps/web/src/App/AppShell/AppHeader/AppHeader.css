@@ -3,8 +3,11 @@
  * controls (14 in the mockup, deviation #297), the side margins of a page, and the line under it.
  * Under 720 px, the mobile header of the design system: 56 px high, 16 px on the left and 12 on
  * the right.
+ * Its width sets the queries of `app-header`: under 360 px inside its margins, the logo keeps its
+ * mark alone, and under 300 px the controls draw closer (deviation of #439).
  */
 .app-header {
+  container: app-header / inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -25,7 +28,18 @@
   .app-header {
     box-sizing: border-box;
     flex-wrap: nowrap;
+    column-gap: var(--space-3);
     min-height: var(--space-9);
     padding: 0 var(--space-3) 0 var(--space-4);
+  }
+}
+
+/*
+ * Under 300 px inside its margins, a phone of 320 px with a classic scrollbar, the controls draw
+ * closer, so that the mark, the three icon buttons and « Connexion » stay in the screen.
+ */
+@container app-header (width < 300px) {
+  .app-header__actions {
+    gap: var(--space-1);
   }
 }

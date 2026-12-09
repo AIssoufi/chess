@@ -1,3 +1,4 @@
+import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEME_ATTRIBUTE, THEMES } from '../apps/web/src/design-system/theme/constants.js';
 import { SITE_TITLE, TITLE_SEPARATOR } from '../apps/web/src/hooks/useDocumentTitle/constants.js';
 import { ROUTE_PATHS, SCREEN_NAMES } from '../apps/web/src/routes/constants.js';
@@ -125,7 +126,7 @@ test.describe('with the keyboard', () => {
       ];
       await page
         .getByRole('banner')
-        .getByRole('link', { name: /^Code source/ })
+        .getByRole('link', { name: ACCOUNT_ENTRY_TEXTS.signIn })
         .focus();
 
       for (const link of focusOrder) {

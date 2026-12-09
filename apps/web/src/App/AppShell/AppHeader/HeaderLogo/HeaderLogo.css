@@ -32,3 +32,14 @@
     letter-spacing: var(--type-title-4-letter-spacing);
   }
 }
+
+/*
+ * The mark alone when the header has less than 360 px inside its margins, the width of the word,
+ * the controls and « Connexion » side by side (from about 388 px without a scrollbar): the link
+ * keeps its name, « Échecs, accueil » (deviation of #439).
+ */
+@container app-header (width < 360px) {
+  .header-logo__word {
+    display: none;
+  }
+}

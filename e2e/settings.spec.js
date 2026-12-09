@@ -1,3 +1,4 @@
+import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEME_TOGGLE_LABELS } from '../apps/web/src/App/AppShell/AppHeader/ThemeToggle/constants.js';
 import { MOTION_ATTRIBUTE, MOTIONS } from '../apps/web/src/design-system/motion/constants.js';
 import {
@@ -481,7 +482,7 @@ test.describe('with the keyboard', () => {
       ];
       await page
         .getByRole('banner')
-        .getByRole('link', { name: /^Code source/ })
+        .getByRole('link', { name: ACCOUNT_ENTRY_TEXTS.signIn })
         .focus();
 
       for (const control of focusOrder) {
