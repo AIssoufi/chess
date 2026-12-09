@@ -1,4 +1,6 @@
 import { expect } from '@playwright/test';
+import { GAME_TITLE_TEXTS } from '../../../apps/web/src/components/GameScreen/GameTitle/constants.js';
+import { ROUTE_PATHS } from '../../../apps/web/src/routes/constants.js';
 import { AA_TEXT_CONTRAST_RATIO } from '../contrast/constants.js';
 import { getWorstContrast } from '../contrast/utils.js';
 import {
@@ -166,4 +168,27 @@ export function expectReadableTexts({ texts, state }) {
       AA_TEXT_CONTRAST_RATIO
     );
   }
+}
+
+/**
+ * Opens a screen of the app as a player reaches it: the game against the computer through its
+ * settings, white so that the engine waits for the player, since a direct visit of its path goes
+ * back to the settings (#346); any other screen by its path.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {string} params.path The path of the screen, such as `/partie/ordinateur`.
+ * @returns {Promise<void>} Resolves once the address is the one of the screen, and the game is on
+ *   it in place of the settings, which React may still show for a moment after the address.
+ */
+export async function openScreen({ page, path }) {
+  if (path !== ROUTE_PATHS.computerGame) {
+    await page.goto(path);
+    return;
+  }
+  await page.goto(ROUTE_PATHS.computerSettings);
+  await page.getByRole('radio', { name: 'Blancs' }).click();
+  await page.getByRole('button', { name: /^Commencer/ }).click();
+  await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.computerGame}$`));
+  await expect(page.getByRole('link', { name: GAME_TITLE_TEXTS.settings })).toBeVisible();
 }

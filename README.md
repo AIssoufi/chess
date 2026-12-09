@@ -269,13 +269,13 @@ device can force on. It checks the warning of a storage that keeps nothing, wher
 the layout on each side of 960 and 720 px down to 320 px with no sideways scroll, and the focus
 rings of a keyboard in both themes. `computer-game.spec.js` checks that the site serves the engine,
 its WebAssembly and its license from `/engine/`, starts games from the settings and plays them
-against the real engine under the policy, as white at level 1 and as black at level 8, checks that
-the engine stops when the player leaves, and lays the settings out on each side of 720 px. The photo
-behind the page loses its blur, which WebKit paints slowly without a GPU, except in the specs that
-set `keepPhotoBlur`, such as `contrast.spec.js`. [ADR
-0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they check.
-`scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars of a
-desktop window, which take room from the page where the overlay ones of a phone take none.
+against the real engine under the policy, as white at level 1 and as black at level 8, checks that a
+direct visit of the game opens the settings, that the engine stops when the player leaves, and lays
+the settings out on each side of 720 px. The photo behind the page loses its blur, which WebKit
+paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
+`contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what
+they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
+of a desktop window, which take room from the page where the overlay ones of a phone take none.
 `forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
 emulation, but paints the normal colors of the page. The `mobile-webkit` project runs the other
 specs on an emulated iPhone SE (320x568, touch), and the `mobile-chromium` project on an emulated

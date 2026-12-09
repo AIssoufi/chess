@@ -1,12 +1,21 @@
 import { act, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { createFakeEngine } from '../../engine/test-utils.js';
 import { ComputerGame } from './ComputerGame.jsx';
 
+/** The settings that the settings screen hands the game: level 6, the player with black. */
+const SETTINGS = Object.freeze({ level: 6, playerColor: 'black' });
+
+/** Shows the screen of the settings, in place of the settings themselves, with its history. */
+function SettingsProbe() {
+  const location = useLocation();
+  return <h1>{`Réglages ${location.pathname}`}</h1>;
+}
+
 /**
  * Renders the game against the computer on a fake engine, with the state of the history that the
- * settings give it.
+ * settings give it, and the settings screen it goes back to.
  *
  * @param {unknown} [state] The state of the history.
  */
@@ -14,7 +23,10 @@ function renderGame(state) {
   const kit = createFakeEngine();
   const rendered = render(
     <MemoryRouter initialEntries={[{ pathname: '/partie/ordinateur', state }]}>
-      <ComputerGame startEngine={kit.startEngine} />
+      <Routes>
+        <Route path="/ordinateur" element={<SettingsProbe />} />
+        <Route path="/partie/ordinateur" element={<ComputerGame startEngine={kit.startEngine} />} />
+      </Routes>
     </MemoryRouter>
   );
   return { ...rendered, ...kit };
@@ -27,7 +39,7 @@ function readStripNames() {
 
 describe('ComputerGame', () => {
   it('plays at the level and on the side that the settings chose', async () => {
-    const { startEngine, searches } = renderGame({ level: 6, playerColor: 'black' });
+    const { startEngine, searches } = renderGame(SETTINGS);
 
     expect(startEngine).toHaveBeenCalledWith({ level: 6 });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Contre l’ordinateur');
@@ -45,22 +57,22 @@ describe('ComputerGame', () => {
   it.each([
     ['a direct visit', undefined],
     ['settings that are not ones', { level: 12, playerColor: 'green' }],
-  ])('plays level 4 with white on %s', (_case, state) => {
-    const { startEngine, searches } = renderGame(state);
+    ['a level without a color', { level: 4 }],
+  ])('goes to the settings, without a game, on %s', (_case, state) => {
+    const { startEngine } = renderGame(state);
 
-    expect(startEngine).toHaveBeenCalledWith({ level: 4 });
-    expect(readStripNames()).toEqual(['Ordinateur niveau 4', 'Vous']);
-    expect(searches).toEqual([]);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Réglages /ordinateur');
+    expect(startEngine).not.toHaveBeenCalled();
   });
 
   it('names the document after the screen', () => {
-    renderGame();
+    renderGame(SETTINGS);
 
     expect(document.title).toBe("Partie contre l'ordinateur · Jeu d'échecs");
   });
 
   it('stops the engine when the player leaves', () => {
-    const { engine, unmount } = renderGame();
+    const { engine, unmount } = renderGame(SETTINGS);
 
     unmount();
 
@@ -69,7 +81,7 @@ describe('ComputerGame', () => {
 
   it('says that the computer does not answer when its worker cannot start', async () => {
     render(
-      <MemoryRouter initialEntries={[{ pathname: '/', state: { playerColor: 'black' } }]}>
+      <MemoryRouter initialEntries={[{ pathname: '/', state: SETTINGS }]}>
         <ComputerGame />
       </MemoryRouter>
     );

@@ -21,7 +21,12 @@ import {
   UNKNOWN_PATH_SAMPLE,
   WEB_BASE_URL,
 } from '../helpers/web/constants.js';
-import { getNextElementKey, readBox, readFocusedElement } from '../helpers/web/utils.js';
+import {
+  getNextElementKey,
+  openScreen,
+  readBox,
+  readFocusedElement,
+} from '../helpers/web/utils.js';
 
 /**
  * Each screen of the app, with its heading and the title of its document. Both screens of the
@@ -93,7 +98,7 @@ test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
 
 for (const { path, name, title } of SCREENS) {
   test(`shows ${path} under the header, whose logo leads home`, async ({ page }) => {
-    await page.goto(path);
+    await openScreen({ page, path });
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
     await expect(page).toHaveTitle(title);

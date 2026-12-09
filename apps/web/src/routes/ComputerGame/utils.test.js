@@ -9,36 +9,28 @@ describe('readComputerGameSettings', () => {
     }
   );
 
-  it.each([
-    ['no state', undefined],
-    ['null', null],
-    ['a string', 'level 6'],
-    ['an empty object', {}],
-  ])('falls back on level 4 and white for %s', (_case, state) => {
-    expect(readComputerGameSettings(state)).toEqual({ level: 4, playerColor: 'white' });
-  });
-
-  it.each([
-    ['level 0', 0],
-    ['level 9', 9],
-    ['a level as text', '6'],
-    ['a fractional level', 4.5],
-    ['NaN', Number.NaN],
-  ])('falls back on level 4 for %s, and keeps the color', (_case, level) => {
-    expect(readComputerGameSettings({ level, playerColor: 'black' })).toEqual({
-      level: 4,
+  it('keeps the settings alone, without the other keys of the state', () => {
+    expect(readComputerGameSettings({ level: 3, playerColor: 'black', extra: true })).toEqual({
+      level: 3,
       playerColor: 'black',
     });
   });
 
   it.each([
-    ['a color in capitals', 'Black'],
-    ['the choice left to chance', 'random'],
-    ['an inherited key', 'toString'],
-  ])('falls back on white for %s, and keeps the level', (_case, playerColor) => {
-    expect(readComputerGameSettings({ level: 2, playerColor })).toEqual({
-      level: 2,
-      playerColor: 'white',
-    });
+    ['no state', undefined],
+    ['null', null],
+    ['a string', 'level 6'],
+    ['an empty object', {}],
+    ['level 0', { level: 0, playerColor: 'white' }],
+    ['level 9', { level: 9, playerColor: 'white' }],
+    ['a level as text', { level: '6', playerColor: 'white' }],
+    ['a fractional level', { level: 4.5, playerColor: 'white' }],
+    ['NaN', { level: Number.NaN, playerColor: 'white' }],
+    ['no color', { level: 2 }],
+    ['a color in capitals', { level: 2, playerColor: 'Black' }],
+    ['the choice left to chance', { level: 2, playerColor: 'random' }],
+    ['an inherited key', { level: 2, playerColor: 'toString' }],
+  ])('reads no settings from %s', (_case, state) => {
+    expect(readComputerGameSettings(state)).toBeNull();
   });
 });

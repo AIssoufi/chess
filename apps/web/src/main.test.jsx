@@ -19,7 +19,7 @@ describe('main', () => {
   });
 
   it('shows the kept settings and renders the screen of the address into the root element, under the header', async () => {
-    window.history.replaceState(null, '', '/partie/ordinateur');
+    window.history.replaceState(null, '', '/ordinateur');
     stubDeviceAppearance(DEVICE_APPEARANCES.light);
     localStorage.setItem(THEME_STORAGE_KEY, THEMES.dark);
 
@@ -32,6 +32,6 @@ describe('main', () => {
     expect(root.firstElementChild).toBe(screen.getByRole('banner'));
     expect(screen.getByRole('main').parentElement).toBe(root);
     expect(screen.getByRole('button', { name: 'Passer au thème clair' })).not.toBeNull();
-    expect(document.title).toBe("Partie contre l'ordinateur · Jeu d'échecs");
+    expect(document.title).toBe("Réglages contre l'ordinateur · Jeu d'échecs");
   });
 });

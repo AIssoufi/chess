@@ -340,20 +340,26 @@ In the pull request that closes #78:
   `application/wasm`, which starts with the magic number of a module, and its license as
   `/engine/COPYING`. It starts a game from the settings as white at level 1, plays two moves and
   waits for each reply in the move list, then as black at level 8, with the board turned and the
-  engine moving first. It waits for the worker of the engine to close once the player follows «
-  Changer » back to the settings, and checks the layout of the settings on each side of 720 px:
-  the 8 levels on one row beside the board, or 4 by row without it and the button on the screen.
-  `addPagePolicy` now gives the policy of `_headers` to the script of the engine too, since a
-  worker runs under the policy of its own response: without `'wasm-unsafe-eval'`, the engine fails
-  in the five projects, and the console error fails the test. The fixture drops its routes at the
-  end of each test, ignoring their errors, since a test may end while the worker still loads its
-  script. `app-shell.spec.js` and `home.spec.js` expect « Contre l’ordinateur » as the heading of
-  the screens of the computer, as their artboards do. `design-system.spec.js` reaches them as
-  every route, and expects both to preload the font of the pieces, since each shows a board, and
-  the site's font to draw their pieces, the kings of the color tiles included; it now reads only
-  the pieces that the page draws, since a phone hides the board beside the settings. Its 25 tests
-  pass in the five projects, as the rest of the suite, Firefox on macOS included, with no
-  `test.fixme`.
+  engine moving first; on a phone, it reads the moves in the sheet that « Coups » opens, with
+  `expectMoveList`, which moves with `isPhoneLayout` from `local-game.spec.js` to
+  `e2e/helpers/game-screen/`. It checks that a direct visit of `/partie/ordinateur` opens the
+  settings in place of its entry of the history, with no worker, as decided in #346, waits for the
+  worker of the engine to close once the player follows « Changer » back to the settings, and
+  checks the layout of the settings on each side of 720 px: the 8 levels on one row beside the
+  board, or 4 by row without it and the button on the screen. `addPagePolicy` now gives the policy
+  of `_headers` to the script of the engine too, since a worker runs under the policy of its own
+  response: without `'wasm-unsafe-eval'`, the engine fails in the five projects, and the console
+  error fails the test. The fixture drops its routes at the end of each test, ignoring their
+  errors, since a test may end while the worker still loads its script. `app-shell.spec.js` and
+  `home.spec.js` expect « Contre l’ordinateur » as the heading of the screens of the computer, as
+  their artboards do, and `home.spec.js` reads the short text of the card of the computer, which
+  no longer promises hints (#343). `app-shell.spec.js` and `design-system.spec.js` open the game
+  against the computer through its settings, with `openScreen` of `e2e/helpers/web/`, and every
+  other screen by its path. `design-system.spec.js` expects both screens of the computer to
+  preload the font of the pieces, since each shows a board, and the site's font to draw their
+  pieces, the kings of the color tiles included; it now reads only the pieces that the page draws,
+  since a phone hides the board beside the settings. The 30 tests of `computer-game.spec.js` pass
+  in the five projects, as the rest of the suite, Firefox on macOS included, with no `test.fixme`.
 
 ## Alternatives considered
 

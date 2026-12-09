@@ -12,12 +12,10 @@ function readChosenLevel() {
 }
 
 describe('LevelField', () => {
-  it('names the chosen level and its rating, and describes it', () => {
+  it('names the chosen level, and describes it', () => {
     render(<LevelField level={4} />);
 
-    expect(document.querySelector('legend').textContent).toBe(
-      `Niveau · Joueur de club, environ 1${NARROW_NBSP}300${NBSP}Elo`
-    );
+    expect(document.querySelector('legend').textContent).toBe('Niveau · Joueur de club');
     expect(screen.getByRole('radiogroup', { name: 'Niveau' })).toBeDefined();
     expect(readChosenLevel()).toBe('4');
     expect(
@@ -25,6 +23,14 @@ describe('LevelField', () => {
         'Développe ses pièces, voit les tactiques à deux coups et punit les pièces non protégées.'
       )
     ).toBeDefined();
+  });
+
+  it('gives the rating of the levels that play at one', () => {
+    render(<LevelField level={5} />);
+
+    expect(document.querySelector('legend').textContent).toBe(
+      `Niveau · Confirmé, environ 1${NARROW_NBSP}600${NBSP}Elo`
+    );
   });
 
   it('lists the 8 levels, from Débutant to Grand maître, named for screen readers', () => {

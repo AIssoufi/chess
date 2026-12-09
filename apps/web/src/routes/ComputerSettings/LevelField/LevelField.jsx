@@ -1,8 +1,8 @@
 import { ChoiceGroup } from '../../../components/ChoiceGroup/ChoiceGroup.jsx';
 import { COMPUTER_LEVELS, DEFAULT_COMPUTER_LEVEL } from '../../../game/levels/constants.js';
-import { formatElo, getComputerLevel } from '../../../game/levels/utils.js';
+import { getComputerLevel } from '../../../game/levels/utils.js';
 import { LEVEL_FIELD_TEXTS } from './constants.js';
-import { buildLevelOptions } from './utils.js';
+import { buildLevelOptions, describeLevel } from './utils.js';
 import './LevelField.css';
 
 /** The tiles of the levels, which never change. */
@@ -22,7 +22,7 @@ const STRONGEST_LEVEL = COMPUTER_LEVELS.at(-1);
 
 /**
  * The choice of the level of the computer, after the "Ordinateur" artboard: the legend names the
- * chosen level and its rating, the 8 tiles go from Débutant to Grand maître, 4 by row on a phone,
+ * chosen level, and its rating from level 5 on (#346), the 8 tiles go from Débutant to Grand maître, 4 by row on a phone,
  * and the description of the level follows them. It is controlled: the caller keeps the level.
  *
  * @param {LevelFieldProps} props
@@ -35,7 +35,7 @@ export function LevelField({ level = DEFAULT_COMPUTER_LEVEL, onLevelChange }) {
         <span className="level-field__name">{LEVEL_FIELD_TEXTS.legend}</span>{' '}
         <span className="level-field__detail">
           <span className="level-field__separator">· </span>
-          {shownLevel.name}, {formatElo(shownLevel.elo)}
+          {describeLevel(shownLevel)}
         </span>
       </legend>
       <ChoiceGroup

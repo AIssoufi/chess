@@ -22,6 +22,7 @@ import {
   expectReadableTexts,
   getNextElementKey,
   isSameOrigin,
+  openScreen,
   readFirstFamily,
   readFocusedElement,
   readPageTexts,
@@ -363,7 +364,7 @@ for (const theme of Object.values(THEMES)) {
       test(`keeps every text of ${path} at WCAG AA, with a line height of the tokens`, async ({
         page,
       }) => {
-        await page.goto(path);
+        await openScreen({ page, path });
         await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, theme);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
@@ -388,7 +389,7 @@ for (const theme of Object.values(THEMES)) {
           if (request.resourceType() === FONT_RESOURCE_TYPE) fontUrls.push(request.url());
         });
 
-        await page.goto(path);
+        await openScreen({ page, path });
         // The load event can come before React renders the screen, while no font is asked for
         // yet, so the fonts are read once the screen is there, until each one is in.
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -420,7 +421,7 @@ test.describe('the font of the pieces', () => {
     const expectedPreloads = BOARD_SCREEN_PATHS.includes(path) ? [PIECES_FONT_PRELOAD] : [];
 
     test(`is preloaded on ${path} if, and only if, the screen shows a board`, async ({ page }) => {
-      await page.goto(path);
+      await openScreen({ page, path });
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
       expect(await readFontPreloads(page)).toEqual(expectedPreloads);
@@ -430,7 +431,7 @@ test.describe('the font of the pieces', () => {
   for (const path of PIECE_SCREEN_PATHS) {
     test(`draws every piece of ${path}`, async ({ page, browserName }) => {
       test.skip(browserName !== 'chromium', 'only Chromium tells which font drew a text');
-      await page.goto(path);
+      await openScreen({ page, path });
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
       const pieceCount = await markPieces(page);

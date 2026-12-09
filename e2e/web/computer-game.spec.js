@@ -4,6 +4,7 @@ import { COMPUTER_SETTINGS_TEXTS } from '../../apps/web/src/routes/ComputerSetti
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { press } from '../helpers/board/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
+import { expectMoveList } from '../helpers/game-screen/utils.js';
 import { WEB_BASE_URL } from '../helpers/web/constants.js';
 import { readBox } from '../helpers/web/utils.js';
 
@@ -94,34 +95,43 @@ test('plays white against the real engine, which answers each move', async ({ pa
   await startGame({ page, level: 'Niveau 1, Débutant', color: 'Blancs' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(COMPUTER_TEXTS.title);
   await expect(page.getByText('· niveau 1')).toBeVisible();
-  const moves = page.getByRole('list', { name: 'Coups' });
+  const timeout = ENGINE_REPLY_TIMEOUT_MS;
 
   await playMove({ page, from: 'e2', to: 'e4' });
-  await expect(moves).toHaveText(MOVE_PATTERNS.afterFirstReply, {
-    timeout: ENGINE_REPLY_TIMEOUT_MS,
-  });
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterFirstReply, timeout });
   await expect(page.getByText(COMPUTER_TEXTS.playerTurn, { exact: true })).toBeVisible();
 
   await playMove({ page, from: 'd2', to: 'd4' });
-  await expect(moves).toHaveText(MOVE_PATTERNS.afterSecondReply, {
-    timeout: ENGINE_REPLY_TIMEOUT_MS,
-  });
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterSecondReply, timeout });
 });
 
 test('plays black at the strongest level: the engine opens the game', async ({ page }) => {
   await startGame({ page, level: 'Niveau 8, Grand maître', color: 'Noirs' });
   // Black at the bottom: the first square of the board is h1.
   await expect(page.getByRole('gridcell').first()).toHaveAttribute('data-square', 'h1');
-  const moves = page.getByRole('list', { name: 'Coups' });
+  const timeout = ENGINE_REPLY_TIMEOUT_MS;
 
-  await expect(moves).toHaveText(MOVE_PATTERNS.afterComputerOpening, {
-    timeout: ENGINE_REPLY_TIMEOUT_MS,
-  });
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterComputerOpening, timeout });
   await playMove({ page, from: 'e7', to: 'e6' });
 
-  await expect(moves).toHaveText(MOVE_PATTERNS.afterBlackReply, {
-    timeout: ENGINE_REPLY_TIMEOUT_MS,
-  });
+  await expectMoveList({ page, text: MOVE_PATTERNS.afterBlackReply, timeout });
+});
+
+test('opens the settings on a direct visit of the game, in place of its entry', async ({
+  page,
+}) => {
+  await page.goto(ROUTE_PATHS.home);
+  const workers = [];
+  page.on('worker', (worker) => workers.push(worker));
+
+  await page.goto(ROUTE_PATHS.computerGame);
+
+  await expect(page).toHaveURL(({ pathname }) => pathname === ROUTE_PATHS.computerSettings);
+  await expect(page.getByRole('button', { name: /^Commencer/ })).toBeVisible();
+  expect(workers).toEqual([]);
+  // The game left no entry in the history: going back returns to the home.
+  await page.goBack();
+  await expect(page).toHaveURL(({ pathname }) => pathname === ROUTE_PATHS.home);
 });
 
 test('stops the engine when the player goes back to the settings', async ({ page }) => {
