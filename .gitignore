@@ -85,6 +85,9 @@ playwright-report/
 # that the build writes beside the app it builds, in apps/web/
 .wrangler/
 
+# The secrets of the Worker on the local machine, which `vite dev` and `vite preview` read
+.dev.vars*
+
 # The engine of the React app, which its Vite plugin copies from the stockfish package
 apps/web/public/engine/
 

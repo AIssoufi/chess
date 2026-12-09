@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cloudflareTest } from '@cloudflare/vitest-plugin';
+import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineProject } from 'vitest/config';
 import { EVERY_PAGE_PATTERN, HEADERS_FILE } from '../../e2e/helpers/server/constants.js';
 import { parseHeaderRules, splitHeaderLine } from '../../e2e/helpers/server/utils.js';
@@ -27,6 +27,21 @@ const SITE_FILES = Object.freeze([
  */
 const ASSETS_DIRECTORY = fileURLToPath(new URL('node_modules/.cache/site/', import.meta.url));
 
+/**
+ * The migrations of the database of the accounts, which `test/setup.js` applies to the local D1 of
+ * each test file, as `deploy:production` applies them to the database of the site.
+ */
+const MIGRATIONS = await readD1Migrations(fileURLToPath(new URL('migrations', import.meta.url)));
+
+/**
+ * The secrets of the Worker in the tests, which stand for those of `wrangler secret put`: the
+ * accounts need them, and the tests answer the requests to Resend themselves.
+ */
+const TEST_SECRETS = Object.freeze({
+  BETTER_AUTH_SECRET: 'a-secret-of-the-tests-long-enough-for-better-auth',
+  RESEND_API_KEY: 're_test_key',
+});
+
 rmSync(ASSETS_DIRECTORY, { recursive: true, force: true });
 mkdirSync(ASSETS_DIRECTORY, { recursive: true });
 for (const { from, to } of SITE_FILES) {
@@ -42,20 +57,25 @@ const EVERY_PAGE_HEADERS = parseHeaderRules(readFileSync(HEADERS_FILE, 'utf8'))
   .map(splitHeaderLine);
 
 /**
- * The Vitest project of the Worker: its tests run in workerd, with the bindings of `wrangler.jsonc`
- * and the files of `SITE_FILES` as the static assets. The root config runs it with the other
- * projects and measures its coverage, which V8 reads from workerd too.
+ * The Vitest project of the Worker: its tests run in workerd, with the bindings of `wrangler.jsonc`,
+ * a local D1 with the migrations, the secrets of `TEST_SECRETS`, and the files of `SITE_FILES` as
+ * the static assets. The root config runs it with the other projects and measures its coverage,
+ * which V8 reads from workerd too.
  */
 export default defineProject({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: './wrangler.jsonc' },
-      miniflare: { assets: { directory: ASSETS_DIRECTORY } },
+      miniflare: {
+        assets: { directory: ASSETS_DIRECTORY },
+        bindings: { ...TEST_SECRETS, TEST_MIGRATIONS: MIGRATIONS },
+      },
     }),
   ],
   test: {
     name: 'server',
     include: ['test/**/*.test.js'],
+    setupFiles: ['./test/setup.js'],
     provide: { everyPageHeaders: EVERY_PAGE_HEADERS },
   },
 });
