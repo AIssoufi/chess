@@ -29,6 +29,9 @@ import './GamePanel.css';
  *   otherwise.
  * @property {() => void} [onDeclareDraw] Called by « Déclarer nulle », which asks to confirm; no
  *   such button without it, for a mode that cannot declare a draw.
+ * @property {boolean} [canResign] Whether « Abandonner » may end the game now; disabled otherwise.
+ * @property {() => void} [onResign] Called by « Abandonner », which asks to confirm; no such
+ *   button without it, for a mode that cannot resign.
  * @property {() => void} [onNewGame] Called by « Nouvelle partie ».
  * @property {() => void} [onFlip] Called by the button that turns the board around.
  */
@@ -37,9 +40,9 @@ import './GamePanel.css';
  * The side panel of a game, as the "Partie locale" artboard draws it: the card of the game, with
  * its name as the heading of the screen, its time control, the link to its settings when it has
  * some, the status of the game and the switch that turns the board at each move; the move list;
- * « Annuler le coup », which takes back the last move, and « Déclarer nulle », which asks to
- * confirm a draw, each when the mode offers it; then « Nouvelle partie » and the button that turns
- * the board around.
+ * « Annuler le coup », which takes back the last move, « Déclarer nulle », which asks to confirm a
+ * draw, and « Abandonner », in coral, which asks to confirm the resignation, each when the mode
+ * offers it; then « Nouvelle partie » and the button that turns the board around.
  *
  * @param {GamePanelProps} props
  */
@@ -58,10 +61,12 @@ export function GamePanel({
   onUndo,
   canDeclareDraw = false,
   onDeclareDraw,
+  canResign = false,
+  onResign,
   onNewGame,
   onFlip,
 }) {
-  const offersGameActions = Boolean(onUndo) || Boolean(onDeclareDraw);
+  const offersGameActions = [onUndo, onDeclareDraw, onResign].some(Boolean);
   return (
     <>
       <section className="ec-card game-panel__card">
@@ -98,6 +103,17 @@ export function GamePanel({
               onClick={() => onDeclareDraw()}
             >
               {GAME_ACTION_TEXTS.declareDraw}
+            </button>
+          )}
+          {onResign && (
+            <button
+              type="button"
+              className="ec-btn ec-btn--danger game-panel__action"
+              aria-haspopup="dialog"
+              disabled={!canResign}
+              onClick={() => onResign()}
+            >
+              {GAME_ACTION_TEXTS.resign}
             </button>
           )}
         </div>

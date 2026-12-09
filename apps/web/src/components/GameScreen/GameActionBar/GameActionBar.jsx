@@ -13,6 +13,9 @@ import './GameActionBar.css';
  * @property {boolean} [canDeclareDraw] Whether « Nulle » may end the game now; disabled otherwise.
  * @property {() => void} [onDeclareDraw] Called by « Nulle », which asks to confirm the draw;
  *   no « Nulle » without it, for a mode that cannot declare one.
+ * @property {boolean} [canResign] Whether « Abandon » may end the game now; disabled otherwise.
+ * @property {() => void} [onResign] Called by « Abandon », which asks to confirm the resignation;
+ *   no « Abandon » without it, for a mode that cannot resign.
  */
 
 /**
@@ -21,20 +24,33 @@ import './GameActionBar.css';
  * @property {string} [text] Its short name, under its icon.
  * @property {string} [label] Its full name, which screen readers read in place of the short one.
  * @property {boolean} [opensDialog] Whether it opens a dialog, which screen readers announce.
+ * @property {boolean} [isDanger] Whether it ends or loses something, such as « Abandon », in coral.
  * @property {boolean} [isDisabled] Whether it can do nothing now.
  * @property {() => void} [onPress] Called when the player presses it.
  */
 
 /**
- * One action of the bar: its icon over its short name.
+ * One action of the bar: its icon over its short name, in coral for an action that ends or loses
+ * something.
  *
  * @param {BarActionProps} props
  */
-function BarAction({ icon, text = '', label, opensDialog = false, isDisabled = false, onPress }) {
+function BarAction({
+  icon,
+  text = '',
+  label,
+  opensDialog = false,
+  isDanger = false,
+  isDisabled = false,
+  onPress,
+}) {
+  const className = isDanger
+    ? 'game-action-bar__action game-action-bar__action--danger'
+    : 'game-action-bar__action';
   return (
     <button
       type="button"
-      className="game-action-bar__action"
+      className={className}
       aria-label={label}
       aria-haspopup={opensDialog ? 'dialog' : undefined}
       disabled={isDisabled}
@@ -49,10 +65,11 @@ function BarAction({ icon, text = '', label, opensDialog = false, isDisabled = f
 /**
  * The action bar at the bottom of the game screen of a phone, as the "Mobile partie" artboard
  * draws it: an icon over the name of each action. A game on one screen offers « Coups »,
- * « Retourner », « Annuler », which takes back the last move, and « Nulle », which asks to confirm
- * a draw, these two only when the mode offers them; their full names, « Retourner le plateau »,
- * « Annuler le coup » and « Déclarer nulle », are what screen readers read. It stays at the bottom
- * of the window while the page scrolls.
+ * « Retourner », « Annuler », which takes back the last move, « Nulle », which asks to confirm a
+ * draw, and « Abandon », in coral, which asks to confirm the resignation, these three only when
+ * the mode offers them; their full names, « Retourner le plateau », « Annuler le coup »,
+ * « Déclarer nulle » and « Abandonner », are what screen readers read. It stays at the bottom of
+ * the window while the page scrolls.
  *
  * @param {GameActionBarProps} props
  */
@@ -63,6 +80,8 @@ export function GameActionBar({
   onUndo,
   canDeclareDraw = false,
   onDeclareDraw,
+  canResign = false,
+  onResign,
 }) {
   return (
     <nav className="game-action-bar" aria-label={GAME_ACTION_BAR_TEXTS.label}>
@@ -95,6 +114,17 @@ export function GameActionBar({
           opensDialog
           isDisabled={!canDeclareDraw}
           onPress={onDeclareDraw}
+        />
+      )}
+      {onResign && (
+        <BarAction
+          icon="resign"
+          text={GAME_ACTION_BAR_TEXTS.resign}
+          label={GAME_ACTION_TEXTS.resign}
+          opensDialog
+          isDanger
+          isDisabled={!canResign}
+          onPress={onResign}
         />
       )}
     </nav>

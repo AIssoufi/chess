@@ -8,6 +8,7 @@ export const GAME_ACTION_BAR_TEXTS = Object.freeze({
   flip: 'Retourner',
   undo: 'Annuler',
   declareDraw: 'Nulle',
+  resign: 'Abandon',
 });
 
 /** The side of the icons of the action bar, in pixels, as the "Mobile partie" artboard draws them. */

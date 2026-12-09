@@ -36,6 +36,12 @@
   color: var(--ink);
 }
 
+/* An action that ends or loses something, such as « Abandon », stays coral, as `ec-btn--danger`. */
+.game-action-bar__action--danger,
+.game-action-bar__action--danger:hover:enabled {
+  color: var(--coral);
+}
+
 /* An action that can do nothing now, such as « Annuler » before the first move, as `ec-btn`. */
 .game-action-bar__action:disabled {
   color: var(--ink-faint);

@@ -2,12 +2,18 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { GameActionBar } from './GameActionBar.jsx';
 
-/** The callbacks of a mode that takes back moves and declares draws, as the local game. */
-const OFFERED_ACTIONS = Object.freeze({ onUndo: () => {}, onDeclareDraw: () => {} });
+/**
+ * The callbacks of a mode that takes back moves, declares draws and resigns, as the local game.
+ */
+const OFFERED_ACTIONS = Object.freeze({
+  onUndo: () => {},
+  onDeclareDraw: () => {},
+  onResign: () => {},
+});
 
 describe('GameActionBar', () => {
-  it('offers « Coups », « Retourner », « Annuler » and « Nulle », each under its icon', () => {
-    render(<GameActionBar canUndo canDeclareDraw {...OFFERED_ACTIONS} />);
+  it('offers its five actions, each under its icon', () => {
+    render(<GameActionBar canUndo canDeclareDraw canResign {...OFFERED_ACTIONS} />);
 
     const bar = screen.getByRole('navigation', { name: 'Actions de partie' });
     const actions = within(bar).getAllByRole('button');
@@ -16,15 +22,24 @@ describe('GameActionBar', () => {
       'Retourner',
       'Annuler',
       'Nulle',
+      'Abandon',
     ]);
-    expect(actions.map((action) => action.querySelectorAll('svg').length)).toEqual([1, 1, 1, 1]);
+    expect(actions.map((action) => action.querySelectorAll('svg').length)).toEqual([1, 1, 1, 1, 1]);
     expect(actions.map((action) => action.getAttribute('aria-haspopup'))).toEqual([
       'dialog',
       null,
       null,
       'dialog',
+      'dialog',
     ]);
-    expect(actions.map((action) => action.disabled)).toEqual([false, false, false, false]);
+    expect(actions.map((action) => action.disabled)).toEqual([false, false, false, false, false]);
+  });
+
+  it('draws « Abandon » alone in coral', () => {
+    render(<GameActionBar {...OFFERED_ACTIONS} />);
+
+    const coral = document.querySelectorAll('.game-action-bar__action--danger');
+    expect([...coral].map((action) => action.textContent)).toEqual(['Abandon']);
   });
 
   it('names each action after its full name, which holds its short one', () => {
@@ -35,6 +50,7 @@ describe('GameActionBar', () => {
     );
     expect(screen.getByRole('button', { name: 'Annuler le coup' }).textContent).toBe('Annuler');
     expect(screen.getByRole('button', { name: 'Déclarer nulle' }).textContent).toBe('Nulle');
+    expect(screen.getByRole('button', { name: 'Abandonner' }).textContent).toBe('Abandon');
   });
 
   it('calls each of its callbacks', () => {
@@ -43,13 +59,15 @@ describe('GameActionBar', () => {
       onFlip: vi.fn(),
       onUndo: vi.fn(),
       onDeclareDraw: vi.fn(),
+      onResign: vi.fn(),
     };
-    render(<GameActionBar canUndo canDeclareDraw {...callbacks} />);
+    render(<GameActionBar canUndo canDeclareDraw canResign {...callbacks} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Coups' }));
     fireEvent.click(screen.getByRole('button', { name: 'Retourner le plateau' }));
     fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
     fireEvent.click(screen.getByRole('button', { name: 'Déclarer nulle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abandonner' }));
 
     for (const callback of Object.values(callbacks)) expect(callback).toHaveBeenCalledTimes(1);
   });
@@ -74,8 +92,22 @@ describe('GameActionBar', () => {
     expect([undo.disabled, draw.disabled]).toEqual([true, false]);
   });
 
-  it('offers neither « Annuler » nor « Nulle » without their callbacks, and the rest still works', () => {
-    render(<GameActionBar canUndo canDeclareDraw />);
+  it('disables « Abandon » once the game is over, and by default', () => {
+    const onResign = vi.fn();
+    const { rerender } = render(<GameActionBar onResign={onResign} />);
+
+    const resign = screen.getByRole('button', { name: 'Abandonner' });
+    expect(resign.disabled).toBe(true);
+    fireEvent.click(resign);
+    expect(onResign).not.toHaveBeenCalled();
+
+    rerender(<GameActionBar canResign onResign={onResign} />);
+
+    expect(resign.disabled).toBe(false);
+  });
+
+  it('offers no action of the game without their callbacks, and the rest still works', () => {
+    render(<GameActionBar canUndo canDeclareDraw canResign />);
 
     const actions = screen.getAllByRole('button');
     expect(actions.map((action) => action.textContent)).toEqual(['Coups', 'Retourner']);
@@ -87,6 +119,7 @@ describe('GameActionBar', () => {
   it.each([
     ['« Annuler » alone', { onUndo: () => {} }, ['Coups', 'Retourner', 'Annuler']],
     ['« Nulle » alone', { onDeclareDraw: () => {} }, ['Coups', 'Retourner', 'Nulle']],
+    ['« Abandon » alone', { onResign: () => {} }, ['Coups', 'Retourner', 'Abandon']],
   ])('offers %s when the mode offers it alone', (_case, callbacks, texts) => {
     render(<GameActionBar {...callbacks} />);
 

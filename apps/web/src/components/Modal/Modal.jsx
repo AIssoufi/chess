@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import { useDialogFocus } from '../../hooks/useDialogFocus/useDialogFocus.js';
 import { Sheet } from '../Sheet/Sheet.jsx';
+import { getConfirmClassName } from './utils.js';
 import './Modal.css';
 
 /**
@@ -10,6 +11,8 @@ import './Modal.css';
  *   describes the dialog.
  * @property {string} [cancelText] The name of the button that cancels, such as `Annuler`.
  * @property {string} [confirmText] The name of the button that acts, such as `Déclarer nulle`.
+ * @property {boolean} [isDestructive] Whether the action ends or loses something, such as a
+ *   resignation, which the button that acts says in coral rather than in brass.
  * @property {boolean} [isSheet] Whether the modal slides up from the bottom of the window in a
  *   sheet, as on a phone, rather than in a window in the middle of its scrim.
  * @property {boolean} [isOverBoard] Whether the scrim covers its board only, as a game modal does,
@@ -31,6 +34,7 @@ function ModalWindow({
   children,
   cancelText,
   confirmText,
+  isDestructive,
   isOverBoard,
   onCancel,
   onConfirm,
@@ -70,7 +74,11 @@ function ModalWindow({
           <button type="button" className="ec-btn ec-btn--secondary" onClick={() => onCancel?.()}>
             {cancelText}
           </button>
-          <button type="button" className="ec-btn ec-btn--primary" onClick={() => onConfirm?.()}>
+          <button
+            type="button"
+            className={getConfirmClassName({ isDestructive })}
+            onClick={() => onConfirm?.()}
+          >
             {confirmText}
           </button>
         </div>
@@ -87,7 +95,15 @@ function ModalWindow({
  *
  * @param {ModalProps} props
  */
-function ModalSheet({ title, children, cancelText, confirmText, onCancel, onConfirm }) {
+function ModalSheet({
+  title,
+  children,
+  cancelText,
+  confirmText,
+  isDestructive,
+  onCancel,
+  onConfirm,
+}) {
   const textId = useId();
   const cancelRef = useRef(null);
   return (
@@ -98,7 +114,7 @@ function ModalSheet({ title, children, cancelText, confirmText, onCancel, onConf
       <div className="modal__sheet-actions">
         <button
           type="button"
-          className="ec-btn ec-btn--primary ec-btn--lg"
+          className={getConfirmClassName({ isDestructive, isLarge: true })}
           onClick={() => onConfirm?.()}
         >
           {confirmText}
@@ -121,7 +137,8 @@ function ModalSheet({ title, children, cancelText, confirmText, onCancel, onConf
  * question, one sentence that says the consequence, and two buttons, cancel and the action. A
  * window in the middle of a scrim on a desktop, over the board alone for a game modal, and a sheet
  * on a phone. The focus is trapped inside, the cancel button takes it first, and it goes back to
- * the button that opened the modal once it closes; Escape and a press on the scrim cancel.
+ * the button that opened the modal once it closes; Escape and a press on the scrim cancel. The
+ * action of a destructive modal, such as « Abandonner », is coral.
  *
  * @param {ModalProps} props
  */
@@ -130,6 +147,7 @@ export function Modal({
   children = null,
   cancelText = '',
   confirmText = '',
+  isDestructive = false,
   isSheet = false,
   isOverBoard = false,
   onCancel,
@@ -141,6 +159,7 @@ export function Modal({
       title={title}
       cancelText={cancelText}
       confirmText={confirmText}
+      isDestructive={isDestructive}
       isOverBoard={isOverBoard}
       onCancel={onCancel}
       onConfirm={onConfirm}

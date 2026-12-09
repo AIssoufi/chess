@@ -78,6 +78,15 @@ describe('Modal', () => {
     expect(document.activeElement).toBe(buttons[0]);
   });
 
+  it('says a destructive action in coral, such as a resignation', () => {
+    const { dialog } = renderModal({ isDestructive: true });
+
+    const [cancel, confirm] = within(dialog).getAllByRole('button');
+    expect(confirm.className).toBe('ec-btn ec-btn--solid-danger');
+    expect(cancel.className).toContain('ec-btn--secondary');
+    expect(document.activeElement).toBe(cancel);
+  });
+
   it('covers the whole window by default', () => {
     renderModal();
 
@@ -153,6 +162,14 @@ describe('Modal', () => {
       expect(confirm.textContent).toBe(DRAW.confirm);
       expect(confirm.className).toContain('ec-btn--lg');
       expect(cancel.textContent).toBe(DRAW.cancel);
+      expect(document.activeElement).toBe(cancel);
+    });
+
+    it('says a destructive action in coral, over the cancel button that takes the focus', () => {
+      const { dialog } = renderModal({ isSheet: true, isDestructive: true });
+
+      const [, confirm, cancel] = within(dialog).getAllByRole('button');
+      expect(confirm.className).toBe('ec-btn ec-btn--solid-danger ec-btn--lg');
       expect(document.activeElement).toBe(cancel);
     });
 

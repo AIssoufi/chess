@@ -133,21 +133,23 @@ they compile the JSX as the build does:
   inside, the scrim) over the board or in a sheet, the `Sheet` of the mobile artboards (its
   grip, its scrim, Escape, the focus kept inside and given back, and the swipe down that closes
   it), the `Modal` of the design system (a window on its scrim or over the board alone, or a
-  sheet on a phone, its cancel button focused first, Escape and the scrim), the end of game
-  card, the panel of a desktop with « Annuler le coup » and « Déclarer nulle », the title, the
-  status, the panel and the action bar of a phone, and `useGameActions`, which takes back a move
-  and asks to confirm a draw, then whole games of the local game: a move, a promotion played or
-  cancelled, a move taken back, a promotion and a castling included, a draw declared or
-  cancelled, the turned board, a checkmate, a stalemate, the review and a new game, and the
-  layout of a phone under 720 px;
+  sheet on a phone, its cancel button focused first, Escape and the scrim, and the coral action
+  of a destructive one), the end of game card, the panel of a desktop with « Annuler le coup »,
+  « Déclarer nulle » and « Abandonner », the title, the status, the panel and the action bar of a
+  phone, and `useGameActions`, which takes back a move and asks to confirm a draw or a
+  resignation, then whole games of the local game: a move, a promotion played or cancelled, a
+  move taken back, a promotion and a castling included, a draw declared or cancelled, the
+  resignation of each side, cancelled or confirmed, the turned board, a checkmate, a stalemate,
+  the review and a new game, and the layout of a phone under 720 px;
 - the game of `game/`, beside each module: the moves played and replayed, in French notation,
   bad moves and bad saved games included; the view of a game, its labels and the live region's
   sentences; the captured pieces and the material; the saved game, its format, the draw its
-  players agreed to, and a blocked, missing or full storage; the endings shared by the modes and
-  the 8 levels of the computer; the local game source, `useLocalGame`, its status, its end, the
-  moves it takes back and the draw it declares; and the source of the computer,
+  players agreed to, the resignation, and a blocked, missing or full storage; the endings shared
+  by the modes, the number of the move of a resignation, and the 8 levels of the computer; the
+  local game source, `useLocalGame`, its status, its end, the moves it takes back, the draw it
+  declares and the resignation of the side to play; and the source of the computer,
   `useComputerGame`, on a fake engine: its replies, its thinking, an engine that fails or answers
-  an illegal move, a new game or a departure during a search, and its endings;
+  an illegal move, a new game, a resignation or a departure during a search, and its endings;
 - the engine of `engine/`, on a fake Web Worker: the UCI commands of each level, the searches and
   their order, the think time, `cancel`, `terminate` and a worker that fails or cannot start;
 - in happy-dom too, the settings of a game against the computer, their level and color fields,
@@ -410,10 +412,11 @@ apps/                Applications of the pnpm workspace
                      labels/ the French names of the squares and the live region's sentences,
                      pieces/ the pieces taken and the material, saved-game/ the game kept in
                      localStorage (ec-game, as the current page, with the draw its players
-                     agreed to), endings/ the draws of every
-                     mode, levels/ the 8 levels of the computer, sources/local/ the local game
-                     source (useLocalGame), sources/computer/ the game against the computer
-                     (useComputerGame), and types.js the game source and its view
+                     agreed to or the resignation), endings/ the draws of every mode and the
+                     move of a resignation, levels/ the 8 levels of the computer,
+                     sources/local/ the local game source (useLocalGame), sources/computer/
+                     the game against the computer (useComputerGame), and types.js the game
+                     source and its view
       engine/        Stockfish in a Web Worker (ADR 0017): createEngine speaks UCI with it at the
                      strength of each of the 8 levels, and test-utils.js gives a fake engine
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the

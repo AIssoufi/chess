@@ -11,15 +11,17 @@ const E5 = Object.freeze({ ply: 2, from: 'e7', to: 'e5' });
  *
  * @param {object} [params]
  * @param {object[]} [params.moves] The moves played.
- * @param {boolean} [params.isAccepted] What `undo` and `declareDraw` return.
+ * @param {boolean} [params.isAccepted] What `undo`, `declareDraw` and `resign` return.
  */
 function createSource({ moves = [E4, E5], isAccepted = true } = {}) {
   return {
     view: { moves, lastMove: moves.at(-1) ?? null },
     canUndo: moves.length > 0,
     canDeclareDraw: true,
+    canResign: true,
     undo: vi.fn(() => isAccepted),
     declareDraw: vi.fn(() => isAccepted),
+    resign: vi.fn(() => isAccepted),
   };
 }
 
@@ -35,33 +37,59 @@ describe('useGameActions', () => {
   it('offers what the source allows, with the modal closed', () => {
     const { result } = renderActions(createSource({ moves: [] }));
 
-    expect(result.current.actions).toMatchObject({ canUndo: false, canDeclareDraw: true });
-    expect(result.current.isDrawModalOpen).toBe(false);
+    expect(result.current.actions).toMatchObject({
+      canUndo: false,
+      canDeclareDraw: true,
+      canResign: true,
+    });
+    expect(result.current.openModal).toBeNull();
     expect(result.current.focusesEndCard).toBe(false);
   });
 
   it.each([
-    ['no undo nor declareDraw', {}],
-    ['values that are not functions', { undo: true, declareDraw: 'yes' }],
-  ])('gives no callback for a source with %s, such as the computer', (_case, actions) => {
+    ['no undo, declareDraw nor resign', {}],
+    ['values that are not functions', { undo: true, declareDraw: 'yes', resign: 1 }],
+  ])('gives no callback for a source with %s', (_case, actions) => {
     const { view } = createSource();
-    const { result } = renderActions({ view, canUndo: true, canDeclareDraw: true, ...actions });
+    const flags = { canUndo: true, canDeclareDraw: true, canResign: true };
+    const { result } = renderActions({ view, ...flags, ...actions });
 
     expect(result.current.actions).toEqual({
       canUndo: false,
       onUndo: undefined,
       canDeclareDraw: false,
       onDeclareDraw: undefined,
+      canResign: false,
+      onResign: undefined,
     });
   });
 
-  it('offers what the source allows when it leaves its flags out', () => {
-    const { view, undo, declareDraw } = createSource();
-    const { result } = renderActions({ view, undo, declareDraw });
+  it('offers « Abandonner » alone to a source that only resigns, as the computer', () => {
+    const { view, resign } = createSource();
+    const { result } = renderActions({ view, canResign: true, resign });
 
-    expect(result.current.actions).toMatchObject({ canUndo: false, canDeclareDraw: false });
+    expect(result.current.actions).toMatchObject({
+      canUndo: false,
+      onUndo: undefined,
+      canDeclareDraw: false,
+      onDeclareDraw: undefined,
+      canResign: true,
+    });
+    expect(result.current.actions.onResign).toBeTypeOf('function');
+  });
+
+  it('offers what the source allows when it leaves its flags out', () => {
+    const { view, undo, declareDraw, resign } = createSource();
+    const { result } = renderActions({ view, undo, declareDraw, resign });
+
+    expect(result.current.actions).toMatchObject({
+      canUndo: false,
+      canDeclareDraw: false,
+      canResign: false,
+    });
     expect(result.current.actions.onUndo).toBeTypeOf('function');
     expect(result.current.actions.onDeclareDraw).toBeTypeOf('function');
+    expect(result.current.actions.onResign).toBeTypeOf('function');
   });
 
   it('takes back a move at once, after the screen forgot its selection', () => {
@@ -96,11 +124,11 @@ describe('useGameActions', () => {
     act(() => result.current.actions.onDeclareDraw());
 
     expect(onAction).toHaveBeenCalledTimes(1);
-    expect(result.current.isDrawModalOpen).toBe(true);
+    expect(result.current.openModal).toBe('draw');
 
-    act(() => result.current.closeDrawModal());
+    act(() => result.current.closeModal());
 
-    expect(result.current.isDrawModalOpen).toBe(false);
+    expect(result.current.openModal).toBeNull();
     expect(source.declareDraw).not.toHaveBeenCalled();
   });
 
@@ -108,10 +136,11 @@ describe('useGameActions', () => {
     const { result, source } = renderActions();
     act(() => result.current.actions.onDeclareDraw());
 
-    act(() => result.current.confirmDraw());
+    act(() => result.current.confirmModal());
 
     expect(source.declareDraw).toHaveBeenCalledTimes(1);
-    expect(result.current.isDrawModalOpen).toBe(false);
+    expect(source.resign).not.toHaveBeenCalled();
+    expect(result.current.openModal).toBeNull();
     expect(result.current.focusesEndCard).toBe(true);
 
     act(() => result.current.reset());
@@ -119,13 +148,53 @@ describe('useGameActions', () => {
     expect(result.current.focusesEndCard).toBe(false);
   });
 
-  it('focuses no card when the source declares no draw', () => {
+  it('opens the modal of the resignation, then closes it and the game goes on', () => {
+    const { result, source, onAction } = renderActions();
+
+    act(() => result.current.actions.onResign());
+
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(result.current.openModal).toBe('resignation');
+
+    act(() => result.current.closeModal());
+
+    expect(result.current.openModal).toBeNull();
+    expect(source.resign).not.toHaveBeenCalled();
+    expect(result.current.focusesEndCard).toBe(false);
+  });
+
+  it('ends the game on a confirmed resignation, and gives the focus to the card', () => {
+    const { result, source } = renderActions();
+    act(() => result.current.actions.onResign());
+
+    act(() => result.current.confirmModal());
+
+    expect(source.resign).toHaveBeenCalledTimes(1);
+    expect(source.declareDraw).not.toHaveBeenCalled();
+    expect(result.current.openModal).toBeNull();
+    expect(result.current.focusesEndCard).toBe(true);
+  });
+
+  it.each([
+    ['draw', 'onDeclareDraw'],
+    ['resignation', 'onResign'],
+  ])('focuses no card when the source refuses the %s', (_case, opener) => {
     const { result } = renderActions(createSource({ isAccepted: false }));
-    act(() => result.current.actions.onDeclareDraw());
+    act(() => result.current.actions[opener]());
 
-    act(() => result.current.confirmDraw());
+    act(() => result.current.confirmModal());
 
-    expect(result.current.isDrawModalOpen).toBe(false);
+    expect(result.current.openModal).toBeNull();
+    expect(result.current.focusesEndCard).toBe(false);
+  });
+
+  it('confirms nothing while no modal is open', () => {
+    const { result, source } = renderActions();
+
+    act(() => result.current.confirmModal());
+
+    expect(source.declareDraw).not.toHaveBeenCalled();
+    expect(source.resign).not.toHaveBeenCalled();
     expect(result.current.focusesEndCard).toBe(false);
   });
 
@@ -135,12 +204,12 @@ describe('useGameActions', () => {
 
     act(() => result.current.actions.onUndo());
 
-    expect(result.current.isDrawModalOpen).toBe(false);
+    expect(result.current.openModal).toBeNull();
 
     act(() => result.current.actions.onDeclareDraw());
     act(() => result.current.reset());
 
-    expect(result.current.isDrawModalOpen).toBe(false);
+    expect(result.current.openModal).toBeNull();
   });
 
   it('works without onAction nor a board', () => {
@@ -151,6 +220,6 @@ describe('useGameActions', () => {
       act(() => result.current.actions.onUndo());
       act(() => result.current.actions.onDeclareDraw());
     }).not.toThrow();
-    expect(result.current.isDrawModalOpen).toBe(true);
+    expect(result.current.openModal).toBe('draw');
   });
 });

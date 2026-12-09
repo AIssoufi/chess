@@ -52,11 +52,21 @@ function clickSquares(...squares) {
 /** The title of the modal that confirms a draw, which names its dialog. */
 const DRAW_TITLE = `Déclarer la partie nulle${NBSP}?`;
 
+/** The title of the modal that confirms a resignation, which names its dialog. */
+const RESIGNATION_TITLE = `Abandonner la partie${NBSP}?`;
+
 /** Opens the modal of the draw from a button, which takes the focus first, as a click does. */
 function openDrawModal(opener) {
   opener.focus();
   fireEvent.click(opener);
   return screen.getByRole('dialog', { name: DRAW_TITLE });
+}
+
+/** Opens the modal of the resignation from a button, which takes the focus first. */
+function openResignationModal(opener) {
+  opener.focus();
+  fireEvent.click(opener);
+  return screen.getByRole('dialog', { name: RESIGNATION_TITLE });
 }
 
 /** Reads the names of the players, from the top of the board to its bottom. */
@@ -376,13 +386,126 @@ describe('GameScreen', () => {
     expect(screen.getByRole('status').textContent).toBe('Aux blancs de jouer.');
   });
 
-  it('disables both actions once the game is over', () => {
+  it('disables the three actions once the game is over', () => {
     renderGame(FOOLS_MATE);
 
     fireEvent.click(screen.getByRole('button', { name: 'Revoir' }));
 
     expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
     expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Abandonner' }).disabled).toBe(true);
+  });
+
+  it('asks the side to play to confirm its resignation, and goes on with « Continuer »', () => {
+    renderGame(['e2e4', 'e7e5']);
+    const opener = screen.getByRole('button', { name: 'Abandonner' });
+    expect(opener.getAttribute('aria-haspopup')).toBe('dialog');
+
+    const modal = openResignationModal(opener);
+
+    expect(modal.closest('.modal').className).toBe('modal modal--over-board');
+    expect(
+      within(modal).getByText('Les blancs abandonnent et les noirs gagnent la partie.')
+    ).toBeDefined();
+    const [cancel, confirm] = within(modal).getAllByRole('button');
+    expect([cancel.textContent, confirm.textContent]).toEqual(['Continuer', 'Abandonner']);
+    expect(confirm.className).toContain('ec-btn--solid-danger');
+    expect(document.activeElement).toBe(cancel);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+
+    fireEvent.click(
+      within(openResignationModal(opener)).getByRole('button', { name: 'Continuer' })
+    );
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    expect(screen.getByText('Aux blancs de jouer')).toBeDefined();
+    clickSquares('g1', 'f3');
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e52.Cf3');
+  });
+
+  it('ends the game on the resignation of black, with the winner, the move and the glow', () => {
+    renderGame(['e2e4']);
+    const modal = openResignationModal(screen.getByRole('button', { name: 'Abandonner' }));
+    expect(
+      within(modal).getByText('Les noirs abandonnent et les blancs gagnent la partie.')
+    ).toBeDefined();
+
+    fireEvent.click(within(modal).getByRole('button', { name: 'Abandonner' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const card = screen.getByRole('region', { name: 'Les blancs gagnent' });
+    expect(within(card).getByText('Les noirs abandonnent au 1er coup.')).toBeDefined();
+    expect(document.activeElement).toBe(within(card).getByRole('button', { name: 'Rejouer' }));
+    expect(getSquare('e8').querySelector('.board__piece--fallen')).not.toBeNull();
+    expect(document.querySelector('.board--glowing')).not.toBeNull();
+    expect(document.querySelector('.ec-player--active')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe(
+      `Dernier coup${NBSP}: pion blanc de e2 à e4. Les noirs abandonnent, les blancs gagnent.`
+    );
+    expect(JSON.parse(localStorage.getItem(SAVED_GAME_KEY))).toEqual({
+      version: 1,
+      moves: ['e2e4'],
+      isResigned: true,
+    });
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Revoir' }));
+
+    expect(screen.getByRole('button', { name: 'Abandonner' }).disabled).toBe(true);
+    clickSquares('e7');
+    expect(document.querySelector('.board__square--selected')).toBeNull();
+  });
+
+  it('ends the game on the resignation of white, at the number of its move', () => {
+    renderGame(BEFORE_CASTLING);
+    const modal = openResignationModal(screen.getByRole('button', { name: 'Abandonner' }));
+
+    fireEvent.click(within(modal).getByRole('button', { name: 'Abandonner' }));
+
+    const card = screen.getByRole('region', { name: 'Les noirs gagnent' });
+    expect(within(card).getByText('Les blancs abandonnent au 8e coup.')).toBeDefined();
+    expect(getSquare('e1').querySelector('.board__piece--fallen')).not.toBeNull();
+  });
+
+  it('finds the resignation after a reload, then starts a new game', () => {
+    localStorage.setItem(
+      SAVED_GAME_KEY,
+      serializeSavedGame({ moves: ['e2e4', 'e7e5'], isResigned: true })
+    );
+    render(<LocalGameScreen />);
+
+    const card = screen.getByRole('region', { name: 'Les noirs gagnent' });
+    expect(within(card).getByText('Les blancs abandonnent au 2e coup.')).toBeDefined();
+    fireEvent.click(within(card).getByRole('button', { name: 'Rejouer' }));
+
+    expect(screen.getByText('Aux blancs de jouer')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Abandonner' }).disabled).toBe(false);
+  });
+
+  it('lets the player resign while the computer thinks, with « Abandonner » alone', () => {
+    const { startEngine, engine } = createFakeEngine();
+    render(
+      <MemoryRouter>
+        <ComputerGameScreen startEngine={startEngine} />
+      </MemoryRouter>
+    );
+    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Déclarer nulle' })).toBeNull();
+
+    const modal = openResignationModal(screen.getByRole('button', { name: 'Abandonner' }));
+    expect(within(modal).getByText('L’ordinateur gagne la partie.')).toBeDefined();
+    fireEvent.click(within(modal).getByRole('button', { name: 'Abandonner' }));
+
+    const card = screen.getByRole('region', { name: 'Défaite' });
+    expect(within(card).getByText('Vous abandonnez au 1er coup.')).toBeDefined();
+    expect(document.activeElement).toBe(within(card).getByRole('button', { name: 'Rejouer' }));
+    expect(getSquare('e8').querySelector('.board__piece--fallen')).not.toBeNull();
+    expect(document.querySelector('.board--glowing')).toBeNull();
+    expect(engine.cancel).toHaveBeenCalled();
   });
 
   it('asks to confirm the draw in a modal over the board, and goes on when cancelled', () => {
@@ -587,6 +710,31 @@ describe('GameScreen', () => {
       expect(document.activeElement).toBe(within(card).getByRole('button', { name: 'Rejouer' }));
       expect(opener.disabled).toBe(true);
       expect(within(bar).getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
+    });
+
+    it('asks to confirm the resignation in a sheet from « Abandon », then ends the game', () => {
+      renderGame(['e2e4', 'e7e5']);
+      const bar = screen.getByRole('navigation', { name: 'Actions de partie' });
+      const opener = within(bar).getByRole('button', { name: 'Abandonner' });
+
+      const sheet = openResignationModal(opener);
+
+      expect(sheet.closest('.sheet')).not.toBeNull();
+      const [, confirm, cancel] = within(sheet).getAllByRole('button');
+      expect([confirm.textContent, cancel.textContent]).toEqual(['Abandonner', 'Continuer']);
+      expect(document.activeElement).toBe(cancel);
+      fireEvent.click(cancel);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(document.activeElement).toBe(opener);
+
+      fireEvent.click(
+        within(openResignationModal(opener)).getByRole('button', { name: 'Abandonner' })
+      );
+
+      const card = screen.getByRole('region', { name: 'Les noirs gagnent' });
+      expect(within(card).getByText('Les blancs abandonnent au 2e coup.')).toBeDefined();
+      expect(document.activeElement).toBe(within(card).getByRole('button', { name: 'Rejouer' }));
+      expect(opener.disabled).toBe(true);
     });
   });
 });

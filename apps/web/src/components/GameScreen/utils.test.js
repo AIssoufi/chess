@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { NBSP } from '../../game/labels/constants.js';
+import { getComputerEnding } from '../../game/sources/computer/utils.js';
 import { getLocalEnding } from '../../game/sources/local/utils.js';
 import {
   BEFORE_PROMOTION,
@@ -7,8 +9,9 @@ import {
   STALEMATE,
   playGame,
 } from '../../game/test-utils.js';
+import { readResignationView } from '../../game/view/utils.js';
 import { SQUARE_ACTIONS } from './constants.js';
-import { getBottomColor, getEndingEffects, getSquareAction } from './utils.js';
+import { getBottomColor, getEndingEffects, getModalContent, getSquareAction } from './utils.js';
 
 describe('getBottomColor', () => {
   it.each([
@@ -110,6 +113,29 @@ describe('getEndingEffects', () => {
     });
   });
 
+  it('tips over the king of the side that resigned, with the glow of a local win', () => {
+    const { view } = playGame(['e2e4']);
+    const resigned = readResignationView({ view, color: 'black' });
+
+    expect(getEndingEffects({ view: resigned, ending: getLocalEnding(resigned) })).toEqual({
+      fallenKingColor: 'black',
+      areKingsLit: false,
+      isGlowing: true,
+    });
+  });
+
+  it('tips over the king of a player who resigns while the computer thinks, with no glow', () => {
+    const { view } = playGame(['e2e4']);
+    const resigned = readResignationView({ view, color: 'white' });
+    const ending = getComputerEnding({ view: resigned, playerColor: 'white', level: 4 });
+
+    expect(getEndingEffects({ view: resigned, ending })).toEqual({
+      fallenKingColor: 'white',
+      areKingsLit: false,
+      isGlowing: false,
+    });
+  });
+
   it.each([
     ['a stalemate', STALEMATE],
     ['a draw', REPETITION],
@@ -121,5 +147,50 @@ describe('getEndingEffects', () => {
       areKingsLit: true,
       isGlowing: false,
     });
+  });
+});
+
+describe('getModalContent', () => {
+  it('gives the texts of the draw of the local game, with a brass action', () => {
+    expect(getModalContent({ modal: 'draw', resignationText: 'ignorée' })).toEqual({
+      title: `Déclarer la partie nulle${NBSP}?`,
+      text:
+        `En partie locale, les deux joueurs sont d’accord${NBSP}: ` +
+        'la partie s’arrête sur une nulle.',
+      cancel: 'Annuler',
+      confirm: 'Déclarer nulle',
+      isDestructive: false,
+    });
+  });
+
+  it('gives the texts of the resignation, with the sentence of the game and a coral action', () => {
+    expect(
+      getModalContent({
+        modal: 'resignation',
+        resignationText: 'Les blancs abandonnent et les noirs gagnent la partie.',
+      })
+    ).toEqual({
+      title: `Abandonner la partie${NBSP}?`,
+      text: 'Les blancs abandonnent et les noirs gagnent la partie.',
+      cancel: 'Continuer',
+      confirm: 'Abandonner',
+      isDestructive: true,
+    });
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['null', null],
+    ['not a string', 42],
+  ])('leaves the sentence of the resignation empty when the game gives one %s', (_case, text) => {
+    expect(getModalContent({ modal: 'resignation', resignationText: text }).text).toBe('');
+  });
+
+  it.each([
+    ['no modal', null],
+    ['an unknown modal', 'quit'],
+    ['a missing modal', undefined],
+  ])('gives nothing for %s', (_case, modal) => {
+    expect(getModalContent({ modal })).toBeNull();
   });
 });
