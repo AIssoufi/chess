@@ -559,6 +559,16 @@ In the pull request that closes #78:
   fail; with the flight sent to the strip of the side that lost the piece, five tests fail. The 30
   tests of the spec in the five projects pass, Firefox on macOS included, with no `test.fixme`
   and none skipped.
+- Update of 2026-12-09 (#418): `useScrollToTop` moves from the privacy policy to `AppShell`, so
+  that every screen opens at its top after a link (deviation #417), and `app-shell.spec.js`
+  checks the case measured there: from the bottom of the home, « Défier l’ordinateur » opens
+  `/ordinateur` at its top, and the back button returns to the bottom of the home, which the
+  browser restores itself. It also checks that `/confidentialite#cookies`, loaded directly, opens
+  on its section « Cookies », which the browser alone misses, since it looks for the fragment
+  before the app renders. The first test of `privacy.spec.js` now checks the hook of the shell.
+  Without the hook, both new tests fail in Chromium and WebKit: `/ordinateur` opens scrolled by
+  104 px, and the section stays out of the screen. Their 10 runs in the five projects pass,
+  Firefox on macOS included.
 
 ## Alternatives considered
 

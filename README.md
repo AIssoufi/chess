@@ -124,12 +124,14 @@ they compile the JSX as the build does:
   shows it for an unknown path while the device is offline, the `PlaceholderScreen` of the
   screens still to build, the glyphs of the pieces of `utils/`, the privacy policy of
   `Privacy/`, its sections, the pieces of their paragraphs, plain text or links, bad values
-  included, and its `useScrollToTop`, which opens it at its top unless the address targets a
-  section, the routes of `App` (every path of phase 2 and the privacy policy, unknown paths, online
-  and offline, the two links of the not-found screen, the way between the settings and the policy,
-  and the shell around every screen), the header of `App/AppShell/` (its logo, its navigation,
-  its theme control, a blocked or full storage included, its link to the settings and its link
-  to the code) and `main.jsx`, which starts the settings, shows the theme and the motion, and
+  included, the routes of `App` (every path of phase 2 and the privacy policy, unknown paths,
+  online and offline, the two links of the not-found screen, the way between the settings and the
+  policy, and the shell around every screen), the header of `App/AppShell/` (its logo, its
+  navigation, its theme control, a blocked or full storage included, its link to the settings and
+  its link to the code), the `useScrollToTop` of the shell, which opens the screen of a link or a
+  replace at its top, or on the section that its fragment targets, an address loaded with a
+  fragment on its section too, and leaves the back and forward buttons and a reload to the
+  browser, and `main.jsx`, which starts the settings, shows the theme and the motion, and
   renders the header and the screen of the address of the page; and the registration of the
   service worker of `service-worker/`, in a production build alone, once the page has loaded;
   `vitest.setup.js` unmounts what each test rendered;
@@ -283,8 +285,10 @@ the default of a button, and, with a keyboard, the `brass-ink` ring of each tile
 `app-shell.spec.js` checks that every screen sits under the header, whose logo leads home, and has
 the title of its document, that the theme control switches the theme and keeps the choice after a
 reload, that the keyboard reaches each control of the header, then the two buttons of the not-found
-screen, with the `brass-ink` focus ring of the design system, and the size of the header on each
-side of 720 px and on the narrowest phone. `home.spec.js` checks that each action of phase 2 of the
+screen, with the `brass-ink` focus ring of the design system, the size of the header on each
+side of 720 px and on the narrowest phone, that a link from the bottom of the home opens its screen
+at its top while the back button returns to that bottom, and that an address with a fragment
+opens on its section. `home.spec.js` checks that each action of phase 2 of the
 home opens its route, its layouts on each side of 720 px with no sideways scroll, the squares of its
 board, and its focus rings and time controls under a keyboard. `not-found.spec.js` checks the
 not-found screen on a desktop in both themes, its buttons stacked across the screen on three phones,

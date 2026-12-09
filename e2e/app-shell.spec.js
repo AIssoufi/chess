@@ -9,6 +9,7 @@ import { COMPUTER_SETTINGS_TEXTS } from '../apps/web/src/routes/ComputerSettings
 import { ROUTE_PATHS, SCREEN_NAMES } from '../apps/web/src/routes/constants.js';
 import { HERO_TITLE } from '../apps/web/src/routes/Home/HomeHero/constants.js';
 import { NOT_FOUND_TEXTS } from '../apps/web/src/routes/NotFound/constants.js';
+import { PRIVACY_SECTIONS } from '../apps/web/src/routes/Privacy/constants.js';
 import { AA_NON_TEXT_CONTRAST_RATIO } from './helpers/contrast/constants.js';
 import { getWorstContrast } from './helpers/contrast/utils.js';
 import { expect, test } from './helpers/fixtures.js';
@@ -66,6 +67,32 @@ const PHONE_VIEWPORT = Object.freeze({ width: 719, height: 600 });
 
 /** The narrowest phone of the suite, an iPhone SE. */
 const NARROWEST_VIEWPORT = Object.freeze({ width: 320, height: 568 });
+
+/** The link of the home to the settings of a game against the computer, at its bottom. */
+const COMPUTER_LINK_NAME = 'Défier l’ordinateur';
+
+/** The section of the privacy policy that its address with a fragment opens on. */
+const COOKIES_SECTION = PRIVACY_SECTIONS.find(({ id }) => id === 'cookies');
+
+/**
+ * Reads how far the window is scrolled down.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<number>} The scroll position, in CSS pixels.
+ */
+function readScrollY(page) {
+  return page.evaluate(() => window.scrollY);
+}
+
+/**
+ * Reads how far down the window can scroll, at the bottom of the page.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<number>} The largest scroll position, in CSS pixels.
+ */
+function readMaxScrollY(page) {
+  return page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+}
 
 /**
  * The height of the header on a wide screen, in CSS pixels: the 44 px of its icon buttons, the
@@ -248,5 +275,44 @@ test.describe('on a phone', () => {
         NARROWEST_VIEWPORT.width
       );
     });
+  });
+});
+
+test.describe('when the screen changes', () => {
+  test('opens the screen of a link at its top, and the back button returns to the spot left', async ({
+    page,
+  }) => {
+    await page.goto(ROUTE_PATHS.home);
+    const link = page.getByRole('main').getByRole('link', { name: COMPUTER_LINK_NAME });
+    await expect(link).toBeVisible();
+    // The fonts change the height of the home: its bottom is only known once they are loaded.
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const bottom = await readScrollY(page);
+    expect(bottom).toBeGreaterThan(0);
+    expect(bottom).toBeCloseTo(await readMaxScrollY(page), 0);
+
+    await link.click();
+
+    await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.computerSettings}$`));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      COMPUTER_SETTINGS_TEXTS.heading
+    );
+    await expect.poll(() => readScrollY(page)).toBe(0);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(SITE_URL);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(HERO_TITLE);
+    await expect.poll(() => readScrollY(page)).toBeCloseTo(bottom, 0);
+  });
+
+  test('opens an address of a section on that section', async ({ page }) => {
+    await page.goto(`${ROUTE_PATHS.privacy}#${COOKIES_SECTION.id}`);
+
+    await expect(
+      page.getByRole('heading', { level: 2, name: COOKIES_SECTION.title })
+    ).toBeInViewport();
+    await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport();
   });
 });
