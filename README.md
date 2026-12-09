@@ -137,7 +137,9 @@ they compile the JSX as the build does:
   squares, the arrows as it is shown, the marks of the selection, the last move, the check and the
   end of the game, the piece just taken), the animation of the move just played, the drag of a
   piece with its drop, its shake on a square it cannot reach and its return, the capture it tells
-  once with the box of its square, the `ParticleLayer` on a fake 2D context and fake animation
+  once with the boxes of its square and of its glyph, the `CaptureFlightLayer`, which flies the
+  piece taken to its glyph in the reserve, hidden until it lands, and flies nothing under reduced
+  motion or without a place to land, the `ParticleLayer` on a fake 2D context and fake animation
   frames (the ripple and the 12 shards of a capture, the 3 s of confetti of a win in the colors of
   the theme, their Bézier curves and frames, a canvas resized or gone, bad sizes and colors, and
   nothing drawn under reduced motion), `useWinConfetti`, which drops the confetti at the moment of
@@ -307,11 +309,17 @@ the side that waits drags nothing, and reduced motion fades the piece instead of
 `game-effects.spec.js` reads the pixels of the canvas of the particles: a capture bursts into
 shards around its square, which then fade, a win drops confetti in every color of the board in
 both themes, which never take the focus nor a click and go for a new game, and a device that asks
-for reduced motion sees no particle nor confetti. `settings.spec.js` opens the settings from the gear of the header and checks that each setting
-applies at once, survives a reload and reaches the local game: the theme, in step with the header
-and following the device under « Système », the coordinates, the possible moves, the automatic
-queen, the turned board, and the reduced motion, whose animations then move nothing, and which the
-device can force on. It checks the warning of a storage that keeps nothing, where the toast shows,
+for reduced motion sees no particle nor confetti.
+`capture-flight.spec.js` holds the flight of a piece taken at its start and reads it: for a
+capture by each side, en passant and a capture that promotes, the piece leaves over its glyph on
+its square, which stays hidden, and lands over its glyph in the reserve of the player who took it,
+with the duration and the easing of `CAPTURE_FLIGHT`, animating its transform alone while that
+glyph waits at an opacity of 0; the next move plays while it flies, and reduced motion fades the
+piece out on its square and flies nothing. `settings.spec.js` opens the settings from the gear of
+the header and checks that each setting applies at once, survives a reload and reaches the local
+game: the theme, in step with the header and following the device under « Système », the
+coordinates, the possible moves, the automatic queen, the turned board, and the reduced motion,
+whose animations then move nothing, and which the device can force on. It checks the warning of a storage that keeps nothing, where the toast shows,
 the layout on each side of 960 and 720 px down to 320 px with no sideways scroll, and the focus
 rings of a keyboard in both themes, the link to the privacy policy last. `privacy.spec.js` opens
 the privacy policy at its top from that link, at the bottom of the settings, loads it directly with
@@ -435,7 +443,8 @@ apps/                Applications of the pnpm workspace
                      mode, which plays through a game source, with its GamePanel; Board, its
                      squares, the hooks that animate the move just played and usePieceDrag,
                      which drags a piece and shakes an illegal drop; ParticleLayer, the canvas
-                     of the shards of a capture and the confetti of a win; PlayerStrip,
+                     of the shards of a capture and the confetti of a win;
+                     CaptureFlightLayer, which flies a piece taken to its reserve; PlayerStrip,
                      MoveList, PromotionChooser, Sheet, Modal, GameEndCard and VisuallyHidden;
                      Toast and its useToast hook; BoardPicture, a board as a picture;
                      ChoiceGroup, a radio group of Choice tiles; and PlaceholderScreen, which
