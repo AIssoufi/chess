@@ -113,7 +113,7 @@ every animation becomes a 150 ms fade, without particles or confetti.
 | Check      | 2 × 500 ms                      | Pulsing coral glow under the king, blinking clock.                     |
 | Castling   | 320 ms, rook 80 ms later        | The king slides, the rook jumps over it in an arc.                     |
 | Promotion  | 400 ms, spring                  | Column of light, the 4 pieces open in a fan.                           |
-| Win        | 3 s then a light loop           | Confetti in the board colors, golden glow, bouncing card.              |
+| Win        | 3 s, then the glow stays still  | Confetti in the board colors, golden glow, bouncing card.              |
 | Loss, draw | 600 ms ease-in-out              | The king tips over; on a draw, both kings light up.                    |
 | Skeleton   | 1.5 s linear, looping           | `skeleton-shine` sweeps from left to right.                            |
 
