@@ -100,7 +100,7 @@ async function showScene({ page, viewport }) {
       document
         .getAnimations()
         .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
-        .map(({ finished }) => finished)
+        .map(({ finished }) => finished.catch(() => {}))
     )
   );
 }
