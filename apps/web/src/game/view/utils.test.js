@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame, playMove } from '../moves/utils.js';
-import { FOOLS_MATE, playGame } from '../test-utils.js';
-import { readAgreedDrawView, readGameView, readResignationView } from './utils.js';
+import { BEFORE_EN_PASSANT, FOOLS_MATE, playGame } from '../test-utils.js';
+import { readAgreedDrawView, readGameView, readResignationView, readReviewView } from './utils.js';
 
 describe('readGameView', () => {
   it('reads the starting position, white to play, with the moves of every piece that can move', () => {
@@ -144,5 +144,65 @@ describe('readResignationView', () => {
 
     expect(readResignationView({ view, color: 'white' })).toBe(view);
     expect(readResignationView({ view: drawn, color: 'black' })).toBe(drawn);
+  });
+});
+
+describe('readReviewView', () => {
+  const { moves } = playGame(FOOLS_MATE);
+
+  it('reads the position after a move, that move as the last one, with no legal move', () => {
+    const view = readReviewView({ moves, ply: 2 });
+
+    expect(view.pieces.e5).toEqual({ type: 'pawn', color: 'black' });
+    expect(view.pieces.g2).toEqual({ type: 'pawn', color: 'white' });
+    expect(view.pieces.h4).toBeUndefined();
+    expect(view.turn).toBe('white');
+    expect(view.lastMove.notation).toBe('e5');
+    expect(view.moves.map(({ notation }) => notation)).toEqual(['f3', 'e5']);
+    expect(view.legalMoves).toEqual({});
+    expect(view.checkSquare).toBeNull();
+    expect(view.isOver).toBe(false);
+  });
+
+  it('reads the king in check and the end of the game at the last move', () => {
+    const view = readReviewView({ moves, ply: moves.length });
+
+    expect(view.lastMove.notation).toBe('Dh4#');
+    expect(view.checkSquare).toBe('e1');
+    expect(view.isOver).toBe(true);
+    expect(view.legalMoves).toEqual({});
+  });
+
+  it('reads the starting position before the first move', () => {
+    const view = readReviewView({ moves, ply: 0 });
+
+    expect(Object.keys(view.pieces)).toHaveLength(32);
+    expect(view.lastMove).toBeNull();
+    expect(view.moves).toEqual([]);
+  });
+
+  it('reads an en passant capture, without the pawn taken beside the target', () => {
+    const game = playGame([...BEFORE_EN_PASSANT, 'e5d6']);
+
+    const view = readReviewView({ moves: game.moves, ply: 5 });
+
+    expect(view.pieces.d6).toEqual({ type: 'pawn', color: 'white' });
+    expect(view.pieces.d5).toBeUndefined();
+    expect(view.lastMove.capturedSquare).toBe('d5');
+  });
+
+  it('reads nothing for a number that is not one of a move of the game', () => {
+    expect(readReviewView({ moves, ply: moves.length + 1 })).toBeNull();
+    expect(readReviewView({ moves, ply: -1 })).toBeNull();
+    expect(readReviewView({ moves, ply: 1.5 })).toBeNull();
+    expect(readReviewView({ moves, ply: Number.NaN })).toBeNull();
+    expect(readReviewView({ moves, ply: '2' })).toBeNull();
+    expect(readReviewView({ moves, ply: undefined })).toBeNull();
+  });
+
+  it('reads nothing for moves that are not a list of legal moves', () => {
+    expect(readReviewView({ moves: undefined, ply: 0 })).toBeNull();
+    expect(readReviewView({ moves: 'e2e4', ply: 1 })).toBeNull();
+    expect(readReviewView({ moves: [{ uci: 'e2e5' }], ply: 1 })).toBeNull();
   });
 });
