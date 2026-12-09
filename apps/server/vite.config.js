@@ -7,6 +7,13 @@ import { createAppPlugins } from '../web/vite.config.js';
 const CLIENT_ROOT = fileURLToPath(new URL('../web', import.meta.url));
 
 /**
+ * Where `dev` and `preview` keep the local D1 of the accounts: the folder of the Worker, where
+ * `pnpm --filter @chess/server db:migrate:local` applies the migrations, rather than the folder of
+ * the app, the root of Vite.
+ */
+const LOCAL_STATE_DIRECTORY = fileURLToPath(new URL('.wrangler/state', import.meta.url));
+
+/**
  * Vite config of the Worker: the Cloudflare plugin builds the React app of `CLIENT_ROOT`, with the
  * plugins of its own config, as the static assets, and the Worker entry beside it, into `dist/`,
  * and runs both in workerd in `dev` and `preview`; only `preview` sends the headers of `_headers`,
@@ -21,6 +28,9 @@ export default defineConfig({
   },
   plugins: [
     ...createAppPlugins(),
-    cloudflare({ configPath: fileURLToPath(new URL('wrangler.jsonc', import.meta.url)) }),
+    cloudflare({
+      configPath: fileURLToPath(new URL('wrangler.jsonc', import.meta.url)),
+      persistState: { path: LOCAL_STATE_DIRECTORY },
+    }),
   ],
 });

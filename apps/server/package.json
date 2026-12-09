@@ -8,8 +8,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "wrangler deploy --config dist/chess/wrangler.json",
-    "upload": "wrangler versions upload --config dist/chess/wrangler.json",
+    "deploy": "pnpm run deploy:production",
+    "upload": "pnpm run deploy:preview",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "deploy:production": "wrangler d1 migrations apply DB --remote && wrangler deploy --config dist/chess/wrangler.json",
+    "deploy:preview": "wrangler d1 migrations apply DB --remote --preview && wrangler preview --config dist/chess/wrangler.json",
     "test": "vitest run"
   },
   "license": "MIT",
@@ -19,5 +22,8 @@
     "vite": "^8.4.1",
     "vitest": "catalog:",
     "wrangler": "4.171.1"
+  },
+  "dependencies": {
+    "better-auth": "1.7.30"
   }
 }

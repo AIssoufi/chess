@@ -1,10 +1,14 @@
 // The Worker that serves the site. The Cloudflare Vite plugin reads this file and writes the
 // config that Wrangler deploys, with the built React app as the directory of the static assets.
+// Reference: https://developers.cloudflare.com/workers/wrangler/configuration/
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "chess",
   "main": "./src/index.js",
   "compatibility_date": "2026-12-01",
+  // Better Auth keeps the context of each request in the AsyncLocalStorage of Node.js and hashes
+  // the passwords with the scrypt of `node:crypto`, which the runtime gives with this flag.
+  "compatibility_flags": ["nodejs_compat"],
   // No usage data of Wrangler sent to Cloudflare from the machines and builds that run it.
   "send_metrics": false,
   "assets": {
@@ -12,5 +16,61 @@
     // A path that matches no file reaches the Worker, which answers it with the page of the app:
     // 200 for a route of the app, 404 for an unknown path.
     "not_found_handling": "none",
+    // The API always reaches the code of the Worker, even if a file of the app ever matched it.
+    "run_worker_first": ["/api/*"],
+  },
+  // The database of the accounts (ADR 0015 and 0016), created by the owner (README, « Worker
+  // settings »). `wrangler d1 migrations apply DB` applies the files of `migrations/` to it, and,
+  // with `--preview`, to the database of the previews, which `preview_database_id` names for that
+  // command only: the `previews` block binds it to each Worker Preview.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "chess",
+      "database_id": "84639607-be35-436b-b4a5-765219194062",
+      "preview_database_id": "b333c426-8799-408a-a47d-778b45aabe03",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // The Durable Objects that hash and check the passwords with scrypt, out of the 10 ms of CPU that
+  // the Workers Free plan gives a request of the Worker (deviation #413): one new object for each
+  // password, which keeps nothing.
+  "durable_objects": {
+    "bindings": [{ "name": "PASSWORD_HASHER", "class_name": "PasswordHasher" }],
+  },
+  // The classes of Durable Objects, created once by their migration: `new_sqlite_classes` gives
+  // them the storage backed by SQLite, the only one of the Workers Free plan. A migration that is
+  // deployed never changes; a new class or a rename takes a new tag.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PasswordHasher"] }],
+  // The secrets, set with `wrangler secret put` and never written here: BETTER_AUTH_SECRET, which
+  // signs the session cookies and the links of the e-mails, and RESEND_API_KEY, which sends them.
+  // Without either, `/api/auth/*` and `/api/me` answer 503.
+  "vars": {
+    // The sender of the e-mails of the accounts, on a domain verified at Resend.
+    "EMAIL_FROM": "Jeu d'échecs <noreply@mail.issoufi.fr>",
+  },
+  // Each Worker Preview answers at `<branch>-chess.issoufi-adam1.workers.dev`: the branch
+  // `accounts` is the fixed alias where the accounts are tested (README, « Worker settings »).
+  "preview_urls": true,
+  // The settings that `wrangler preview` gives the Worker Preview of each branch, over those above.
+  // A preview gets a binding only when it is declared again here: the previews share the database
+  // `chess-preview`, never the production one. Their secrets are set apart, with `wrangler preview
+  // base-config secret put`.
+  // Reference: https://developers.cloudflare.com/workers/previews/resources/
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "PASSWORD_HASHER", "class_name": "PasswordHasher" }],
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "chess-preview",
+        "database_id": "b333c426-8799-408a-a47d-778b45aabe03",
+        "migrations_dir": "migrations",
+      },
+    ],
+    "vars": {
+      "EMAIL_FROM": "Jeu d'échecs <noreply@mail.issoufi.fr>",
+    },
   },
 }

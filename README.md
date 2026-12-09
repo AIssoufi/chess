@@ -33,6 +33,9 @@ works offline once loaded, and installs as an app.
 | Cloudflare Workers, Wrangler 4 | Hosting: the Worker of `apps/server` serves the site        |
 | Cloudflare Vite plugin         | Builds the Worker and the app, runs them in workerd         |
 | Cloudflare Vitest plugin       | Tests of the Worker, in workerd                             |
+| Better Auth 1.7                | Accounts of the Worker: e-mail and password, sessions       |
+| Cloudflare D1, Durable Objects | Database of the accounts; hashing of their passwords        |
+| Resend                         | E-mails of the accounts, through its HTTP API               |
 | Cloudflare Pages               | Former host, a fallback behind the Worker until its removal |
 
 ## Getting started
@@ -95,17 +98,23 @@ build and run both together in workerd, the runtime of Cloudflare Workers, as in
 dev servers of the Worker and of the app both default to port 5173, and the second one started
 takes the next free port, which Vite prints:
 
-| Script    | Purpose                                                                      |
-| --------- | ---------------------------------------------------------------------------- |
-| `dev`     | Run the Worker and the app in workerd on port 5173, without `_headers`       |
-| `build`   | Build the app into `apps/server/dist/client/` and the Worker beside it       |
-| `preview` | Serve that build in workerd on port 4173, with the headers of `_headers`     |
-| `deploy`  | Deploy that build to Cloudflare: Workers Builds runs it on `master`          |
-| `upload`  | Upload that build as a version with its own preview URL, without deploying   |
-| `test`    | Run the tests of the Worker once; the root `pnpm test` runs them with others |
+| Script              | Purpose                                                                        |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `dev`               | Run the Worker and the app in workerd on port 5173, without `_headers`         |
+| `build`             | Build the app into `apps/server/dist/client/` and the Worker beside it         |
+| `preview`           | Serve that build in workerd on port 4173, with the headers of `_headers`       |
+| `db:migrate:local`  | Apply the migrations of the accounts to the local database of `dev`, `preview` |
+| `deploy:production` | Apply the new migrations to the database `chess`, then deploy that build       |
+| `deploy:preview`    | Apply them to `chess-preview`, then deploy that build as the branch's preview  |
+| `deploy`, `upload`  | Aliases of `deploy:production` and `deploy:preview`, until #412 drops them     |
+| `test`              | Run the tests of the Worker once; the root `pnpm test` runs them with others   |
 
 The build also writes `apps/web/.wrangler/deploy/config.json`, which Git ignores, beside the app
-it builds; `deploy` and `upload` name the generated `dist/chess/wrangler.json` instead.
+it builds; the deploy scripts name the generated `dist/chess/wrangler.json` instead, while
+`wrangler d1 migrations apply`, run from `apps/server`, reads `wrangler.jsonc`. Workers Builds runs
+`deploy:production` on `master` and `deploy:preview` on every other branch (see
+[Worker settings](#worker-settings)); [Accounts](#accounts) describes the database, the secrets
+and the local setup.
 
 ## Tests
 
@@ -233,6 +242,15 @@ and for a public file, and checks the status, the page and every header that `_h
 every page, which its Vitest config reads in Node.js and hands to the tests; `pages.test.js` checks
 the matching of a path with the routes of the app, bad values included. V8 measures its coverage
 in workerd too.
+
+The tests of the accounts (`test/accounts/`, `test/auth/`, `test/profile/`, `test/passwords/`,
+`test/email/`) run against a local D1 database, to which `test/setup.js` applies the migrations
+of `apps/server/migrations/`, with the test secrets of `vitest.config.js` and the real
+`PasswordHasher` Durable Object; a spy on `fetch` catches the e-mails sent to Resend. They go
+through the API as a page does: sign-up, confirmation link, sign-in, sign-out, password reset,
+`GET` and `PATCH /api/me`, with a taken pseudo, bad e-mail addresses, wrong and weak passwords,
+the rate limits and the cookie attributes. The storage of workerd is not reset between the tests
+of a file, so each one empties the tables first (`resetAccounts` of `test/helpers/accounts.js`).
 
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
@@ -420,17 +438,27 @@ failure writes its error context to `test-results/`, which Git and Prettier igno
 .husky/              Git hooks: lint-staged, the ticket trailer and commitlint
 apps/                Applications of the pnpm workspace
   server/            @chess/server: the Cloudflare Worker that serves the site
-    src/index.js     Worker entry: answers a request that matched no static asset with the page
-                     of the app, from the assets binding, with a 200 on a route of the app and a
-                     404 elsewhere; pages/ matches a path with the routes of ROUTE_PATHS
+    migrations/      Numbered SQL migrations of the D1 database of the accounts
+    src/index.js     Worker entry: answers the API under /api/, and a request that matched no
+                     static asset with the page of the app, from the assets binding, with a 200
+                     on a route of the app and a 404 elsewhere; pages/ matches a path with the
+                     routes of ROUTE_PATHS
+    src/api/         The router of /api/: the accounts, or a JSON 404, or a 503 without secrets
+    src/auth/        Better Auth: its options, its hooks (pseudo, passwords, privacy) and the
+                     storage of its rate limit
+    src/me/          GET and PATCH /api/me, the account of the session and its pseudo
+    src/profile/     The table profile: the pseudo of each player, its rules and its queries
+    src/passwords/   The PasswordHasher Durable Object, which hashes the passwords with scrypt
+    src/email/       The French e-mails of the accounts and their sending through Resend
     test/            Tests of the Worker, in workerd
     vite.config.js   Vite config: on the root of apps/web, the plugins of the app and the
                      Cloudflare plugin build the app as the static assets and the Worker beside
                      it, into dist/
     vitest.config.js The Vitest project of the Worker, with the Cloudflare plugin, and the copy
                      of the page and of the root files of the app that it serves as assets
-    wrangler.jsonc   Worker config: its name, its compatibility date and its static assets,
-                     whose unmatched paths reach the Worker (not_found_handling: none)
+    wrangler.jsonc   Worker config: its name, its compatibility date, its static assets, whose
+                     unmatched paths reach the Worker (not_found_handling: none), and the
+                     bindings of the accounts, for production and for the previews
   web/               @chess/web: the React app that the site serves
     index.html       The page that Vite builds, around the root element of the app, with its
                      description, its canonical address, its tags for social networks, the
@@ -688,8 +716,9 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   reproduce; `CLAUDE.md` gives the steps.
 - **The Worker** (`apps/server`) serves the game on https://chess.issoufi.fr and on
   https://chess.issoufi-adam1.workers.dev: Workers Builds, the Git integration of Cloudflare
-  Workers, builds it and deploys `master`, and uploads every other branch as a version with its
-  own preview URL (see [Worker settings](#worker-settings) and [Domain](#domain)). The app is
+  Workers, builds it and deploys `master`, and every other branch as a Worker Preview with its own
+  URL, after applying the new migrations of the accounts to their database (see
+  [Worker settings](#worker-settings), [Accounts](#accounts) and [Domain](#domain)). The app is
   served from the root of the domain, so Vite keeps its default `base` of `/`. Each route of the
   app answers 200 with its page on a direct load or a reload, and any other path 404 with the same
   page, whose screen « Page introuvable » links back to the game: `not_found_handling` of
@@ -747,14 +776,18 @@ in this repository. Workers Builds was set up on 2026-12-08 (#282), with these s
 | Production branch             | `master`                                                       |
 | Root directory                | Empty, the repository root, for the pnpm workspace             |
 | Build command                 | `pnpm --filter @chess/server build`                            |
-| Deploy command                | `pnpm --filter @chess/server run deploy`                       |
+| Deploy command                | `pnpm --filter @chess/server run deploy:production`            |
 | Builds for other branches     | Enabled                                                        |
-| Non-production deploy command | `pnpm --filter @chess/server run upload`                       |
+| Non-production deploy command | `pnpm --filter @chess/server run deploy:preview`               |
 | Node.js and pnpm versions     | Read from `.nvmrc` (26) and `packageManager` (12.16.1)         |
 | Build variables               | None                                                           |
 | API token                     | The account's existing build token, `calculator build token`   |
 | `workers.dev` URL             | https://chess.issoufi-adam1.workers.dev                        |
 | Custom domain                 | `chess.issoufi.fr`, by a route for now (see [Domain](#domain)) |
+
+Both deploy commands were `run deploy` and `run upload` until the accounts (#405); the package keeps
+those two scripts as aliases of the new ones until the dashboard runs the new names, so either
+order of the change is safe (#412).
 
 `issoufi-adam1` is the `workers.dev` subdomain of the account. Run `live-check.yml` by hand with
 https://chess.issoufi-adam1.workers.dev as its host to check the Worker on its own URL, apart from
@@ -769,6 +802,78 @@ rollback takes effect at once, on the route and on the `workers.dev` URL; the ne
 service worker keeps the app until that worker finds no `sw.js` to update from: the page before
 the app serves none, so the browser keeps the last one it fetched. Deploy a `sw.js` that
 unregisters itself to drop it, or roll forward instead.
+
+### Accounts
+
+The Worker answers the API of the accounts (ADR 0016) under `/api/`, before the static assets
+(`run_worker_first` of `wrangler.jsonc`), in JSON and with `Cache-Control: no-store`. The app has
+no screen for it yet.
+
+| Route                                    | Answer                                                          |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| `POST /api/auth/sign-up/email`           | Creates the account (`pseudo`, `email`, `password`), signs in   |
+| `GET /api/auth/verify-email?token=`      | The link of the confirmation e-mail: confirms, then goes to `/` |
+| `POST /api/auth/send-verification-email` | Sends the confirmation e-mail again, once a minute              |
+| `POST /api/auth/sign-in/email`           | Signs in (`email`, `password`): 5 tries per IP in 15 minutes    |
+| `POST /api/auth/sign-out`                | Ends the session                                                |
+| `POST /api/auth/request-password-reset`  | Sends the reset e-mail (`email`, `redirectTo`), once a minute   |
+| `POST /api/auth/reset-password`          | Sets the new password (`newPassword`, `token`), ends sessions   |
+| `GET /api/me`                            | The account of the session, with its pseudo; 401 without one    |
+| `PATCH /api/me`                          | Changes the pseudo (`{ "pseudo": "…" }`): 400, or 409 if taken  |
+
+[Better Auth](https://www.better-auth.com) answers `/api/auth/*`; its other routes stay open, as
+`get-session`. The rules come from the mockup: a pseudo of 3 to 20 Latin letters, digits, `_` or
+`-`, unique whatever its case; a password of 10 to 128 characters with a letter and a digit; a
+reset link valid for 1 hour, a confirmation link for 24 hours. The session cookie,
+`__Secure-better-auth.session_token`, is `HttpOnly`, `Secure` and `SameSite=Lax`, for 7 days.
+The passwords are hashed with scrypt in the `PasswordHasher` Durable Object, whose requests may
+spend more CPU than the 10 ms that the Workers Free plan gives the Worker (#413). The database
+keeps neither the IP address nor the browser of a session nor a photo: `0001_better_auth.sql`
+forbids them and the hooks of `src/auth/hooks.js` clear them, and the rate limit keeps an HMAC of
+each IP address, deleted after 15 minutes (#416).
+
+The accounts use these resources of the owner's Cloudflare account; `wrangler.jsonc` binds them,
+its `previews` block for the Worker Previews:
+
+| Resource                                  | Production                               | Worker Previews                           |
+| ----------------------------------------- | ---------------------------------------- | ----------------------------------------- |
+| D1 database, binding `DB`                 | `chess`                                  | `chess-preview`, shared by every preview  |
+| Durable Object, binding `PASSWORD_HASHER` | Class `PasswordHasher`, migration `v1`   | The same class, in each preview           |
+| Variable `EMAIL_FROM`                     | `Jeu d'échecs <noreply@mail.issoufi.fr>` | The same                                  |
+| Secret `BETTER_AUTH_SECRET`               | `wrangler secret put`                    | `wrangler preview base-config secret put` |
+| Secret `RESEND_API_KEY`                   | `wrangler secret put`                    | `wrangler preview base-config secret put` |
+
+`BETTER_AUTH_SECRET` signs the cookies and the links of the e-mails: 32 random bytes or more
+(`openssl rand -base64 32`), one for production and another for the previews; changing it signs
+every player out. `RESEND_API_KEY` is a key of the owner's Resend account, allowed to send only,
+from `mail.issoufi.fr`, the domain verified there. Run the commands in `apps/server` with an
+API token of the account; no secret is ever written in the repository. Without one of them, the
+routes of the accounts answer 503 `ACCOUNTS_UNAVAILABLE`, and the rest of the site works.
+
+`apps/server/migrations/` holds the numbered SQL migrations of the database: the tables of Better
+Auth, which its CLI generated (`pnpm dlx auth@1.7.30 generate`), then `profile`, the pseudo of each
+player. `deploy:production` applies the new ones to `chess` with `wrangler d1 migrations apply DB
+--remote`, then deploys; `deploy:preview` applies them to `chess-preview` with `--preview`, then
+runs `wrangler preview`. Wrangler records each applied migration in the table `d1_migrations` and
+skips it at the next run, so the scripts can run again without change, and a migration that fails
+stops the deploy before the new code goes live. Never change an applied migration: add the next
+one, compatible with the code already deployed, since a migration runs before its deploy.
+`test/auth/schema.test.js` fails when Better Auth needs a table or a column that the migrations
+lack, after an update of the package.
+
+Each branch gets its preview at `https://<branch>-chess.issoufi-adam1.workers.dev`. The branch
+`accounts` is the fixed alias where the accounts are tried end to end, at
+https://accounts-chess.issoufi-adam1.workers.dev: push the commit to try there
+(`git push --force origin HEAD:accounts`).
+
+On the local machine, `pnpm --filter @chess/server db:migrate:local` creates the database of `dev`
+and `preview` in `apps/server/.wrangler/state/`, and `apps/server/.dev.vars`, which Git ignores,
+gives them the secrets:
+
+```sh
+BETTER_AUTH_SECRET=<openssl rand -base64 32>
+RESEND_API_KEY=<a key of Resend, or any text: the e-mails then fail, and the log says so>
+```
 
 ### Domain
 

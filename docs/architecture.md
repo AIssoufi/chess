@@ -132,9 +132,10 @@ button leads.
 Better Auth sends the confirmation and the password reset e-mails through Resend, on its free
 plan (100 e-mails a day, 3,000 a month), with the account the maintainer already has. The Worker
 calls its HTTP API with `fetch`, so no SDK is bundled; the API key is a Worker secret
-(`RESEND_API_KEY`), and `issoufi.fr` is verified in Resend through its DNS records on
-Cloudflare. The e-mails are plain HTML written for the game, in French, sent from an address of
-the domain such as `noreply@chess.issoufi.fr`.
+(`RESEND_API_KEY`), and `mail.issoufi.fr` is verified in Resend through its DNS records on
+Cloudflare. The e-mails are plain HTML written for the game, in French, sent from
+`noreply@mail.issoufi.fr`, the domain that the other sites of the maintainer share, since the free
+plan of Resend verifies 3 domains at most (#411).
 
 ### Worker entry
 
