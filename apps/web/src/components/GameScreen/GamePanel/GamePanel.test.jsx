@@ -65,6 +65,25 @@ describe('GamePanel', () => {
     expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.d4');
   });
 
+  it('shows the move under review in the list, hands it the moves picked, and focuses it', () => {
+    const onShowMove = vi.fn();
+    render(
+      <GamePanel
+        moves={playGame(['e2e4', 'e7e5', 'g1f3']).moves}
+        shownPly={2}
+        onShowMove={onShowMove}
+        focusesShownMove
+      />
+    );
+
+    const shown = screen.getByRole('button', { name: 'e5' });
+    expect(shown.getAttribute('aria-current')).toBe('true');
+    expect(document.activeElement).toBe(shown);
+    fireEvent.click(screen.getByRole('button', { name: 'Dernier coup' }));
+
+    expect(onShowMove).toHaveBeenCalledExactlyOnceWith(3);
+  });
+
   it('calls onNewGame and onFlip', () => {
     const onNewGame = vi.fn();
     const onFlip = vi.fn();

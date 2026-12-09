@@ -21,6 +21,12 @@ import './GamePanel.css';
  * @property {boolean} [flipsEachTurn] Whether the board turns at each move.
  * @property {() => void} [onFlipsEachTurnChange] Called by the switch that turns it on or off.
  * @property {readonly import('../../../game/types.js').PlayedMove[]} [moves] The moves played.
+ * @property {number} [shownPly] The number of the move whose position the board shows, from 1;
+ *   the last move without it.
+ * @property {(ply: number) => void} [onShowMove] Called with the number of the move to show, from
+ *   the move list.
+ * @property {boolean} [focusesShownMove] Whether the move shown takes the focus as the panel
+ *   appears, once « Revoir » has opened the review of a finished game.
  * @property {boolean} [canUndo] Whether « Annuler le coup » may take back a move now; disabled
  *   otherwise.
  * @property {() => void} [onUndo] Called by « Annuler le coup »; no such button without it, for
@@ -39,10 +45,11 @@ import './GamePanel.css';
 /**
  * The side panel of a game, as the "Partie locale" artboard draws it: the card of the game, with
  * its name as the heading of the screen, its time control, the link to its settings when it has
- * some, the status of the game and the switch that turns the board at each move; the move list;
- * « Annuler le coup », which takes back the last move, « Déclarer nulle », which asks to confirm a
- * draw, and « Abandonner », in coral, which asks to confirm the resignation, each when the mode
- * offers it; then « Nouvelle partie » and the button that turns the board around.
+ * some, the status of the game and the switch that turns the board at each move; the move list,
+ * whose moves show their position; « Annuler le coup », which takes back the last move,
+ * « Déclarer nulle », which asks to confirm a draw, and « Abandonner », in coral, which asks to
+ * confirm the resignation, each when the mode offers it; then « Nouvelle partie » and the button
+ * that turns the board around.
  *
  * @param {GamePanelProps} props
  */
@@ -57,6 +64,9 @@ export function GamePanel({
   flipsEachTurn = false,
   onFlipsEachTurnChange,
   moves = [],
+  shownPly,
+  onShowMove,
+  focusesShownMove = false,
   canUndo = false,
   onUndo,
   canDeclareDraw = false,
@@ -81,7 +91,12 @@ export function GamePanel({
           <FlipEachTurnOption isOn={flipsEachTurn} onChange={onFlipsEachTurnChange} />
         )}
       </section>
-      <MoveList moves={moves} />
+      <MoveList
+        moves={moves}
+        shownPly={shownPly}
+        onShowMove={onShowMove}
+        focusesShownMove={focusesShownMove}
+      />
       {offersGameActions && (
         <div className="game-panel__actions game-panel__actions--wrap">
           {onUndo && (

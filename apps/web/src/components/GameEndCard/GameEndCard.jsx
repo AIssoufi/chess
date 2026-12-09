@@ -11,7 +11,8 @@ import './GameEndCard.css';
  * @property {boolean} [focusesReplay] Whether « Rejouer » takes the focus as the card appears,
  *   when the players ended the game from a button that the card takes the place of.
  * @property {() => void} [onReplay] Called by « Rejouer », which starts a new game.
- * @property {() => void} [onReview] Called by « Revoir », which shows the final position.
+ * @property {() => void} [onReview] Called by « Revoir », which opens the review of the game on
+ *   its last move.
  */
 
 /**
