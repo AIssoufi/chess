@@ -45,7 +45,7 @@ theme follows the device.
 | Secondary text       | `#a3aba5`             | `#5c645f`                   |
 | Brass accent         | `#e3b448`             | `#e3b448` (text: `#8a5f00`) |
 | Success, online      | `#8fb89f`             | `#3f7a58`                   |
-| Danger, loss, live   | `#f07a62`             | `#c8553d`                   |
+| Danger, loss, live   | `#f07a62`             | `#a84430`                   |
 | Light / dark squares | `#dcd3be` / `#4e6e5d` | the same                    |
 
 In the light theme, avatars keep their mid tones with a dark letter; the board and the pieces do
