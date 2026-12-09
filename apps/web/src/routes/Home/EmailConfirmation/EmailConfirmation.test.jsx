@@ -46,7 +46,7 @@ describe('EmailConfirmation', () => {
     const banner = screen.getByRole('region', { name: 'Confirmez votre adresse e-mail' });
     expect(banner.className).toBe('ec-banner ec-banner--warn email-confirmation');
     expect(banner.querySelector('.email-confirmation__text').textContent).toBe(
-      'Un lien vous attend à adam@exemple.fr. Les parties classées s’ouvrent après confirmation.'
+      'Un lien vous attend à adam@exemple.fr.'
     );
     expect(screen.getByRole('button', { name: 'Renvoyer' }).disabled).toBe(false);
     expect(screen.getByRole('status').textContent).toBe('');

@@ -1,12 +1,14 @@
 /**
  * The texts of the banner « E-mail à confirmer » of "Compte modales", and of the toast that
  * welcomes a confirmed address. The mockup does not write what follows « Renvoyer »: « Lien
- * renvoyé. » and the wait come from the sign-in screen (deviation of #439).
+ * renvoyé. » and the wait come from the sign-in screen. The banner leaves out « Les parties
+ * classées s’ouvrent après confirmation. », which comes back with the ranked games (deviation
+ * #453).
  */
 export const EMAIL_CONFIRMATION_TEXTS = Object.freeze({
   title: 'Confirmez votre adresse e-mail',
   before: 'Un lien vous attend à ',
-  after: '. Les parties classées s’ouvrent après confirmation.',
+  after: '.',
   resend: 'Renvoyer',
   resending: 'Envoi…',
   resent: 'Lien renvoyé.',
