@@ -13,6 +13,8 @@ import './Sheet.css';
  *   sheet, such as the consequence of a decision, which screen readers read after its title.
  * @property {import('react').RefObject<HTMLElement | null>} [initialFocusRef] The control of the
  *   content that takes the focus when the sheet opens, in place of the first one.
+ * @property {import('react').RefObject<HTMLElement | null>} [returnFocusRef] The element that
+ *   takes the focus once the sheet closes, when the element that opened it has left the page.
  * @property {() => void} [onClose] Called when the player closes the sheet: with Escape, a press
  *   on the scrim or on the grip, or a drag of the sheet down.
  * @property {import('react').ReactNode} [children] The content of the sheet, under its title.
@@ -23,8 +25,9 @@ import './Sheet.css';
  * "Mobile coups", "Mobile promotion" and "Mobile sheet" artboards draw: a grip, a title, then its
  * content. It is a modal dialog: the first control of the content, or the one it is given, takes
  * the focus, Tab stays inside, and the focus goes back to the element that opened it once it
- * closes. Escape, a press on the scrim or on the grip, and a drag down close it. It covers the
- * whole window, so it renders outside the board.
+ * closes, or to the element of `returnFocusRef` when that one has left the page. Escape, a press
+ * on the scrim or on the grip, and a drag down close it. It covers the whole window, so it renders
+ * outside the board.
  *
  * @param {SheetProps} props
  */
@@ -33,6 +36,7 @@ export function Sheet({
   isAccented = false,
   descriptionId,
   initialFocusRef,
+  returnFocusRef,
   onClose,
   children = null,
 }) {
@@ -43,6 +47,7 @@ export function Sheet({
     dialogRef: panelRef,
     contentRef,
     initialFocusRef,
+    returnFocusRef,
     onCancel: onClose,
   });
   const dragHandlers = useSheetDrag({ sheetRef: panelRef, onDismiss: onClose });
