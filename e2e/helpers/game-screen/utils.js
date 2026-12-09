@@ -3,6 +3,33 @@ import { PHONE_LAYOUT_QUERY } from '../../../apps/web/src/components/GameScreen/
 import { press } from '../board/utils.js';
 
 /**
+ * Finds a square of the board of a game of the app.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.square The square, from `a1` to `h8`.
+ * @returns {import('@playwright/test').Locator} The cell of the square.
+ */
+export function getBoardSquare({ page, square }) {
+  return page.locator(`[data-square="${square}"]`);
+}
+
+/**
+ * Plays moves by pressing the square of each piece, then its destination, as a player would.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {readonly { from: string, to: string }[]} params.moves The moves, in the order played.
+ * @returns {Promise<void>} Resolves once the last move is played.
+ */
+export async function playBoardMoves({ page, moves }) {
+  for (const { from, to } of moves) {
+    await press(getBoardSquare({ page, square: from }));
+    await press(getBoardSquare({ page, square: to }));
+  }
+}
+
+/**
  * Tells whether the page lays the game out for a phone, under the 720 px of `PHONE_LAYOUT_QUERY`.
  *
  * @param {import('@playwright/test').Page} page The page of the game.
