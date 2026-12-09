@@ -3,16 +3,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createEngine } from '../../../engine/engine.js';
 import { ROUTE_PATHS } from '../../../routes/constants.js';
 import { formatLevel } from '../../levels/utils.js';
-import { createGame, playMove, playUciMove } from '../../moves/utils.js';
+import { getUciMoves, playMove, playUciMove } from '../../moves/utils.js';
 import { readGameView, readResignationView } from '../../view/utils.js';
+import { createSession, replaySession } from '../utils.js';
 import { COMPUTER_TEXTS } from './constants.js';
-import { getComputerEnding, getComputerPlayers, getComputerStatus } from './utils.js';
-
-/**
- * @typedef {object} ComputerSession
- * @property {import('@chess/rules').Chessboard} game The game, which each move changes in place.
- * @property {import('../../types.js').GameView} view What the screen shows of it.
- */
+import {
+  countMovesToUndo,
+  getComputerEnding,
+  getComputerPlayers,
+  getComputerStatus,
+} from './utils.js';
 
 /**
  * @typedef {object} ComputerGameParams
@@ -23,22 +23,14 @@ import { getComputerEnding, getComputerPlayers, getComputerStatus } from './util
  */
 
 /**
- * Starts a session on a new game.
- *
- * @returns {ComputerSession} The session.
- */
-function createSession() {
-  const game = createGame();
-  return { game, view: readGameView({ game, moves: [] }) };
-}
-
-/**
  * The source of a game against the computer: the player's moves go through the rules of
  * `@chess/rules`, and the computer's replies come from the engine, which runs in a Web Worker at
  * the strength of the level. While the computer thinks, the board takes no move and the panel says
- * so; the buttons stay active, and the player may resign at any time. A new game and a
- * resignation give up the search under way, and leaving the screen stops the engine. The game is
- * not kept over a reload.
+ * so; the buttons stay active. Once the player has moved, they may take back moves, without limit,
+ * since the game is not rated (deviation #364): on their turn, the last reply of the computer with
+ * their move before it; while the computer thinks, their move alone. They may resign at any time.
+ * An undo, a new game and a resignation give up the search under way, whose late reply is
+ * dropped, and leaving the screen stops the engine. The game is not kept over a reload.
  *
  * @param {ComputerGameParams} params
  * @returns {import('../../types.js').GameSource} The source, for the game screen.
@@ -103,6 +95,19 @@ export function useComputerGame({ level, playerColor, startEngine = createEngine
     [game, view, isPlayerTurn]
   );
 
+  const undoneMoveCount = countMovesToUndo({ view, playerColor });
+  const canUndo = undoneMoveCount > 0;
+
+  // The search under way, if any, stops with the turn of the computer, and its late reply is
+  // dropped. The time of the last reply goes with it: the reply it measured may be taken back.
+  const undo = useCallback(() => {
+    if (!canUndo) return false;
+    const keptMoves = view.moves.slice(0, view.moves.length - undoneMoveCount);
+    setSession(replaySession(getUciMoves(keptMoves)));
+    setReplyTimeMs(null);
+    return true;
+  }, [canUndo, undoneMoveCount, view]);
+
   // The player may give up while the computer thinks: the search under way stops with the game
   // (deviation #370).
   const resign = useCallback(() => {
@@ -132,11 +137,25 @@ export function useComputerGame({ level, playerColor, startEngine = createEngine
       status: getComputerStatus({ view, ending, playerColor, replyTimeMs, hasFailed }),
       ending,
       canFlipEachTurn: false,
+      canUndo,
       canResign: !view.isOver,
       resignationText: COMPUTER_TEXTS.resignationNotice,
       play,
+      undo,
       resign,
       startNewGame,
     };
-  }, [view, level, playerColor, isPlayerTurn, replyTimeMs, hasFailed, play, resign, startNewGame]);
+  }, [
+    view,
+    level,
+    playerColor,
+    isPlayerTurn,
+    replyTimeMs,
+    hasFailed,
+    canUndo,
+    play,
+    undo,
+    resign,
+    startNewGame,
+  ]);
 }

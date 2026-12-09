@@ -486,14 +486,14 @@ describe('GameScreen', () => {
     expect(screen.getByRole('button', { name: 'Abandonner' }).disabled).toBe(false);
   });
 
-  it('lets the player resign while the computer thinks, with « Abandonner » alone', () => {
+  it('lets the player resign while the computer thinks, without « Déclarer nulle »', () => {
     const { startEngine, engine } = createFakeEngine();
     render(
       <MemoryRouter>
         <ComputerGameScreen startEngine={startEngine} />
       </MemoryRouter>
     );
-    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
     expect(screen.queryByRole('button', { name: 'Déclarer nulle' })).toBeNull();
 
     const modal = openResignationModal(screen.getByRole('button', { name: 'Abandonner' }));
@@ -506,6 +506,69 @@ describe('GameScreen', () => {
     expect(getSquare('e8').querySelector('.board__piece--fallen')).not.toBeNull();
     expect(document.querySelector('.board--glowing')).toBeNull();
     expect(engine.cancel).toHaveBeenCalled();
+  });
+
+  it('takes back the reply of the computer with the move of the player, then gives the focus to the piece', async () => {
+    const { startEngine, searches } = createFakeEngine();
+    render(
+      <MemoryRouter>
+        <ComputerGameScreen startEngine={startEngine} />
+      </MemoryRouter>
+    );
+    await act(async () => {
+      searches[0].resolve('e2e4');
+    });
+    const undo = screen.getByRole('button', { name: 'Annuler le coup' });
+    expect(undo.disabled).toBe(true);
+    clickSquares('e7', 'e5');
+    expect(undo.disabled).toBe(false);
+    await act(async () => {
+      searches[1].resolve('g1f3');
+    });
+
+    undo.focus();
+    fireEvent.click(undo);
+
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4');
+    expect(getSquare('e7').getAttribute('aria-label')).toBe('e7, pion noir');
+    expect(getSquare('g1').getAttribute('aria-label')).toBe('g1, cavalier blanc');
+    expect(undo.disabled).toBe(true);
+    expect(document.activeElement).toBe(getSquare('e7'));
+    expect(screen.getByText('À vous de jouer')).toBeDefined();
+  });
+
+  it('takes back the move of the player while the computer thinks, and stops its search', async () => {
+    const { startEngine, searches, engine } = createFakeEngine();
+    render(
+      <MemoryRouter>
+        <ComputerGameScreen startEngine={startEngine} />
+      </MemoryRouter>
+    );
+    await act(async () => {
+      searches[0].resolve('e2e4');
+    });
+    clickSquares('e7', 'e5');
+    await act(async () => {
+      searches[1].resolve('g1f3');
+    });
+    clickSquares('b8', 'c6');
+    expect(screen.getByText('L’ordinateur réfléchit…')).toBeDefined();
+    const undo = screen.getByRole('button', { name: 'Annuler le coup' });
+
+    undo.focus();
+    fireEvent.click(undo);
+
+    expect(engine.cancel).toHaveBeenCalled();
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e52.Cf3');
+    expect(getSquare('b8').getAttribute('aria-label')).toBe('b8, cavalier noir');
+    expect(screen.getByText('À vous de jouer')).toBeDefined();
+    // A move of the player is left to take back: the button keeps the focus.
+    expect(undo.disabled).toBe(false);
+    expect(document.activeElement).toBe(undo);
+    await act(async () => {
+      searches[2].resolve('d2d4');
+    });
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e52.Cf3');
   });
 
   it('asks to confirm the draw in a modal over the board, and goes on when cancelled', () => {

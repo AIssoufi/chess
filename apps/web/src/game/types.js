@@ -102,8 +102,8 @@
  * @property {GameStatus} status What the side panel says about the game.
  * @property {GameEnding | null} ending The result, once the game is over.
  * @property {boolean} canFlipEachTurn Whether the board may turn to the side to play at each move.
- * @property {boolean} [canUndo] Whether `undo` may take back a move now: once a move is played
- *   and while the game goes on.
+ * @property {boolean} [canUndo] Whether `undo` may take back a move now: once the person at this
+ *   screen has played a move and while the game goes on.
  * @property {boolean} [canDeclareDraw] Whether `declareDraw` may end the game now, while it goes
  *   on.
  * @property {boolean} [canResign] Whether `resign` may end the game now, while it goes on.
@@ -112,9 +112,10 @@
  *   la partie.`.
  * @property {(move: MoveRequest) => boolean} play Plays a move of `playableColor`; returns whether
  *   it was legal and played.
- * @property {() => boolean} [undo] Takes back the last move; returns whether it did. Absent for
- *   a mode that cannot, such as the game against the computer for now, whose screen then shows no
- *   « Annuler le coup ».
+ * @property {() => boolean} [undo] Takes back the last move of the person at this screen, with
+ *   the reply that followed it, if any, such as that of the computer; returns whether it did. The
+ *   first move taken back is always one of that person. Absent for a mode that cannot, whose
+ *   screen then shows no « Annuler le coup ».
  * @property {() => boolean} [declareDraw] Ends the game on a draw that the players agree to;
  *   returns whether it did. Absent for a mode that cannot, whose screen then shows no « Déclarer
  *   nulle ».

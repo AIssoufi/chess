@@ -1,7 +1,9 @@
+import { parseUci } from '@chess/rules';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFakeEngine } from '../../../engine/test-utils.js';
 import { NBSP } from '../../labels/constants.js';
+import { BEFORE_CASTLING, BEFORE_PROMOTION } from '../../test-utils.js';
 import { useComputerGame } from './useComputerGame.js';
 
 /**
@@ -40,14 +42,60 @@ async function answer({ searches, uci }) {
  * @param {{ current: import('../../types.js').GameSource }} params.result The rendered source.
  * @param {string} params.from The square of the piece.
  * @param {string} params.to Its target.
+ * @param {string} [params.promotion] The type of the new piece of a pawn on its last rank.
  * @returns {boolean} Whether the move was played.
  */
-function playerMoves({ result, from, to }) {
+function playerMoves({ result, from, to, promotion }) {
   let isPlayed = false;
   act(() => {
-    isPlayed = result.current.play({ from, to });
+    isPlayed = result.current.play({ from, to, promotion });
   });
   return isPlayed;
+}
+
+/**
+ * Plays moves in UCI from the position of the game: the player's own while they may move, and the
+ * answers of the engine to its searches while the computer thinks.
+ *
+ * @param {object} params
+ * @param {{ current: import('../../types.js').GameSource }} params.result The rendered source.
+ * @param {import('../../../engine/test-utils.js').FakeSearch[]} params.searches The searches.
+ * @param {readonly string[]} params.ucis The moves, such as `['e2e4', 'e7e5']`.
+ */
+async function playLine({ result, searches, ucis }) {
+  for (const uci of ucis) {
+    const isComputerTurn = result.current.playableColor === null;
+    if (isComputerTurn) {
+      await answer({ searches, uci });
+      continue;
+    }
+    const { from, to, promotion } = parseUci(uci);
+    playerMoves({ result, from, to, promotion: promotion ?? undefined });
+  }
+}
+
+/**
+ * Takes back moves with « Annuler le coup ».
+ *
+ * @param {{ current: import('../../types.js').GameSource }} result The rendered source.
+ * @returns {boolean} Whether the source took back any move.
+ */
+function undo(result) {
+  let isUndone = false;
+  act(() => {
+    isUndone = result.current.undo();
+  });
+  return isUndone;
+}
+
+/**
+ * Lists the moves of the game in UCI.
+ *
+ * @param {{ current: import('../../types.js').GameSource }} result The rendered source.
+ * @returns {string[]} The moves.
+ */
+function readUcis(result) {
+  return result.current.view.moves.map(({ uci }) => uci);
 }
 
 describe('useComputerGame', () => {
@@ -314,5 +362,210 @@ describe('useComputerGame', () => {
     });
 
     expect(result.current).toMatchObject({ ending: null, canResign: true });
+  });
+
+  describe('« Annuler le coup »', () => {
+    it('takes back nothing before the first move of the player with white', () => {
+      const { result } = renderComputerGame();
+
+      expect(result.current.canUndo).toBe(false);
+      expect(undo(result)).toBe(false);
+      expect(result.current.view.moves).toEqual([]);
+    });
+
+    it('takes back nothing after the opening move of the computer, the player with black', async () => {
+      const { result, searches } = renderComputerGame({ playerColor: 'black' });
+      expect(result.current.canUndo).toBe(false);
+      expect(undo(result)).toBe(false);
+      expect(searches).toHaveLength(1);
+      await answer({ searches, uci: 'e2e4' });
+
+      expect(result.current.canUndo).toBe(false);
+      expect(undo(result)).toBe(false);
+      expect(readUcis(result)).toEqual(['e2e4']);
+      expect(searches).toHaveLength(1);
+    });
+
+    it('takes back the reply of the computer with the move of the player with white', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: ['e2e4', 'e7e5', 'g1f3', 'b8c6'] });
+      expect(result.current.canUndo).toBe(true);
+
+      expect(undo(result)).toBe(true);
+
+      expect(readUcis(result)).toEqual(['e2e4', 'e7e5']);
+      expect(result.current.view.pieces.g1).toEqual({ type: 'knight', color: 'white' });
+      expect(result.current.view.pieces.b8).toEqual({ type: 'knight', color: 'black' });
+      expect(result.current).toMatchObject({ playableColor: 'white', canUndo: true });
+      // The time of the reply taken back goes with it.
+      expect(result.current.status).toEqual({
+        title: 'À vous de jouer',
+        detail: null,
+        isPending: false,
+      });
+      expect(searches).toHaveLength(2);
+    });
+
+    it('takes back moves without limit, down to the start of the game', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: ['e2e4', 'e7e5', 'g1f3', 'b8c6'] });
+
+      expect(undo(result)).toBe(true);
+      expect(undo(result)).toBe(true);
+
+      expect(result.current.view.moves).toEqual([]);
+      expect(result.current).toMatchObject({ playableColor: 'white', canUndo: false });
+      expect(undo(result)).toBe(false);
+    });
+
+    it('takes back the move of the player with black and the reply, down to the opening move', async () => {
+      const { result, searches } = renderComputerGame({ playerColor: 'black' });
+      await playLine({ result, searches, ucis: ['e2e4', 'e7e5', 'g1f3'] });
+
+      expect(undo(result)).toBe(true);
+
+      expect(readUcis(result)).toEqual(['e2e4']);
+      expect(result.current).toMatchObject({ playableColor: 'black', canUndo: false });
+      expect(result.current.view.pieces.e7).toEqual({ type: 'pawn', color: 'black' });
+      expect(searches).toHaveLength(2);
+    });
+
+    it.each([
+      ['white', [], ['e2e4'], []],
+      ['black', ['e2e4'], ['e7e5'], ['e2e4']],
+    ])(
+      'stops the search and takes back the move of the player with %s alone, without the late reply',
+      async (playerColor, before, playerMove, after) => {
+        const { result, searches, engine } = renderComputerGame({ playerColor });
+        await playLine({ result, searches, ucis: [...before, ...playerMove] });
+        const search = searches.at(-1);
+        expect(result.current).toMatchObject({ playableColor: null, canUndo: true });
+
+        expect(undo(result)).toBe(true);
+
+        expect(engine.cancel).toHaveBeenCalled();
+        expect(readUcis(result)).toEqual(after);
+        expect(result.current).toMatchObject({ playableColor: playerColor, canUndo: false });
+        expect(result.current.status.isPending).toBe(false);
+        await act(async () => {
+          search.resolve('d7d5');
+        });
+        expect(readUcis(result)).toEqual(after);
+        expect(result.current.playableColor).toBe(playerColor);
+      }
+    );
+
+    it('hands the engine the moves left once the player plays again', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: ['e2e4', 'e7e5', 'g1f3'] });
+      undo(result);
+
+      playerMoves({ result, from: 'd2', to: 'd4' });
+
+      expect(searches.at(-1).moves).toEqual(['e2e4', 'e7e5', 'd2d4']);
+      await answer({ searches, uci: 'd7d5' });
+      expect(readUcis(result)).toEqual(['e2e4', 'e7e5', 'd2d4', 'd7d5']);
+    });
+
+    it('takes back a promotion of the player with the reply of the computer', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: [...BEFORE_PROMOTION, 'b7a8q', 'c6d4'] });
+      expect(result.current.view.pieces.a8).toEqual({ type: 'queen', color: 'white' });
+
+      undo(result);
+
+      expect(readUcis(result)).toEqual(BEFORE_PROMOTION);
+      expect(result.current.view.pieces.a8).toEqual({ type: 'rook', color: 'black' });
+      expect(result.current.view.pieces.b7).toEqual({ type: 'pawn', color: 'white' });
+      expect(result.current.view.pieces.d4).toBeUndefined();
+    });
+
+    it('takes back a promotion of the player while the computer thinks', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: [...BEFORE_PROMOTION, 'b7b8n'] });
+      expect(result.current.view.pieces.b8).toEqual({ type: 'knight', color: 'white' });
+
+      undo(result);
+
+      expect(readUcis(result)).toEqual(BEFORE_PROMOTION);
+      expect(result.current.view.pieces.b8).toBeUndefined();
+      expect(result.current.view.pieces.b7).toEqual({ type: 'pawn', color: 'white' });
+    });
+
+    it('takes back the castlings of the player and of the computer', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: [...BEFORE_CASTLING, 'e1g1', 'e8c8'] });
+      expect(result.current.view.pieces.g1).toEqual({ type: 'king', color: 'white' });
+      expect(result.current.view.pieces.c8).toEqual({ type: 'king', color: 'black' });
+
+      undo(result);
+
+      const { pieces } = result.current.view;
+      expect(pieces.e1).toEqual({ type: 'king', color: 'white' });
+      expect(pieces.h1).toEqual({ type: 'rook', color: 'white' });
+      expect(pieces.e8).toEqual({ type: 'king', color: 'black' });
+      expect(pieces.a8).toEqual({ type: 'rook', color: 'black' });
+      expect([pieces.f1, pieces.g1, pieces.b8, pieces.c8, pieces.d8]).toEqual([
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+      ]);
+      // The castling is legal again, with every move of the king.
+      expect(result.current.view.legalMoves.e1).toEqual(expect.arrayContaining(['f1', 'g1']));
+    });
+
+    it('takes back the castling of the computer, the player with black', async () => {
+      const { result, searches } = renderComputerGame({ playerColor: 'black' });
+      await playLine({ result, searches, ucis: [...BEFORE_CASTLING, 'e1c1'] });
+      expect(result.current.view.pieces.c1).toEqual({ type: 'king', color: 'white' });
+      playerMoves({ result, from: 'h7', to: 'h6' });
+      await answer({ searches, uci: 'd1e1' });
+
+      undo(result);
+
+      expect(readUcis(result)).toEqual([...BEFORE_CASTLING, 'e1c1']);
+      undo(result);
+
+      expect(readUcis(result)).toEqual(BEFORE_CASTLING.slice(0, -1));
+      expect(result.current.view.pieces.e1).toEqual({ type: 'king', color: 'white' });
+      expect(result.current.view.pieces.a1).toEqual({ type: 'rook', color: 'white' });
+      expect(result.current.view.pieces.e7).toBeUndefined();
+      expect(result.current.playableColor).toBe('black');
+    });
+
+    it('takes back nothing once the game is over', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: ['f2f3', 'e7e5', 'g2g4', 'd8h4'] });
+
+      expect(result.current.canUndo).toBe(false);
+      expect(undo(result)).toBe(false);
+      expect(result.current.ending.title).toBe('Défaite');
+    });
+
+    it('takes back nothing once the player resigned', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: ['e2e4', 'e7e5'] });
+      act(() => {
+        result.current.resign();
+      });
+
+      expect(result.current.canUndo).toBe(false);
+      expect(undo(result)).toBe(false);
+      expect(result.current.view.outcome.outcome).toBe('resignation');
+    });
+
+    it('takes back the move of the player when the engine failed on its reply', async () => {
+      const { result, searches } = renderComputerGame();
+      await playLine({ result, searches, ucis: ['e2e4'] });
+      await answer({ searches, uci: 'e2e5' });
+      expect(result.current.status.title).toBe('L’ordinateur ne répond pas');
+
+      expect(undo(result)).toBe(true);
+
+      expect(result.current.view.moves).toEqual([]);
+      expect(result.current.playableColor).toBe('white');
+    });
   });
 });
