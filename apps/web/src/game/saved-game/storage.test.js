@@ -26,13 +26,26 @@ describe('saved game storage', () => {
     saveGame({ moves: ['e2e4', 'e7e5'] });
 
     expect(localStorage.getItem(SAVED_GAME_KEY)).toBe('{"version":1,"moves":["e2e4","e7e5"]}');
-    expect(readSavedGame()).toEqual({ moves: ['e2e4', 'e7e5'], isDrawAgreed: false });
+    expect(readSavedGame()).toEqual({
+      moves: ['e2e4', 'e7e5'],
+      isDrawAgreed: false,
+      isResigned: false,
+    });
   });
 
   it('keeps the draw that the players agreed to', () => {
     saveGame({ moves: ['e2e4'], isDrawAgreed: true });
 
-    expect(readSavedGame()).toEqual({ moves: ['e2e4'], isDrawAgreed: true });
+    expect(readSavedGame()).toEqual({ moves: ['e2e4'], isDrawAgreed: true, isResigned: false });
+  });
+
+  it('keeps the resignation of the side to play', () => {
+    saveGame({ moves: ['e2e4'], isResigned: true });
+
+    expect(localStorage.getItem(SAVED_GAME_KEY)).toBe(
+      '{"version":1,"moves":["e2e4"],"isResigned":true}'
+    );
+    expect(readSavedGame()).toEqual({ moves: ['e2e4'], isDrawAgreed: false, isResigned: true });
   });
 
   it('reads nothing when nothing is kept, or something unreadable is', () => {

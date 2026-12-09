@@ -243,4 +243,76 @@ describe('useComputerGame', () => {
     });
     expect(result.current.playableColor).toBeNull();
   });
+
+  it('offers the player to resign, with the computer as the winner', () => {
+    const { result } = renderComputerGame();
+
+    expect(result.current.canResign).toBe(true);
+    expect(result.current.resignationText).toBe('L’ordinateur gagne la partie.');
+  });
+
+  it('ends the game on the resignation of the player, on their turn', async () => {
+    const { result, searches } = renderComputerGame();
+    playerMoves({ result, from: 'e2', to: 'e4' });
+    await answer({ searches, uci: 'e7e5' });
+
+    let isResigned;
+    act(() => {
+      isResigned = result.current.resign();
+    });
+
+    expect(isResigned).toBe(true);
+    expect(result.current).toMatchObject({
+      ending: { title: 'Défaite', subtitle: 'Vous abandonnez au 2e coup.', isWin: false },
+      status: { title: 'Défaite', detail: null, isPending: false },
+      playableColor: null,
+      canResign: false,
+    });
+    expect(result.current.view.outcome).toMatchObject({ outcome: 'resignation', winner: 'black' });
+    expect(searches).toHaveLength(1);
+  });
+
+  it('gives up the search when the player resigns while the computer thinks', async () => {
+    const { result, searches, engine } = renderComputerGame({ playerColor: 'black' });
+    const search = searches[0];
+
+    act(() => {
+      result.current.resign();
+    });
+
+    expect(engine.cancel).toHaveBeenCalled();
+    expect(result.current.ending).toEqual({
+      title: 'Défaite',
+      subtitle: 'Vous abandonnez au 1er coup.',
+      isWin: false,
+    });
+    expect(result.current.view.outcome).toMatchObject({ color: 'white', winner: 'white' });
+    await act(async () => {
+      search.resolve('e2e4');
+    });
+    expect(result.current.view.moves).toEqual([]);
+    expect(searches).toHaveLength(1);
+  });
+
+  it('takes no resignation once the game is over, and a new one after a new game', async () => {
+    const { result, searches } = renderComputerGame();
+    playerMoves({ result, from: 'f2', to: 'f3' });
+    await answer({ searches, uci: 'e7e5' });
+    playerMoves({ result, from: 'g2', to: 'g4' });
+    await answer({ searches, uci: 'd8h4' });
+
+    let isResigned;
+    act(() => {
+      isResigned = result.current.resign();
+    });
+
+    expect(isResigned).toBe(false);
+    expect(result.current.ending.subtitle).toBe('L’ordinateur gagne en 2 coups.');
+
+    act(() => {
+      result.current.startNewGame();
+    });
+
+    expect(result.current).toMatchObject({ ending: null, canResign: true });
+  });
 });

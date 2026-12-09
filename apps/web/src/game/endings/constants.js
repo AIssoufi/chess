@@ -21,3 +21,15 @@ export const DRAW_REASON_TEXTS = Object.freeze({
 
 /** The number of moves of a turn, one of each side, which the count of a checkmate counts as one. */
 export const PLIES_PER_TURN = 2;
+
+/** The number of the first move of a game, the only one whose French ordinal ends in `er`. */
+export const FIRST_MOVE_NUMBER = 1;
+
+/**
+ * The number of a move as a French ordinal, such as in `au 27e coup`: `1er`, then `2e`, `3e`…
+ * The `{number}` placeholder is replaced by its value.
+ */
+export const MOVE_ORDINAL_TEXTS = Object.freeze({
+  first: '{number}er',
+  other: '{number}e',
+});

@@ -71,6 +71,8 @@ export const ANNOUNCEMENT_TEXTS = Object.freeze({
   turn: 'Aux {side} de jouer.',
   check: 'Les {side} sont en échec.',
   checkmate: 'Échec et mat, les {side} gagnent.',
+  // Provisional, as the other texts of the resignation (deviation #368).
+  resignation: 'Les {side} abandonnent, les {winner} gagnent.',
   stalemate: 'Pat, match nul.',
   draw: `Match nul${NBSP}: {reason}.`,
 });

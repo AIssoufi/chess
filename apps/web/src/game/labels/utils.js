@@ -1,3 +1,4 @@
+import { getOpponent } from '@chess/rules';
 import { GAME_OUTCOMES } from '../constants.js';
 import {
   ANNOUNCEMENT_TEXTS,
@@ -126,6 +127,11 @@ function describeOutcome({ outcome, color, winner, isCheck, drawReason }) {
     return [
       fillText({ text: ANNOUNCEMENT_TEXTS.checkmate, values: { side: SIDE_LABELS[winner] } }),
     ];
+  }
+  if (outcome === GAME_OUTCOMES.resignation) {
+    const loser = SIDE_LABELS[getOpponent(winner)];
+    const values = { side: loser, winner: SIDE_LABELS[winner] };
+    return [fillText({ text: ANNOUNCEMENT_TEXTS.resignation, values })];
   }
   if (outcome === GAME_OUTCOMES.stalemate) return [ANNOUNCEMENT_TEXTS.stalemate];
   if (outcome === GAME_OUTCOMES.draw) {

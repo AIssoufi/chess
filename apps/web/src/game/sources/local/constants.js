@@ -11,8 +11,10 @@ export const LOCAL_PLAYERS = Object.freeze({
 });
 
 /**
- * The texts of the side panel and of the end of game card of a local game, in French; a draw reads
- * as in every mode (`DRAW_ENDING_TEXTS`). A `{name}` placeholder is replaced by its value.
+ * The texts of the side panel, of the modal of the resignation and of the end of game card of a
+ * local game, in French; a draw reads as in every mode (`DRAW_ENDING_TEXTS`). The texts of the
+ * resignation are provisional, after the decision on deviation #359 (deviation #368). A `{name}`
+ * placeholder is replaced by its value.
  */
 export const LOCAL_TEXTS = Object.freeze({
   turn: 'Aux {side} de jouer',
@@ -20,4 +22,6 @@ export const LOCAL_TEXTS = Object.freeze({
   capture: 'les {side} viennent de prendre en {square}',
   winner: 'Les {side} gagnent',
   checkmate: 'Échec et mat en {count} coups.',
+  resignationNotice: 'Les {side} abandonnent et les {winner} gagnent la partie.',
+  resignation: 'Les {side} abandonnent au {move} coup.',
 });

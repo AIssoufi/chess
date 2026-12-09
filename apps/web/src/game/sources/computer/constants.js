@@ -2,8 +2,9 @@ import { NBSP } from '../../labels/constants.js';
 
 /**
  * The texts of a game against the computer, in French, after the "Partie contre l'ordinateur" and
- * "Fins de partie" artboards: the name of the mode, of each player, the side panel and the end of
- * game card. A draw reads as in every mode (`DRAW_ENDING_TEXTS`). A `{name}` placeholder is
+ * "Fins de partie" artboards: the name of the mode, of each player, the side panel, the modal of
+ * the resignation and the end of game card. A draw reads as in every mode (`DRAW_ENDING_TEXTS`).
+ * The texts of the resignation are provisional (deviation #368). A `{name}` placeholder is
  * replaced by its value.
  */
 export const COMPUTER_TEXTS = Object.freeze({
@@ -20,6 +21,8 @@ export const COMPUTER_TEXTS = Object.freeze({
   winDetail: 'Vous battez le niveau {level} en {count} coups.',
   loss: 'Défaite',
   lossDetail: 'L’ordinateur gagne en {count} coups.',
+  resignationNotice: 'L’ordinateur gagne la partie.',
+  resignation: 'Vous abandonnez au {move} coup.',
 });
 
 /** The number of milliseconds in a second, to write the time the computer took to answer. */

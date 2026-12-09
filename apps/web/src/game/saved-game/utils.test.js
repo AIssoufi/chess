@@ -17,6 +17,18 @@ describe('serializeSavedGame', () => {
     );
   });
 
+  it('adds the resignation of the side to play, before any move too', () => {
+    expect(serializeSavedGame({ moves: ['e2e4'], isResigned: true })).toBe(
+      '{"version":1,"moves":["e2e4"],"isResigned":true}'
+    );
+    expect(serializeSavedGame({ moves: [], isResigned: true })).toBe(
+      '{"version":1,"moves":[],"isResigned":true}'
+    );
+    expect(serializeSavedGame({ moves: ['e2e4'], isResigned: false })).toBe(
+      '{"version":1,"moves":["e2e4"]}'
+    );
+  });
+
   it.each([
     ['a value that is not a list', { moves: 'e2e4' }],
     ['a list with a value that is not a string', { moves: ['e2e4', 7] }],
@@ -30,8 +42,9 @@ describe('serializeSavedGame', () => {
     ['a string', 'true'],
     ['a number', 1],
     ['null', null],
-  ])('leaves out a draw flag that is %s', (_case, isDrawAgreed) => {
-    expect(serializeSavedGame({ moves: [], isDrawAgreed })).toBe('{"version":1,"moves":[]}');
+  ])('leaves out a draw or a resignation flag that is %s', (_case, flag) => {
+    expect(serializeSavedGame({ moves: [], isDrawAgreed: flag })).toBe('{"version":1,"moves":[]}');
+    expect(serializeSavedGame({ moves: [], isResigned: flag })).toBe('{"version":1,"moves":[]}');
   });
 });
 
@@ -40,14 +53,22 @@ describe('parseSavedGame', () => {
     expect(parseSavedGame(serializeSavedGame({ moves: ['e2e4'] }))).toEqual({
       moves: ['e2e4'],
       isDrawAgreed: false,
+      isResigned: false,
     });
     expect(parseSavedGame(serializeSavedGame({ moves: [] }))).toEqual({
       moves: [],
       isDrawAgreed: false,
+      isResigned: false,
     });
     expect(parseSavedGame(serializeSavedGame({ moves: ['e2e4'], isDrawAgreed: true }))).toEqual({
       moves: ['e2e4'],
       isDrawAgreed: true,
+      isResigned: false,
+    });
+    expect(parseSavedGame(serializeSavedGame({ moves: ['e2e4'], isResigned: true }))).toEqual({
+      moves: ['e2e4'],
+      isDrawAgreed: false,
+      isResigned: true,
     });
   });
 
@@ -56,10 +77,13 @@ describe('parseSavedGame', () => {
     ['a number', '1'],
     ['null', 'null'],
     ['false', 'false'],
-  ])('reads a draw flag that is %s as a game going on', (_case, flag) => {
-    const text = `{"version":1,"moves":["e2e4"],"isDrawAgreed":${flag}}`;
+  ])('reads a draw or a resignation flag that is %s as a game going on', (_case, flag) => {
+    const drawn = `{"version":1,"moves":["e2e4"],"isDrawAgreed":${flag}}`;
+    const resigned = `{"version":1,"moves":["e2e4"],"isResigned":${flag}}`;
+    const goingOn = { moves: ['e2e4'], isDrawAgreed: false, isResigned: false };
 
-    expect(parseSavedGame(text)).toEqual({ moves: ['e2e4'], isDrawAgreed: false });
+    expect(parseSavedGame(drawn)).toEqual(goingOn);
+    expect(parseSavedGame(resigned)).toEqual(goingOn);
   });
 
   it.each([
@@ -73,6 +97,7 @@ describe('parseSavedGame', () => {
     ['moves that are not strings', '{"version":1,"moves":[1,2]}'],
     ['no moves', '{"version":1}'],
     ['a draw without moves', '{"version":1,"isDrawAgreed":true}'],
+    ['a resignation without moves', '{"version":1,"isResigned":true}'],
   ])('returns null for %s', (_case, text) => {
     expect(parseSavedGame(text)).toBeNull();
   });

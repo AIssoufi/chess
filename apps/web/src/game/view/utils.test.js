@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame, playMove } from '../moves/utils.js';
 import { FOOLS_MATE, playGame } from '../test-utils.js';
-import { readAgreedDrawView, readGameView } from './utils.js';
+import { readAgreedDrawView, readGameView, readResignationView } from './utils.js';
 
 describe('readGameView', () => {
   it('reads the starting position, white to play, with the moves of every piece that can move', () => {
@@ -87,5 +87,62 @@ describe('readAgreedDrawView', () => {
     const { view } = playGame(FOOLS_MATE);
 
     expect(readAgreedDrawView(view)).toBe(view);
+  });
+});
+
+describe('readResignationView', () => {
+  it('ends a game going on on the resignation of the side to play, won by the other side', () => {
+    const { view } = playGame(['e2e4', 'e7e5']);
+
+    const resigned = readResignationView({ view, color: 'white' });
+
+    expect(resigned.isOver).toBe(true);
+    expect(resigned.legalMoves).toEqual({});
+    expect(resigned.outcome).toEqual({
+      outcome: 'resignation',
+      color: 'white',
+      winner: 'black',
+      isCheck: false,
+      drawReason: null,
+    });
+    expect(resigned.turn).toBe('white');
+    expect(resigned.pieces).toBe(view.pieces);
+    expect(resigned.moves).toBe(view.moves);
+    expect(view.isOver).toBe(false);
+  });
+
+  it('lets the side that waits resign, as a player while the computer thinks', () => {
+    const { view } = playGame(['e2e4']);
+
+    const resigned = readResignationView({ view, color: 'white' });
+
+    expect(resigned.outcome).toMatchObject({ color: 'black', winner: 'black' });
+  });
+
+  it('keeps the king in check of a side that resigns in check', () => {
+    const { view } = playGame(['e2e4', 'f7f6', 'd1h5']);
+
+    const resigned = readResignationView({ view, color: 'black' });
+
+    expect(resigned.checkSquare).toBe('e8');
+    expect(resigned.outcome).toMatchObject({ isCheck: true, winner: 'white' });
+  });
+
+  it('ends the starting position before any move', () => {
+    const view = readGameView({ game: createGame(), moves: [] });
+
+    expect(readResignationView({ view, color: 'white' })).toMatchObject({
+      isOver: true,
+      lastMove: null,
+      outcome: { winner: 'black' },
+    });
+  });
+
+  it('keeps the result of a game already over, a draw agreed included', () => {
+    const { view } = playGame(FOOLS_MATE);
+    const drawn = readAgreedDrawView(playGame(['e2e4']).view);
+
+    expect(readResignationView({ view, color: 'white' })).toBe(view);
+    expect(readResignationView({ view: drawn, color: 'black' })).toBe(drawn);
   });
 });
