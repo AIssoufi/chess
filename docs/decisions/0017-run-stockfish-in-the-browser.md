@@ -44,3 +44,47 @@ isolation needed. It runs in a Web Worker and talks UCI through `postMessage`:
   ([0018](0018-self-host-the-fonts-and-extend-the-csp.md)).
 - The rules model needs a FEN export to hand the position to the engine
   ([0012](0012-split-the-repository-into-a-pnpm-workspace.md)).
+
+Update of 2026-12-09 (#355): levels 1 to 4 are measured, and the settings show their rating
+again. `pnpm --filter @chess/web engine-strength`, in `apps/web/scripts/engine/strength/`, plays
+the levels with the engine of the site under Node.js, the settings of `levels.js` and their think
+time: each pair of levels 1 to 4, and each of them against levels 5 and 6, from 24 openings, each
+level taking white once per opening. It fits the Elo of levels 1 to 4 to the results by maximum
+likelihood (the Bradley-Terry model of the Elo scale, a draw counting as half a win), levels 5 and
+6 kept at their `UCI_Elo`. The ratings are therefore on the scale of `UCI_Elo`, which Stockfish
+calibrates on games between engines, not on the ratings of a chess federation. The script leaves
+out the wait of the site before a quick answer, which changes no move; the load of the machine
+changes none either, since Stockfish picks the move of a skill at a fixed depth, the skill plus
+one, which it reaches well within the think time.
+
+The settings of #331, `Skill Level` 0, 1, 3 and 5 at depth 1, 2, 4 and 6, measured about 1,190,
+1,370, 1,600 and 1,860 Elo over 224 games from the first 8 openings: level 3 as strong as level 5,
+and level 4 scored 75% against it. With those two settings, Stockfish plays no weaker than
+`Skill Level` 0 at depth 1. So levels 1 to 3 also set `MultiPV`, the number of best moves among
+which `Skill Level` picks one at random, 4 at least: the more moves, the worse the moves it may
+pick. A round robin of 7 candidate settings, 336 games, put `Skill Level` 0 at depth 1 about
+400 Elo lower from 12 moves on, and no lower with more. Levels 1 to 4 now use `Skill Level` 0
+among all the moves, 0 among 6, 1 among 8, and 1 among the 4 of Stockfish, at depth 1, 1, 2 and
+2, a deeper cap changing no move. Over 672 games, they measure 517 ± 56, 803 ± 41, 1,011 ± 40
+and 1,306 ± 42 Elo, which the settings show rounded to the hundred: 500, 800, 1,000 and 1,300.
+
+| Pairing | Games | Wins | Draws | Losses | Score of the lower level |
+| ------- | ----- | ---- | ----- | ------ | ------------------------ |
+| 1 vs 2  | 48    | 8    | 4     | 36     | 20.8%                    |
+| 1 vs 3  | 48    | 1    | 0     | 47     | 2.1%                     |
+| 1 vs 4  | 48    | 0    | 0     | 48     | 0.0%                     |
+| 1 vs 5  | 48    | 0    | 0     | 48     | 0.0%                     |
+| 1 vs 6  | 48    | 0    | 0     | 48     | 0.0%                     |
+| 2 vs 3  | 48    | 10   | 4     | 34     | 25.0%                    |
+| 2 vs 4  | 48    | 3    | 1     | 44     | 7.3%                     |
+| 2 vs 5  | 48    | 1    | 0     | 47     | 2.1%                     |
+| 2 vs 6  | 48    | 0    | 0     | 48     | 0.0%                     |
+| 3 vs 4  | 48    | 7    | 0     | 41     | 14.6%                    |
+| 3 vs 5  | 48    | 1    | 0     | 47     | 2.1%                     |
+| 3 vs 6  | 48    | 0    | 1     | 47     | 1.0%                     |
+| 4 vs 5  | 48    | 7    | 2     | 39     | 16.7%                    |
+| 4 vs 6  | 48    | 1    | 0     | 47     | 2.1%                     |
+
+Run the script again after an update of the `stockfish` package or a change of `levels.js`, and
+copy the rounded ratings to `apps/web/src/game/levels/constants.js`; `--openings 8` gives a
+first idea in a quarter of the time.

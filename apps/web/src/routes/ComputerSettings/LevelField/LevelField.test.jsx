@@ -15,7 +15,9 @@ describe('LevelField', () => {
   it('names the chosen level, and describes it', () => {
     render(<LevelField level={4} />);
 
-    expect(document.querySelector('legend').textContent).toBe('Niveau · Joueur de club');
+    expect(document.querySelector('legend').textContent).toBe(
+      `Niveau · Joueur de club, environ 1${NARROW_NBSP}300${NBSP}Elo`
+    );
     expect(screen.getByRole('radiogroup', { name: 'Niveau' })).toBeDefined();
     expect(readChosenLevel()).toBe('4');
     expect(
@@ -25,12 +27,13 @@ describe('LevelField', () => {
     ).toBeDefined();
   });
 
-  it('gives the rating of the levels that play at one', () => {
-    render(<LevelField level={5} />);
+  it.each([
+    [1, `Débutant, environ 500${NBSP}Elo`],
+    [5, `Confirmé, environ 1${NARROW_NBSP}600${NBSP}Elo`],
+  ])('gives the rating of level %i, measured or aimed at', (level, description) => {
+    render(<LevelField level={level} />);
 
-    expect(document.querySelector('legend').textContent).toBe(
-      `Niveau · Confirmé, environ 1${NARROW_NBSP}600${NBSP}Elo`
-    );
+    expect(document.querySelector('legend').textContent).toBe(`Niveau · ${description}`);
   });
 
   it('lists the 8 levels, from Débutant to Grand maître, named for screen readers', () => {

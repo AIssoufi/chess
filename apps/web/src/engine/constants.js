@@ -26,12 +26,20 @@ export const UCI_COMMANDS = Object.freeze({
   stop: 'stop',
 });
 
-/** The names of the UCI options of Stockfish that set the strength of a level. */
+/**
+ * The names of the UCI options of Stockfish that set the strength of a level. Under `Skill Level`,
+ * Stockfish weighs its best `MultiPV` moves, at least 4, and picks one at random, the more so the
+ * lower the skill: a larger `MultiPV` lets it pick worse moves.
+ */
 export const UCI_OPTIONS = Object.freeze({
   skillLevel: 'Skill Level',
+  multiPv: 'MultiPV',
   limitStrength: 'UCI_LimitStrength',
   elo: 'UCI_Elo',
 });
+
+/** The most moves that `MultiPV` weighs, Stockfish's maximum: more than any position has. */
+export const ALL_MOVES_MULTI_PV = 256;
 
 /** The line that ends each search of the engine, its move in the first group: `bestmove e2e4`. */
 export const BEST_MOVE_PATTERN = /^bestmove\s+(\S+)/;

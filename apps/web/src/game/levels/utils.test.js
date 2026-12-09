@@ -27,17 +27,32 @@ describe('COMPUTER_LEVELS', () => {
     expect(COMPUTER_LEVELS.map(({ level }) => level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  it('goes from the beginner to the grandmaster at 2,500 Elo, levels 1 to 4 not measured yet', () => {
-    expect(COMPUTER_LEVELS[0]).toMatchObject({ name: 'Débutant', elo: null });
-    expect(COMPUTER_LEVELS.slice(0, 4).map(({ elo }) => elo)).toEqual([null, null, null, null]);
+  it('goes from the beginner at 500 Elo to the grandmaster at 2,500 Elo', () => {
+    expect(COMPUTER_LEVELS[0]).toMatchObject({ name: 'Débutant', elo: 500 });
     expect(COMPUTER_LEVELS.slice(4).map(({ elo }) => elo)).toEqual([1600, 1900, 2200, 2500]);
     expect(COMPUTER_LEVELS.at(-1)).toMatchObject({ name: 'Grand maître', elo: 2500 });
+  });
+
+  it('gives levels 1 to 4 their measured rating, rounded to the hundred and below level 5', () => {
+    const measured = COMPUTER_LEVELS.slice(0, 4).map(({ elo }) => elo);
+
+    expect(measured).toEqual([500, 800, 1000, 1300]);
+    for (const elo of measured) expect(elo % 100).toBe(0);
+    expect(Math.max(...measured)).toBeLessThan(COMPUTER_LEVELS[4].elo);
+  });
+
+  it('gives each level a higher rating than the one before', () => {
+    const ratings = COMPUTER_LEVELS.map(({ elo }) => elo);
+
+    for (let index = 1; index < ratings.length; index += 1) {
+      expect(ratings[index]).toBeGreaterThan(ratings[index - 1]);
+    }
   });
 
   it('chooses the club player of the artboard by default', () => {
     expect(getComputerLevel(DEFAULT_COMPUTER_LEVEL)).toMatchObject({
       name: 'Joueur de club',
-      elo: null,
+      elo: 1300,
     });
   });
 });

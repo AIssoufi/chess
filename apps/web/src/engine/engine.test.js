@@ -85,13 +85,26 @@ afterEach(() => {
 });
 
 describe('createEngine', () => {
-  it('sets up the engine at the strength of level 1', () => {
+  it('sets up the engine at the strength of level 1, choosing among all its moves', () => {
     const worker = new FakeWorker();
     createEngine({ level: 1, createWorker: () => worker });
 
     expect(worker.commands).toEqual([
       'uci',
       'setoption name Skill Level value 0',
+      'setoption name MultiPV value 256',
+      'ucinewgame',
+      'isready',
+    ]);
+  });
+
+  it('sets up the engine at the strength of level 4, with the choice of Stockfish', () => {
+    const worker = new FakeWorker();
+    createEngine({ level: 4, createWorker: () => worker });
+
+    expect(worker.commands).toEqual([
+      'uci',
+      'setoption name Skill Level value 1',
       'ucinewgame',
       'isready',
     ]);
