@@ -546,6 +546,19 @@ In the pull request that closes #78:
   the `useScrollToTop` of the screen, the first test reads a scroll of 336 to 476 px. Of the 45
   tests of the spec in the five projects, 41 pass, Firefox on macOS included, with no
   `test.fixme`, and 4 are skipped: the keyboard on the touch phones.
+- Update of 2026-12-09 (#403): a piece taken flies from its square to the reserve of the player
+  who took it in 600 ms, so the new `e2e/capture-flight.spec.js` pauses each flight as its piece
+  enters the layer, with a `MutationObserver`, and seeks it to its start and its end rather than
+  racing it: on a slow runner, a read after the click would find it landed. For a capture by each
+  side, en passant and a capture that promotes, it checks that the piece leaves over the glyph
+  of the piece taken, hidden on its square, and lands over the glyph of the reserve, within 1 px
+  and at its height, animating its transform alone with the duration and the easing of
+  `CAPTURE_FLIGHT`, while that glyph waits at an opacity of 0 then shows; that the next move plays
+  while the piece flies; and, with `reducedMotion: 'reduce'`, that the piece fades out on its
+  square and nothing flies. With the piece taken left visible on its square, the four flights
+  fail; with the flight sent to the strip of the side that lost the piece, five tests fail. The 30
+  tests of the spec in the five projects pass, Firefox on macOS included, with no `test.fixme`
+  and none skipped.
 
 ## Alternatives considered
 
