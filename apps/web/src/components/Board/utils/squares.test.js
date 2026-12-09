@@ -7,7 +7,7 @@ import {
   getPointerOffset,
   getSquareAtPoint,
   isLightSquare,
-} from './utils.js';
+} from './squares.js';
 
 describe('getDisplayPosition', () => {
   it.each([

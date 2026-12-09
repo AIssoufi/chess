@@ -9,6 +9,7 @@ import {
   dragPieceToPoint,
   expectMoveList,
   getBoardSquare,
+  holdPieceAtPoint,
 } from './helpers/game-screen/utils.js';
 
 /** What the live region reads before the first move. */
@@ -19,6 +20,18 @@ const OWN_SQUARE_DROP_SHARE = 0.4;
 
 /** How far left of the board, in pixels, a piece is let go off it. */
 const OFF_BOARD_PX = 4;
+
+/** How far above the board a piece is held, as a share of the side of a square. */
+const ABOVE_BOARD_SHARE = 0.5;
+
+/**
+ * How far, in pixels, the center of a held piece may sit from the pointer: a selected piece rises
+ * 6 px (Board.css), and its box rounds to the pixel.
+ */
+const HELD_PIECE_TOLERANCE_PX = 8;
+
+/** How far, in pixels, Firefox and WebKit may move a pointer as they round it to the pixel. */
+const POINTER_ROUNDING_PX = 1;
 
 /** The pattern of the slide of a moved piece: its first keyframe, `translate(<x>px, <y>px)`. */
 const SLIDE_START_PATTERN = /^translate\((-?[\d.e-]+)px, (-?[\d.e-]+)px\)$/;
@@ -183,6 +196,47 @@ test('brings a piece dropped on its own square or off the board back, without a 
     'aria-label',
     'a3, cavalier blanc'
   );
+});
+
+test('lifts a dragged piece above every layer, off the board, then back into it on its square', async ({
+  page,
+}) => {
+  const board = await page.getByRole('grid', { name: 'Échiquier' }).boundingBox();
+  const knight = await measureSquare({ page, square: 'b1' });
+  const piece = getBoardSquare({ page, square: 'b1' }).locator('[data-piece]');
+  const isLifted = () => piece.evaluate((node) => node.matches(':popover-open'));
+  // Over the strip above the board, where its edge would cut a piece kept inside it.
+  const point = { x: knight.x, y: board.y - knight.side * ABOVE_BOARD_SHARE };
+  expect(point.y).toBeGreaterThan(0);
+
+  const letGo = await holdPieceAtPoint({ page, from: 'b1', point });
+
+  // The piece is in the top layer of the page, above the board, its corners and the panels, and
+  // under the pointer once the browser handled its last move, which a finger sends on a frame.
+  expect(await isLifted()).toBe(true);
+  await expect(piece).toBeVisible();
+  const readGapToPointer = async () => {
+    const box = await piece.boundingBox();
+    const gapX = Math.abs(box.x + box.width / 2 - point.x);
+    const gapY = Math.abs(box.y + box.height / 2 - point.y);
+    return Math.max(gapX, gapY);
+  };
+  await expect.poll(readGapToPointer).toBeLessThan(HELD_PIECE_TOLERANCE_PX);
+
+  await letGo();
+
+  await expect.poll(isLifted).toBe(false);
+  await expect(piece).not.toHaveAttribute('popover');
+  expect(await piece.evaluate((node) => getComputedStyle(node).position)).toBe('relative');
+  // It slid back from where it was let go, above the board.
+  const [slide] = await readAnimations({ page, square: 'b1' });
+  const slideStartY = parseTranslate(slide.keyframes[0].translate).y;
+  expect(Math.abs(slideStartY - (point.y - knight.y))).toBeLessThan(POINTER_ROUNDING_PX);
+  await expect(getBoardSquare({ page, square: 'b1' })).toHaveAttribute(
+    'aria-label',
+    'b1, cavalier blanc, sélectionnée'
+  );
+  await expect(page.getByRole('status')).toHaveText(FIRST_TURN_TEXT);
 });
 
 test('drags no piece of the side that waits', async ({ page }) => {

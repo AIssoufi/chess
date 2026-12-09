@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { isMotionReduced } from '../../../../design-system/motion/utils.js';
 import { NO_SQUARES } from '../../constants.js';
-import { getPointerOffset, getSquareAtPoint } from '../../utils.js';
+import { liftPiece, lowerPiece, placeLiftedPiece } from '../../utils/pieceLift.js';
+import { getPointerOffset, getSquareAtPoint } from '../../utils/squares.js';
 import { DRAG_TRANSLATE_PROPERTY, MAIN_BUTTON } from './constants.js';
 import { getReturnAnimation, getShakeAnimation, isDragMove, toTranslate } from './utils.js';
 
@@ -102,12 +103,21 @@ function animatePiece({ piece, animation }) {
 }
 
 /**
+ * @typedef {object} Release
+ * @property {Animation} animation The animation that brings a released piece back to its square.
+ * @property {HTMLElement | null} piece The glyph of that piece, lifted until it is back.
+ */
+
+/**
  * Lets the player drag a piece to a square, with a mouse, a finger or a pen, beside the clicks
- * and the keyboard: past a few pixels, the piece follows the pointer, through the CSS `translate`
- * property that the Content Security Policy allows from a script; dropped on another square of
- * the board, it asks `onDrop` to play the move, and shakes for 200 ms before it slides back when
- * the move is refused; dropped on its square or off the board, it slides back. When the page
- * reduces its motion, it fades on its square instead. A press that does not move stays a click.
+ * and the keyboard: past a few pixels, the piece rises into the top layer of the page, above the
+ * board, its edges and every other layer, and follows the pointer over the whole window, through
+ * the CSS `translate` property that the Content Security Policy allows from a script (deviation
+ * #395); dropped on another square of the board, it asks `onDrop` to play the move, and shakes for
+ * 200 ms before it slides back when the move is refused; dropped on its square or off the board,
+ * it slides back, still above everything, and goes back into the board once on its square. When
+ * the page reduces its motion, it fades on its square instead. A press that does not move stays a
+ * click.
  *
  * @param {UsePieceDragParams} params
  * @returns {PieceDrag} The square dragged, the move just dropped and the handlers of the grid.
@@ -127,11 +137,13 @@ export function usePieceDrag({
   const dragRef = useRef(null);
   const wasDraggedRef = useRef(false);
   const droppedMoveRef = useRef(null);
-  const releaseAnimationRef = useRef(null);
+  /** @type {import('react').RefObject<Release | null>} */
+  const releaseRef = useRef(null);
   const [draggedSquare, setDraggedSquare] = useState(null);
 
   /**
-   * Ends the drag of a pointer and puts its piece back under the control of the stylesheet.
+   * Ends the drag of a pointer and stops carrying its piece, which stays lifted until it is back
+   * on a square.
    *
    * @param {import('react').PointerEvent} event The event that ends it.
    * @returns {{ from: string, position: { x: number, y: number }, piece: HTMLElement | null }
@@ -150,12 +162,36 @@ export function usePieceDrag({
   };
 
   /**
-   * Plays the animation that brings a released piece back, and keeps it to stop it on a new drag.
+   * Plays the animation that brings a released piece back to its square, above everything, then
+   * puts it back in the board; keeps it to stop it on a new drag.
    *
    * @param {{ piece: HTMLElement | null, animation: import('./utils.js').PieceAnimation }} params
    */
   const release = ({ piece, animation }) => {
-    releaseAnimationRef.current = animatePiece({ piece, animation });
+    placeLiftedPiece(piece);
+    const playing = animatePiece({ piece, animation });
+    if (!playing) {
+      lowerPiece(piece);
+      return;
+    }
+    const current = { animation: playing, piece };
+    releaseRef.current = current;
+    // A release stopped by a new drag already lowered its piece.
+    const land = () => {
+      if (releaseRef.current !== current) return;
+      releaseRef.current = null;
+      lowerPiece(piece);
+    };
+    playing.onfinish = land;
+    playing.oncancel = land;
+  };
+
+  /** Stops the return of a released piece, which goes back into the board on its square. */
+  const stopRelease = () => {
+    const current = releaseRef.current;
+    releaseRef.current = null;
+    current?.animation.cancel();
+    lowerPiece(current?.piece);
   };
 
   /** @param {import('react').PointerEvent} event */
@@ -175,17 +211,19 @@ export function usePieceDrag({
     const isDragPointer = drag?.pointerId === event.pointerId;
     if (!isDragPointer || !grid) return;
     const point = getPoint(event);
+    const piece = findPiece({ grid, square: drag.from });
     if (!drag.isDragging) {
       if (!isDragMove({ start: drag.start, point })) return;
       drag.isDragging = true;
-      releaseAnimationRef.current?.cancel();
+      stopRelease();
       capturePointer({ element: grid, pointerId: event.pointerId });
+      liftPiece(piece);
       setDraggedSquare(drag.from);
       onDragStart?.(drag.from);
     }
     const rect = grid.getBoundingClientRect();
     drag.position = getPointerOffset({ point, square: drag.from, rect, orientation });
-    const piece = findPiece({ grid, square: drag.from });
+    placeLiftedPiece(piece);
     piece?.style.setProperty(DRAG_TRANSLATE_PROPERTY, toTranslate(drag.position));
   };
 
@@ -208,7 +246,11 @@ export function usePieceDrag({
     const dropPosition = getPointerOffset({ point, square: to, rect, orientation });
     droppedMoveRef.current = { from: drag.from, to, position: dropPosition };
     const isTaken = onDrop?.({ from: drag.from, to }) === true;
-    if (isTaken) return;
+    if (isTaken) {
+      // The board settles the piece on the square it reached, from where it was let go.
+      lowerPiece(drag.piece);
+      return;
+    }
     droppedMoveRef.current = null;
     release({ piece: drag.piece, animation: getShakeAnimation({ position, reducesMotion }) });
   };

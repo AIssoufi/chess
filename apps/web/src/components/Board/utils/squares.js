@@ -1,5 +1,5 @@
 import { BOARD_FILES, BOARD_SIZE, FIRST_RANK, isSquare } from '@chess/rules';
-import { COORDINATE_CLASSES, NAVIGATION_STEPS, SHORTCUT_MODIFIERS } from './constants.js';
+import { COORDINATE_CLASSES, NAVIGATION_STEPS, SHORTCUT_MODIFIERS } from '../constants.js';
 
 /** The number of shades of the squares, light and dark, which alternate. */
 const SQUARE_SHADE_COUNT = 2;

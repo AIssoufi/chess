@@ -72,3 +72,12 @@ export const COORDINATE_CLASSES = Object.freeze({
 
 /** The squares whose piece the player may drag when the board is given none. */
 export const NO_SQUARES = Object.freeze([]);
+
+/**
+ * The popover state that lifts a piece into the top layer of the page while the player drags it
+ * (deviation #395): a manual popover, which neither a click elsewhere nor Escape closes.
+ */
+export const LIFTED_PIECE_POPOVER = 'manual';
+
+/** The properties that lay a lifted piece over the box of its square, set by the script. */
+export const LIFTED_PIECE_BOX_PROPERTIES = Object.freeze(['top', 'left', 'width', 'height']);

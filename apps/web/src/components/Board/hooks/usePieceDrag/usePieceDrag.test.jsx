@@ -12,6 +12,9 @@ const SQUARES = Object.freeze(['e2', 'g1', 'e4']);
 /** The box of the grid: 600 px from the top left corner of the window, 75 px a square. */
 const RECT = Object.freeze({ left: 0, top: 0, width: 600, height: 600 });
 
+/** The side of a square of the test grid, in pixels. */
+const SQUARE_SIDE = 75;
+
 /** The centers of the squares of the tests, seen from white. */
 const CENTERS = Object.freeze({
   e2: Object.freeze({ x: 337.5, y: 487.5 }),
@@ -64,8 +67,10 @@ function renderGrid(props = {}) {
   grid.setPointerCapture = vi.fn();
   const animations = [];
   const pieces = {};
+  for (const square of SQUARES) layOutSquare({ square });
   for (const square of ['e2', 'g1']) {
     pieces[square] = getSquare(square).querySelector('[data-piece]');
+    pieces[square].showPopover = vi.fn();
     pieces[square].animate = vi.fn(() => {
       const animation = { cancel: vi.fn() };
       animations.push(animation);
@@ -78,6 +83,31 @@ function renderGrid(props = {}) {
 /** Returns the button of a square. */
 function getSquare(square) {
   return document.querySelector(`[data-square="${square}"]`);
+}
+
+/**
+ * Lays a square out on the screen, around its center in CENTERS, moved down by a scroll of the
+ * page.
+ *
+ * @param {object} params
+ * @param {string} params.square The square.
+ * @param {number} [params.scrollPx] How far the page scrolled up since the grid was laid out.
+ */
+function layOutSquare({ square, scrollPx = 0 }) {
+  const { x, y } = CENTERS[square];
+  const half = SQUARE_SIDE / 2;
+  getSquare(square).getBoundingClientRect = () => ({
+    left: x - half,
+    top: y - half - scrollPx,
+    width: SQUARE_SIDE,
+    height: SQUARE_SIDE,
+  });
+}
+
+/** Tells whether a piece is lifted into the top layer of the page, laid at a left and a top. */
+function readLift(piece) {
+  if (!piece.hasAttribute('popover')) return null;
+  return { left: piece.style.getPropertyValue('left'), top: piece.style.getPropertyValue('top') };
 }
 
 /** Presses a square with a pointer, at a point. */
@@ -124,16 +154,45 @@ describe('usePieceDrag', () => {
     moveTo({ grid, point: { x: 337.5, y: 479.5 } });
     expect(onDragStart).not.toHaveBeenCalled();
     expect(readTranslate(pieces.e2)).toBe('');
+    expect(readLift(pieces.e2)).toBeNull();
 
     moveTo({ grid, point: { x: 340, y: 470 } });
     expect(onDragStart).toHaveBeenCalledExactlyOnceWith('e2');
     expect(grid.setPointerCapture).toHaveBeenCalledWith(MOUSE.pointerId);
     expect(grid.dataset.dragged).toBe('e2');
     expect(readTranslate(pieces.e2)).toBe('2.5px -17.5px');
+    expect(pieces.e2.showPopover).toHaveBeenCalledTimes(1);
+    expect(readLift(pieces.e2)).toEqual({ left: '300px', top: '450px' });
 
     moveTo({ grid, point: { x: 300, y: 400 } });
     expect(readTranslate(pieces.e2)).toBe('-37.5px -87.5px');
     expect(onDragStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a lifted piece over its square when the page scrolls during the drag', () => {
+    const { grid, pieces } = renderGrid();
+
+    pressAt({ square: 'e2', point: CENTERS.e2 });
+    moveTo({ grid, point: CENTERS.e4 });
+    layOutSquare({ square: 'e2', scrollPx: 40 });
+    moveTo({ grid, point: CENTERS.g1 });
+
+    expect(readLift(pieces.e2)).toEqual({ left: '300px', top: '410px' });
+    expect(pieces.e2.showPopover).toHaveBeenCalledTimes(1);
+  });
+
+  it('carries the piece in the board where the browser has no popovers', () => {
+    const { grid, pieces } = renderGrid({ onDrop: () => false });
+    pieces.e2.showPopover = undefined;
+
+    pressAt({ square: 'e2', point: CENTERS.e2 });
+    moveTo({ grid, point: { x: 300, y: 400 } });
+    expect(readTranslate(pieces.e2)).toBe('-37.5px -87.5px');
+    expect(readLift(pieces.e2)).toBeNull();
+
+    releaseAt({ grid, point: CENTERS.e4 });
+    expect(pieces.e2.animate).toHaveBeenCalledTimes(1);
+    expect(pieces.e2.style).toHaveLength(0);
   });
 
   it('keeps a press that does not move a click', () => {
@@ -171,6 +230,9 @@ describe('usePieceDrag', () => {
     expect(droppedMove).toEqual({ from: 'e2', to: 'e4', position: { x: 7.5, y: -7.5 } });
     expect(readTranslate(pieces.e2)).toBe('');
     expect(pieces.e2.animate).not.toHaveBeenCalled();
+    // The board settles the piece on the square it reached: the one dragged goes back in it.
+    expect(readLift(pieces.e2)).toBeNull();
+    expect(pieces.e2.style).toHaveLength(0);
     expect(grid.dataset.dragged).toBe('none');
 
     // The click that ends a drag presses no square.
@@ -181,7 +243,7 @@ describe('usePieceDrag', () => {
   it('shakes a piece whose move is refused, then slides it back, and forgets the drop', () => {
     let droppedMoveRef = null;
     const onDrop = vi.fn(() => false);
-    const { grid, pieces } = renderGrid({
+    const { grid, pieces, animations } = renderGrid({
       onDrop,
       onDroppedMoveRef: (ref) => {
         droppedMoveRef = ref;
@@ -199,6 +261,12 @@ describe('usePieceDrag', () => {
     expect(keyframes[1].translate).toBe(`${-150 + SHAKE_ANIMATION.amplitudePx}px -225px`);
     expect(keyframes.at(-1)).toEqual({ translate: '0px 0px', offset: 1 });
     expect(options.duration).toBeGreaterThan(SHAKE_ANIMATION.durationMs);
+
+    // It shakes and slides back above everything, then goes back into the board.
+    expect(readLift(pieces.g1)).toEqual({ left: '450px', top: '525px' });
+    animations[0].onfinish();
+    expect(readLift(pieces.g1)).toBeNull();
+    expect(pieces.g1.style).toHaveLength(0);
   });
 
   it('shakes a piece dropped on another square when nobody takes the move', () => {
@@ -223,13 +291,18 @@ describe('usePieceDrag', () => {
     ['off the board', { x: 650, y: 487.5 }, '312.5px 0px'],
   ])('slides a piece dropped %s back, without a move', (_, point, start) => {
     const onDrop = vi.fn();
-    const { grid, pieces } = renderGrid({ onDrop });
+    const { grid, pieces, animations } = renderGrid({ onDrop });
 
     drag({ grid, from: 'e2', to: point });
 
     expect(onDrop).not.toHaveBeenCalled();
     const [keyframes] = pieces.e2.animate.mock.calls[0];
     expect(keyframes).toEqual([{ translate: start }, { translate: '0px 0px' }]);
+    expect(readLift(pieces.e2)).toEqual({ left: '300px', top: '450px' });
+
+    // A return that the browser stops, such as when the piece leaves the page, ends it too.
+    animations[0].oncancel();
+    expect(readLift(pieces.e2)).toBeNull();
   });
 
   it('slides the piece back from where it was when the browser takes the pointer over', () => {
@@ -251,13 +324,29 @@ describe('usePieceDrag', () => {
   });
 
   it('stops the return of a piece when the player grabs it again', () => {
-    const { grid, animations } = renderGrid({ onDrop: () => false });
+    const { grid, pieces, animations } = renderGrid({ onDrop: () => false });
 
     drag({ grid, from: 'e2', to: CENTERS.e4 });
     pressAt({ square: 'e2', point: CENTERS.e2 });
     moveTo({ grid, point: CENTERS.e4 });
 
     expect(animations[0].cancel).toHaveBeenCalledTimes(1);
+    expect(pieces.e2.showPopover).toHaveBeenCalledTimes(2);
+    // The event of the stopped return, which comes later, leaves the piece of the new drag lifted.
+    animations[0].oncancel();
+    expect(readLift(pieces.e2)).toEqual({ left: '300px', top: '450px' });
+  });
+
+  it('puts a returning piece back in the board when the player grabs another one', () => {
+    const { grid, pieces, animations } = renderGrid({ onDrop: () => false });
+
+    drag({ grid, from: 'e2', to: CENTERS.e4 });
+    pressAt({ square: 'g1', point: CENTERS.g1 });
+    moveTo({ grid, point: CENTERS.e4 });
+
+    expect(animations[0].cancel).toHaveBeenCalledTimes(1);
+    expect(readLift(pieces.e2)).toBeNull();
+    expect(readLift(pieces.g1)).toEqual({ left: '450px', top: '525px' });
   });
 
   it('lets a pointer click again after a drag, and the keyboard click at any time', () => {
@@ -351,6 +440,8 @@ describe('usePieceDrag', () => {
     const { grid, pieces } = renderGrid({ onDrop: () => false });
     pieces.e2.animate = undefined;
     expect(() => drag({ grid, from: 'e2', to: CENTERS.e4 })).not.toThrow();
+    // Without a return to wait for, the piece goes back into the board at once.
+    expect(readLift(pieces.e2)).toBeNull();
   });
 });
 

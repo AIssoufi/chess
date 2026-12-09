@@ -146,6 +146,24 @@
   transform: translateY(var(--board-selection-lift)) scale(var(--board-selection-scale));
 }
 
+/*
+ * A piece lifted into the top layer of the page while the player drags it, and until it settles
+ * on a square (deviation #395): it shows above the board, its rounded corners, the panel and every
+ * other layer, and follows the pointer over the whole window. The script lays it over the box of
+ * its square, where its glyph stays centered; the popover style of the browser is undone.
+ */
+.board__piece:popover-open {
+  position: fixed;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+}
+
 /* A mated king tips over; on a draw, both kings light up. */
 .board__piece--fallen {
   transform: rotate(90deg);

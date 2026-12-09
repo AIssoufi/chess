@@ -121,6 +121,62 @@ describe('useMoveAnimation', () => {
     expect(droppedMoveRef.current).toBeNull();
   });
 
+  it('settles a dropped piece above every layer of the page, then puts it back in the board', () => {
+    const { boardRef, pieces } = buildBoard(['g1', 'f1']);
+    const settles = [];
+    for (const piece of Object.values(pieces)) {
+      piece.showPopover = vi.fn();
+      piece.animate = vi.fn(() => {
+        const animation = {};
+        settles.push(animation);
+        return animation;
+      });
+    }
+    const droppedMoveRef = { current: { from: 'e1', to: 'g1', position: { x: 10, y: -5 } } };
+
+    renderHook(() =>
+      useMoveAnimation({ boardRef, freshMove: CASTLING, orientation: 'white', droppedMoveRef })
+    );
+
+    // The king the player dropped rises; the rook that jumps over it stays in the board.
+    expect(pieces.g1.hasAttribute('popover')).toBe(true);
+    expect(pieces.f1.hasAttribute('popover')).toBe(false);
+    expect(settles).toHaveLength(2);
+    settles[0].onfinish();
+    expect(pieces.g1.hasAttribute('popover')).toBe(false);
+
+    pieces.g1.showPopover.mockClear();
+    renderHook(() =>
+      useMoveAnimation({
+        boardRef,
+        freshMove: { ...CASTLING, ply: 10 },
+        orientation: 'white',
+        droppedMoveRef: { current: { from: 'e1', to: 'g1', position: { x: 0, y: 0 } } },
+      })
+    );
+    expect(pieces.g1.showPopover).toHaveBeenCalledTimes(1);
+    settles[2].oncancel();
+    expect(pieces.g1.hasAttribute('popover')).toBe(false);
+  });
+
+  it('lifts neither a piece played otherwise, nor a dropped one whose animation does not play', () => {
+    const { boardRef, pieces } = buildBoard(['f3']);
+    pieces.f3.showPopover = vi.fn();
+
+    renderHook(() => useMoveAnimation({ boardRef, freshMove: KNIGHT_MOVE, orientation: 'white' }));
+    renderHook(() =>
+      useMoveAnimation({
+        boardRef,
+        freshMove: { ...KNIGHT_MOVE, ply: 3 },
+        orientation: 'white',
+        droppedMoveRef: { current: { from: 'g1', to: 'f3', position: { x: 10, y: -5 } } },
+      })
+    );
+
+    expect(pieces.f3.animate).toHaveBeenCalledTimes(2);
+    expect(pieces.f3.showPopover).not.toHaveBeenCalled();
+  });
+
   it('forgets a drop that no move follows, such as a pawn that asks for its new piece', () => {
     const { boardRef, pieces } = buildBoard(['f3']);
     const droppedMoveRef = { current: { from: 'g1', to: 'f3', position: { x: 10, y: -5 } } };

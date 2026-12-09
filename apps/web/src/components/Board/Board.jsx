@@ -13,7 +13,7 @@ import { useCaptureSignal } from './hooks/useCaptureSignal/useCaptureSignal.js';
 import { useFreshMove } from './hooks/useFreshMove/useFreshMove.js';
 import { useMoveAnimation } from './hooks/useMoveAnimation/useMoveAnimation.js';
 import { usePieceDrag } from './hooks/usePieceDrag/usePieceDrag.js';
-import { getDisplayRows, getNextSquare, isLightSquare } from './utils.js';
+import { getDisplayRows, getNextSquare, isLightSquare } from './utils/squares.js';
 import './Board.css';
 
 /**
