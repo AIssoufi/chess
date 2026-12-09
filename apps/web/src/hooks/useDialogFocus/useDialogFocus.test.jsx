@@ -4,12 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { useDialogFocus } from './useDialogFocus.js';
 
 /** A dialog with a close button, then two choices, the content that takes the focus first. */
-function Dialog({ onCancel, withContent = true, hasControls = true }) {
+function Dialog({ onCancel, withContent = true, hasControls = true, focusesRook = false }) {
   const dialogRef = useRef(null);
   const contentRef = useRef(null);
+  const rookRef = useRef(null);
   const handleKeyDown = useDialogFocus({
     dialogRef,
     contentRef: withContent ? contentRef : undefined,
+    initialFocusRef: focusesRook ? rookRef : undefined,
     onCancel,
   });
   return (
@@ -19,7 +21,9 @@ function Dialog({ onCancel, withContent = true, hasControls = true }) {
         {hasControls ? (
           <>
             <button type="button">Dame</button>
-            <button type="button">Tour</button>
+            <button type="button" ref={rookRef}>
+              Tour
+            </button>
           </>
         ) : (
           <p>Aucun coup joué</p>
@@ -78,6 +82,18 @@ describe('useDialogFocus', () => {
     render(<Dialog withContent={false} />);
 
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Fermer' }));
+  });
+
+  it('focuses the control it is given in place of the first one', () => {
+    render(<Dialog focusesRook />);
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Tour' }));
+  });
+
+  it('focuses the first control when the control it is given is not on the page', () => {
+    render(<Dialog focusesRook hasControls={false} />);
+
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
   });
 
   it('focuses the dialog itself when nothing inside it can take the focus', () => {

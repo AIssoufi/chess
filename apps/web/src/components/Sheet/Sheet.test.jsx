@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { MIN_DISMISS_OFFSET_PX } from './hooks/useSheetDrag/constants.js';
 import { Sheet } from './Sheet.jsx';
@@ -77,6 +77,35 @@ describe('Sheet', () => {
     expect(document.activeElement).toBe(rook);
     fireEvent.keyDown(rook, { key: 'Tab' });
     expect(document.activeElement).toBe(grip);
+  });
+
+  it('focuses the control it is given, and is described by the element it names', () => {
+    function DecisionSheet() {
+      const cancelRef = useRef(null);
+      return (
+        <Sheet
+          title="Déclarer la partie nulle ?"
+          descriptionId="consequence"
+          initialFocusRef={cancelRef}
+        >
+          <p id="consequence">La partie s’arrête sur une nulle.</p>
+          <button type="button">Déclarer nulle</button>
+          <button type="button" ref={cancelRef}>
+            Annuler
+          </button>
+        </Sheet>
+      );
+    }
+    render(<DecisionSheet />);
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.getByRole('dialog').getAttribute('aria-describedby')).toBe('consequence');
+  });
+
+  it('has no description without one', () => {
+    render(<Sheet title="Coups" />);
+
+    expect(screen.getByRole('dialog').hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('focuses itself when its content has no control', () => {
