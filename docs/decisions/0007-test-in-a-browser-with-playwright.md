@@ -519,6 +519,19 @@ In the pull request that closes #78:
   #313), the growth of its pieces under a mouse, and the ring of the selected square, which the
   board of the redesign tints. Of the 1,310 tests in the five projects, 1,111 pass, Firefox on macOS
   included, with no `test.fixme`, and 199 are skipped.
+- Update of 2026-12-09 (#318): a capture and a win play their particles on one canvas over the
+  game screen, so the new `e2e/game-effects.spec.js` reads the pixels of that canvas with
+  `getImageData`, since a screenshot would hold the board under it, and polls it every 100 ms,
+  since the shards last 1.6 s and the confetti 3 s. It checks that a capture bursts its shards
+  within one square around the square taken, then leaves the canvas blank; that a win draws the
+  opaque color of each confetti token of the theme, in both themes; that the canvas is hidden
+  from screen readers, takes no focus, leaves the square under it to `elementFromPoint` and lets
+  « Rejouer » take a click while the confetti fall, then goes blank for the new game; and, with
+  `reducedMotion: 'reduce'`, that a script reading the canvas at each frame for 1.2 s from the
+  mating capture finds no pixel drawn. With the `pointer-events: none` of the canvas removed, the
+  moves of every test fail to land; with the check of the reduced motion removed, the last test
+  reads 7,746 pixels. The 25 tests of the spec in the five projects pass, Firefox on macOS
+  included, with no `test.fixme` and none skipped.
 
 ## Alternatives considered
 
