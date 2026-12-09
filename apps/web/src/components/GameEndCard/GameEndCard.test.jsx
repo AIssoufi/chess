@@ -47,4 +47,15 @@ describe('GameEndCard', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Revoir' }));
     }).not.toThrow();
   });
+
+  it('gives the focus to « Rejouer » when asked to, and leaves it alone otherwise', () => {
+    const { unmount } = render(<GameEndCard title="Nulle" />);
+
+    expect(document.activeElement).toBe(document.body);
+    unmount();
+
+    render(<GameEndCard title="Nulle" focusesReplay />);
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rejouer' }));
+  });
 });

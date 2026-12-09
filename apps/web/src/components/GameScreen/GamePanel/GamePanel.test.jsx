@@ -96,4 +96,52 @@ describe('GamePanel', () => {
 
     expect(() => fireEvent.click(screen.getByRole('switch'))).not.toThrow();
   });
+
+  it('offers « Annuler le coup » and « Déclarer nulle » between the moves and the new game', () => {
+    const onUndo = vi.fn();
+    const onDeclareDraw = vi.fn();
+    render(<GamePanel canUndo onUndo={onUndo} canDeclareDraw onDeclareDraw={onDeclareDraw} />);
+
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Annuler le coup',
+      'Déclarer nulle',
+      'Nouvelle partie',
+      '',
+    ]);
+    const draw = screen.getByRole('button', { name: 'Déclarer nulle' });
+    expect(draw.getAttribute('aria-haspopup')).toBe('dialog');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
+    fireEvent.click(draw);
+
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(onDeclareDraw).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables « Annuler le coup » and « Déclarer nulle » while they can do nothing', () => {
+    const onUndo = vi.fn();
+    const onDeclareDraw = vi.fn();
+    render(<GamePanel canDeclareDraw onUndo={onUndo} onDeclareDraw={onDeclareDraw} />);
+
+    const undo = screen.getByRole('button', { name: 'Annuler le coup' });
+    expect(undo.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(false);
+    fireEvent.click(undo);
+
+    expect(onUndo).not.toHaveBeenCalled();
+  });
+
+  it('disables both without props, and lets them be used without callbacks', () => {
+    const { rerender } = render(<GamePanel />);
+
+    expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(true);
+
+    rerender(<GamePanel canUndo canDeclareDraw />);
+
+    expect(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Déclarer nulle' }));
+    }).not.toThrow();
+  });
 });

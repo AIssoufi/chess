@@ -21,6 +21,12 @@ import './GamePanel.css';
  * @property {boolean} [flipsEachTurn] Whether the board turns at each move.
  * @property {() => void} [onFlipsEachTurnChange] Called by the switch that turns it on or off.
  * @property {readonly import('../../../game/types.js').PlayedMove[]} [moves] The moves played.
+ * @property {boolean} [canUndo] Whether « Annuler le coup » may take back a move now; disabled
+ *   otherwise.
+ * @property {() => void} [onUndo] Called by « Annuler le coup ».
+ * @property {boolean} [canDeclareDraw] Whether « Déclarer nulle » may end the game now; disabled
+ *   otherwise.
+ * @property {() => void} [onDeclareDraw] Called by « Déclarer nulle », which asks to confirm.
  * @property {() => void} [onNewGame] Called by « Nouvelle partie ».
  * @property {() => void} [onFlip] Called by the button that turns the board around.
  */
@@ -28,9 +34,9 @@ import './GamePanel.css';
 /**
  * The side panel of a game, as the "Partie locale" artboard draws it: the card of the game, with
  * its name as the heading of the screen, its time control, the link to its settings when it has
- * some, the status of the game and the switch
- * that turns the board at each move; the move list; then « Nouvelle partie » and the button that
- * turns the board around.
+ * some, the status of the game and the switch that turns the board at each move; the move list;
+ * « Annuler le coup », which takes back the last move, and « Déclarer nulle », which asks to
+ * confirm a draw; then « Nouvelle partie » and the button that turns the board around.
  *
  * @param {GamePanelProps} props
  */
@@ -45,6 +51,10 @@ export function GamePanel({
   flipsEachTurn = false,
   onFlipsEachTurnChange,
   moves = [],
+  canUndo = false,
+  onUndo,
+  canDeclareDraw = false,
+  onDeclareDraw,
   onNewGame,
   onFlip,
 }) {
@@ -63,10 +73,29 @@ export function GamePanel({
         )}
       </section>
       <MoveList moves={moves} />
+      <div className="game-panel__actions game-panel__actions--wrap">
+        <button
+          type="button"
+          className="ec-btn ec-btn--secondary game-panel__action"
+          disabled={!canUndo}
+          onClick={() => onUndo?.()}
+        >
+          {GAME_ACTION_TEXTS.undo}
+        </button>
+        <button
+          type="button"
+          className="ec-btn ec-btn--secondary game-panel__action"
+          aria-haspopup="dialog"
+          disabled={!canDeclareDraw}
+          onClick={() => onDeclareDraw?.()}
+        >
+          {GAME_ACTION_TEXTS.declareDraw}
+        </button>
+      </div>
       <div className="game-panel__actions">
         <button
           type="button"
-          className="ec-btn ec-btn--secondary game-panel__new-game"
+          className="ec-btn ec-btn--secondary game-panel__action"
           onClick={() => onNewGame?.()}
         >
           {GAME_ACTION_TEXTS.newGame}

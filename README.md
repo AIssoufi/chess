@@ -121,15 +121,20 @@ they compile the JSX as the build does:
   strips, the move list and its line of the last moves, the promotion choice (Escape, Tab kept
   inside, the scrim) over the board or in a sheet, the `Sheet` of the mobile artboards (its
   grip, its scrim, Escape, the focus kept inside and given back, and the swipe down that closes
-  it), the end of game card, the panel of a desktop, and the title, the status, the panel and
-  the action bar of a phone, then whole games of the local game: a move, a promotion played or
+  it), the `Modal` of the design system (a window on its scrim or over the board alone, or a
+  sheet on a phone, its cancel button focused first, Escape and the scrim), the end of game
+  card, the panel of a desktop with « Annuler le coup » and « Déclarer nulle », the title, the
+  status, the panel and the action bar of a phone, and `useGameActions`, which takes back a move
+  and asks to confirm a draw, then whole games of the local game: a move, a promotion played or
+  cancelled, a move taken back, a promotion and a castling included, a draw declared or
   cancelled, the turned board, a checkmate, a stalemate, the review and a new game, and the
   layout of a phone under 720 px;
 - the game of `game/`, beside each module: the moves played and replayed, in French notation,
   bad moves and bad saved games included; the view of a game, its labels and the live region's
-  sentences; the captured pieces and the material; the saved game, its format and a blocked,
-  missing or full storage; the endings shared by the modes and the 8 levels of the computer; the
-  local game source, `useLocalGame`, its status and its end; and the source of the computer,
+  sentences; the captured pieces and the material; the saved game, its format, the draw its
+  players agreed to, and a blocked, missing or full storage; the endings shared by the modes and
+  the 8 levels of the computer; the local game source, `useLocalGame`, its status, its end, the
+  moves it takes back and the draw it declares; and the source of the computer,
   `useComputerGame`, on a fake engine: its replies, its thinking, an engine that fails or answers
   an illegal move, a new game or a departure during a search, and its endings;
 - the engine of `engine/`, on a fake Web Worker: the UCI commands of each level, the searches and
@@ -380,16 +385,17 @@ apps/                Applications of the pnpm workspace
       components/    Components shared by the screens: GameScreen, the screen of every game
                      mode, which plays through a game source, with its GamePanel; Board, its
                      squares and the hooks that animate the move just played; PlayerStrip,
-                     MoveList, PromotionChooser, GameEndCard and VisuallyHidden; Toast and its
-                     useToast hook; BoardPicture, a board as a picture; ChoiceGroup, a radio
-                     group of Choice tiles; and PlaceholderScreen, which stands in for a screen
-                     until its ticket builds it
+                     MoveList, PromotionChooser, Sheet, Modal, GameEndCard and VisuallyHidden;
+                     Toast and its useToast hook; BoardPicture, a board as a picture;
+                     ChoiceGroup, a radio group of Choice tiles; and PlaceholderScreen, which
+                     stands in for a screen until its ticket builds it
       constants/     Values shared by the screens: pieces.js, the glyph of each piece type
       game/          The game behind the screen, without React components: moves/ plays and
                      replays the moves with @chess/rules, view/ reads what the screen shows,
                      labels/ the French names of the squares and the live region's sentences,
                      pieces/ the pieces taken and the material, saved-game/ the game kept in
-                     localStorage (ec-game, as the current page), endings/ the draws of every
+                     localStorage (ec-game, as the current page, with the draw its players
+                     agreed to), endings/ the draws of every
                      mode, levels/ the 8 levels of the computer, sources/local/ the local game
                      source (useLocalGame), sources/computer/ the game against the computer
                      (useComputerGame), and types.js the game source and its view

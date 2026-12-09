@@ -77,6 +77,29 @@ describe('PhoneGameLayout', () => {
     expect(onFlip).toHaveBeenCalledTimes(1);
   });
 
+  it('hands the actions of the game to « Annuler » and « Nulle » of the action bar', () => {
+    const actions = {
+      canUndo: true,
+      onUndo: vi.fn(),
+      canDeclareDraw: true,
+      onDeclareDraw: vi.fn(),
+    };
+    render(<PhoneGameLayout actions={actions} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Déclarer nulle' }));
+
+    expect(actions.onUndo).toHaveBeenCalledTimes(1);
+    expect(actions.onDeclareDraw).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables « Annuler » and « Nulle » without actions', () => {
+    render(<PhoneGameLayout />);
+
+    expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(true);
+  });
+
   it('shows the end card in place of the panel', () => {
     render(<PhoneGameLayout panel={PANEL} endCard={<p>Les blancs gagnent</p>} />);
 
