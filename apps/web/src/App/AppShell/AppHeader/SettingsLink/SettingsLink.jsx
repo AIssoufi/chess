@@ -6,8 +6,9 @@ import { GearIcon } from './GearIcon/GearIcon.jsx';
 /**
  * The link of the header to the settings screen: an icon button of the design system with the
  * gear of the account menu, marked as the current page on the settings screen. The mockup opens
- * the settings from the account menu only, which needs the accounts of phase 3: a visitor of
- * phase 2 reaches them here (deviation #336). It needs a router around it.
+ * the settings from the account menu only, which a visitor does not have: a visitor reaches them
+ * here (deviation #336), and a player signed in from the account menu (deviation #454). It needs
+ * a router around it.
  */
 export function SettingsLink() {
   const isCurrent = useMatch(ROUTE_PATHS.settings) !== null;

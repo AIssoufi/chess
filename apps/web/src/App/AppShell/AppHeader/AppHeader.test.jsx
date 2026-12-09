@@ -85,4 +85,51 @@ describe('AppHeader', () => {
     ).not.toBeNull();
     expect(within(header).queryByRole('link', { name: 'Se connecter' })).toBeNull();
   });
+
+  it('leaves the settings to the account menu once a session starts', async () => {
+    stubDeviceAppearance(DEVICE_APPEARANCES.dark);
+    stubAccountApi({
+      [ACCOUNT_API_PATHS.me]: { body: { email: 'adam@exemple.fr', pseudo: 'Issoufi' } },
+    });
+    markSignedIn();
+
+    render(<AppHeader />, { wrapper: createAccountWrapper() });
+
+    const header = getHeader();
+    const menuButton = await within(header).findByRole('button', {
+      name: 'Issoufi, menu du compte',
+    });
+    const actions = header.querySelector('.app-header__actions');
+    expect(actions.childElementCount).toBe(3);
+    expect(actions.lastElementChild.contains(menuButton)).toBe(true);
+    expect(within(header).queryByRole('link', { name: 'Paramètres' })).toBeNull();
+    expect(
+      within(header).getByRole('link', { name: 'Code source sur GitHub (nouvel onglet)' })
+    ).not.toBeNull();
+  });
+
+  it('keeps the link to the settings while the API has not named the player', () => {
+    stubDeviceAppearance(DEVICE_APPEARANCES.dark);
+    stubAccountApi({ [ACCOUNT_API_PATHS.me]: () => new Promise(() => {}) });
+    markSignedIn();
+
+    render(<AppHeader />, { wrapper: createAccountWrapper() });
+
+    const header = getHeader();
+    expect(within(header).getByRole('link', { name: 'Paramètres' })).not.toBeNull();
+    expect(within(header).queryByRole('link', { name: 'Se connecter' })).toBeNull();
+  });
+
+  it('keeps the link to the settings when the API does not answer', async () => {
+    stubDeviceAppearance(DEVICE_APPEARANCES.dark);
+    stubAccountApi({ [ACCOUNT_API_PATHS.me]: () => Promise.reject(new TypeError('offline')) });
+    markSignedIn();
+
+    render(<AppHeader />, { wrapper: createAccountWrapper() });
+
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+    const header = getHeader();
+    expect(within(header).getByRole('link', { name: 'Paramètres' })).not.toBeNull();
+    expect(within(header).queryByRole('button', { name: /menu du compte/ })).toBeNull();
+  });
 });
