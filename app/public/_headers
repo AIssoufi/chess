@@ -10,7 +10,9 @@
 # The Content Security Policy only lets the site load what it serves itself, with no inline script
 # or style, so an injected tag runs nothing:
 # - default-src 'self' covers every kind of resource that no other directive names (fonts, media);
-# - script-src 'self' runs the module script of /assets/ only, never an inline script or eval;
+# - script-src 'self' runs the module script of /assets/ and the engine of /engine/ only, never an
+#   inline script or eval; 'wasm-unsafe-eval' lets the engine compile its WebAssembly, and nothing
+#   else (#331);
 # - style-src 'self' applies the stylesheets of the site only, never a style element or attribute;
 # - img-src 'self' loads the favicon and the background of the board;
 # - connect-src 'self' keeps a script from sending anything to another site;
@@ -22,7 +24,7 @@
 # X-Content-Type-Options keeps a browser from running a file as another type than the one served,
 # and Referrer-Policy sends only the origin of the site to another site.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'
   Permissions-Policy: camera=(), geolocation=(), microphone=()
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff

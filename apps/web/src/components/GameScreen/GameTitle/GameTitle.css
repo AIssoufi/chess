@@ -31,3 +31,18 @@
 .game-title--prominent .game-title__time-control {
   color: var(--ink-muted);
 }
+
+/* « Changer », the link to the settings of the game, in the brass of the links of the mockup. */
+.game-title__settings {
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-3);
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  font-weight: 500;
+  color: var(--brass-ink);
+  text-decoration: none;
+}
+
+.game-title__settings:hover {
+  text-decoration: underline;
+}

@@ -11,6 +11,8 @@ import './GamePanel.css';
  * @typedef {object} GamePanelProps
  * @property {string} [title] The name of the mode, the heading of the screen.
  * @property {string} [timeControl] The time control, shown after the name.
+ * @property {string | null} [settingsPath] The path of the settings of the game, which « Changer »
+ *   opens after the time control; no link without it.
  * @property {boolean} [isOfflineCapable] Whether to say that the game plays offline.
  * @property {import('../../../game/types.js').GameStatus} [status] What the panel says about the
  *   game.
@@ -25,7 +27,8 @@ import './GamePanel.css';
 
 /**
  * The side panel of a game, as the "Partie locale" artboard draws it: the card of the game, with
- * its name as the heading of the screen, its time control, the status of the game and the switch
+ * its name as the heading of the screen, its time control, the link to its settings when it has
+ * some, the status of the game and the switch
  * that turns the board at each move; the move list; then « Nouvelle partie » and the button that
  * turns the board around.
  *
@@ -34,6 +37,7 @@ import './GamePanel.css';
 export function GamePanel({
   title = '',
   timeControl = '',
+  settingsPath = null,
   isOfflineCapable = false,
   status = { title: '', detail: null },
   isOver = false,
@@ -48,7 +52,7 @@ export function GamePanel({
     <>
       <section className="ec-card game-panel__card">
         <div className="game-panel__heading">
-          <GameTitle title={title} timeControl={timeControl} />
+          <GameTitle title={title} timeControl={timeControl} settingsPath={settingsPath} />
           {isOfflineCapable && (
             <span className="game-panel__offline">{GAME_PANEL_TEXTS.offline}</span>
           )}

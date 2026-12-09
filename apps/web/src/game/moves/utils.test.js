@@ -9,7 +9,7 @@ import {
   STALEMATE,
   playGame,
 } from '../test-utils.js';
-import { createGame, getGameOutcome, playMove, replayMoves } from './utils.js';
+import { createGame, getGameOutcome, playMove, playUciMove, replayMoves } from './utils.js';
 
 describe('getGameOutcome', () => {
   it('tells an ongoing game with white to play at the start', () => {
@@ -155,6 +155,44 @@ describe('playMove', () => {
 
     expect(playMove({ game, from: 'b7', to: 'b8', ply: 9 })).toBeNull();
     expect(game.getPiece('b7')).toMatchObject({ type: 'pawn' });
+  });
+});
+
+describe('playUciMove', () => {
+  it('plays a move given in UCI and describes it', () => {
+    const game = createGame();
+
+    expect(playUciMove({ game, uci: 'g1f3', ply: 1 })).toMatchObject({
+      ply: 1,
+      uci: 'g1f3',
+      notation: 'Cf3',
+      from: 'g1',
+      to: 'f3',
+    });
+    expect(game.currentColor).toBe('black');
+  });
+
+  it('plays a promotion with its letter', () => {
+    const { game } = replayMoves([...BEFORE_PROMOTION]);
+
+    expect(playUciMove({ game, uci: 'b7a8q', ply: 9 })).toMatchObject({
+      notation: 'bxa8=D',
+      promotion: 'queen',
+    });
+  });
+
+  it.each([
+    ['an illegal move', 'e2e5'],
+    ['a move that is not UCI', 'Nf3'],
+    ['an empty string', ''],
+    ['a value that is not a string', 42],
+    ['undefined', undefined],
+    ['null', null],
+  ])('plays nothing for %s', (_case, uci) => {
+    const game = createGame();
+
+    expect(playUciMove({ game, uci, ply: 1 })).toBeNull();
+    expect(game.currentColor).toBe('white');
   });
 });
 

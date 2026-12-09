@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import { NBSP } from '../../labels/constants.js';
+import { FOOLS_MATE, REPETITION, STALEMATE, playGame } from '../../test-utils.js';
+import {
+  formatReplyTime,
+  getComputerEnding,
+  getComputerPlayers,
+  getComputerStatus,
+} from './utils.js';
+
+describe('formatReplyTime', () => {
+  it.each([
+    [640, '0,6'],
+    [300, '0,3'],
+    [3000, '3,0'],
+    [12_345, '12,3'],
+    [0, '0,0'],
+    [49, '0,0'],
+    [50, '0,1'],
+  ])('writes %i ms as %s s', (replyTimeMs, seconds) => {
+    expect(formatReplyTime(replyTimeMs)).toBe(seconds);
+  });
+});
+
+describe('getComputerPlayers', () => {
+  it('names the player and the computer with its level', () => {
+    expect(getComputerPlayers({ playerColor: 'white', level: 4 })).toEqual({
+      white: { name: 'Vous' },
+      black: { name: 'Ordinateur', detail: 'niveau 4' },
+    });
+  });
+
+  it('puts the computer on white when the player takes black', () => {
+    expect(getComputerPlayers({ playerColor: 'black', level: 8 })).toEqual({
+      black: { name: 'Vous' },
+      white: { name: 'Ordinateur', detail: 'niveau 8' },
+    });
+  });
+});
+
+describe('getComputerEnding', () => {
+  const foolsMate = playGame(FOOLS_MATE).view;
+
+  it('returns nothing while the game goes on', () => {
+    expect(
+      getComputerEnding({ view: playGame(['e2e4']).view, playerColor: 'white', level: 4 })
+    ).toBeNull();
+  });
+
+  it('celebrates the player who mates the computer, with the level and the moves', () => {
+    expect(getComputerEnding({ view: foolsMate, playerColor: 'black', level: 4 })).toEqual({
+      title: `Victoire${NBSP}!`,
+      subtitle: 'Vous battez le niveau 4 en 2 coups.',
+      isWin: true,
+    });
+  });
+
+  it('tells the player that the computer mated them', () => {
+    expect(getComputerEnding({ view: foolsMate, playerColor: 'white', level: 1 })).toEqual({
+      title: 'Défaite',
+      subtitle: 'L’ordinateur gagne en 2 coups.',
+      isWin: false,
+    });
+  });
+
+  it('explains a stalemate and a draw as in every mode', () => {
+    expect(
+      getComputerEnding({ view: playGame(STALEMATE).view, playerColor: 'white', level: 4 })
+    ).toEqual({
+      title: 'Pat',
+      subtitle: 'Les noirs n’ont plus de coup légal et ne sont pas en échec.',
+      isWin: false,
+    });
+    expect(
+      getComputerEnding({ view: playGame(REPETITION).view, playerColor: 'black', level: 4 })
+    ).toEqual({ title: 'Nulle', subtitle: 'Position répétée trois fois.', isWin: false });
+  });
+});
+
+describe('getComputerStatus', () => {
+  const start = playGame([]).view;
+  const base = { ending: null, playerColor: 'white', replyTimeMs: null, hasFailed: false };
+
+  it('says that the player is to play', () => {
+    expect(getComputerStatus({ ...base, view: start })).toEqual({
+      title: 'À vous de jouer',
+      detail: null,
+      isPending: false,
+    });
+  });
+
+  it('says how long the computer took over its last move', () => {
+    const { view } = playGame(['e2e4', 'e7e5']);
+
+    expect(getComputerStatus({ ...base, view, replyTimeMs: 640 })).toEqual({
+      title: 'À vous de jouer',
+      detail: `l’ordinateur a répondu en 0,6${NBSP}s`,
+      isPending: false,
+    });
+  });
+
+  it('says that the king of the player is in check, rather than the time', () => {
+    const { view } = playGame(['e2e4', 'f7f6', 'd1h5']);
+
+    expect(getComputerStatus({ ...base, view, playerColor: 'black', replyTimeMs: 300 })).toEqual({
+      title: 'À vous de jouer',
+      detail: 'votre roi est en échec',
+      isPending: false,
+    });
+  });
+
+  it('says that the computer thinks on its turn, with a spinner', () => {
+    expect(getComputerStatus({ ...base, view: start, playerColor: 'black' })).toEqual({
+      title: 'L’ordinateur réfléchit…',
+      detail: null,
+      isPending: true,
+    });
+  });
+
+  it('says that the computer cannot play when its engine failed', () => {
+    expect(
+      getComputerStatus({ ...base, view: start, playerColor: 'black', hasFailed: true })
+    ).toEqual({
+      title: 'L’ordinateur ne répond pas',
+      detail: 'rechargez la page pour réessayer',
+      isPending: false,
+    });
+  });
+
+  it('gives the result once the game is over', () => {
+    const view = playGame(FOOLS_MATE).view;
+    const ending = getComputerEnding({ view, playerColor: 'white', level: 4 });
+
+    expect(getComputerStatus({ ...base, view, ending, hasFailed: true })).toEqual({
+      title: 'Défaite',
+      detail: null,
+      isPending: false,
+    });
+  });
+});

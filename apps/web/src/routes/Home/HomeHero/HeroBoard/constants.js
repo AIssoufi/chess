@@ -13,9 +13,3 @@ export const HERO_LAST_MOVE = Object.freeze(['g1', 'f3']);
  * board says it (#303).
  */
 export const HERO_BOARD_LABEL = 'Échiquier, position après 1. e4 e5 2. Cf3';
-
-/**
- * The period of the colors of the squares: a square is light when the index of its file, from 0,
- * and its rank add up to an even number.
- */
-export const SQUARE_COLOR_PERIOD = 2;

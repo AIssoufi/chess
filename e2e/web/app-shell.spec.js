@@ -8,6 +8,7 @@ import {
   SITE_TITLE,
   TITLE_SEPARATOR,
 } from '../../apps/web/src/hooks/useDocumentTitle/constants.js';
+import { COMPUTER_SETTINGS_TEXTS } from '../../apps/web/src/routes/ComputerSettings/constants.js';
 import { ROUTE_PATHS, SCREEN_NAMES } from '../../apps/web/src/routes/constants.js';
 import { HERO_TITLE } from '../../apps/web/src/routes/Home/HomeHero/constants.js';
 import { NOT_FOUND_TEXTS } from '../../apps/web/src/routes/NotFound/constants.js';
@@ -20,14 +21,27 @@ import {
   UNKNOWN_PATH_SAMPLE,
   WEB_BASE_URL,
 } from '../helpers/web/constants.js';
-import { getNextElementKey, readBox, readFocusedElement } from '../helpers/web/utils.js';
+import {
+  getNextElementKey,
+  openScreen,
+  readBox,
+  readFocusedElement,
+} from '../helpers/web/utils.js';
 
-/** Each screen of the app, with its heading and the title of its document. */
+/**
+ * Each screen of the app, with its heading and the title of its document. Both screens of the
+ * computer are headed « Contre l’ordinateur », as their artboards are.
+ */
 const SCREENS = Object.freeze([
   { path: ROUTE_PATHS.home, name: HERO_TITLE, title: SITE_TITLE },
-  ...['computerSettings', 'localGame', 'computerGame', 'settings'].map((key) => ({
+  ...[
+    { key: 'computerSettings', name: COMPUTER_SETTINGS_TEXTS.heading },
+    { key: 'localGame', name: SCREEN_NAMES.localGame },
+    { key: 'computerGame', name: COMPUTER_SETTINGS_TEXTS.heading },
+    { key: 'settings', name: SCREEN_NAMES.settings },
+  ].map(({ key, name }) => ({
     path: ROUTE_PATHS[key],
-    name: SCREEN_NAMES[key],
+    name,
     title: `${SCREEN_NAMES[key]}${TITLE_SEPARATOR}${SITE_TITLE}`,
   })),
   {
@@ -84,7 +98,7 @@ test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
 
 for (const { path, name, title } of SCREENS) {
   test(`shows ${path} under the header, whose logo leads home`, async ({ page }) => {
-    await page.goto(path);
+    await openScreen({ page, path });
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
     await expect(page).toHaveTitle(title);

@@ -19,13 +19,13 @@ describe('HeroBoard', () => {
   it('draws the 32 pieces of the position, each in the classes of its side', () => {
     const { container } = render(<HeroBoard />);
 
-    expect(container.querySelectorAll('.hero-board__piece')).toHaveLength(32);
-    expect(container.querySelectorAll('.hero-board__piece.ec-piece')).toHaveLength(32);
+    expect(container.querySelectorAll('.board-picture__piece')).toHaveLength(32);
+    expect(container.querySelectorAll('.board-picture__piece.ec-piece')).toHaveLength(32);
     expect(container.querySelectorAll('.ec-piece--white')).toHaveLength(16);
     expect(container.querySelectorAll('.ec-piece--black')).toHaveLength(16);
-    expect(container.querySelector('.hero-board__square--last-move .hero-board__piece')).not.toBe(
-      null
-    );
+    expect(
+      container.querySelector('.board-picture__square--last-move .board-picture__piece')
+    ).not.toBe(null);
   });
 
   it('preloads the font of the pieces', () => {
@@ -38,16 +38,16 @@ describe('HeroBoard', () => {
   it('highlights the two squares of the last move', () => {
     const { container } = render(<HeroBoard />);
 
-    expect(container.querySelectorAll('.hero-board__square--last-move')).toHaveLength(2);
+    expect(container.querySelectorAll('.board-picture__square--last-move')).toHaveLength(2);
   });
 
   it('writes the ranks and the files in the corners of the edge squares', () => {
     const { container } = render(<HeroBoard />);
 
-    const ranks = [...container.querySelectorAll('.hero-board__rank')].map(
+    const ranks = [...container.querySelectorAll('.board-picture__rank')].map(
       ({ textContent }) => textContent
     );
-    const files = [...container.querySelectorAll('.hero-board__file')].map(
+    const files = [...container.querySelectorAll('.board-picture__file')].map(
       ({ textContent }) => textContent
     );
     expect(ranks).toEqual(['8', '7', '6', '5', '4', '3', '2', '1']);

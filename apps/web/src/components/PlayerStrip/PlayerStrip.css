@@ -61,6 +61,12 @@
   letter-spacing: var(--type-body-letter-spacing);
 }
 
+/* What follows the name, such as the level of the computer, in the mono of a rating. */
+.player-strip__detail {
+  letter-spacing: var(--type-mono-sm-letter-spacing);
+  white-space: pre;
+}
+
 .player-strip__captures {
   display: flex;
   align-items: center;

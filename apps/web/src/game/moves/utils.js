@@ -120,6 +120,28 @@ function getCapture({ to, piece, captured, enPassantCaptureSquare }) {
 }
 
 /**
+ * Plays a move given in UCI on a game, as the engine and a saved game give it, and describes it as
+ * the game screen shows it.
+ *
+ * @param {object} params
+ * @param {Chessboard} params.game The game, changed in place when the move is legal.
+ * @param {unknown} params.uci The move in UCI, such as `'e7e8q'`.
+ * @param {number} params.ply The number of the move in the game.
+ * @returns {import('../types.js').PlayedMove | null} The move, or `null`, the game unchanged, when
+ *   it is not UCI or is illegal.
+ * @example
+ * playUciMove({ game: createGame(), uci: 'g1f3', ply: 1 }); // { notation: 'Cf3', … }
+ * playUciMove({ game: createGame(), uci: 'e2e5', ply: 1 }); // null
+ */
+export function playUciMove({ game, uci, ply }) {
+  const parsed = parseUci(uci);
+  if (!parsed) return null;
+  const { from, to } = parsed;
+  const promotion = parsed.promotion ?? undefined;
+  return playMove({ game, from, to, promotion, ply });
+}
+
+/**
  * Replays moves in UCI on a game at its starting position, as a saved game keeps them.
  *
  * @param {unknown} moves The moves in UCI, such as `['e2e4', 'e7e5']`.
@@ -135,11 +157,7 @@ export function replayMoves(moves) {
   const game = createGame();
   const playedMoves = [];
   for (const uci of moves) {
-    const parsed = parseUci(uci);
-    if (!parsed) return null;
-    const { from, to } = parsed;
-    const promotion = parsed.promotion ?? undefined;
-    const played = playMove({ game, from, to, promotion, ply: playedMoves.length + 1 });
+    const played = playUciMove({ game, uci, ply: playedMoves.length + 1 });
     if (!played) return null;
     playedMoves.push(played);
   }

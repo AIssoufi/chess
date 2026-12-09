@@ -1,20 +1,40 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { HERO_TITLE } from '../routes/Home/HomeHero/constants.js';
 import { App } from './App.jsx';
 
+/** The game against the computer as its settings open it, with the level and the side chosen. */
+const COMPUTER_GAME_ENTRY = Object.freeze({
+  pathname: '/partie/ordinateur',
+  state: { level: 4, playerColor: 'white' },
+});
+
+/** Shows the path of the address after the app, which a redirect changes. */
+function PathProbe() {
+  return <output data-testid="path">{useLocation().pathname}</output>;
+}
+
 /**
  * Renders the app at a path, as if the player had opened that address.
  *
- * @param {string} route The path the router starts on.
+ * @param {string | { pathname: string, state?: unknown }} route The path the router starts on,
+ *   or its entry with the state of the history.
+ * @param {{ showsPath?: boolean }} [options] Whether to show the path of the address after the
+ *   app, for `readPath`.
  */
-function renderAt(route) {
+function renderAt(route, { showsPath = false } = {}) {
   return render(
     <MemoryRouter initialEntries={[route]}>
       <App />
+      {showsPath && <PathProbe />}
     </MemoryRouter>
   );
+}
+
+/** Reads the path of the address, which `renderAt` shows with `showsPath`. */
+function readPath() {
+  return screen.getByTestId('path').textContent;
 }
 
 /** A path of each screen: every route of phase 2, and an unknown path for the not-found screen. */
@@ -35,14 +55,23 @@ function getScreenTitle() {
 describe('App', () => {
   it.each([
     ['/', HERO_TITLE],
-    ['/ordinateur', "Réglages contre l'ordinateur"],
+    ['/ordinateur', 'Contre l’ordinateur'],
     ['/partie/locale', 'Partie locale'],
-    ['/partie/ordinateur', "Partie contre l'ordinateur"],
+    [COMPUTER_GAME_ENTRY, 'Contre l’ordinateur'],
     ['/parametres', 'Paramètres'],
-  ])('renders the screen of %s', (route, title) => {
-    renderAt(route);
+  ])('renders the screen of %o', (route, title) => {
+    renderAt(route, { showsPath: true });
 
     expect(getScreenTitle()).toBe(title);
+    expect(readPath()).toBe(route.pathname ?? route);
+  });
+
+  it('opens the settings on a direct visit of the game against the computer', () => {
+    renderAt('/partie/ordinateur', { showsPath: true });
+
+    expect(readPath()).toBe('/ordinateur');
+    expect(screen.getByRole('button', { name: /^Commencer/ })).toBeDefined();
+    expect(document.title).toBe("Réglages contre l'ordinateur · Jeu d'échecs");
   });
 
   it('ignores a trailing slash', () => {
@@ -108,10 +137,10 @@ describe('App', () => {
     ['/', "Jeu d'échecs"],
     ['/ordinateur', "Réglages contre l'ordinateur · Jeu d'échecs"],
     ['/partie/locale', "Partie locale · Jeu d'échecs"],
-    ['/partie/ordinateur', "Partie contre l'ordinateur · Jeu d'échecs"],
+    [COMPUTER_GAME_ENTRY, "Partie contre l'ordinateur · Jeu d'échecs"],
     ['/parametres', "Paramètres · Jeu d'échecs"],
     ['/salon', "Page introuvable · Jeu d'échecs"],
-  ])('gives the document of %s its title', (route, title) => {
+  ])('gives the document of %o its title', (route, title) => {
     renderAt(route);
 
     expect(document.title).toBe(title);

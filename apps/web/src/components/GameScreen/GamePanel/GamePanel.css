@@ -13,6 +13,11 @@
   gap: var(--space-1) var(--space-3);
 }
 
+/* The title takes the row, so that « Changer » ends it, as the computer game artboard shows. */
+.game-panel__heading > .game-title {
+  flex-grow: 1;
+}
+
 .game-panel__offline {
   font: var(--type-caption);
   font-weight: 400;

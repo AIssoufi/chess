@@ -1,0 +1,43 @@
+/**
+ * The folder of the site that serves the engine: `public/engine/` in the sources of the app, where
+ * the build copies the files of the `stockfish` package (ADR 0017).
+ */
+export const ENGINE_FOLDER = 'engine';
+
+/**
+ * The files of the engine, by role: the single-threaded lite build of Stockfish, which needs no
+ * cross-origin isolation, its WebAssembly, which the script finds beside itself, and its license,
+ * the GPL-3.0, served with it.
+ */
+export const ENGINE_FILES = Object.freeze({
+  script: 'stockfish-19-lite-single.js',
+  wasm: 'stockfish-19-lite-single.wasm',
+  license: 'COPYING',
+});
+
+/** The address of the script of the engine, which a Web Worker runs. */
+export const ENGINE_SCRIPT_URL = `/${ENGINE_FOLDER}/${ENGINE_FILES.script}`;
+
+/** The commands of the Universal Chess Interface that the engine receives. */
+export const UCI_COMMANDS = Object.freeze({
+  uci: 'uci',
+  newGame: 'ucinewgame',
+  isReady: 'isready',
+  stop: 'stop',
+});
+
+/** The names of the UCI options of Stockfish that set the strength of a level. */
+export const UCI_OPTIONS = Object.freeze({
+  skillLevel: 'Skill Level',
+  limitStrength: 'UCI_LimitStrength',
+  elo: 'UCI_Elo',
+});
+
+/** The line that ends each search of the engine, its move in the first group: `bestmove e2e4`. */
+export const BEST_MOVE_PATTERN = /^bestmove\s+(\S+)/;
+
+/** What the engine gives as its move in a position that has none, after a mate or a stalemate. */
+export const NO_MOVE = '(none)';
+
+/** The message of the error of a search when the worker of the engine fails, to load or to run. */
+export const ENGINE_FAILURE_MESSAGE = 'The engine worker failed';

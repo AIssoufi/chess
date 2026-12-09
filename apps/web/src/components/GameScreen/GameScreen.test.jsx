@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createFakeEngine } from '../../engine/test-utils.js';
 import { NBSP } from '../../game/labels/constants.js';
 import { SAVED_GAME_KEY } from '../../game/saved-game/constants.js';
 import { serializeSavedGame } from '../../game/saved-game/utils.js';
+import { useComputerGame } from '../../game/sources/computer/useComputerGame.js';
 import { useLocalGame } from '../../game/sources/local/useLocalGame.js';
 import { BEFORE_PROMOTION, FOOLS_MATE, STALEMATE } from '../../game/test-utils.js';
 import { SETTINGS_STORAGE_KEY } from '../../settings/constants.js';
@@ -18,6 +21,16 @@ const DESKTOP_VIEWPORT = Object.freeze({ width: 1024, height: 768 });
 /** The game screen of the local game, the first source that drives it. */
 function LocalGameScreen() {
   return <GameScreen source={useLocalGame()} />;
+}
+
+/**
+ * The game screen of a game against the computer at level 3, the player with black, on a fake
+ * engine.
+ *
+ * @param {{ startEngine: () => import('../../engine/engine.js').Engine }} props
+ */
+function ComputerGameScreen({ startEngine }) {
+  return <GameScreen source={useComputerGame({ level: 3, playerColor: 'black', startEngine })} />;
 }
 
 /** Renders the local game, after the moves kept from an earlier visit. */
@@ -271,6 +284,33 @@ describe('GameScreen', () => {
     expect(screen.getByText('Aucun coup joué')).toBeDefined();
     expect(document.querySelector('.board__square--selected')).toBeNull();
     expect(getSquare('e2').getAttribute('aria-label')).toBe('e2, pion blanc');
+  });
+
+  it('plays against the computer from the side of the player, with the link to its settings', async () => {
+    const { startEngine, searches } = createFakeEngine();
+    render(
+      <MemoryRouter>
+        <ComputerGameScreen startEngine={startEngine} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByRole('gridcell')[0].dataset.square).toBe('h1');
+    expect(readStripNames()).toEqual(['Ordinateur niveau 3', 'Vous']);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Contre l’ordinateur');
+    expect(screen.getByRole('link', { name: 'Changer' }).getAttribute('href')).toBe('/ordinateur');
+    expect(screen.getByText('L’ordinateur réfléchit…')).toBeDefined();
+    expect(screen.queryByRole('switch')).toBeNull();
+
+    clickSquares('e7');
+    expect(document.querySelector('.board__square--selected')).toBeNull();
+
+    await act(async () => {
+      searches[0].resolve('e2e4');
+    });
+    clickSquares('e7', 'e5');
+
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e5');
+    expect(searches.at(-1).moves).toEqual(['e2e4', 'e7e5']);
   });
 
   it('shows the moves and the captures of a game kept from an earlier visit', () => {

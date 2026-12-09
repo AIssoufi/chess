@@ -56,6 +56,8 @@
  * @typedef {object} GameStatus
  * @property {string} title What the side panel says first, such as `Aux blancs de jouer`.
  * @property {string | null} detail What it adds after a dot, such as `le roi blanc est en échec`.
+ * @property {boolean} [isPending] Whether the game waits for another player to move, such as the
+ *   computer while it thinks, which a spinner shows in place of the dot of the turn.
  */
 
 /**
@@ -69,6 +71,7 @@
 /**
  * @typedef {object} PlayerInfo
  * @property {string} name The name of the player, such as `Blancs` in a local game.
+ * @property {string} [detail] What follows the name, such as `niveau 4` for the computer.
  */
 
 /**
@@ -79,13 +82,18 @@
  */
 
 /**
- * What a game screen plays: the local game, and later the game against the computer and the
- * online game. The screen reads it without knowing which one it is.
+ * What a game screen plays: the local game, the game against the computer, and later the online
+ * game. The screen reads it without knowing which one it is.
  *
  * @typedef {object} GameSource
  * @property {GameView} view The game as the board and the panels show it.
  * @property {string} title The name of the mode, such as `Partie locale`.
- * @property {string} timeControl The time control, such as `Sans limite`.
+ * @property {string} timeControl What follows the name of the mode: the time control, such as
+ *   `Sans limite`, or the level of the computer, such as `niveau 4`.
+ * @property {string | null} settingsPath The path of the settings of the game, which « Changer »
+ *   opens, `null` for a mode without settings.
+ * @property {Color} perspective The side shown at the bottom of the board, unless the player turns
+ *   it around: the side of the person at this screen.
  * @property {boolean} isOfflineCapable Whether the game plays without network, the reload of its
  *   page included, which the screen then says.
  * @property {Readonly<Record<Color, PlayerInfo>>} players The player of each color.

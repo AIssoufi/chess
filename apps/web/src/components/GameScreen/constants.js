@@ -32,3 +32,6 @@ export const NO_TARGETS = Object.freeze([]);
  * automatique en dame » is on.
  */
 export const AUTO_PROMOTION_TYPE = 'queen';
+
+/** The side at the bottom of the board when the game names no side of its own. */
+export const DEFAULT_PERSPECTIVE = 'white';

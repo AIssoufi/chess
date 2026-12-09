@@ -24,6 +24,22 @@ describe('GameStatus', () => {
     });
   });
 
+  it('shows a spinner in place of the dot while the other player thinks', () => {
+    const { container, rerender } = render(
+      <GameStatus status={{ title: 'L’ordinateur réfléchit…', detail: null, isPending: true }} />
+    );
+
+    expect(container.querySelector('.game-status__spinner').getAttribute('aria-hidden')).toBe(
+      'true'
+    );
+    expect(container.querySelector('.game-status__dot')).toBeNull();
+
+    rerender(<GameStatus status={{ title: 'À vous de jouer', detail: null }} />);
+
+    expect(container.querySelector('.game-status__spinner')).toBeNull();
+    expect(container.querySelector('.game-status__dot')).not.toBeNull();
+  });
+
   it('marks the end of the game, which stops the dot', () => {
     const { container } = render(
       <GameStatus status={{ title: 'Les noirs gagnent', detail: null }} isOver />

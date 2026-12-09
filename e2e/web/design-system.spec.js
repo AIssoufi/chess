@@ -22,6 +22,7 @@ import {
   expectReadableTexts,
   getNextElementKey,
   isSameOrigin,
+  openScreen,
   readFirstFamily,
   readFocusedElement,
   readPageTexts,
@@ -58,8 +59,16 @@ const CHOICE_MAIN_TYPE = Object.freeze({
   fontWeight: '600',
 });
 
-/** The screens that show a board, which preload the font of the pieces (#326). */
-const BOARD_SCREEN_PATHS = Object.freeze([ROUTE_PATHS.home, ROUTE_PATHS.localGame]);
+/**
+ * The screens that show a board, which preload the font of the pieces (#326): every route of phase
+ * 2 since the screens of the computer (#331), the not-found screen aside.
+ */
+const BOARD_SCREEN_PATHS = Object.freeze([
+  ROUTE_PATHS.home,
+  ROUTE_PATHS.computerSettings,
+  ROUTE_PATHS.localGame,
+  ROUTE_PATHS.computerGame,
+]);
 
 /** The screens that draw chess pieces: those with a board, and the not-found screen's knight. */
 const PIECE_SCREEN_PATHS = Object.freeze([...BOARD_SCREEN_PATHS, UNKNOWN_PATH_SAMPLE]);
@@ -173,10 +182,12 @@ function readFontPreloads(page) {
 }
 
 /**
- * Marks with `PIECE_MARK_ATTRIBUTE` the parent element of each text that holds a chess piece.
+ * Marks with `PIECE_MARK_ATTRIBUTE` the parent element of each text that holds a chess piece and
+ * that the page draws: a text in a part that the layout hides, such as the board beside the
+ * settings of the computer on a phone, is drawn by no font.
  *
  * @param {import('@playwright/test').Page} page The page.
- * @returns {Promise<number>} The number of texts that hold a piece.
+ * @returns {Promise<number>} The number of drawn texts that hold a piece.
  */
 function markPieces(page) {
   return page.evaluate(
@@ -189,7 +200,8 @@ function markPieces(page) {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
         const holdsPiece = [...node.textContent].some(isPiece);
-        if (!holdsPiece) continue;
+        const isDrawn = node.parentElement.checkVisibility();
+        if (!holdsPiece || !isDrawn) continue;
         node.parentElement.setAttribute(attribute, '');
         count += 1;
       }
@@ -352,7 +364,7 @@ for (const theme of Object.values(THEMES)) {
       test(`keeps every text of ${path} at WCAG AA, with a line height of the tokens`, async ({
         page,
       }) => {
-        await page.goto(path);
+        await openScreen({ page, path });
         await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, theme);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
@@ -377,7 +389,7 @@ for (const theme of Object.values(THEMES)) {
           if (request.resourceType() === FONT_RESOURCE_TYPE) fontUrls.push(request.url());
         });
 
-        await page.goto(path);
+        await openScreen({ page, path });
         // The load event can come before React renders the screen, while no font is asked for
         // yet, so the fonts are read once the screen is there, until each one is in.
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -409,7 +421,7 @@ test.describe('the font of the pieces', () => {
     const expectedPreloads = BOARD_SCREEN_PATHS.includes(path) ? [PIECES_FONT_PRELOAD] : [];
 
     test(`is preloaded on ${path} if, and only if, the screen shows a board`, async ({ page }) => {
-      await page.goto(path);
+      await openScreen({ page, path });
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
       expect(await readFontPreloads(page)).toEqual(expectedPreloads);
@@ -419,7 +431,7 @@ test.describe('the font of the pieces', () => {
   for (const path of PIECE_SCREEN_PATHS) {
     test(`draws every piece of ${path}`, async ({ page, browserName }) => {
       test.skip(browserName !== 'chromium', 'only Chromium tells which font drew a text');
-      await page.goto(path);
+      await openScreen({ page, path });
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
       const pieceCount = await markPieces(page);
@@ -433,7 +445,8 @@ test.describe('the font of the pieces', () => {
   }
 });
 
-// No screen of phase 2 shows a Choice group, so the tests lay one out on the home.
+// The tests lay a Choice group out on the home, with the classes of the design system alone, apart
+// from the layout of the tiles of the settings of the computer (#331).
 test.describe('a Choice group of buttons', () => {
   test('lays out each tile in the type of the tokens, not in the default of a button', async ({
     page,

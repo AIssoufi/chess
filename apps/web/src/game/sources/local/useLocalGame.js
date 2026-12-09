@@ -69,6 +69,9 @@ export function useLocalGame() {
       // The local game needs no network, but the page cannot reload without one until the app has
       // a service worker: the screen says nothing of it until then (deviation #312).
       isOfflineCapable: false,
+      settingsPath: null,
+      // Both players share the screen: white at the bottom, unless they turn the board.
+      perspective: 'white',
       players: LOCAL_PLAYERS,
       playableColor: view.isOver ? null : view.turn,
       status: getLocalStatus({ view, ending }),

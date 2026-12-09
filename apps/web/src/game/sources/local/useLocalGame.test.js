@@ -22,6 +22,8 @@ describe('useLocalGame', () => {
       title: 'Partie locale',
       timeControl: 'Sans limite',
       isOfflineCapable: false,
+      settingsPath: null,
+      perspective: 'white',
       players: { white: { name: 'Blancs' }, black: { name: 'Noirs' } },
       playableColor: 'white',
       status: { title: 'Aux blancs de jouer', detail: null },

@@ -1,0 +1,88 @@
+/*
+ * The choice of the level, after the "Ordinateur" artboard, with the closest tokens: 12 px between
+ * its parts (14 in the mockup), tiles 52 px high (56) on 8 columns, 4 on a phone.
+ */
+.level-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.level-field__legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  font-weight: 600;
+}
+
+.level-field__detail {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.level-field__choices {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+/* The tiles of the artboard: lower than a Choice, rounder, on the second surface until chosen. */
+.level-field__choices .ec-choice {
+  min-height: var(--control-lg);
+  border-radius: var(--radius-md);
+}
+
+.level-field__choices .ec-choice:not([aria-checked='true']) {
+  background: var(--surface-2);
+}
+
+.level-field__scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-faint);
+}
+
+.level-field__description {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-soft);
+}
+
+/* "Mobile ordinateur": a heading over the level on its own line, and 4 tiles by row. */
+@media (width < 720px) {
+  .level-field__legend {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .level-field__name {
+    font: var(--type-title-3);
+    letter-spacing: var(--type-title-3-letter-spacing);
+  }
+
+  .level-field__detail {
+    font: var(--type-body-sm);
+    letter-spacing: var(--type-body-sm-letter-spacing);
+  }
+
+  .level-field__separator {
+    display: none;
+  }
+
+  .level-field__choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

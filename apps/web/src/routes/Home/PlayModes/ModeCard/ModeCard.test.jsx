@@ -29,7 +29,7 @@ describe('ModeCard', () => {
 
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Même écran');
     expect(container.querySelector('.home-mode__glyph').textContent).toMatch(/^♚/);
-    expect(container.querySelector('.home-mode__tag').textContent).toBe('Hors ligne');
+    expect(container.querySelector('.home-mode__tag').textContent).toBe('À deux');
   });
 
   it('holds the text of each width, for CSS to show one of them', () => {
@@ -48,8 +48,8 @@ describe('ModeCard', () => {
 
     expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
       'Plateau retourné à chaque tour (option)',
-      'Pendule partagée',
-      'Fonctionne sans internet',
+      'Sans limite de temps',
+      'Aucun compte nécessaire',
     ]);
   });
 
@@ -67,6 +67,19 @@ describe('ModeCard', () => {
     const link = screen.getByRole('link', { name: 'Défier l’ordinateur' });
     expect(link.getAttribute('href')).toBe('/ordinateur');
     expect(link.className).toBe('ec-btn ec-btn--secondary home-mode__action');
+  });
+
+  it('promises nothing of the game against the computer that is still to build', () => {
+    const { container } = renderCard(COMPUTER_MODE);
+
+    expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+      'Blancs, noirs ou au hasard',
+      'Huit niveaux de difficulté',
+      'Aucun compte nécessaire',
+    ]);
+    expect(container.querySelector('.home-mode__text.home-narrow-only').textContent).toBe(
+      'Du débutant au grand maître.'
+    );
   });
 
   it('shows no button for an action without the path of its screen', () => {

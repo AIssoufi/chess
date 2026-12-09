@@ -1,0 +1,61 @@
+/*
+ * A board as a picture, after the Board component of the design system: 8 x 8 tracks of a grid,
+ * so that the squares keep their size whatever the glyphs measure, and pieces at 80 % of a square.
+ * The grid is a size container: 10cqi is 80 % of one eighth of its width.
+ */
+.board-picture {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  border-radius: var(--radius-board);
+  overflow: hidden;
+  box-shadow: var(--shadow-board);
+}
+
+.board-picture__square {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.board-picture__square--light {
+  background: var(--board-light);
+  color: var(--board-dark);
+}
+
+.board-picture__square--dark {
+  background: var(--board-dark);
+  color: var(--board-light);
+}
+
+.board-picture__square--light.board-picture__square--last-move {
+  background: var(--board-last-light);
+}
+
+.board-picture__square--dark.board-picture__square--last-move {
+  background: var(--board-last-dark);
+}
+
+/* The size of a piece; its color, outline and shadow come from the ec-piece classes. */
+.board-picture__piece {
+  font: 10cqi/1 var(--font-pieces);
+}
+
+/* The coordinates, in the color of the other squares: 16 % of a square, never under 10 px. */
+.board-picture__rank,
+.board-picture__file {
+  position: absolute;
+  font: 600 max(10px, 2cqi) / 1 var(--font-sans);
+}
+
+.board-picture__rank {
+  top: 4%;
+  left: 6%;
+}
+
+.board-picture__file {
+  right: 6%;
+  bottom: 4%;
+}

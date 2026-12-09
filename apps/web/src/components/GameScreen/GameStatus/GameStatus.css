@@ -3,8 +3,9 @@
  * line under the board of the "Mobile partie" artboard.
  */
 .game-status {
-  /* The dot of the status: 10 px in the side panel, 8 px on a phone. */
+  /* The dot of the status: 10 px in the side panel, 8 px on a phone, and the spinner, 16 px. */
   --game-status-dot-size: 10px;
+  --game-status-spinner-size: 16px;
 
   display: flex;
   flex-wrap: wrap;
@@ -26,6 +27,18 @@
 
 .game-status--over .game-status__dot {
   display: none;
+}
+
+/* While the other player thinks: a ring of the line color whose brass quarter turns. */
+.game-status__spinner {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--game-status-spinner-size);
+  height: var(--game-status-spinner-size);
+  border: 2px solid var(--line);
+  border-top-color: var(--brass);
+  border-radius: 50%;
+  animation: game-status-spin 0.8s linear infinite;
 }
 
 .game-status__title {
@@ -54,7 +67,12 @@
   color: var(--ink-soft);
 }
 
-.game-status--compact .game-status__dot {
+.game-status--compact {
+  --game-status-spinner-size: 12px;
+}
+
+.game-status--compact .game-status__dot,
+.game-status--compact .game-status__spinner {
   display: inline-block;
   margin-inline-end: var(--space-2);
   vertical-align: middle;
@@ -84,7 +102,17 @@
   }
 }
 
-/* When the page reduces its motion (data-motion of <html>), the dot of the turn holds still. */
-:root[data-motion='reduced'] .game-status__dot {
+@keyframes game-status-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/*
+ * When the page reduces its motion (data-motion of <html>), the dot of the turn and the spinner
+ * hold still.
+ */
+:root[data-motion='reduced'] .game-status__dot,
+:root[data-motion='reduced'] .game-status__spinner {
   animation: none;
 }

@@ -12,18 +12,31 @@ import { getBottomColor, getEndingEffects, getSquareAction } from './utils.js';
 
 describe('getBottomColor', () => {
   it.each([
-    ['white', false, false, 'white'],
-    ['black', false, false, 'white'],
-    ['black', false, true, 'black'],
-    ['white', true, false, 'white'],
-    ['black', true, false, 'black'],
-    ['black', true, true, 'white'],
+    ['white', 'white', false, false, 'white'],
+    ['black', 'white', false, false, 'white'],
+    ['black', 'white', false, true, 'black'],
+    ['white', 'white', true, false, 'white'],
+    ['black', 'white', true, false, 'black'],
+    ['black', 'white', true, true, 'white'],
+    ['white', 'black', false, false, 'black'],
+    ['white', 'black', false, true, 'white'],
+    ['white', 'black', true, false, 'white'],
   ])(
-    'shows %s to play, flipping each turn: %s, flipped: %s, from %s',
-    (turn, flipsEachTurn, isFlipped, bottom) => {
-      expect(getBottomColor({ turn, flipsEachTurn, isFlipped })).toBe(bottom);
+    'shows %s to play, seen from %s, flipping each turn: %s, flipped: %s, from %s',
+    (turn, perspective, flipsEachTurn, isFlipped, bottom) => {
+      expect(getBottomColor({ turn, perspective, flipsEachTurn, isFlipped })).toBe(bottom);
     }
   );
+
+  it.each([
+    ['a value that is not a color', 'red'],
+    ['undefined', undefined],
+    ['null', null],
+  ])('shows white at the bottom for a perspective that is %s', (_case, perspective) => {
+    expect(
+      getBottomColor({ turn: 'black', perspective, flipsEachTurn: false, isFlipped: false })
+    ).toBe('white');
+  });
 });
 
 describe('getSquareAction', () => {

@@ -11,6 +11,8 @@ import './PhoneGameLayout.css';
  * @typedef {object} PhoneGameLayoutProps
  * @property {string} [title] The title of the game, first on the screen.
  * @property {string} [timeControl] Its time control, after the title.
+ * @property {string | null} [settingsPath] The path of the settings of the game, which « Changer »
+ *   opens after the time control; no link without it.
  * @property {import('react').ReactNode} [board] The board between the strips of its players.
  * @property {import('react').ReactNode} [endCard] The card of the end of the game, shown in place
  *   of the panel under the board when given.
@@ -32,6 +34,7 @@ import './PhoneGameLayout.css';
 export function PhoneGameLayout({
   title = '',
   timeControl = '',
+  settingsPath = null,
   board = null,
   endCard = null,
   panel = {},
@@ -45,7 +48,12 @@ export function PhoneGameLayout({
   return (
     <main className="phone-game-layout">
       <div className="phone-game-layout__body">
-        <GameTitle title={title} timeControl={timeControl} isProminent />
+        <GameTitle
+          title={title}
+          timeControl={timeControl}
+          settingsPath={settingsPath}
+          isProminent
+        />
         {board}
         <aside className="phone-game-layout__panel">
           {hasEndCard ? endCard : <MobileGamePanel {...panel} onShowMoves={openMoveSheet} />}

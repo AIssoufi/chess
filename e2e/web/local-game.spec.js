@@ -8,7 +8,6 @@ import {
   REPETITION,
   STALEMATE,
 } from '../../apps/web/src/game/test-utils.js';
-import { PHONE_LAYOUT_QUERY } from '../../apps/web/src/components/GameScreen/constants.js';
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { press } from '../helpers/board/utils.js';
 import {
@@ -17,6 +16,7 @@ import {
 } from '../helpers/contrast/constants.js';
 import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
+import { expectMoveList, isPhoneLayout } from '../helpers/game-screen/utils.js';
 import { FOCUS_RING, WEB_BASE_URL } from '../helpers/web/constants.js';
 import { expectReadableTexts, readFocusedElement, readPageTexts } from '../helpers/web/utils.js';
 
@@ -109,39 +109,6 @@ async function openKeptGame({ page, moves }) {
     [SAVED_GAME_KEY, serializeSavedGame([...moves])]
   );
   await page.reload();
-}
-
-/**
- * Tells whether the page lays the game out for a phone, under the 720 px of `PHONE_LAYOUT_QUERY`.
- *
- * @param {import('@playwright/test').Page} page The page of the game.
- * @returns {Promise<boolean>} `true` under 720 px.
- */
-function isPhoneLayout(page) {
-  return page.evaluate((query) => matchMedia(query).matches, PHONE_LAYOUT_QUERY);
-}
-
-/**
- * Checks the list of every move: in the side panel of a desktop, or on a phone in the sheet that
- * « Coups » of the action bar opens, which the check closes again with its grip.
- *
- * @param {object} params
- * @param {import('@playwright/test').Page} params.page The page of the game.
- * @param {string} params.text The text of the list, or a part of it.
- * @param {boolean} [params.isPart] Whether `text` is only a part of the list.
- */
-async function expectMoveList({ page, text, isPart = false }) {
-  const isPhone = await isPhoneLayout(page);
-  if (isPhone) await press(page.getByRole('button', { name: 'Coups', exact: true }));
-
-  const list = page.getByRole('list', { name: 'Coups' });
-  if (isPart) await expect(list).toContainText(text);
-  else await expect(list).toHaveText(text);
-
-  if (!isPhone) return;
-  const sheet = page.getByRole('dialog', { name: 'Coups' });
-  await press(sheet.getByRole('button', { name: 'Fermer' }));
-  await expect(sheet).toBeHidden();
 }
 
 test('plays a whole game by pressing the squares, then a new one', async ({ page }) => {

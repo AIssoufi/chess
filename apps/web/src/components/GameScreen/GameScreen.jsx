@@ -26,8 +26,8 @@ import './GameScreen.css';
 /**
  * @typedef {object} GameScreenProps
  * @property {import('../../game/types.js').GameSource} source The game to play: the local game,
- *   and later the game against the computer or online. Required: a game screen without a game
- *   has nothing to show, so its route always hands one.
+ *   the game against the computer, and later the online game. Required: a game screen without a
+ *   game has nothing to show, so its route always hands one.
  */
 
 /**
@@ -62,7 +62,12 @@ export function GameScreen({ source }) {
   const { settings } = useSettings();
   const flipsEachTurn = Boolean(source.canFlipEachTurn) && settings.flipsBoardInLocalGame;
 
-  const bottomColor = getBottomColor({ turn: view.turn, flipsEachTurn, isFlipped });
+  const bottomColor = getBottomColor({
+    turn: view.turn,
+    perspective: source.perspective,
+    flipsEachTurn,
+    isFlipped,
+  });
   const topColor = getOpponent(bottomColor);
   const playableColor = pendingPromotion ? null : source.playableColor;
   const targets = (selectedSquare && view.legalMoves[selectedSquare]) || NO_TARGETS;
@@ -112,6 +117,7 @@ export function GameScreen({ source }) {
   const renderStrip = (color) => (
     <PlayerStrip
       name={players[color].name}
+      detail={players[color].detail}
       color={color}
       capturedTypes={getCapturedTypes({ moves: view.moves, color })}
       advantage={getMaterialAdvantage({ pieces: view.pieces, color })}
@@ -178,6 +184,7 @@ export function GameScreen({ source }) {
       <PhoneGameLayout
         title={source.title}
         timeControl={source.timeControl}
+        settingsPath={source.settingsPath}
         board={boardColumn}
         endCard={endCard}
         panel={panel}
@@ -199,6 +206,7 @@ export function GameScreen({ source }) {
           <GamePanel
             title={source.title}
             timeControl={source.timeControl}
+            settingsPath={source.settingsPath}
             isOfflineCapable={source.isOfflineCapable}
             {...panel}
             onFlip={flip}

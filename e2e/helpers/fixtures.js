@@ -72,16 +72,31 @@ export async function openPageWithoutPolicy(context) {
   return page;
 }
 
+/** The folder of the site that serves the engine of the computer, whose script runs in a worker. */
+const ENGINE_PATH = '/engine/';
+
 /**
- * Gives a page the Content Security Policy of `_headers`, which a server that sends no header
- * leaves out, and lets every other request through.
+ * Tells whether a request loads a document that runs under its own Content Security Policy: a
+ * page, or the script of the engine, which a worker runs under the policy of its own response.
+ *
+ * @param {import('@playwright/test').Request} request A request of the page.
+ * @returns {boolean} Whether the policy of `_headers` must come with its response.
+ */
+function isPolicyHolder(request) {
+  if (request.resourceType() === 'document') return true;
+  const { pathname } = new URL(request.url());
+  return pathname.startsWith(ENGINE_PATH) && pathname.endsWith('.js');
+}
+
+/**
+ * Gives a page, and the worker of the engine, the Content Security Policy of `_headers`, which a
+ * server that sends no header leaves out, and lets every other request through.
  *
  * @param {import('@playwright/test').Route} route A request of the page.
  * @returns {Promise<void>} Resolves once the request is answered.
  */
 async function addPagePolicyTo(route) {
-  const isPage = route.request().resourceType() === 'document';
-  if (!isPage) return route.continue();
+  if (!isPolicyHolder(route.request())) return route.continue();
 
   const response = await route.fetch();
   await route.fulfill({
@@ -116,6 +131,9 @@ export const test = base.extend({
     async ({ page, addPagePolicy }, use) => {
       if (addPagePolicy) await page.route('**/*', addPagePolicyTo);
       await use(addPagePolicy);
+      // A test may end while the worker of the engine still loads its script, whose fetch then
+      // fails with the page: that failure belongs to no test.
+      if (addPagePolicy) await page.unrouteAll({ behavior: 'ignoreErrors' });
     },
     { auto: true },
   ],

@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { engineFiles } from './scripts/engine/copy.js';
 
 /**
  * The files that the React plugin leaves alone: the packages, as its default does, and the sources
@@ -11,8 +12,9 @@ const NON_REACT_FILES = Object.freeze([/\/node_modules\//, /\/packages\/rules\//
 
 /**
  * Vite config of the React app: the dev server, the build into `dist/` and its preview. The React
- * plugin compiles the JSX and, in the dev server only, adds Fast Refresh.
+ * plugin compiles the JSX and, in the dev server only, adds Fast Refresh; the engine plugin puts
+ * the files of Stockfish in `public/engine/`, which the site serves at `/engine/`.
  */
 export default defineConfig({
-  plugins: [react({ exclude: [...NON_REACT_FILES] })],
+  plugins: [react({ exclude: [...NON_REACT_FILES] }), engineFiles()],
 });
