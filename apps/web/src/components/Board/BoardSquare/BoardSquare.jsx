@@ -63,6 +63,7 @@ export function BoardSquare({
     isLight ? 'board__square--light' : 'board__square--dark',
     isLastMove && 'board__square--last',
     isSelected && 'board__square--selected',
+    isTarget && 'board__square--target',
     isCheck && 'board__square--check',
     isRaised && 'board__square--raised',
     isDraggable && 'board__square--draggable',

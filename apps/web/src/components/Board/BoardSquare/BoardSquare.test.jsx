@@ -37,6 +37,24 @@ describe('BoardSquare', () => {
     expect(document.querySelector('.board__hint').className).toBe('board__hint board__hint--dot');
   });
 
+  it('marks a square that the selected piece can move to, empty or not, and no other', () => {
+    const { rerender } = render(<BoardSquare square="f3" isTarget />);
+
+    expect(screen.getByRole('gridcell').className).toBe(
+      'board__square board__square--dark board__square--target'
+    );
+
+    rerender(<BoardSquare square="f3" piece={WHITE_KNIGHT} isTarget />);
+
+    expect(screen.getByRole('gridcell').className).toBe(
+      'board__square board__square--dark board__square--target'
+    );
+
+    rerender(<BoardSquare square="f3" piece={WHITE_KNIGHT} isTarget={false} />);
+
+    expect(screen.getByRole('gridcell').className).toBe('board__square board__square--dark');
+  });
+
   it('adds the class of each state', () => {
     const king = { type: 'king', color: 'black' };
     render(

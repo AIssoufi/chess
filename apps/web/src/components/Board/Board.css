@@ -53,7 +53,11 @@
   border: 0;
   border-radius: 0;
   font: inherit;
-  cursor: pointer;
+  /*
+   * The arrow: the hand shows only where a press plays (deviation #397), on the pieces that the
+   * player may drag and on the squares that the selected piece can move to.
+   */
+  cursor: default;
 }
 
 .board__square--light {
@@ -93,9 +97,14 @@
   z-index: 2;
 }
 
+/* A square that the selected piece can move to: a press there plays the move (deviation #397). */
+.board__square--target {
+  cursor: pointer;
+}
+
 /*
- * A piece that the player may drag: a finger drags it rather than scrolls the page, and a press
- * held on it selects no text.
+ * A piece that the player may drag, the selected one included: the open hand says so (deviation
+ * #395), a finger drags it rather than scrolls the page, and a press held on it selects no text.
  */
 .board__square--draggable {
   cursor: grab;

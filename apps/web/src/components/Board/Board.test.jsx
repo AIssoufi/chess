@@ -100,6 +100,7 @@ describe('Board', () => {
     expect(getSquare('g7').getAttribute('aria-label')).toBe('g7, pion noir, sélectionnée');
     expect(getSquare('g6').getAttribute('aria-label')).toBe('g6, vide, coup possible');
     expect(getSquare('g6').querySelector('.board__hint--dot')).not.toBeNull();
+    expect([...document.querySelectorAll('.board__square--target')]).toEqual([getSquare('g6')]);
     expect(getSquare('d1').className).toContain('board__square--last');
     expect(getSquare('h5').className).toContain('board__square--last');
     expect(getSquare('e8').className).toContain('board__square--check');
