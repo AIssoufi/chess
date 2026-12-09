@@ -6,12 +6,16 @@ import { HomeHero } from './HomeHero.jsx';
 /** The space that French typography puts before a colon, which no line break may split. */
 const NO_BREAK_SPACE = String.fromCodePoint(0xa0);
 
-/** Renders the hero on the home route, with a screen on the path of the local game. */
-function renderHero() {
+/**
+ * Renders the hero on the home route, with a screen on the path of the local game.
+ *
+ * @param {object} [props] The props of the hero.
+ */
+function renderHero(props = {}) {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
-        <Route path="/" element={<HomeHero />} />
+        <Route path="/" element={<HomeHero {...props} />} />
         <Route path="/partie/locale" element={<h1>Partie locale</h1>} />
       </Routes>
     </MemoryRouter>
@@ -35,7 +39,7 @@ describe('HomeHero', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
   });
 
-  it('offers only the local game, with no account action until phase 3', () => {
+  it('offers only the local game without props, as to a player signed in', () => {
     renderHero();
 
     expect(screen.getAllByRole('link').map(({ textContent }) => textContent)).toEqual([
@@ -43,6 +47,18 @@ describe('HomeHero', () => {
     ]);
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByText(/compte/i)).toBeNull();
+  });
+
+  it('offers « Créer un compte », which leads to the sign-up, to a visitor', () => {
+    renderHero({ showsSignUp: true });
+
+    const links = screen.getAllByRole('link');
+    expect(links.map(({ textContent }) => textContent)).toEqual([
+      'Jouer maintenant',
+      'Créer un compte',
+    ]);
+    expect(links[1].getAttribute('href')).toBe('/connexion?onglet=inscription');
+    expect(links[1].className).toBe('ec-btn ec-btn--secondary ec-btn--lg');
   });
 
   it('leads with the two ways to play that exist, at every width', () => {
