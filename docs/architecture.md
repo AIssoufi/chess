@@ -87,6 +87,7 @@ Paths are in French: players see them. Each route maps to artboards of the mocku
 | `/profil/historique` | Historique                                      | Yes                                |
 | `/parametres`        | Paramètres                                      | No (the Account section needs one) |
 | `/connexion`         | Connexion et inscription                        | No                                 |
+| `/confidentialite`   | Politique de confidentialité (no artboard)      | No                                 |
 | `/invitation/:code`  | Opens the invited game, or "Partie introuvable" | No                                 |
 | Any other path       | Page introuvable, with the HTTP status 404      | No                                 |
 

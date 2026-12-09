@@ -1,0 +1,55 @@
+/*
+ * A section of the privacy policy, which no artboard draws (deviation #414): a hairline of
+ * `line` above it, 24 px of space under that line, its heading in title-3, as the sections of the
+ * settings, then its paragraphs in body, in ink-soft, 12 px apart. Under 720 px, the heading takes
+ * title-4.
+ */
+.privacy-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.privacy-section__title {
+  margin: 0;
+  font: var(--type-title-3);
+  letter-spacing: var(--type-title-3-letter-spacing);
+}
+
+.privacy-section__text {
+  margin: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-soft);
+}
+
+/*
+ * A link inside a sentence: the brass of the links of the mockup, `brass-ink` so that it reads on
+ * the ground of both themes, and underlined, so that it does not stand apart by its color alone.
+ * The pointer thickens the line, and an address too long for the width breaks anywhere.
+ */
+.privacy-section__link {
+  color: var(--brass-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.privacy-section__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (width < 720px) {
+  .privacy-section {
+    gap: var(--space-2);
+    padding-top: var(--space-5);
+  }
+
+  .privacy-section__title {
+    font: var(--type-title-4);
+    letter-spacing: var(--type-title-4-letter-spacing);
+  }
+}

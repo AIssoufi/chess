@@ -52,6 +52,22 @@
   color: var(--ink-muted);
 }
 
+/*
+ * The link to the privacy policy, in the line of a note, which no artboard places (deviation
+ * #415): the brass of the links of the mockup, `brass-ink` so that it reads on the ground of both
+ * themes, underlined, and thicker under the pointer.
+ */
+.settings__privacy-link {
+  font-weight: 500;
+  color: var(--brass-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.settings__privacy-link:hover {
+  text-decoration-thickness: 2px;
+}
+
 @media (width < 720px) {
   .settings {
     padding: var(--space-5) var(--space-4) var(--space-8);
