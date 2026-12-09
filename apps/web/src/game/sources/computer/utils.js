@@ -8,7 +8,12 @@ import {
 } from '../../endings/utils.js';
 import { fillText } from '../../labels/utils.js';
 import { formatLevel } from '../../levels/utils.js';
-import { COMPUTER_TEXTS, MS_PER_SECOND, REPLY_TIME_FORMAT } from './constants.js';
+import {
+  COMPUTER_TEXTS,
+  MS_PER_SECOND,
+  REPLY_TIME_FORMAT,
+  UNDONE_MOVE_COUNTS,
+} from './constants.js';
 
 /**
  * Writes the time the computer took to answer, in seconds.
@@ -122,4 +127,28 @@ export function getComputerStatus({ view, ending, playerColor, replyTimeMs, hasF
   if (replyTimeMs === null) return status;
   const seconds = formatReplyTime(replyTimeMs);
   return { ...status, detail: fillText({ text: COMPUTER_TEXTS.replied, values: { seconds } }) };
+}
+
+/**
+ * Counts the moves that « Annuler le coup » takes back now in a game against the computer
+ * (deviation #364): on the player's turn, the last reply of the computer and the move of the
+ * player before it; while the computer thinks, or once its engine failed on its turn, the move of
+ * the player alone; none before the first move of the player, such as when the computer has white
+ * and has just opened the game, nor once the game is over.
+ *
+ * @param {object} params
+ * @param {import('../../types.js').GameView} params.view The game.
+ * @param {'white' | 'black'} params.playerColor The side of the player.
+ * @returns {number} How many moves to take back, from the end of the game: 0, 1 or 2.
+ * @example
+ * // The player with white, after 1. e4 e5:
+ * countMovesToUndo({ view, playerColor: 'white' }); // 2
+ * // The player with black, after the first move of the computer:
+ * countMovesToUndo({ view, playerColor: 'black' }); // 0
+ */
+export function countMovesToUndo({ view, playerColor }) {
+  const hasPlayerMoved = view.moves.some(({ piece }) => piece.color === playerColor);
+  if (view.isOver || !hasPlayerMoved) return 0;
+  const isPlayerTurn = view.turn === playerColor;
+  return isPlayerTurn ? UNDONE_MOVE_COUNTS.playerTurn : UNDONE_MOVE_COUNTS.computerTurn;
 }

@@ -136,11 +136,12 @@ they compile the JSX as the build does:
   sheet on a phone, its cancel button focused first, Escape and the scrim, and the coral action
   of a destructive one), the end of game card, the panel of a desktop with « Annuler le coup »,
   « Déclarer nulle » and « Abandonner », the title, the status, the panel and the action bar of a
-  phone, and `useGameActions`, which takes back a move and asks to confirm a draw or a
-  resignation, then whole games of the local game: a move, a promotion played or cancelled, a
-  move taken back, a promotion and a castling included, a draw declared or cancelled, the
-  resignation of each side, cancelled or confirmed, the turned board, a checkmate, a stalemate,
-  the review and a new game, and the layout of a phone under 720 px;
+  phone, and `useGameActions`, which takes back a move, then gives the focus to the piece that
+  came back once no move is left to take back, and asks to confirm a draw or a resignation, then
+  whole games of the local game: a move, a promotion played or cancelled, a move taken back, a
+  promotion and a castling included, a draw declared or cancelled, the resignation of each side,
+  cancelled or confirmed, the turned board, a checkmate, a stalemate, the review and a new game,
+  and the layout of a phone under 720 px;
 - the game of `game/`, beside each module: the moves played and replayed, in French notation,
   bad moves and bad saved games included; the view of a game, its labels and the live region's
   sentences; the captured pieces and the material; the saved game, its format, the draw its
@@ -149,7 +150,10 @@ they compile the JSX as the build does:
   local game source, `useLocalGame`, its status, its end, the moves it takes back, the draw it
   declares and the resignation of the side to play; and the source of the computer,
   `useComputerGame`, on a fake engine: its replies, its thinking, an engine that fails or answers
-  an illegal move, a new game, a resignation or a departure during a search, and its endings;
+  an illegal move, a new game, a resignation or a departure during a search, its endings, and the
+  moves it takes back: the reply of the computer with the move of the player on their turn, the
+  move of the player alone during a search, a promotion and a castling included, never before the
+  first move of the player nor once the game is over;
 - the engine of `engine/`, on a fake Web Worker: the UCI commands of each level, the searches and
   their order, the think time, `cancel`, `terminate` and a worker that fails or cannot start;
 - in happy-dom too, the settings of a game against the computer, their level and color fields,
@@ -293,9 +297,12 @@ device can force on. It checks the warning of a storage that keeps nothing, wher
 the layout on each side of 960 and 720 px down to 320 px with no sideways scroll, and the focus
 rings of a keyboard in both themes. `computer-game.spec.js` checks that the site serves the engine,
 its WebAssembly and its license from `/engine/`, starts games from the settings and plays them
-against the real engine under the policy, as white at level 1 and as black at level 8, checks that a
-direct visit of the game opens the settings, that the engine stops when the player leaves, and lays
-the settings out on each side of 720 px. The photo behind the page loses its blur, which WebKit
+against the real engine under the policy, as white at level 1 and as black at level 8, takes back
+the reply of the engine with the move of the player down to the start, and the move of the player
+alone during the search of level 8, whose reply never comes, with « Annuler le coup » before
+« Abandonner » on one row, at 4.5:1 in both themes and ringed in brass under a keyboard, checks that
+a direct visit of the game opens the settings, that the engine stops when the player leaves, and
+lays the settings out on each side of 720 px. The photo behind the page loses its blur, which WebKit
 paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
 `contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what
 they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
@@ -416,10 +423,10 @@ apps/                Applications of the pnpm workspace
                      pieces/ the pieces taken and the material, saved-game/ the game kept in
                      localStorage (ec-game, as the current page, with the draw its players
                      agreed to or the resignation), endings/ the draws of every mode and the
-                     move of a resignation, levels/ the 8 levels of the computer,
-                     sources/local/ the local game source (useLocalGame), sources/computer/
-                     the game against the computer (useComputerGame), and types.js the game
-                     source and its view
+                     move of a resignation, levels/ the 8 levels of the computer, sources/
+                     the game sources, which start and replay their sessions with utils.js:
+                     local/ the local game (useLocalGame) and computer/ the game against the
+                     computer (useComputerGame), and types.js the game source and its view
       engine/        Stockfish in a Web Worker (ADR 0017): createEngine speaks UCI with it at the
                      strength of each of the 8 levels, and test-utils.js gives a fake engine
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the

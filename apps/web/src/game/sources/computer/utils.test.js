@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { NBSP } from '../../labels/constants.js';
-import { FOOLS_MATE, REPETITION, STALEMATE, playGame } from '../../test-utils.js';
+import { BEFORE_PROMOTION, FOOLS_MATE, REPETITION, STALEMATE, playGame } from '../../test-utils.js';
 import { readResignationView } from '../../view/utils.js';
 import {
+  countMovesToUndo,
   formatReplyTime,
   getComputerEnding,
   getComputerPlayers,
@@ -151,5 +152,47 @@ describe('getComputerStatus', () => {
       detail: null,
       isPending: false,
     });
+  });
+});
+
+describe('countMovesToUndo', () => {
+  it.each([
+    ['white', []],
+    ['black', []],
+    ['black', ['e2e4']],
+  ])('takes back nothing before the first move of the player with %s, after %j', (color, ucis) => {
+    expect(countMovesToUndo({ view: playGame(ucis).view, playerColor: color })).toBe(0);
+  });
+
+  it.each([
+    ['white', ['e2e4', 'e7e5']],
+    ['black', ['e2e4', 'e7e5', 'g1f3']],
+    ['white', [...BEFORE_PROMOTION, 'b7a8q', 'c6d4']],
+  ])(
+    'takes back the reply of the computer with the move of the player with %s, on their turn',
+    (color, ucis) => {
+      expect(countMovesToUndo({ view: playGame(ucis).view, playerColor: color })).toBe(2);
+    }
+  );
+
+  it.each([
+    ['white', ['e2e4']],
+    ['black', ['e2e4', 'e7e5']],
+    ['white', [...BEFORE_PROMOTION, 'b7a8q']],
+  ])('takes back the move of the player with %s alone while the computer thinks', (color, ucis) => {
+    expect(countMovesToUndo({ view: playGame(ucis).view, playerColor: color })).toBe(1);
+  });
+
+  it.each([
+    ['the player who mated', 'black'],
+    ['the player who was mated', 'white'],
+  ])('takes back nothing once the game is over, for %s', (_case, color) => {
+    expect(countMovesToUndo({ view: playGame(FOOLS_MATE).view, playerColor: color })).toBe(0);
+  });
+
+  it('takes back nothing once the player resigned', () => {
+    const view = readResignationView({ view: playGame(['e2e4', 'e7e5']).view, color: 'white' });
+
+    expect(countMovesToUndo({ view, playerColor: 'white' })).toBe(0);
   });
 });

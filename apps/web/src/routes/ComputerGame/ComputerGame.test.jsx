@@ -65,11 +65,11 @@ describe('ComputerGame', () => {
     expect(startEngine).not.toHaveBeenCalled();
   });
 
-  it('offers neither « Annuler le coup » nor « Déclarer nulle », which the computer has not yet', () => {
+  it('offers « Annuler le coup », disabled before the first move, and no « Déclarer nulle »', () => {
     renderGame(SETTINGS);
 
     expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
     expect(screen.queryByRole('button', { name: 'Déclarer nulle' })).toBeNull();
   });
 

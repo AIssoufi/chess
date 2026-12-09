@@ -11,15 +11,12 @@ import {
 } from '../../apps/web/src/game/test-utils.js';
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { press } from '../helpers/board/utils.js';
-import {
-  AA_NON_TEXT_CONTRAST_RATIO,
-  AA_TEXT_CONTRAST_RATIO,
-} from '../helpers/contrast/constants.js';
+import { AA_TEXT_CONTRAST_RATIO } from '../helpers/contrast/constants.js';
 import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
-import { expectMoveList, isPhoneLayout } from '../helpers/game-screen/utils.js';
-import { FOCUS_RING, WEB_BASE_URL } from '../helpers/web/constants.js';
-import { expectReadableTexts, readFocusedElement, readPageTexts } from '../helpers/web/utils.js';
+import { expectMoveList, getGameAction, isPhoneLayout } from '../helpers/game-screen/utils.js';
+import { WEB_BASE_URL } from '../helpers/web/constants.js';
+import { expectBrassFocusRing, expectReadableTexts, readPageTexts } from '../helpers/web/utils.js';
 
 /** The scholar's mate, white mates on its fourth move: each move as its two squares. */
 const SCHOLARS_MATE = Object.freeze([
@@ -136,22 +133,6 @@ function readTokenColor({ page, token }) {
     probe.remove();
     return color;
   }, token);
-}
-
-/**
- * Finds an action of the game in progress: in the side panel of a desktop, or in the action bar
- * of a phone.
- *
- * @param {object} params
- * @param {import('@playwright/test').Page} params.page The page of the game.
- * @param {string} params.name The full name of the action, such as `Annuler le coup`.
- * @returns {Promise<import('@playwright/test').Locator>} The button of the action.
- */
-async function getGameAction({ page, name }) {
-  const actions = (await isPhoneLayout(page))
-    ? page.getByRole('navigation', { name: 'Actions de partie' })
-    : page.getByRole('complementary');
-  return actions.getByRole('button', { name, exact: true });
 }
 
 test('plays a whole game by pressing the squares, then a new one', async ({ page }) => {
@@ -686,23 +667,6 @@ for (const theme of Object.values(THEMES)) {
       });
     });
   });
-}
-
-/**
- * Checks the focus ring of the focused element: shown, in the brass ink of the design system, and
- * at the 3:1 of WCAG on what lies behind it.
- *
- * @param {import('@playwright/test').Page} page The page of the game.
- */
-async function expectBrassFocusRing(page) {
-  const ring = await readFocusedElement(page);
-  expect(ring.isFocusVisible, ring.name).toBe(true);
-  expect(ring.outlineStyle).toBe(FOCUS_RING.style);
-  expect(ring.outlineWidth).toBe(FOCUS_RING.width);
-  expect(ring.outlineColor).toBe(ring.brassInk);
-  expect(getWorstContrast({ text: ring.outlineColor, layers: ring.layers })).toBeGreaterThanOrEqual(
-    AA_NON_TEXT_CONTRAST_RATIO
-  );
 }
 
 test.describe('with a keyboard', () => {

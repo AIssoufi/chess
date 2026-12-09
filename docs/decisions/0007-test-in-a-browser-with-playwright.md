@@ -403,6 +403,20 @@ In the pull request that closes #78:
   keeps 4.5:1 on it: 4.59:1 in the light theme. The phones skip that test, with no pointer to
   hover with. Of the 165 tests of the local game in the five projects, 136 pass, Firefox on
   macOS included, with no `test.fixme`, and 29 are skipped.
+- Update of 2026-12-09 (#365): « Annuler le coup » takes back moves against the computer, so
+  `e2e/web/computer-game.spec.js` checks, against the real engine, that the button is disabled
+  before the first move of the player and while the engine opens the game, that as white at level
+  1 it takes back the reply of the engine with the move of the player, then again down to the
+  starting position, where it turns disabled, and that as black at level 8, whose search lasts
+  3 s, it takes back the move of the player alone while the engine thinks: the pawn comes back, the
+  reply never comes, and the engine answers the next move. It sits before « Abandonner » on one
+  row, in the panel of a desktop as in the action bar of a phone, where it keeps 44 px, and keeps
+  4.5:1 in both themes; with a keyboard, it shows the ring of `--brass-ink` at 3:1 and, taking back
+  the only move of the player, gives the focus to the piece that came back. The resignation test
+  now finds the button disabled at the first move. `getGameAction` and `expectBrassFocusRing` move
+  to the helpers of `e2e/helpers/`, shared by both specs. The 70 tests of the computer game in the
+  five projects pass, Firefox on macOS included, with no `test.fixme`, but the 2 keyboard tests of
+  the phones, which are skipped.
 
 ## Alternatives considered
 

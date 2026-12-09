@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GAME_MODALS } from '../../constants.js';
+import { findUndoneMove } from './utils.js';
 
 /**
  * @typedef {object} UseGameActionsParams
@@ -39,12 +40,13 @@ import { GAME_MODALS } from '../../constants.js';
 
 /**
  * Handles the actions of a game in progress on the game screen: « Annuler le coup », which takes
- * back the last move at once, then « Déclarer nulle » and « Abandonner », which each open a modal
- * that confirms first. Taking back the only move left gives the focus to the piece that came
- * back, since the button turns disabled; a confirmed draw or resignation gives it to « Rejouer »
- * of the end of game card. A mode whose source has no `undo`, `declareDraw` or `resign`, such as
- * the game against the computer for the first two, gets no callback for it, so the screen shows
- * no button that could never act.
+ * back the last move at once, with the reply of the computer that followed it, if any, then
+ * « Déclarer nulle » and « Abandonner », which each open a modal that confirms first. An undo
+ * that leaves no move to take back gives the focus to the piece that came back, the one of the
+ * first move taken back, since the button turns disabled; a confirmed draw or resignation gives
+ * it to « Rejouer » of the end of game card. A mode whose source has no `undo`, `declareDraw` or
+ * `resign`, such as the game against the computer for the draw, gets no callback for it, so the
+ * screen shows no button that could never act.
  *
  * @param {UseGameActionsParams} params
  * @returns {GameActionsState} The actions and the state of the modal.
@@ -58,14 +60,30 @@ export function useGameActions({ source, boardRef, onAction }) {
   const offersUndo = typeof source.undo === 'function';
   const offersDraw = typeof source.declareDraw === 'function';
   const offersResignation = typeof source.resign === 'function';
+  /**
+   * The moves before the last undo, until the screen shows what it took back: the source tells
+   * how many moves it takes back, and whether one is left, only once it has.
+   *
+   * @type {import('react').RefObject<readonly import('../../../../game/types.js').PlayedMove[] | null>}
+   */
+  const movesBeforeUndoRef = useRef(null);
+  const { moves } = source.view;
+  const hasUndoLeft = Boolean(source.canUndo);
+
+  useEffect(() => {
+    const movesBeforeUndo = movesBeforeUndoRef.current;
+    if (movesBeforeUndo === null) return;
+    movesBeforeUndoRef.current = null;
+    if (hasUndoLeft) return;
+    const undoneMove = findUndoneMove({ movesBeforeUndo, moves });
+    if (undoneMove) boardRef.current?.focusSquare(undoneMove.from);
+  }, [moves, hasUndoLeft, boardRef]);
 
   const undo = () => {
     onAction?.();
     setOpenModal(null);
-    const { lastMove, moves } = source.view;
-    const isOnlyMoveLeft = moves.length === 1;
-    if (!source.undo()) return;
-    if (isOnlyMoveLeft) boardRef.current?.focusSquare(lastMove.from);
+    const movesBeforeUndo = moves;
+    if (source.undo()) movesBeforeUndoRef.current = movesBeforeUndo;
   };
 
   /** @param {string} modal The modal to open, one of `GAME_MODALS`. */
@@ -84,7 +102,7 @@ export function useGameActions({ source, boardRef, onAction }) {
 
   return {
     actions: {
-      canUndo: offersUndo && Boolean(source.canUndo),
+      canUndo: offersUndo && hasUndoLeft,
       onUndo: offersUndo ? undo : undefined,
       canDeclareDraw: offersDraw && Boolean(source.canDeclareDraw),
       onDeclareDraw: offersDraw ? () => open(GAME_MODALS.draw) : undefined,

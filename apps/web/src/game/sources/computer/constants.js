@@ -25,6 +25,17 @@ export const COMPUTER_TEXTS = Object.freeze({
   resignation: 'Vous abandonnez au {move} coup.',
 });
 
+/**
+ * How many moves « Annuler le coup » takes back against the computer, after the decision on
+ * deviation #364: on the player's turn, the last reply of the computer with the move of the player
+ * before it, so that the player finds their position again with the move; while the computer
+ * thinks, the move of the player alone.
+ */
+export const UNDONE_MOVE_COUNTS = Object.freeze({
+  playerTurn: 2,
+  computerTurn: 1,
+});
+
 /** The number of milliseconds in a second, to write the time the computer took to answer. */
 export const MS_PER_SECOND = 1000;
 
