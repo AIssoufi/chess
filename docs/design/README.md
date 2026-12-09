@@ -121,5 +121,8 @@ that differs from them, or finds them wrong, unclear, contradictory or incomplet
 decide alone: it opens the gap as a deviation of its ticket, a GitHub issue labelled `deviation`,
 builds the closest safe option, and goes on. The designer or the owner answers each issue on
 GitHub ([the designer's guide](../deviations/README.md), in French), and a decision that changes
-the design is carried into these sources. [`deviations.md`](deviations.md) keeps the gaps written
-until 2026-12-08, with the decision taken on each one.
+the design is carried into these sources by the pull request that applies it: the designer edits
+no file here. A new design package arrives as an issue `Paquet de design : <nom>`, labelled
+`design-package`, and a ticket session copies its files here unchanged.
+[`deviations.md`](deviations.md) keeps the gaps written until 2026-12-08, with the decision taken
+on each one.

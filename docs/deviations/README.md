@@ -16,13 +16,11 @@ ticket qui l'a noté :
 Ceux qui ont le label `blocks-merge` retiennent le merge de leur ticket : traitez-les en premier.
 Ceux qui ont le label `needs-owner` attendent le propriétaire, pas le designer.
 
-Les fichiers `<KEY>.md` de ce dossier sont une archive, comme
-[`docs/design/deviations.md`](../design/deviations.md) pour les écarts de la refonte : ils ne sont
-plus lus, et les sessions Claude n'y ajoutent plus rien (skill `ticket-deviations`). Un écart
-entre la refonte et ce qui est construit est une issue comme les autres. N'écrivez plus de
-réponse dans un fichier (ni ligne « Réponse », ni fichier de réponses) : seule une réponse écrite
-sur son issue est vue. Une réponse déjà écrite dans un fichier se reporte sur l'issue de son
-écart ; l'issue d'un ancien écart cite son identifiant, par exemple
+Les fichiers `<KEY>.md` de ce dossier, comme tout fichier d'écarts du dépôt (même si son
+`CLAUDE.md` en nomme un), sont une archive : ils ne sont plus lus, et les sessions Claude n'y
+ajoutent plus rien (skill `ticket-deviations`). Une réponse déjà écrite dans un fichier se reporte
+sur l'issue de son écart, comme le dit « Répondre » ; l'issue d'un ancien écart cite son
+identifiant, par exemple
 `gh issue list --label deviation --state all --search "CALC-81-E2 in:body"`.
 
 ## Avec la commande gh
@@ -30,14 +28,15 @@ sur son issue est vue. Une réponse déjà écrite dans un fichier se reporte su
 Depuis le dossier du dépôt, dans un terminal (la commande `gh` est déjà connectée au compte du
 propriétaire) :
 
-| Pour                                 | Commande                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------- |
-| lister les écarts qui vous attendent | `gh issue list --label deviation --label needs-designer`                  |
-| lire un écart et ses commentaires    | `gh issue view <n> --comments`                                            |
-| écrire la décision                   | `gh issue comment <n> --body "Décision : …"`                              |
-| le choix provisoire reste            | `gh issue close <n>`                                                      |
-| un changement est à faire            | `gh issue edit <n> --remove-label needs-designer`                         |
-| il faut le propriétaire              | `gh issue edit <n> --remove-label needs-designer --add-label needs-owner` |
+| Pour | Commande |
+| --- | --- |
+| lister les écarts qui vous attendent | `gh issue list --label deviation --label needs-designer` |
+| lire un écart et ses commentaires | `gh issue view <n> --comments` |
+| écrire la décision (un seul commentaire signé, voir « Répondre ») | `gh issue comment <n> --body "<commentaire>"` |
+| le choix provisoire reste | `gh issue close <n>` |
+| un changement est à faire | `gh issue edit <n> --remove-label needs-designer` |
+| il faut le propriétaire | `gh issue edit <n> --remove-label needs-designer --add-label needs-owner` |
+| livrer un nouveau paquet | `gh issue create --label design-package --title "Paquet de design : <nom>" --body "<dossier, fichiers, ce qu'ils remplacent>"` |
 
 Sans terminal, les mêmes actions se font sur github.com.
 
@@ -55,24 +54,40 @@ du dépôt.
 
 ## Répondre
 
-1. Écrivez un commentaire qui contient une ligne commençant par `Décision :`. Elle doit être
-   applicable telle quelle : valeurs, jetons, textes exacts, comportement attendu. Ajoutez
-   dessous, si besoin, la raison et les sources consultées.
+Répondez uniquement sur l'issue de l'écart :
+
+1. Écrivez **un seul** commentaire. Sa première ligne commence par `Décision :` et s'applique
+   telle quelle : valeurs, jetons, textes exacts, comportement attendu. Dessous, si besoin, la
+   raison et les sources consultées. Sa dernière ligne est la signature `_Décision du designer._`
+   (`_Décision du designer, transmise par le propriétaire._` quand le propriétaire poste lui-même
+   la réponse d'un designer).
 2. Puis faites **une seule** de ces actions, car c'est elle qui déclenche la suite :
    - **le choix provisoire reste** : fermez l'issue ;
    - **un changement est à faire** : retirez le label `needs-designer` et laissez l'issue ouverte.
      Une session l'appliquera, dans son ticket s'il est encore ouvert, sinon comme un ticket à
      part entière ;
-   - **il manque une information** que seul le propriétaire peut donner : posez la question en
-     commentaire et remplacez `needs-designer` par `needs-owner`.
+   - **il manque une information** que seul le propriétaire peut donner : posez-lui la question
+     dans ce même commentaire et remplacez `needs-designer` par `needs-owner`.
 
-Un commentaire et cette action suffisent : n'écrivez pas le code, la session qui applique la
-décision s'en charge.
+Ce commentaire et cette action suffisent. Ne créez aucune issue (sauf celle d'un nouveau paquet,
+plus bas), ne modifiez pas le corps de l'écart, et ne modifiez aucun fichier dans `~/Sources`
+(maquettes, captures, README, jetons, fichiers d'écarts), ni le code : une modification laissée
+sur le disque n'arrive jamais sur GitHub, et personne ne la voit. Si la décision change une
+maquette, une capture, les jetons ou un document de design, décrivez dans la décision ce qui
+change, assez précisément pour être appliqué tel quel (le texte exact, la valeur, l'élément de la
+maquette) : la session qui applique l'écart met la source à jour dans sa pull request, en citant
+l'issue.
 
-## Reporter la décision dans les sources
+## Livrer un nouveau paquet
 
-Si la décision change une maquette, une capture ou un document de design, écrivez dans la
-décision ce qui change, assez précisément pour être appliqué tel quel (le texte exact, la valeur,
-l'élément de la maquette) : la session qui applique l'écart met la source à jour dans sa pull
-request. Ne modifiez aucun fichier dans le dossier du dépôt : une modification laissée sur le
-disque n'arrive jamais sur GitHub, et personne ne la voit.
+Un nouveau paquet de design (brief, `TICKETS.md`, captures, maquettes) ne répond pas à un écart,
+mais suit la même règle : vous ne l'écrivez pas dans le dépôt. Le circuit est le même dans tous
+les dépôts :
+
+1. Écrivez le paquet hors des dépôts, dans `~/Design/<dépôt>/<AAAA-MM-JJ>-<nom>/`.
+2. Ouvrez dans le dépôt une issue « Paquet de design : <nom> », avec le label `design-package`,
+   qui donne ce dossier, la liste de ses fichiers et ce qu'ils remplacent. C'est la seule issue
+   que vous ouvrez vous-même.
+3. Le maître du dépôt lance une session qui copie le paquet dans `docs/design/`, sans changer
+   les fichiers, par une pull request qui ferme l'issue. Les tickets que le paquet annonce sont
+   ouverts ensuite.
