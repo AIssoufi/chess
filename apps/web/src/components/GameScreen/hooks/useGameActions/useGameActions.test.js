@@ -5,6 +5,7 @@ import { useGameActions } from './useGameActions.js';
 /** A move of the fake game, as `playMove` describes it, with the squares that matter here. */
 const E4 = Object.freeze({ ply: 1, from: 'e2', to: 'e4' });
 const E5 = Object.freeze({ ply: 2, from: 'e7', to: 'e5' });
+const NF3 = Object.freeze({ ply: 3, from: 'g1', to: 'f3' });
 
 /**
  * Builds a fake game source after some moves, whose actions succeed unless told otherwise.
@@ -12,11 +13,12 @@ const E5 = Object.freeze({ ply: 2, from: 'e7', to: 'e5' });
  * @param {object} [params]
  * @param {object[]} [params.moves] The moves played.
  * @param {boolean} [params.isAccepted] What `undo`, `declareDraw` and `resign` return.
+ * @param {boolean} [params.canUndo] Whether a move is left to take back: once one is played.
  */
-function createSource({ moves = [E4, E5], isAccepted = true } = {}) {
+function createSource({ moves = [E4, E5], isAccepted = true, canUndo = moves.length > 0 } = {}) {
   return {
     view: { moves, lastMove: moves.at(-1) ?? null },
-    canUndo: moves.length > 0,
+    canUndo,
     canDeclareDraw: true,
     canResign: true,
     undo: vi.fn(() => isAccepted),
@@ -25,12 +27,18 @@ function createSource({ moves = [E4, E5], isAccepted = true } = {}) {
   };
 }
 
-/** Renders the hook on a source, with a fake board and a spy for `onAction`. */
+/**
+ * Renders the hook on a source, with a fake board and a spy for `onAction`. Its `rerender` takes
+ * the source as the game changed it, such as after an undo.
+ */
 function renderActions(source = createSource()) {
   const boardRef = { current: { focusSquare: vi.fn() } };
   const onAction = vi.fn();
-  const hook = renderHook(() => useGameActions({ source, boardRef, onAction }));
-  return { ...hook, source, focusSquare: boardRef.current.focusSquare, onAction };
+  const hook = renderHook((props) => useGameActions({ ...props, boardRef, onAction }), {
+    initialProps: { source },
+  });
+  const rerender = (nextSource) => hook.rerender({ source: nextSource });
+  return { ...hook, rerender, source, focusSquare: boardRef.current.focusSquare, onAction };
 }
 
 describe('useGameActions', () => {
@@ -64,7 +72,7 @@ describe('useGameActions', () => {
     });
   });
 
-  it('offers « Abandonner » alone to a source that only resigns, as the computer', () => {
+  it('offers « Abandonner » alone to a source that only resigns', () => {
     const { view, resign } = createSource();
     const { result } = renderActions({ view, canResign: true, resign });
 
@@ -93,9 +101,10 @@ describe('useGameActions', () => {
   });
 
   it('takes back a move at once, after the screen forgot its selection', () => {
-    const { result, source, onAction, focusSquare } = renderActions();
+    const { result, rerender, source, onAction, focusSquare } = renderActions();
 
     act(() => result.current.actions.onUndo());
+    rerender(createSource({ moves: [E4] }));
 
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(source.undo).toHaveBeenCalledTimes(1);
@@ -103,17 +112,57 @@ describe('useGameActions', () => {
   });
 
   it('gives the focus to the piece that came back when no move is left to take back', () => {
-    const { result, focusSquare } = renderActions(createSource({ moves: [E4] }));
+    const { result, rerender, focusSquare } = renderActions(createSource({ moves: [E4] }));
 
     act(() => result.current.actions.onUndo());
+    expect(focusSquare).not.toHaveBeenCalled();
+    rerender(createSource({ moves: [] }));
 
-    expect(focusSquare).toHaveBeenCalledWith('e2');
+    expect(focusSquare).toHaveBeenCalledExactlyOnceWith('e2');
+  });
+
+  it.each([
+    ['the player with white, before any move', [E4, E5], [], 'e2'],
+    ['the player with black, after the first move of the computer', [E4, E5, NF3], [E4], 'e7'],
+  ])(
+    'gives the focus to the piece of the player when an undo of two moves leaves %s',
+    (_case, movesBeforeUndo, moves, square) => {
+      const source = createSource({ moves: movesBeforeUndo });
+      const { result, rerender, focusSquare } = renderActions(source);
+
+      act(() => result.current.actions.onUndo());
+      rerender(createSource({ moves, canUndo: false }));
+
+      expect(focusSquare).toHaveBeenCalledExactlyOnceWith(square);
+    }
+  );
+
+  it('leaves the focus on the button while a move is left to take back', () => {
+    const { result, rerender, focusSquare } = renderActions(createSource({ moves: [E4, E5, NF3] }));
+
+    act(() => result.current.actions.onUndo());
+    rerender(createSource({ moves: [E4] }));
+
+    expect(focusSquare).not.toHaveBeenCalled();
   });
 
   it('moves no focus when the source takes back nothing', () => {
-    const { result, focusSquare } = renderActions(createSource({ moves: [E4], isAccepted: false }));
+    const source = createSource({ moves: [E4], isAccepted: false });
+    const { result, rerender, focusSquare } = renderActions(source);
 
     act(() => result.current.actions.onUndo());
+    rerender(createSource({ moves: [], canUndo: false }));
+
+    expect(focusSquare).not.toHaveBeenCalled();
+  });
+
+  it('moves no focus when the source says it took back a move but left the game as it was', () => {
+    const source = createSource({ moves: [E4], canUndo: false });
+    const { result, rerender, focusSquare } = renderActions(source);
+
+    act(() => result.current.actions.onUndo());
+    rerender(createSource({ moves: [E4, E5], canUndo: false }));
+    rerender(createSource({ moves: [], canUndo: false }));
 
     expect(focusSquare).not.toHaveBeenCalled();
   });
