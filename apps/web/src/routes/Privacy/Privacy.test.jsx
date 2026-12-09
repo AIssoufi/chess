@@ -1,5 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, render, screen, within } from '@testing-library/react';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PRIVACY_TEXTS } from './constants.js';
 import { Privacy } from './Privacy.jsx';
@@ -18,14 +18,10 @@ const SECTION_TITLES = Object.freeze([
   'Vos droits',
 ]);
 
-/**
- * Opens the screen at an address, as the router does.
- *
- * @param {string} [address] The path of the address, with its fragment if any.
- */
-function openPrivacy(address = '/confidentialite') {
+/** Opens the screen at its address, as the router does. */
+function openPrivacy() {
   render(
-    <MemoryRouter initialEntries={[address]}>
+    <MemoryRouter initialEntries={['/confidentialite']}>
       <Privacy />
     </MemoryRouter>
   );
@@ -168,19 +164,24 @@ describe('Privacy', () => {
     expect(text.split(`${NO_BREAK_SPACE}:`)).toHaveLength(text.split(':').length);
   });
 
-  it('brings the window back to the top when it opens', () => {
+  it('leaves the scroll of the window to the frame of the app, even after a link', async () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const scrollIntoView = vi
+      .spyOn(Element.prototype, 'scrollIntoView')
+      .mockImplementation(() => {});
+    const router = createMemoryRouter(
+      [
+        { path: '/parametres', element: <main>Paramètres</main> },
+        { path: '/confidentialite', element: <Privacy /> },
+      ],
+      { initialEntries: ['/parametres'] }
+    );
+    render(<RouterProvider router={router} />);
 
-    openPrivacy();
+    await act(() => router.navigate('/confidentialite#cookies'));
 
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
-  });
-
-  it('leaves the window on the section that the address targets', () => {
-    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-
-    openPrivacy('/confidentialite#cookies');
-
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(PRIVACY_TEXTS.heading);
     expect(scrollTo).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });

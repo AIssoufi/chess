@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_ATTRIBUTE } from '../../design-system/theme/constants.js';
 import { DEVICE_APPEARANCES, stubDeviceAppearance } from '../../design-system/theme/test-utils.js';
@@ -8,6 +8,7 @@ import { AppShell } from './AppShell.jsx';
 afterEach(() => {
   document.documentElement.removeAttribute(THEME_ATTRIBUTE);
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('AppShell', () => {
@@ -35,5 +36,27 @@ describe('AppShell', () => {
 
     expect([...container.children].map((element) => element.tagName)).toEqual(['HEADER', 'MAIN']);
     expect(screen.getByRole('main').textContent).toBe('Partie locale');
+  });
+
+  it('opens the screen of a link at its top, and moves nothing when the app opens', async () => {
+    stubDeviceAppearance(DEVICE_APPEARANCES.dark);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route path="/" element={<Link to="/ordinateur">Défier l’ordinateur</Link>} />
+            <Route path="/ordinateur" element={<main>Contre l’ordinateur</main>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Défier l’ordinateur' }));
+
+    expect(await screen.findByRole('main')).toHaveProperty('textContent', 'Contre l’ordinateur');
+    expect(scrollTo).toHaveBeenCalledOnce();
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
   });
 });

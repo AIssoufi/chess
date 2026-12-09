@@ -124,12 +124,14 @@ they compile the JSX as the build does:
   shows it for an unknown path while the device is offline, the `PlaceholderScreen` of the
   screens still to build, the glyphs of the pieces of `utils/`, the privacy policy of
   `Privacy/`, its sections, the pieces of their paragraphs, plain text or links, bad values
-  included, and its `useScrollToTop`, which opens it at its top unless the address targets a
-  section, the routes of `App` (every path of phase 2 and the privacy policy, unknown paths, online
-  and offline, the two links of the not-found screen, the way between the settings and the policy,
-  and the shell around every screen), the header of `App/AppShell/` (its logo, its navigation,
-  its theme control, a blocked or full storage included, its link to the settings and its link
-  to the code) and `main.jsx`, which starts the settings, shows the theme and the motion, and
+  included, the routes of `App` (every path of phase 2 and the privacy policy, unknown paths,
+  online and offline, the two links of the not-found screen, the way between the settings and the
+  policy, and the shell around every screen), the header of `App/AppShell/` (its logo, its
+  navigation, its theme control, a blocked or full storage included, its link to the settings and
+  its link to the code), the `useScrollToTop` of the shell, which opens the screen of a link or a
+  replace at its top, or on the section that its fragment targets, an address loaded with a
+  fragment on its section too, and leaves the back and forward buttons and a reload to the
+  browser, and `main.jsx`, which starts the settings, shows the theme and the motion, and
   renders the header and the screen of the address of the page; and the registration of the
   service worker of `service-worker/`, in a production build alone, once the page has loaded;
   `vitest.setup.js` unmounts what each test rendered;
