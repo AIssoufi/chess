@@ -66,6 +66,26 @@ export function getSquareAction({ view, playableColor, selectedSquare, square })
 }
 
 /**
+ * Lists the squares whose piece the player may drag: those of the side that may move now which
+ * have a move.
+ *
+ * @param {object} params
+ * @param {import('../../game/types.js').GameView} params.view The game.
+ * @param {'white' | 'black' | null} params.playableColor The side whose pieces may move now.
+ * @returns {string[]} The squares, none while no piece may move.
+ * @example
+ * getDraggableSquares({ view: startView, playableColor: 'white' });
+ * // ['a2', 'b2', …, 'h2', 'b1', 'g1']
+ * getDraggableSquares({ view: startView, playableColor: null }); // []
+ */
+export function getDraggableSquares({ view, playableColor }) {
+  if (!playableColor) return [];
+  return Object.keys(view.legalMoves).filter(
+    (square) => view.pieces[square]?.color === playableColor
+  );
+}
+
+/**
  * Tells how the board marks the end of a game: the king of the side that lost, by a checkmate or
  * a resignation, tips over, both kings light up on a draw, and the board glows on a win.
  *

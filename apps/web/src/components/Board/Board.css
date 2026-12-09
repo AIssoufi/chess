@@ -93,6 +93,27 @@
   z-index: 2;
 }
 
+/*
+ * A piece that the player may drag: a finger drags it rather than scrolls the page, and a press
+ * held on it selects no text.
+ */
+.board__square--draggable {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The piece being dragged passes over every other square, a focused one included. */
+.board__square--dragged {
+  z-index: 3;
+}
+
+.board--dragging .board__grid,
+.board--dragging .board__square {
+  cursor: grabbing;
+}
+
 /* The glow of a king in check: coral under the king, pulsing twice. */
 .board__square--check::before {
   content: '';

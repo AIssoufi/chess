@@ -11,7 +11,13 @@ import {
 } from '../../game/test-utils.js';
 import { readResignationView } from '../../game/view/utils.js';
 import { SQUARE_ACTIONS } from './constants.js';
-import { getBottomColor, getEndingEffects, getModalContent, getSquareAction } from './utils.js';
+import {
+  getBottomColor,
+  getDraggableSquares,
+  getEndingEffects,
+  getModalContent,
+  getSquareAction,
+} from './utils.js';
 
 describe('getBottomColor', () => {
   it.each([
@@ -91,6 +97,40 @@ describe('getSquareAction', () => {
     expect(
       getSquareAction({ view: start, playableColor: null, selectedSquare: 'g1', square: 'f3' })
     ).toEqual({ type: SQUARE_ACTIONS.none });
+  });
+});
+
+describe('getDraggableSquares', () => {
+  it('lists the pieces of the side that may move which have a move', () => {
+    const { view } = playGame();
+
+    const squares = getDraggableSquares({ view, playableColor: 'white' });
+
+    expect([...squares].sort()).toEqual([
+      'a2',
+      'b1',
+      'b2',
+      'c2',
+      'd2',
+      'e2',
+      'f2',
+      'g1',
+      'g2',
+      'h2',
+    ]);
+  });
+
+  it('lists no piece of the side that waits, nor any while no piece may move', () => {
+    const { view } = playGame();
+
+    expect(getDraggableSquares({ view, playableColor: 'black' })).toEqual([]);
+    expect(getDraggableSquares({ view, playableColor: null })).toEqual([]);
+  });
+
+  it('lists no piece once the game is over', () => {
+    const { view } = playGame(FOOLS_MATE);
+
+    expect(getDraggableSquares({ view, playableColor: 'white' })).toEqual([]);
   });
 });
 

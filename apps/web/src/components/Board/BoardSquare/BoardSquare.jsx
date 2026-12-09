@@ -15,6 +15,9 @@ import { getCoordinateClassName } from '../utils.js';
  * @property {boolean} [isLitKing] Whether its king lights up, on a draw.
  * @property {boolean} [isRaised] Whether the square shows above the others, for a piece that
  *   rises or slides over them.
+ * @property {boolean} [isDraggable] Whether the player may drag its piece: a finger then drags it
+ *   rather than scrolls the page.
+ * @property {boolean} [isDragged] Whether its piece follows the pointer, above every other square.
  * @property {import('../../../game/types.js').Piece | null} [takenPiece] The piece just taken on
  *   the square, which bursts away.
  * @property {number} [takenKey] The number of the move that took it, so that each capture bursts
@@ -44,6 +47,8 @@ export function BoardSquare({
   isFallenKing = false,
   isLitKing = false,
   isRaised = false,
+  isDraggable = false,
+  isDragged = false,
   takenPiece = null,
   takenKey = 0,
   file = null,
@@ -59,6 +64,8 @@ export function BoardSquare({
     isSelected && 'board__square--selected',
     isCheck && 'board__square--check',
     isRaised && 'board__square--raised',
+    isDraggable && 'board__square--draggable',
+    isDragged && 'board__square--dragged',
   ];
   const pieceClassNames = [
     'board__piece',

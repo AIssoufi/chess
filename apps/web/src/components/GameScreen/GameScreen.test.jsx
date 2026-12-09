@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { BOARD_FILES, BOARD_SIZE } from '@chess/rules';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeEngine } from '../../engine/test-utils.js';
@@ -47,6 +48,30 @@ function getSquare(square) {
 /** Clicks the squares in order. */
 function clickSquares(...squares) {
   for (const square of squares) fireEvent.click(getSquare(square));
+}
+
+/** The box of the board in the tests of a drag: 600 px from the top left, 75 px a square. */
+const BOARD_RECT = Object.freeze({ left: 0, top: 0, width: 600, height: 600 });
+
+/** The pointer of a mouse, the main one of the screen. */
+const MOUSE = Object.freeze({ pointerId: 1, isPrimary: true, button: 0 });
+
+/** Returns the center of a square on BOARD_RECT, white at the bottom. */
+function getSquareCenter(square) {
+  const squareSize = BOARD_RECT.width / BOARD_SIZE;
+  const column = BOARD_FILES.indexOf(square[0]);
+  const row = BOARD_SIZE - Number(square[1]);
+  const half = squareSize / 2;
+  return { clientX: column * squareSize + half, clientY: row * squareSize + half };
+}
+
+/** Drags a piece with a mouse from its square to the center of another, and lets go of it. */
+function dragPiece({ from, to }) {
+  const grid = screen.getByRole('grid', { name: 'Échiquier' });
+  grid.getBoundingClientRect = () => BOARD_RECT;
+  fireEvent.pointerDown(getSquare(from), { ...MOUSE, ...getSquareCenter(from) });
+  fireEvent.pointerMove(grid, { ...MOUSE, ...getSquareCenter(to) });
+  fireEvent.pointerUp(grid, { ...MOUSE, ...getSquareCenter(to) });
 }
 
 /** The title of the modal that confirms a draw, which names its dialog. */
@@ -171,6 +196,49 @@ describe('GameScreen', () => {
     clickSquares('b7', 'b8', 'g1');
 
     expect(document.querySelector('.board__square--selected')).toBeNull();
+  });
+
+  it('plays a move by dragging the piece to its square, and reads it out', () => {
+    renderGame();
+
+    dragPiece({ from: 'g1', to: 'f3' });
+
+    expect(getSquare('f3').getAttribute('aria-label')).toBe('f3, cavalier blanc');
+    expect(getSquare('g1').getAttribute('aria-label')).toBe('g1, vide');
+    expect(document.querySelector('.board__square--selected')).toBeNull();
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.Cf3');
+    expect(screen.getByRole('status').textContent).toBe(
+      `Dernier coup${NBSP}: cavalier blanc de g1 à f3. Aux noirs de jouer.`
+    );
+  });
+
+  it('leaves the position as it was after a drop on a square the piece cannot reach', () => {
+    renderGame();
+
+    dragPiece({ from: 'g1', to: 'g3' });
+
+    expect(getSquare('g1').getAttribute('aria-label')).toBe('g1, cavalier blanc, sélectionnée');
+    expect(getSquare('g3').getAttribute('aria-label')).toBe('g3, vide');
+    expect(screen.getByRole('status').textContent).toBe('Aux blancs de jouer.');
+    // The piece stays selected: a press on one of its squares still plays it.
+    clickSquares('h3');
+    expect(getSquare('h3').getAttribute('aria-label')).toBe('h3, cavalier blanc');
+  });
+
+  it('drags the pieces of the side to play alone, and none while a promotion waits', () => {
+    renderGame(['e2e4']);
+
+    expect(getSquare('g8').classList).toContain('board__square--draggable');
+    expect(getSquare('g1').classList).not.toContain('board__square--draggable');
+    expect(getSquare('e8').classList).not.toContain('board__square--draggable');
+
+    cleanup();
+    localStorage.clear();
+    renderGame(BEFORE_PROMOTION);
+    dragPiece({ from: 'b7', to: 'a8' });
+
+    expect(screen.getByRole('dialog', { name: 'Promouvoir le pion en' })).toBeDefined();
+    expect(document.querySelectorAll('.board__square--draggable')).toHaveLength(0);
   });
 
   it('turns the board around, and to the side to play when asked to', () => {

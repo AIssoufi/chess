@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getMoveAnimations, getRookJumpAnimation, getSlideAnimation, getTravel } from './utils.js';
+import {
+  getDropPosition,
+  getMoveAnimations,
+  getRookJumpAnimation,
+  getSlideAnimation,
+  getTravel,
+} from './utils.js';
 
 const SQUARE_SIZE = 75;
 
@@ -106,5 +112,50 @@ describe('getMoveAnimations', () => {
         reducesMotion: true,
       })
     ).toEqual([{ square: 'e4', animation: fade }]);
+  });
+
+  it('settles a dropped piece from where it was let go, and still makes the rook jump', () => {
+    const dropPosition = { x: 9, y: -6 };
+    const animations = getMoveAnimations({
+      move: castling,
+      orientation: 'white',
+      squareSize: SQUARE_SIZE,
+      reducesMotion: false,
+      dropPosition,
+    });
+
+    expect(animations[0]).toEqual({ square: 'g1', animation: getSlideAnimation(dropPosition) });
+    expect(animations[1].square).toBe('f1');
+  });
+
+  it('fades a dropped piece in too under reduced motion', () => {
+    const animations = getMoveAnimations({
+      move: pawnMove,
+      orientation: 'white',
+      squareSize: SQUARE_SIZE,
+      reducesMotion: true,
+      dropPosition: { x: 9, y: -6 },
+    });
+
+    expect(animations[0].animation.keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+  });
+});
+
+describe('getDropPosition', () => {
+  const move = { from: 'e2', to: 'e4', rook: null };
+  const position = { x: 9, y: -6 };
+
+  it('gives where the piece of the move just dropped was let go', () => {
+    const droppedMove = { from: 'e2', to: 'e4', position };
+    expect(getDropPosition({ move, droppedMove })).toBe(position);
+  });
+
+  it.each([
+    ['another move', { from: 'd2', to: 'd4', position }],
+    ['a move that left the same square', { from: 'e2', to: 'e3', position }],
+    ['no drop', null],
+    ['a missing drop', undefined],
+  ])('gives nothing for %s', (_, droppedMove) => {
+    expect(getDropPosition({ move, droppedMove })).toBeNull();
   });
 });

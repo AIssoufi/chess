@@ -62,6 +62,20 @@ describe('BoardSquare', () => {
     );
   });
 
+  it('marks a piece that may be dragged, and the one being dragged', () => {
+    const { rerender } = render(<BoardSquare square="f3" piece={WHITE_KNIGHT} isDraggable />);
+
+    expect(screen.getByRole('gridcell').className).toBe(
+      'board__square board__square--dark board__square--draggable'
+    );
+
+    rerender(<BoardSquare square="f3" piece={WHITE_KNIGHT} isDraggable isDragged />);
+
+    expect(screen.getByRole('gridcell').className).toBe(
+      'board__square board__square--dark board__square--draggable board__square--dragged'
+    );
+  });
+
   it('shows the piece just taken behind the piece that took it', () => {
     render(
       <BoardSquare

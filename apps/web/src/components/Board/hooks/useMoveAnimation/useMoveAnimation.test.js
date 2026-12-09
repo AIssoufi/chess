@@ -108,6 +108,35 @@ describe('useMoveAnimation', () => {
     expect(pieces.f3.animate.mock.calls[0][1].duration).toBe(220);
   });
 
+  it('settles a dropped piece from where the player let go of it, then forgets the drop', () => {
+    const { boardRef, pieces } = buildBoard(['f3']);
+    const droppedMoveRef = { current: { from: 'g1', to: 'f3', position: { x: 10, y: -5 } } };
+
+    renderHook(() =>
+      useMoveAnimation({ boardRef, freshMove: KNIGHT_MOVE, orientation: 'white', droppedMoveRef })
+    );
+
+    const [keyframes] = pieces.f3.animate.mock.calls[0];
+    expect(keyframes[0]).toEqual({ transform: 'translate(10px, -5px)' });
+    expect(droppedMoveRef.current).toBeNull();
+  });
+
+  it('forgets a drop that no move follows, such as a pawn that asks for its new piece', () => {
+    const { boardRef, pieces } = buildBoard(['f3']);
+    const droppedMoveRef = { current: { from: 'g1', to: 'f3', position: { x: 10, y: -5 } } };
+    const { rerender } = renderHook(
+      ({ freshMove }) =>
+        useMoveAnimation({ boardRef, freshMove, orientation: 'white', droppedMoveRef }),
+      { initialProps: { freshMove: null } }
+    );
+    expect(droppedMoveRef.current).toBeNull();
+
+    rerender({ freshMove: KNIGHT_MOVE });
+
+    const [keyframes] = pieces.f3.animate.mock.calls[0];
+    expect(keyframes[0]).toEqual({ transform: 'translate(75px, 150px)' });
+  });
+
   it('plays each move once, even when the board turns while it lasts', () => {
     const { boardRef, pieces } = buildBoard(['f3']);
     const { rerender } = renderHook(
