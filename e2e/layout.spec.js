@@ -1,6 +1,6 @@
 import { BEFORE_PROMOTION } from '../apps/web/src/game/test-utils.js';
 import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
-import { GRID_TOLERANCE_PX } from './helpers/board/constants.js';
+import { GRID_TOLERANCE_PX, SQUARE_COUNT } from './helpers/board/constants.js';
 import { areOverlapping, getGridPlace, press, toSides } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { openKeptGame, playBoardMoves } from './helpers/game-screen/utils.js';
@@ -15,9 +15,6 @@ const LAYOUT_VIEWPORTS = Object.freeze([
   { width: 768, height: 1024 },
   { width: 1280, height: 800 },
 ]);
-
-/** The squares of a board. */
-const SQUARE_COUNT = 64;
 
 /**
  * The bounds of the side of a square, in CSS pixels: 36 px on the smallest phone, 75 px for the
