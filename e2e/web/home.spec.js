@@ -1,3 +1,4 @@
+import { COMPUTER_SETTINGS_TEXTS } from '../../apps/web/src/routes/ComputerSettings/constants.js';
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { HERO_TITLE } from '../../apps/web/src/routes/Home/HomeHero/constants.js';
 import { HERO_BOARD_LABEL } from '../../apps/web/src/routes/Home/HomeHero/HeroBoard/constants.js';
@@ -11,7 +12,7 @@ const PHASE_2_ACTIONS = Object.freeze([
   {
     name: 'Défier l’ordinateur',
     path: ROUTE_PATHS.computerSettings,
-    title: "Réglages contre l'ordinateur",
+    title: COMPUTER_SETTINGS_TEXTS.heading,
   },
 ]);
 

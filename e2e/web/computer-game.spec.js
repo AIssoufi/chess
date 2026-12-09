@@ -1,0 +1,170 @@
+import { ENGINE_FILES, ENGINE_FOLDER } from '../../apps/web/src/engine/constants.js';
+import { COMPUTER_TEXTS } from '../../apps/web/src/game/sources/computer/constants.js';
+import { COMPUTER_SETTINGS_TEXTS } from '../../apps/web/src/routes/ComputerSettings/constants.js';
+import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
+import { press } from '../helpers/board/utils.js';
+import { expect, test } from '../helpers/fixtures.js';
+import { WEB_BASE_URL } from '../helpers/web/constants.js';
+import { readBox } from '../helpers/web/utils.js';
+
+/** How long the real engine may take to answer on a slow runner, level 1 thinking 0.3 s. */
+const ENGINE_REPLY_TIMEOUT_MS = 20_000;
+
+/** The narrowest width where the settings show the board beside the form, as their CSS sets it. */
+const WIDE_LAYOUT_MIN_WIDTH_PX = 720;
+
+/** The first bytes of every WebAssembly module: `\0asm`. */
+const WASM_MAGIC = Object.freeze([0x00, 0x61, 0x73, 0x6d]);
+
+/** A move of the player, as the notation of the move list, after any reply of the engine. */
+const MOVE_PATTERNS = Object.freeze({
+  /** 1. e4 and a reply of black. */
+  afterFirstReply: /^1\.e4\S+$/,
+  /** 1. e4, a reply, 2. d4, which no first move of black can prevent, and a reply. */
+  afterSecondReply: /^1\.e4\S+2\.d4\S+$/,
+  /** A first move of white. */
+  afterComputerOpening: /^1\.\S+$/,
+  /** A first move of white, 1... e6, which no first move of white can prevent, and a reply. */
+  afterBlackReply: /^1\.\S+e62\.\S+$/,
+});
+
+// The preview of apps/web sends no header, so the pages and the worker of the engine get the
+// policy of _headers from the test: the engine must run under 'wasm-unsafe-eval' alone.
+test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
+
+/**
+ * Finds a square of the board of the game.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.square The square, from `a1` to `h8`.
+ * @returns {import('@playwright/test').Locator} The button of the square.
+ */
+function getSquare({ page, square }) {
+  return page.locator(`[data-square="${square}"]`);
+}
+
+/**
+ * Plays a move by pressing the square of the piece, then its destination, as a player would.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.from The square of the piece.
+ * @param {string} params.to Its destination.
+ */
+async function playMove({ page, from, to }) {
+  await press(getSquare({ page, square: from }));
+  await press(getSquare({ page, square: to }));
+}
+
+/**
+ * Chooses a level and a color in the settings, then starts the game.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the settings.
+ * @param {string} params.level The name of the radio of the level, such as `Niveau 1, Débutant`.
+ * @param {string} params.color The name of the radio of the color, `Blancs` or `Noirs`.
+ */
+async function startGame({ page, level, color }) {
+  await page.goto(ROUTE_PATHS.computerSettings);
+  await press(page.getByRole('radio', { name: level }));
+  await press(page.getByRole('radio', { name: color }));
+  await press(page.getByRole('button', { name: /^Commencer/ }));
+  await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.computerGame}$`));
+}
+
+test('serves the engine from the site, with its license', async ({ request }) => {
+  const folder = `/${ENGINE_FOLDER}/`;
+
+  const script = await request.get(`${folder}${ENGINE_FILES.script}`);
+  expect(script.ok()).toBe(true);
+  expect(script.headers()['content-type']).toMatch(/javascript/);
+
+  const wasm = await request.get(`${folder}${ENGINE_FILES.wasm}`);
+  expect(wasm.ok()).toBe(true);
+  expect(wasm.headers()['content-type']).toBe('application/wasm');
+  expect([...(await wasm.body()).subarray(0, WASM_MAGIC.length)]).toEqual(WASM_MAGIC);
+
+  const license = await request.get(`${folder}${ENGINE_FILES.license}`);
+  expect(license.ok()).toBe(true);
+  expect(await license.text()).toContain('GNU GENERAL PUBLIC LICENSE');
+});
+
+test('plays white against the real engine, which answers each move', async ({ page }) => {
+  await startGame({ page, level: 'Niveau 1, Débutant', color: 'Blancs' });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(COMPUTER_TEXTS.title);
+  await expect(page.getByText('· niveau 1')).toBeVisible();
+  const moves = page.getByRole('list', { name: 'Coups' });
+
+  await playMove({ page, from: 'e2', to: 'e4' });
+  await expect(moves).toHaveText(MOVE_PATTERNS.afterFirstReply, {
+    timeout: ENGINE_REPLY_TIMEOUT_MS,
+  });
+  await expect(page.getByText(COMPUTER_TEXTS.playerTurn, { exact: true })).toBeVisible();
+
+  await playMove({ page, from: 'd2', to: 'd4' });
+  await expect(moves).toHaveText(MOVE_PATTERNS.afterSecondReply, {
+    timeout: ENGINE_REPLY_TIMEOUT_MS,
+  });
+});
+
+test('plays black at the strongest level: the engine opens the game', async ({ page }) => {
+  await startGame({ page, level: 'Niveau 8, Grand maître', color: 'Noirs' });
+  // Black at the bottom: the first square of the board is h1.
+  await expect(page.getByRole('gridcell').first()).toHaveAttribute('data-square', 'h1');
+  const moves = page.getByRole('list', { name: 'Coups' });
+
+  await expect(moves).toHaveText(MOVE_PATTERNS.afterComputerOpening, {
+    timeout: ENGINE_REPLY_TIMEOUT_MS,
+  });
+  await playMove({ page, from: 'e7', to: 'e6' });
+
+  await expect(moves).toHaveText(MOVE_PATTERNS.afterBlackReply, {
+    timeout: ENGINE_REPLY_TIMEOUT_MS,
+  });
+});
+
+test('stops the engine when the player goes back to the settings', async ({ page }) => {
+  const workerStart = page.waitForEvent('worker');
+  await startGame({ page, level: 'Niveau 2, Novice', color: 'Blancs' });
+  const worker = await workerStart;
+  const workerEnd = new Promise((resolve) => {
+    worker.once('close', resolve);
+  });
+
+  await press(page.getByRole('link', { name: 'Changer' }));
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(COMPUTER_SETTINGS_TEXTS.heading);
+  await workerEnd;
+});
+
+test('lays the settings out for the width of the screen', async ({ page }) => {
+  await page.goto(ROUTE_PATHS.computerSettings);
+  const innerWidth = await page.evaluate(() => window.innerWidth);
+  const isWide = innerWidth >= WIDE_LAYOUT_MIN_WIDTH_PX;
+
+  const [first, , , , fifth] = await Promise.all(
+    [1, 2, 3, 4, 5].map((level) =>
+      readBox(page.getByRole('radio', { name: new RegExp(`^Niveau ${level},`) }))
+    )
+  );
+  const board = page.getByRole('img', { name: 'Échiquier, position de départ' });
+  const start = page.getByRole('button', { name: /^Commencer/ });
+
+  if (isWide) {
+    // 8 levels in one row, and the board beside the form.
+    expect(fifth.y).toBe(first.y);
+    await expect(board).toBeVisible();
+    await expect(start).toHaveAccessibleName(COMPUTER_SETTINGS_TEXTS.start);
+    return;
+  }
+
+  // 4 levels by row, no board, and the button on the screen without a scroll, kept at its bottom.
+  expect(fifth.y).toBeGreaterThan(first.y);
+  expect(fifth.x).toBe(first.x);
+  await expect(board).toBeHidden();
+  await expect(start).toHaveAccessibleName('Commencer · niveau 4');
+  const innerHeight = await page.evaluate(() => window.innerHeight);
+  const button = await readBox(start);
+  expect(button.y + button.height).toBeLessThanOrEqual(innerHeight);
+});

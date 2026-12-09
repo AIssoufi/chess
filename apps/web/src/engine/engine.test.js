@@ -252,6 +252,18 @@ describe('cancel', () => {
     expect(next.value).toBe('d7d5');
   });
 
+  it('drops the bestmove of a search given up after its think time', async () => {
+    const { engine, worker } = startEngine();
+    const search = track(engine.findMove([]));
+    await vi.advanceTimersByTimeAsync(LEVEL_1_THINK_TIME_MS);
+    engine.cancel();
+
+    worker.emit('bestmove e2e4');
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(search).toEqual({ isSettled: true, value: null });
+  });
+
   it('gives up a search that the engine has answered, without a stop', async () => {
     const { engine, worker } = startEngine();
     const search = track(engine.findMove([]));

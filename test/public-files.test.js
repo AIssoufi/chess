@@ -18,18 +18,16 @@ const ROOT_FILES = ['_headers', '404.html', '404.css', 'robots.txt', 'sitemap.xm
 const BUILD_TIMEOUT_MS = 60_000;
 const ONE_YEAR_IN_SECONDS = 31_536_000;
 /** Directives of the policy that only allow the files of the site. */
-const SELF_ONLY_DIRECTIVES = [
-  'default-src',
-  'script-src',
-  'style-src',
-  'img-src',
-  'connect-src',
-  'base-uri',
-];
+const SELF_ONLY_DIRECTIVES = ['default-src', 'style-src', 'img-src', 'connect-src', 'base-uri'];
 /** Directives of the policy that allow nothing. */
 const NONE_DIRECTIVES = ['frame-ancestors', 'object-src'];
 /** Sources that keep the policy strict: no 'unsafe-inline', 'unsafe-eval', hash or other host. */
 const SAFE_SOURCES = ["'self'", "'none'"];
+/**
+ * The sources of the scripts: the files of the site, and the compilation of WebAssembly, which the
+ * engine of the computer needs (#331) and which runs no JavaScript from a string.
+ */
+const SCRIPT_SOURCES = ["'self'", "'wasm-unsafe-eval'"];
 
 /**
  * Reads a file of `app/public/`.
@@ -146,12 +144,18 @@ describe('_headers', () => {
       expect(directives.get(name)).toEqual(["'self'"]);
     });
 
+    it('limits script-src to the site, and to the WebAssembly of the engine', () => {
+      expect(directives.get('script-src')).toEqual(SCRIPT_SOURCES);
+    });
+
     it.each(NONE_DIRECTIVES)('forbids every source in %s', (name) => {
       expect(directives.get(name)).toEqual(["'none'"]);
     });
 
     it('allows no inline code, eval or source outside the site', () => {
-      const sources = [...directives.values()].flat();
+      const sources = [...directives.entries()]
+        .filter(([name]) => name !== 'script-src')
+        .flatMap(([, allowed]) => allowed);
 
       expect(sources.filter((allowed) => !SAFE_SOURCES.includes(allowed))).toEqual([]);
     });
