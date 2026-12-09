@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { PHONE_LAYOUT_QUERY } from '../../../apps/web/src/components/GameScreen/constants.js';
 import { SAVED_GAME_KEY } from '../../../apps/web/src/game/saved-game/constants.js';
 import { serializeSavedGame } from '../../../apps/web/src/game/saved-game/utils.js';
@@ -98,4 +98,120 @@ export async function openKeptGame({ page, moves }) {
     [SAVED_GAME_KEY, serializeSavedGame({ moves: [...moves] })]
   );
   await page.reload();
+}
+
+/**
+ * How many steps a drag takes to its point, so that the piece follows the pointer as a hand
+ * moves it.
+ */
+const DRAG_STEPS = 8;
+
+/**
+ * How long a finger holds still on its point before it leaves the screen, in milliseconds: past
+ * the 40 ms after which Chromium takes a pointer for stopped, so that a drag ends without a fling.
+ */
+const FINGER_HOLD_MS = 150;
+
+/**
+ * Finds the center of an element on the screen, from the top left corner of the window.
+ *
+ * @param {import('@playwright/test').Locator} locator The element.
+ * @returns {Promise<{ x: number, y: number }>} Its center, in CSS pixels.
+ */
+async function getCenter(locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('The element to drag from or to is not on the screen');
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/**
+ * Lists the points that a pointer goes through from one point to another, in even steps.
+ *
+ * @param {object} params
+ * @param {{ x: number, y: number }} params.start Where it starts.
+ * @param {{ x: number, y: number }} params.end Where it ends.
+ * @returns {{ x: number, y: number }[]} The points after the start, the end included.
+ */
+function getDragPath({ start, end }) {
+  return Array.from({ length: DRAG_STEPS }, (_, index) => {
+    const share = (index + 1) / DRAG_STEPS;
+    return { x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share };
+  });
+}
+
+/**
+ * Drags with a finger, through the DevTools protocol of Chromium, whose touches go through the
+ * browser as a real finger's do: a square that lets the page scroll under a finger would cancel
+ * the drag. The finger holds still on its point before it leaves the screen, as a player who sets
+ * a piece down does: lifted while it still moves, it flings, and Chromium on Linux then takes the
+ * next tap, within a few hundred milliseconds, for the stop of that fling, without a click
+ * (measured on the CI for #317).
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {{ x: number, y: number }} params.start Where the finger touches the screen.
+ * @param {{ x: number, y: number }} params.end Where it leaves it.
+ */
+async function dragWithFinger({ page, start, end }) {
+  const session = await page.context().newCDPSession(page);
+  const touch = (type, point) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+  await touch('touchStart', start);
+  for (const point of getDragPath({ start, end })) await touch('touchMove', point);
+  await page.waitForTimeout(FINGER_HOLD_MS);
+  await touch('touchMove', end);
+  await touch('touchEnd', null);
+  await session.detach();
+}
+
+/**
+ * Drags with the mouse, its button held down from the start to the end.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {{ x: number, y: number }} params.start Where the button goes down.
+ * @param {{ x: number, y: number }} params.end Where it goes up.
+ */
+async function dragWithMouse({ page, start, end }) {
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: DRAG_STEPS });
+  await page.mouse.up();
+}
+
+/**
+ * Drags the piece of a square of the board of a game to a point of the screen, and lets go of it
+ * there, as a player of the running project would: with a finger on the touch screens of
+ * Chromium, with the mouse elsewhere, WebKit having no way to send a touch but a tap.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.from The square of the piece.
+ * @param {{ x: number, y: number }} params.point Where to let go of it, in CSS pixels from the
+ *   top left corner of the window.
+ * @returns {Promise<void>} Resolves once the piece is let go.
+ */
+export async function dragPieceToPoint({ page, from, point }) {
+  const start = await getCenter(getBoardSquare({ page, square: from }));
+  const isTouchProject = Boolean(test.info().project.use.hasTouch);
+  const isChromium = page.context().browser()?.browserType().name() === 'chromium';
+  const isChromiumFinger = isTouchProject && isChromium;
+  if (isChromiumFinger) await dragWithFinger({ page, start, end: point });
+  else await dragWithMouse({ page, start, end: point });
+}
+
+/**
+ * Drags the piece of a square of the board of a game to the center of another square, as
+ * `dragPieceToPoint` does.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.from The square of the piece.
+ * @param {string} params.to The square to drop it on.
+ * @returns {Promise<void>} Resolves once the piece is let go.
+ */
+export async function dragPiece({ page, from, to }) {
+  await page.getByRole('grid', { name: 'Échiquier' }).scrollIntoViewIfNeeded();
+  const point = await getCenter(getBoardSquare({ page, square: to }));
+  await dragPieceToPoint({ page, from, point });
 }
