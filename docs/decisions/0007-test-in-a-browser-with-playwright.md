@@ -417,6 +417,32 @@ In the pull request that closes #78:
   to the helpers of `e2e/helpers/`, shared by both specs. The 70 tests of the computer game in the
   five projects pass, Firefox on macOS included, with no `test.fixme`, but the 2 keyboard tests of
   the phones, which are skipped.
+- Update of 2026-12-09 (#363): the React app keeps itself for offline with a service worker, so
+  the preview of `apps/web` now sends the headers of `_headers` itself, through a plugin of its
+  Vite config, and the fixtures drop `addPagePolicy`: Playwright cannot route a request that a
+  service worker answers, and the responses that the worker keeps must carry the policy of the
+  site, or a page loaded offline would come without it. The specs of `e2e/web/` only set their
+  `baseURL`. The new `e2e/web/offline.spec.js` visits the app once and waits until its service
+  worker controls the page, then cuts the network with `setOffline` and reloads: the app loads
+  again, a whole local game ends in the fool's mate, and a whole game against the engine at level
+  8 ends in its mate. For that game, `letComputerMate` of `e2e/helpers/computer-mate/` opens the
+  king of the player with f3, then waits with the knight of b1 and the pawns of the queenside
+  until the black queen or a black bishop can reach h4, and only then pushes the g pawn, so that
+  the engine mates at once whatever it opened with, or later in about 15 moves when its knight
+  stays on f6. Offline, an unknown path shows the « Hors ligne » state: the spec checks that it
+  leads to the local game and to the settings of the computer, that « Réessayer » keeps it while
+  the network is cut, and that the not-found screen comes back with the network, on the `online`
+  event, or after « Réessayer » in Firefox, which fires no such event when Playwright gives the
+  network back. In both themes, every text of the state keeps 4.5:1 with a line height of the
+  tokens, and the next-element key rings « Réessayer » and both cards in `brass-ink`. On a
+  desktop of 1440x1000, the picture, the label, the heading, the explanation and « Réessayer »
+  stack centered, then the two cards side by side; at 719, 390 and 320 px, the picture gives way
+  to a tile of 72 px, and « Réessayer » and both cards stack as buttons of 52 px across the
+  screen, with no sideways scroll. `local-game.spec.js` now expects « Hors ligne possible » in
+  the panel of a desktop, as decided in #312, and `getBoardSquare` and `playBoardMoves` join
+  `e2e/helpers/game-screen/`. Of the 60 tests of `offline.spec.js` in the five projects, 56 pass,
+  Firefox on macOS included, with no `test.fixme`, and the 4 keyboard tests of the phones are
+  skipped.
 
 ## Alternatives considered
 
