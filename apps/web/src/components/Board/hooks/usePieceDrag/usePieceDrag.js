@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { isMotionReduced } from '../../../../design-system/motion/utils.js';
 import { NO_SQUARES } from '../../constants.js';
-import { getPointerOffset, getSquareAtPoint } from '../../utils.js';
+import { getPointerOffset, getSquareAtPoint } from '../../utils/squares.js';
 import { DRAG_TRANSLATE_PROPERTY, MAIN_BUTTON } from './constants.js';
 import { getReturnAnimation, getShakeAnimation, isDragMove, toTranslate } from './utils.js';
 

@@ -1,6 +1,6 @@
 import { getSquareLabel } from '../../../game/labels/utils.js';
 import { toPieceGlyph } from '../../../utils/pieces.js';
-import { getCoordinateClassName } from '../utils.js';
+import { getCoordinateClassName } from '../utils/squares.js';
 
 /**
  * @typedef {object} BoardSquareProps

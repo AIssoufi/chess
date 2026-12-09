@@ -1,5 +1,5 @@
 import { CASTLING_ROOK_ANIMATION, FADE_ANIMATION, MOVE_ANIMATION } from '../../constants.js';
-import { getDisplayPosition } from '../../utils.js';
+import { getDisplayPosition } from '../../utils/squares.js';
 
 /**
  * Measures how far a piece travels on the screen, from the square it left to the one it reached.
