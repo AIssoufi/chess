@@ -48,7 +48,9 @@ import './Board.css';
  *   otherwise the piece shakes for 200 ms and goes back to its square, as it does without it.
  * @property {(capture: import('./hooks/useCaptureSignal/useCaptureSignal.js').BoardCapture)
  *   => void} [onCapture] Called once when the move just played takes a piece, with its square,
- *   the piece and the box of the square on the screen, such as to burst it into shards there.
+ *   the piece, and the boxes of the square and of the glyph of the piece on the screen, such as to
+ *   burst it into shards there and fly it away: the board hides it on its square, or fades it out
+ *   there when the page reduces its motion.
  * @property {import('react').ReactNode} [children] What shows over the board, such as the
  *   promotion choice, which then covers the board only.
  * @property {import('react').Ref<BoardHandle>} [ref] Receives `focusSquare`.
@@ -61,8 +63,9 @@ import './Board.css';
  * square takes the Tab key, the arrows move the focus from square to square as the board is shown,
  * and Enter or Space choose a square. A piece of `draggableSquares` can also be dragged to a
  * square, where it settles, or shakes and goes back when the move is refused. The move just
- * played slides in, and the board tells its screen when it takes a piece; the board does not know
- * the rules nor the mode.
+ * played slides in, and the board tells its screen when it takes a piece, which it hides on its
+ * square for the screen to fly away, or fades out when the page reduces its motion; the board does
+ * not know the rules nor the mode.
  * It preloads the font of the pieces, so that only the screens with a board ask for it early.
  *
  * @param {BoardProps} props

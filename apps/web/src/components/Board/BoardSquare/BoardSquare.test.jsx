@@ -88,6 +88,7 @@ describe('BoardSquare', () => {
 
     const taken = document.querySelector('.board__taken');
     expect(taken.className).toBe('board__taken ec-piece ec-piece--black');
+    expect(taken.dataset.taken).toBe('');
     expect(taken.textContent).toMatch(/^♛/);
     expect(taken.nextElementSibling.dataset.piece).toBe('');
   });

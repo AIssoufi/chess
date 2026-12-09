@@ -3,6 +3,7 @@ import { getPieceLabel } from '../../game/labels/utils.js';
 import { toPieceGlyph } from '../../utils/pieces.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
 import { ADVANTAGE_SIGN, CAPTURES_LABEL, CAPTURES_SEPARATOR } from './constants.js';
+import { getCapturedKeys } from './utils.js';
 import './PlayerStrip.css';
 
 /**
@@ -23,6 +24,8 @@ import './PlayerStrip.css';
  * The strip of a player, above or below the board (docs/design/system/components/PlayerStrip):
  * the avatar with the king of the player's color, the name and what follows it, the pieces taken,
  * as glyphs on fixed tracks, and the material advantage. It does not know the mode of the game.
+ * Each glyph of a piece taken carries its type in `data-captured-type`, and keeps its element while
+ * other pieces are taken, so that `findCapturedPiece` finds where a piece just taken lands.
  *
  * @param {PlayerStripProps} props
  */
@@ -37,6 +40,7 @@ export function PlayerStrip({
 }) {
   const takenColor = getOpponent(color) ?? 'black';
   const capturedLabels = capturedTypes.map((type) => getPieceLabel({ type, color: takenColor }));
+  const capturedKeys = getCapturedKeys(capturedTypes);
   const className = isActive
     ? 'ec-player ec-player--active player-strip'
     : 'ec-player player-strip';
@@ -59,7 +63,11 @@ export function PlayerStrip({
           <span className="player-strip__captures">
             <span className="player-strip__captured" aria-hidden="true">
               {capturedTypes.map((type, index) => (
-                <span key={index} className={`player-strip__glyph--${takenColor}`}>
+                <span
+                  key={capturedKeys[index]}
+                  className={`player-strip__glyph--${takenColor}`}
+                  data-captured-type={type}
+                >
                   {toPieceGlyph(type)}
                 </span>
               ))}

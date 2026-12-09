@@ -150,6 +150,8 @@ describe('Board', () => {
       <Board pieces={before.pieces} lastMove={before.lastMove} onCapture={onCapture} />
     );
     getSquare('d5').getBoundingClientRect = () => BOARD_RECT;
+    const glyphBox = { left: 7, top: 7, width: 60, height: 60 };
+    vi.spyOn(HTMLSpanElement.prototype, 'getBoundingClientRect').mockReturnValue(glyphBox);
     expect(onCapture).not.toHaveBeenCalled();
 
     rerender(<Board pieces={after.pieces} lastMove={after.lastMove} onCapture={onCapture} />);
@@ -160,7 +162,9 @@ describe('Board', () => {
       square: 'd5',
       piece: { type: 'pawn', color: 'black' },
       box: BOARD_RECT,
+      pieceBox: glyphBox,
     });
+    expect(getSquare('d5').querySelector('[data-taken]').className).toContain('board__taken');
   });
 
   it('calls onSquareClick with the square clicked', () => {

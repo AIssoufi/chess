@@ -2,6 +2,7 @@ import { BOARD_FILES, BOARD_SIZE } from '@chess/rules';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MOTION_ATTRIBUTE, MOTIONS } from '../../design-system/motion/constants.js';
 import { createFakeEngine } from '../../engine/test-utils.js';
 import { NBSP } from '../../game/labels/constants.js';
 import { SAVED_GAME_KEY } from '../../game/saved-game/constants.js';
@@ -989,6 +990,120 @@ describe('GameScreen', () => {
       clickSquares('e4', 'd5');
       runFrameSoon();
       expect(context.countCalls('arc')).toBe(1);
+    });
+  });
+
+  describe('flight of the piece taken', () => {
+    let restoreLayout;
+    let animate;
+
+    beforeEach(() => {
+      stubAnimationFrames();
+      stubCanvasContext();
+      restoreLayout = stubLayout({ box: SQUARE_BOX, canvasSize: { width: 1024, height: 900 } });
+      animate = vi.spyOn(Element.prototype, 'animate').mockImplementation(() => ({}));
+    });
+
+    afterEach(() => {
+      restoreLayout();
+      vi.restoreAllMocks();
+      document.documentElement.removeAttribute(MOTION_ATTRIBUTE);
+    });
+
+    /** Returns the flying pieces of the screen. */
+    const getFlyingPieces = () => [...document.querySelectorAll('.capture-flight-layer__piece')];
+
+    /** Returns the glyph of a piece taken, of a type, in the strip of a color. */
+    const getReserveGlyph = ({ color, type }) =>
+      document.querySelector(`.player-strip[data-color="${color}"] [data-captured-type="${type}"]`);
+
+    /** Tells whether an element played an animation of its opacity alone. */
+    const hasFaded = (element) =>
+      animate.mock.contexts.some(
+        (context, index) =>
+          context === element && animate.mock.calls[index][0].every((frame) => 'opacity' in frame)
+      );
+
+    it('lays a layer of flights over the screen, after the particles, that screen readers skip', () => {
+      renderGame();
+
+      const layer = screen.getByRole('main').querySelector(':scope > .capture-flight-layer');
+      expect(layer.previousElementSibling.className).toBe('particle-layer');
+      expect(layer.getAttribute('aria-hidden')).toBe('true');
+      expect(layer.childElementCount).toBe(0);
+    });
+
+    it('flies the pawn of black taken by white to the reserve of white, hidden until then', () => {
+      renderGame(['e2e4', 'd7d5']);
+
+      clickSquares('e4', 'd5');
+
+      const [piece] = getFlyingPieces();
+      expect(getFlyingPieces()).toHaveLength(1);
+      expect(piece.className).toContain('ec-piece--black');
+      expect(piece.textContent).toMatch(/^♟/);
+      expect(hasFaded(getReserveGlyph({ color: 'white', type: 'pawn' }))).toBe(true);
+    });
+
+    it('flies the pawn of white taken by black to the reserve of black', () => {
+      renderGame(['e2e4', 'd7d5', 'b1c3']);
+
+      clickSquares('d5', 'e4');
+
+      expect(getFlyingPieces()[0].className).toContain('ec-piece--white');
+      expect(hasFaded(getReserveGlyph({ color: 'black', type: 'pawn' }))).toBe(true);
+    });
+
+    it('flies the pawn taken en passant', () => {
+      renderGame(['e2e4', 'a7a6', 'e4e5', 'd7d5']);
+
+      clickSquares('e5', 'd6');
+
+      expect(getFlyingPieces()).toHaveLength(1);
+      expect(hasFaded(getReserveGlyph({ color: 'white', type: 'pawn' }))).toBe(true);
+    });
+
+    it('flies nothing for a capture found on a reload, nor for a move that takes nothing', () => {
+      renderGame(['e2e4', 'd7d5', 'e4d5']);
+
+      clickSquares('g8', 'f6');
+
+      expect(getFlyingPieces()).toHaveLength(0);
+    });
+
+    it('flies nothing when the page reduces its motion', () => {
+      document.documentElement.setAttribute(MOTION_ATTRIBUTE, MOTIONS.reduced);
+      renderGame(['e2e4', 'd7d5']);
+
+      clickSquares('e4', 'd5');
+
+      expect(getFlyingPieces()).toHaveLength(0);
+      expect(hasFaded(getReserveGlyph({ color: 'white', type: 'pawn' }))).toBe(false);
+    });
+
+    it('reads the same announcement with the flight as with the fade', () => {
+      renderGame(['e2e4', 'd7d5']);
+      clickSquares('e4', 'd5');
+      const withFlight = screen.getByRole('status').textContent;
+      cleanup();
+
+      document.documentElement.setAttribute(MOTION_ATTRIBUTE, MOTIONS.reduced);
+      renderGame(['e2e4', 'd7d5']);
+      clickSquares('e4', 'd5');
+
+      expect(screen.getByRole('status').textContent).toBe(withFlight);
+      expect(withFlight).toContain('d5');
+    });
+
+    it('flies the piece taken on the screen of a phone too', () => {
+      window.happyDOM.setViewport(PHONE_VIEWPORT);
+      renderGame(['e2e4', 'd7d5']);
+
+      clickSquares('e4', 'd5');
+
+      const layer = screen.getByRole('main').querySelector(':scope > .capture-flight-layer');
+      expect(layer.childElementCount).toBe(1);
+      expect(hasFaded(getReserveGlyph({ color: 'white', type: 'pawn' }))).toBe(true);
     });
   });
 

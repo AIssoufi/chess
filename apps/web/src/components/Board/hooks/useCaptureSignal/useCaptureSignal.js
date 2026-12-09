@@ -6,6 +6,8 @@ import { useLayoutEffect, useRef } from 'react';
  *   for an en passant capture.
  * @property {import('../../../../game/types.js').Piece} piece The piece taken.
  * @property {DOMRect} box The box of that square on the screen.
+ * @property {DOMRect} pieceBox The box of the glyph of the piece taken on the screen, which the
+ *   board hides for its screen to fly it away; the box of its square when it shows no glyph.
  */
 
 /**
@@ -19,8 +21,9 @@ import { useLayoutEffect, useRef } from 'react';
  */
 
 /**
- * Tells the screen of a board that the move just played took a piece, and where its square is on
- * the screen, so that the layer of particles bursts it there. Each capture is told once, even when
+ * Tells the screen of a board that the move just played took a piece, and where its square and its
+ * glyph are on the screen, so that the layer of particles bursts it there and the piece flies from
+ * there to the reserve of the player who took it. Each capture is told once, even when
  * the board renders again while it lasts; a board that turns afterwards tells nothing more.
  *
  * @param {CaptureSignalParams} params
@@ -37,6 +40,8 @@ export function useCaptureSignal({ boardRef, freshMove, onCapture }) {
     const square = freshMove.capturedSquare ?? freshMove.to;
     const element = board.querySelector(`[data-square="${square}"]`);
     if (!element) return;
-    onCapture?.({ square, piece: freshMove.captured, box: element.getBoundingClientRect() });
+    const box = element.getBoundingClientRect();
+    const pieceBox = element.querySelector('[data-taken]')?.getBoundingClientRect() ?? box;
+    onCapture?.({ square, piece: freshMove.captured, box, pieceBox });
   }, [boardRef, freshMove, onCapture]);
 }
