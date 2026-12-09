@@ -1,45 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
-import { createGame, getUciMoves, playMove, replayMoves } from '../../moves/utils.js';
+import { getUciMoves, playMove } from '../../moves/utils.js';
 import { clearSavedGame, readSavedGame, saveGame } from '../../saved-game/storage.js';
 import { readAgreedDrawView, readGameView, readResignationView } from '../../view/utils.js';
+import { createSession, replaySession } from '../utils.js';
 import { LOCAL_GAME_INFO, LOCAL_PLAYERS } from './constants.js';
 import { getLocalEnding, getLocalResignationText, getLocalStatus } from './utils.js';
-
-/**
- * @typedef {object} LocalSession
- * @property {import('@chess/rules').Chessboard} game The game, which `play` changes in place.
- * @property {import('../../types.js').GameView} view What the screen shows of it.
- */
-
-/**
- * Starts a session on a new game.
- *
- * @returns {LocalSession} The session.
- */
-function createSession() {
-  const game = createGame();
-  return { game, view: readGameView({ game, moves: [] }) };
-}
-
-/**
- * Starts a session on moves in UCI, replayed from the starting position.
- *
- * @param {unknown} moves The moves.
- * @returns {LocalSession | null} The session, or `null` when the moves are not a list of legal
- *   moves in UCI.
- */
-function replaySession(moves) {
-  const replayed = replayMoves(moves);
-  if (!replayed) return null;
-  return { game: replayed.game, view: readGameView(replayed) };
-}
 
 /**
  * Starts a session on the game that `localStorage` keeps, a draw its players agreed to and the
  * resignation of the side to play included, or on a new game when it keeps none or keeps one that
  * is unreadable or illegal.
  *
- * @returns {LocalSession} The session.
+ * @returns {import('../utils.js').GameSession} The session.
  */
 function restoreSession() {
   const savedGame = readSavedGame();
@@ -82,8 +54,7 @@ export function useLocalGame() {
 
   const canUndo = view.moves.length > 0 && !view.isOver;
 
-  // Replaying the moves but the last one takes back a promotion, a castling and an en passant
-  // capture as well as any move, with the draw rules that count the positions.
+  // Replaying the moves but the last one takes back any move, a promotion and a castling included.
   const undo = useCallback(() => {
     if (!canUndo) return false;
     const moves = getUciMoves(view.moves.slice(0, -1));
