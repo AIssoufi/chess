@@ -133,8 +133,8 @@
   --warn-line: rgba(170, 120, 10, 0.45);
   --ok-bg: rgba(63, 122, 88, 0.1);
   --ok-line: rgba(63, 122, 88, 0.45);
-  --danger-bg: rgba(200, 85, 61, 0.1);
-  --danger-line: rgba(200, 85, 61, 0.45);
+  --danger-bg: rgba(168, 68, 48, 0.1);
+  --danger-line: rgba(168, 68, 48, 0.45);
   --scrim: rgba(26, 29, 27, 0.45);
   --track-off: #c9c1b0;
   --skeleton: #eae3d4;
@@ -178,8 +178,8 @@
     --warn-line: rgba(170, 120, 10, 0.45);
     --ok-bg: rgba(63, 122, 88, 0.1);
     --ok-line: rgba(63, 122, 88, 0.45);
-    --danger-bg: rgba(200, 85, 61, 0.1);
-    --danger-line: rgba(200, 85, 61, 0.45);
+    --danger-bg: rgba(168, 68, 48, 0.1);
+    --danger-line: rgba(168, 68, 48, 0.45);
     --scrim: rgba(26, 29, 27, 0.45);
     --track-off: #c9c1b0;
     --skeleton: #eae3d4;
