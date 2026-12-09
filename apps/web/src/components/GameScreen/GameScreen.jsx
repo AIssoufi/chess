@@ -3,14 +3,18 @@ import { useRef, useState } from 'react';
 import { getAnnouncement } from '../../game/labels/utils.js';
 import { getCapturedTypes, getMaterialAdvantage } from '../../game/pieces/utils.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery/useMediaQuery.js';
+import { useSettings } from '../../settings/hooks/useSettings/useSettings.js';
+import { updateSettings } from '../../settings/store.js';
 import { Board } from '../Board/Board.jsx';
 import { GameEndCard } from '../GameEndCard/GameEndCard.jsx';
 import { PlayerStrip } from '../PlayerStrip/PlayerStrip.jsx';
 import { PromotionChooser } from '../PromotionChooser/PromotionChooser.jsx';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
 import {
+  AUTO_PROMOTION_TYPE,
   BOARD_SECTION_LABEL,
   CAPTION_SEPARATOR,
+  NO_TARGETS,
   PHONE_LAYOUT_QUERY,
   SQUARE_ACTIONS,
 } from './constants.js';
@@ -38,6 +42,9 @@ import './GameScreen.css';
  * game is over. It plays through a game source and never knows the mode: the source says what to
  * show and which pieces may move. A click, a tap, Enter or Space selects a piece then its target;
  * a pawn that reaches its last rank asks for its new piece first. A live region reads each move.
+ * It follows the settings of the visitor: the coordinates and the moves of the selected piece
+ * shown or not, a pawn that becomes a queen without asking, and, when the source offers it, a
+ * board that turns at each move, whose switch in the panel changes that same setting.
  *
  * Under 720 px, `PhoneGameLayout` lays it out as the "Mobile partie" artboard does, and the
  * promotion choice opens in a sheet rather than over the board.
@@ -51,13 +58,15 @@ export function GameScreen({ source }) {
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [flipsEachTurn, setFlipsEachTurn] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
+  const { settings } = useSettings();
+  const flipsEachTurn = Boolean(source.canFlipEachTurn) && settings.flipsBoardInLocalGame;
 
   const bottomColor = getBottomColor({ turn: view.turn, flipsEachTurn, isFlipped });
   const topColor = getOpponent(bottomColor);
   const playableColor = pendingPromotion ? null : source.playableColor;
-  const targets = (selectedSquare && view.legalMoves[selectedSquare]) || [];
+  const targets = (selectedSquare && view.legalMoves[selectedSquare]) || NO_TARGETS;
+  const shownTargets = settings.showsLegalMoves ? targets : NO_TARGETS;
 
   /** @param {string} square */
   const handleSquareClick = (square) => {
@@ -67,7 +76,9 @@ export function GameScreen({ source }) {
     if (action.type !== SQUARE_ACTIONS.move) return;
     setSelectedSquare(null);
     const { from, to } = action;
-    if (action.isPromotion) setPendingPromotion({ from, to });
+    const asksForPiece = action.isPromotion && !settings.autoQueen;
+    if (asksForPiece) setPendingPromotion({ from, to });
+    else if (action.isPromotion) source.play({ from, to, promotion: AUTO_PROMOTION_TYPE });
     else source.play({ from, to });
   };
 
@@ -128,7 +139,8 @@ export function GameScreen({ source }) {
         pieces={view.pieces}
         orientation={bottomColor}
         selectedSquare={selectedSquare}
-        targets={targets}
+        targets={shownTargets}
+        showsCoordinates={settings.showsCoordinates}
         lastMove={view.lastMove}
         checkSquare={view.checkSquare}
         {...getEndingEffects({ view, ending })}
@@ -156,7 +168,7 @@ export function GameScreen({ source }) {
     isOver: view.isOver,
     canFlipEachTurn: source.canFlipEachTurn,
     flipsEachTurn,
-    onFlipsEachTurnChange: () => setFlipsEachTurn(!flipsEachTurn),
+    onFlipsEachTurnChange: () => updateSettings({ flipsBoardInLocalGame: !flipsEachTurn }),
     moves: view.moves,
     onNewGame: handleNewGame,
   };

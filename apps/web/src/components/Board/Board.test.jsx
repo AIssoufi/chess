@@ -69,6 +69,14 @@ describe('Board', () => {
     expect(getSquare('a1').textContent).toBe('a1');
   });
 
+  it('writes no coordinate when told not to, and keeps the name of each square', () => {
+    render(<Board showsCoordinates={false} />);
+
+    expect(document.querySelectorAll('.board__coordinate')).toHaveLength(0);
+    expect(getSquare('a1').textContent).toBe('');
+    expect(getSquare('a1').getAttribute('aria-label')).toMatch(/^a1/);
+  });
+
   it('marks the selected piece, its possible moves, the last move and the king in check', () => {
     const { view } = playGame(['e2e4', 'f7f6', 'd1h5']);
     render(

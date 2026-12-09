@@ -1,5 +1,8 @@
 import { DEFAULT_THEME, THEMES } from '../../../src/design-system/theme/constants.js';
 import {
+  BOARD_TOKEN_PREFIX,
+  BOARDS_PATH,
+  COLOR_TOKENS_PATH,
   DEFAULT_LETTER_SPACING,
   FAMILIES_PATH,
   THEMES_PATH,
@@ -190,4 +193,45 @@ export function readThemes(tokens) {
   const missingTheme = Object.values(THEMES).find((theme) => !themes.includes(theme));
   if (missingTheme !== undefined) fail(`no ${missingTheme} theme, which the app shows`);
   return [DEFAULT_THEME, ...themes.filter((theme) => theme !== DEFAULT_THEME)];
+}
+
+/**
+ * A board that a player may pick besides the default one.
+ *
+ * @typedef {object} BoardSet
+ * @property {string} id Its id, the value of `data-board` on `<html>`.
+ * @property {Declaration[]} declarations The board colors it gives in place of those of the
+ *   themes, the same in both themes.
+ */
+
+/**
+ * Gives the boards of tokens.json that a player may pick besides the default one, each with the
+ * board colors it replaces (deviation #337). A board only gives colors that `color.tokens` names,
+ * starting with `board-`, so that no component needs a name of its own; a tokens.json without
+ * boards gives none.
+ *
+ * @param {unknown} tokens The content of tokens.json.
+ * @returns {BoardSet[]} The boards, in the order of tokens.json.
+ * @throws {Error} When a board has a bad id or no list of tokens, or a token of a board is not a
+ *   board color of `color.tokens` or has no value.
+ * @example
+ * readBoards({ color: { tokens: [{ name: 'board-light' }], boards: [] } }); // []
+ */
+export function readBoards(tokens) {
+  if (readPath({ tokens, path: BOARDS_PATH }) === undefined) return [];
+  const boardColors = readList({ tokens, path: COLOR_TOKENS_PATH })
+    .map((token) => token?.name)
+    .filter((name) => isTokenName(name) && name.startsWith(BOARD_TOKEN_PREFIX));
+  return readList({ tokens, path: BOARDS_PATH }).map((board, index) => {
+    const where = `${BOARDS_PATH.join('.')}[${index}]`;
+    const id = checkName({ name: board?.id, where });
+    if (!Array.isArray(board.tokens)) fail(`no list of tokens in the ${id} board`);
+    const declarations = board.tokens.map((token, tokenIndex) => {
+      const name = checkName({ name: token?.name, where: `${where}.tokens[${tokenIndex}]` });
+      const isBoardColor = boardColors.includes(name);
+      if (!isBoardColor) fail(`${name} of the ${id} board is not a board color of color.tokens`);
+      return [`--${name}`, checkValue({ value: token.value, where: `${name} (${id} board)` })];
+    });
+    return { id, declarations };
+  });
 }

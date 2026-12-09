@@ -34,9 +34,6 @@ export const RANK_COLUMN = 0;
 /** The square that the Tab key reaches first, by the side shown at the bottom. */
 export const DEFAULT_ACTIVE_SQUARE = Object.freeze({ white: 'e2', black: 'e7' });
 
-/** The media query of a device that asks for reduced motion, under which every move fades in. */
-export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-
 /**
  * The slide of a moved piece (docs/design/system/README.md, Animations): 220 ms on the easing of
  * the design system, with a bounce of 4 px on arrival.
@@ -59,7 +56,7 @@ export const CASTLING_ROOK_ANIMATION = Object.freeze({
   arcOffset: 0.5,
 });
 
-/** The fade that replaces every animation when the device asks for reduced motion. */
+/** The fade that replaces every animation when the page reduces its motion. */
 export const FADE_ANIMATION = Object.freeze({ durationMs: 150, easing: 'linear' });
 
 /**

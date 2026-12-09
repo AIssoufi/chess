@@ -5,6 +5,8 @@ import { SAVED_GAME_KEY } from '../../game/saved-game/constants.js';
 import { serializeSavedGame } from '../../game/saved-game/utils.js';
 import { useLocalGame } from '../../game/sources/local/useLocalGame.js';
 import { BEFORE_PROMOTION, FOOLS_MATE, STALEMATE } from '../../game/test-utils.js';
+import { SETTINGS_STORAGE_KEY } from '../../settings/constants.js';
+import { settingsStore, updateSettings } from '../../settings/store.js';
 import { GameScreen } from './GameScreen.jsx';
 
 /** The window of a phone, under the 720 px of the mobile layout. */
@@ -42,6 +44,7 @@ function readStripNames() {
 describe('GameScreen', () => {
   afterEach(() => {
     localStorage.clear();
+    settingsStore.reload();
     window.happyDOM.setViewport(DESKTOP_VIEWPORT);
   });
 
@@ -136,6 +139,78 @@ describe('GameScreen', () => {
 
     expect(screen.getAllByRole('gridcell')[0].dataset.square).toBe('h1');
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('keeps the switch that turns the board at each move as a setting of the visitor', () => {
+    renderGame();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Retourner le plateau à chaque tour' }));
+
+    expect(settingsStore.getState().settings.flipsBoardInLocalGame).toBe(true);
+    expect(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)).flipsBoardInLocalGame).toBe(true);
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Retourner le plateau à chaque tour' }));
+
+    expect(settingsStore.getState().settings.flipsBoardInLocalGame).toBe(false);
+  });
+
+  it('turns the board to the side to play from the start when the setting asks for it', () => {
+    updateSettings({ flipsBoardInLocalGame: true });
+    renderGame();
+
+    clickSquares('e2', 'e4');
+
+    expect(screen.getAllByRole('gridcell')[0].dataset.square).toBe('h1');
+    expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('never turns the board at each move for a source that does not offer it', () => {
+    updateSettings({ flipsBoardInLocalGame: true });
+    function FixedBoardScreen() {
+      return <GameScreen source={{ ...useLocalGame(), canFlipEachTurn: false }} />;
+    }
+    render(<FixedBoardScreen />);
+
+    clickSquares('e2', 'e4');
+
+    expect(screen.getAllByRole('gridcell')[0].dataset.square).toBe('a8');
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+
+  it('hides the coordinates when the setting asks for it, at once', () => {
+    renderGame();
+    expect(document.querySelectorAll('.board__coordinate')).toHaveLength(16);
+
+    act(() => {
+      updateSettings({ showsCoordinates: false });
+    });
+
+    expect(document.querySelectorAll('.board__coordinate')).toHaveLength(0);
+  });
+
+  it('hides the moves of the selected piece when the setting asks for it, and still plays', () => {
+    updateSettings({ showsLegalMoves: false });
+    renderGame();
+
+    clickSquares('g1');
+
+    expect(getSquare('g1').getAttribute('aria-label')).toBe('g1, cavalier blanc, sélectionnée');
+    expect(getSquare('f3').getAttribute('aria-label')).toBe('f3, vide');
+    expect(document.querySelectorAll('.board__hint')).toHaveLength(0);
+
+    clickSquares('f3');
+
+    expect(getSquare('f3').getAttribute('aria-label')).toBe('f3, cavalier blanc');
+  });
+
+  it('makes a pawn a queen without asking when the setting asks for it', () => {
+    updateSettings({ autoQueen: true });
+    renderGame(BEFORE_PROMOTION);
+
+    clickSquares('b7', 'a8');
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(getSquare('a8').getAttribute('aria-label')).toBe('a8, dame blanche');
   });
 
   it('shows the end of game card after a checkmate, with the board marking the result', () => {

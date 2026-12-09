@@ -1,0 +1,56 @@
+/*
+ * The toast of the design system (docs/design/system/components/Toast): at the bottom right of the
+ * screen, above the page, and under 720 px across the top with the side margins of a phone, as
+ * its sheet places it on every screen, the settings included, where the « Mobile paramètres »
+ * artboard draws it at the bottom (deviation #340). The region lets the clicks through to the page
+ * around the toast.
+ */
+.toast-region {
+  --toast-max-width: 440px; /* the width of a modal of the design system */
+
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 4; /* above the board, its raised squares and its promotion choice */
+  max-width: min(var(--toast-max-width), calc(100vw - 2 * var(--space-6)));
+  pointer-events: none;
+}
+
+.toast {
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  pointer-events: auto;
+  animation: toast-enter 150ms ease-out;
+}
+
+.toast__dot {
+  flex: none;
+}
+
+.toast__dot--ok {
+  background: var(--sage);
+}
+
+.toast__dot--error {
+  background: var(--coral);
+}
+
+.toast__message {
+  flex: 1;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (width < 720px) {
+  .toast-region {
+    top: var(--space-4);
+    right: var(--space-4);
+    bottom: auto;
+    left: var(--space-4);
+    max-width: none;
+  }
+}

@@ -224,24 +224,25 @@
   }
 }
 
-/* Under reduced motion, every effect of the board becomes a 150 ms fade. */
-@media (prefers-reduced-motion: reduce) {
-  .board__piece {
-    transition: none;
-  }
+/*
+ * When the page reduces its motion, for the device or the setting « Réduire les animations »
+ * (data-motion of <html>), every effect of the board becomes a 150 ms fade.
+ */
+:root[data-motion='reduced'] .board__piece {
+  transition: none;
+}
 
-  .board__square--selected .board__piece {
-    transform: none;
-  }
+:root[data-motion='reduced'] .board__square--selected .board__piece {
+  transform: none;
+}
 
-  .board__square--check::before,
-  .board__piece--fallen,
-  .board__piece--lit,
-  .board--glowing {
-    animation: board-fade-in 150ms linear;
-  }
+:root[data-motion='reduced'] .board__square--check::before,
+:root[data-motion='reduced'] .board__piece--fallen,
+:root[data-motion='reduced'] .board__piece--lit,
+:root[data-motion='reduced'] .board--glowing {
+  animation: board-fade-in 150ms linear;
+}
 
-  .board__taken {
-    animation: board-fade-out 150ms linear forwards;
-  }
+:root[data-motion='reduced'] .board__taken {
+  animation: board-fade-out 150ms linear forwards;
 }

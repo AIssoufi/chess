@@ -314,6 +314,27 @@ In the pull request that closes #78:
   `expectReadableTexts` move from `design-system.spec.js` to `e2e/helpers/web/`. Of its 95 tests
   in the five projects, 78 pass, Firefox on macOS included, with no `test.fixme`, and 17 are
   skipped: the 9 tests of the phones on the desktops, and the 8 keyboard tests on the phones.
+- Update of 2026-12-09 (#334): `e2e/web/settings.spec.js` tests the settings screen of the React
+  app. It opens it from the gear of the header, marked as the current page, and checks that each
+  setting applies at once, survives a reload and reaches the local game: the theme, in step with
+  the header both ways and following the device under « Système » once the kept theme is
+  forgotten, chosen with the arrows too; the coordinates and the possible moves hidden on the
+  board; the automatic promotion, which plays a queen with no choice; and the turned board of the
+  local game, which its panel shows on. With « Réduire les animations » on, it records the
+  keyframes of every animation started by a script, of every CSS animation and of every CSS
+  transition of a scholar's mate, whose last move takes, checks and ends the game, and checks
+  that they fade and move nothing, where the same game without the setting moves its pieces;
+  when the device asks for reduced motion, the switch stays on and disabled, and its hint says
+  why. A storage whose writes throw shows the warning, and the toast sits 24 px from the bottom
+  right corner from 720 px and 16 px from the top and the sides under it. From 1440 down to
+  320 px, on each side of 960 and 720 px, nothing scrolls sideways, and the navigation of the
+  sections stands beside them from 960 px only. With a keyboard, in both themes, the
+  next-element key reaches the links of the sections, the theme chosen, then each switch, with
+  the `brass-ink` ring at 3:1. `app-shell.spec.js` adds the settings screen to the screens under
+  the header, « Paramètres » to the focus order after the theme control, and the gear to the
+  44 px controls of the phone header. The 135 tests of `settings.spec.js` pass in the five
+  projects, Firefox on macOS included, with no `test.fixme`; the 6 keyboard tests of the phones
+  are skipped. Of the 675 tests of `e2e/web/`, 633 pass and 42 are skipped.
 
 ## Alternatives considered
 

@@ -5,6 +5,7 @@ import { ROUTE_PATHS, UNKNOWN_PATH } from '../routes/constants.js';
 import { Home } from '../routes/Home/Home.jsx';
 import { LocalGame } from '../routes/LocalGame/LocalGame.jsx';
 import { NotFound } from '../routes/NotFound/NotFound.jsx';
+import { Settings } from '../routes/Settings/Settings.jsx';
 import { AppShell } from './AppShell/AppShell.jsx';
 
 /**
@@ -21,6 +22,7 @@ export function App() {
         <Route path={ROUTE_PATHS.computerSettings} element={<ComputerSettings />} />
         <Route path={ROUTE_PATHS.localGame} element={<LocalGame />} />
         <Route path={ROUTE_PATHS.computerGame} element={<ComputerGame />} />
+        <Route path={ROUTE_PATHS.settings} element={<Settings />} />
         <Route path={UNKNOWN_PATH} element={<NotFound />} />
       </Route>
     </Routes>

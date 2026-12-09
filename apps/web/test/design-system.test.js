@@ -14,11 +14,13 @@ import {
   buildMediaRule,
   buildRule,
   buildTokensCss,
+  toBoardSelector,
   toThemeSelector,
 } from '../scripts/design-system/utils/css.js';
 import {
   isTokenName,
   isTokenValue,
+  readBoards,
   readThemes,
   readTypeDeclarations,
 } from '../scripts/design-system/utils/tokens.js';
@@ -267,6 +269,102 @@ describe('toThemeSelector', () => {
   });
 });
 
+describe('toBoardSelector', () => {
+  it('matches the root element with data-board set to the board', () => {
+    expect(toBoardSelector('wood')).toBe(":root[data-board='wood']");
+  });
+});
+
+describe('readBoards', () => {
+  /**
+   * Gives `SMALL_TOKENS` with two board colors and the boards given.
+   *
+   * @param {unknown} boards The value of `color.boards`.
+   */
+  function withBoards(boards) {
+    return changeTokens((copy) => {
+      copy.color.tokens.push(
+        { name: 'board-light', value: { dark: '#dcd3be', light: '#dcd3be' } },
+        { name: 'board-dark', value: { dark: '#4e6e5d', light: '#4e6e5d' } }
+      );
+      copy.color.boards = boards;
+    });
+  }
+
+  it('gives no board for a tokens.json without boards', () => {
+    expect(readBoards(SMALL_TOKENS)).toEqual([]);
+  });
+
+  it('gives each board its id and its board colors, in order', () => {
+    const tokens = withBoards([
+      { id: 'wood', tokens: [{ name: 'board-light', value: '#e8d2a6' }] },
+      {
+        id: 'slate',
+        tokens: [
+          { name: 'board-dark', value: '#5b6b7a' },
+          { name: 'board-light', value: '#d6dbe0' },
+        ],
+      },
+    ]);
+
+    expect(readBoards(tokens)).toEqual([
+      { id: 'wood', declarations: [['--board-light', '#e8d2a6']] },
+      {
+        id: 'slate',
+        declarations: [
+          ['--board-dark', '#5b6b7a'],
+          ['--board-light', '#d6dbe0'],
+        ],
+      },
+    ]);
+  });
+
+  it('gives a board without colors an empty list', () => {
+    expect(readBoards(withBoards([{ id: 'wood', tokens: [] }]))).toEqual([
+      { id: 'wood', declarations: [] },
+    ]);
+  });
+
+  it.each([
+    ['the boards are not a list', { id: 'wood' }, 'no list at color.boards'],
+    ['a board has no id', [{ tokens: [] }], 'undefined is not a valid name, in color.boards[0]'],
+    ['a board has a bad id', [{ id: 'Bois', tokens: [] }], '"Bois" is not a valid name'],
+    ['a board is not an object', [null], 'undefined is not a valid name, in color.boards[0]'],
+    ['a board has no list of tokens', [{ id: 'wood' }], 'no list of tokens in the wood board'],
+    [
+      'a token has a bad name',
+      [{ id: 'wood', tokens: [{ name: 'Board', value: '#fff' }] }],
+      '"Board" is not a valid name, in color.boards[0].tokens[0]',
+    ],
+    [
+      'a token is not a color of tokens.json',
+      [{ id: 'wood', tokens: [{ name: 'board-wood', value: '#fff' }] }],
+      'board-wood of the wood board is not a board color of color.tokens',
+    ],
+    [
+      'a token is a color outside the board',
+      [{ id: 'wood', tokens: [{ name: 'ground', value: '#fff' }] }],
+      'ground of the wood board is not a board color of color.tokens',
+    ],
+    [
+      'a token has no value',
+      [{ id: 'wood', tokens: [{ name: 'board-light', value: ' ' }] }],
+      'board-light (wood board) has no value',
+    ],
+  ])('fails when %s', (_, boards, message) => {
+    expect(() => readBoards(withBoards(boards))).toThrow(`tokens.json: ${message}`);
+  });
+
+  it('fails on boards without a list of colors', () => {
+    const tokens = changeTokens((copy) => {
+      copy.color.tokens = undefined;
+      copy.color.boards = [];
+    });
+
+    expect(() => readBoards(tokens)).toThrow('tokens.json: no list at color.tokens');
+  });
+});
+
 describe('buildRule', () => {
   it('writes one custom property per line', () => {
     const declarations = [
@@ -341,6 +439,20 @@ describe('readTypeDeclarations', () => {
 describe('buildTokensCss', () => {
   it('writes the shared custom properties, then one block per theme, the default first', () => {
     expect(buildTokensCss(SMALL_TOKENS)).toBe(SMALL_TOKENS_CSS);
+  });
+
+  it('writes one block per board last, after the theme of a light device', () => {
+    const tokens = changeTokens((copy) => {
+      copy.color.tokens.push({ name: 'board-light', value: { dark: '#dcd3be', light: '#dcd3be' } });
+      copy.color.boards = [{ id: 'wood', tokens: [{ name: 'board-light', value: '#e8d2a6' }] }];
+    });
+
+    const css = buildTokensCss(tokens);
+
+    expect(css.endsWith("}\n\n:root[data-board='wood'] {\n  --board-light: #e8d2a6;\n}\n")).toBe(
+      true
+    );
+    expect(css.indexOf('@media')).toBeLessThan(css.indexOf('[data-board'));
   });
 
   it.each([null, undefined, 'tokens', 42, [], {}])('fails on the content %j', (tokens) => {
@@ -473,6 +585,23 @@ describe('the design system of the app', () => {
       for (const { name, value } of themedTokens) {
         const label = `--${name} in the ${id} theme`;
         expect(normalizeValue(properties.get(`--${name}`)), label).toBe(normalizeValue(value[id]));
+      }
+    }
+  });
+
+  it('gives each board of tokens.json its colors, all of them board colors', async () => {
+    const tokens = JSON.parse(await readFile(TOKENS_SOURCE_FILE, 'utf8'));
+    const rules = readCustomProperties(await readFile(TOKENS_CSS_FILE, 'utf8'));
+
+    expect(tokens.color.boards.map(({ id }) => id)).toEqual(['wood', 'slate']);
+    for (const { id, tokens: colors } of tokens.color.boards) {
+      const properties = rules.get(toBoardSelector(id));
+      expect([...properties.keys()], id).toEqual(colors.map(({ name }) => `--${name}`));
+      for (const { name, value } of colors) {
+        expect(name.startsWith('board-'), name).toBe(true);
+        expect(normalizeValue(properties.get(`--${name}`)), `--${name} of ${id}`).toBe(
+          normalizeValue(value)
+        );
       }
     }
   });

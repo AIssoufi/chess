@@ -72,23 +72,23 @@ docs/                  This page, the decisions, the design README and its captu
 
 Paths are in French: players see them. Each route maps to artboards of the mockup.
 
-| Path                 | Screen                                          | Needs an account |
-| -------------------- | ----------------------------------------------- | ---------------- |
-| `/`                  | Accueil                                         | No               |
-| `/ordinateur`        | Réglages contre l'ordinateur                    | No               |
-| `/partie/locale`     | Partie locale                                   | No               |
-| `/partie/ordinateur` | Partie contre l'ordinateur                      | No               |
-| `/partie/:id`        | Partie en ligne, or Spectateur for a non-player | No (spectator)   |
-| `/partie/:id/revoir` | Revoir la partie                                | No               |
-| `/salon`             | Salon                                           | To play          |
-| `/classement`        | Classement                                      | No               |
-| `/joueur/:pseudo`    | Profil public                                   | No               |
-| `/profil`            | Profil                                          | Yes              |
-| `/profil/historique` | Historique                                      | Yes              |
-| `/parametres`        | Paramètres                                      | Yes              |
-| `/connexion`         | Connexion et inscription                        | No               |
-| `/invitation/:code`  | Opens the invited game, or "Partie introuvable" | No               |
-| Any other path       | Page introuvable, with the HTTP status 404      | No               |
+| Path                 | Screen                                          | Needs an account                   |
+| -------------------- | ----------------------------------------------- | ---------------------------------- |
+| `/`                  | Accueil                                         | No                                 |
+| `/ordinateur`        | Réglages contre l'ordinateur                    | No                                 |
+| `/partie/locale`     | Partie locale                                   | No                                 |
+| `/partie/ordinateur` | Partie contre l'ordinateur                      | No                                 |
+| `/partie/:id`        | Partie en ligne, or Spectateur for a non-player | No (spectator)                     |
+| `/partie/:id/revoir` | Revoir la partie                                | No                                 |
+| `/salon`             | Salon                                           | To play                            |
+| `/classement`        | Classement                                      | No                                 |
+| `/joueur/:pseudo`    | Profil public                                   | No                                 |
+| `/profil`            | Profil                                          | Yes                                |
+| `/profil/historique` | Historique                                      | Yes                                |
+| `/parametres`        | Paramètres                                      | No (the Account section needs one) |
+| `/connexion`         | Connexion et inscription                        | No                                 |
+| `/invitation/:code`  | Opens the invited game, or "Partie introuvable" | No                                 |
+| Any other path       | Page introuvable, with the HTTP status 404      | No                                 |
 
 Modals, sheets, menus and toasts are states of these routes, not routes, except where a modal
 must survive a reload (none in the mockup). The "Carte des actions" artboard lists where every

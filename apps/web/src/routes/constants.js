@@ -1,12 +1,14 @@
 /**
  * The paths of the routes of phase 2, in French since players see them in the address bar
- * (docs/architecture.md, Routes). Every route and link of the app reads its path from here.
+ * (docs/architecture.md, Routes). Every route and link of the app reads its path from here. The
+ * settings need no account in phase 2 (deviation #335).
  */
 export const ROUTE_PATHS = Object.freeze({
   home: '/',
   computerSettings: '/ordinateur',
   localGame: '/partie/locale',
   computerGame: '/partie/ordinateur',
+  settings: '/parametres',
 });
 
 /** The path of the route that matches any path no other route matches. */
@@ -24,5 +26,6 @@ export const SCREEN_NAMES = Object.freeze({
   computerSettings: "Réglages contre l'ordinateur",
   localGame: 'Partie locale',
   computerGame: "Partie contre l'ordinateur",
+  settings: 'Paramètres',
   notFound: 'Page introuvable',
 });

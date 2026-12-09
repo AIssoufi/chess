@@ -27,7 +27,7 @@ describe('AppHeader', () => {
     expect(getHeader().className).toBe('app-header');
   });
 
-  it('shows the logo, the navigation, then the theme control and the link to the code', () => {
+  it('shows the logo, the navigation, the theme control, then the settings and the code', () => {
     stubDeviceAppearance(DEVICE_APPEARANCES.dark);
 
     render(<AppHeader />, { wrapper: MemoryRouter });
@@ -40,6 +40,7 @@ describe('AppHeader', () => {
     expect(actions.className).toBe('app-header__actions');
     expect([...actions.children].map((action) => action.getAttribute('aria-label'))).toEqual([
       'Passer au thème clair',
+      'Paramètres',
       'Code source sur GitHub (nouvel onglet)',
     ]);
   });

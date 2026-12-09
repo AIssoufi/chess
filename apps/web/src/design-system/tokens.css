@@ -5,6 +5,8 @@
  * first paint never shows the dark theme there.
  * Each style of the type scale gives a font shorthand, --type-<style>, which sets its line height
  * with its size, and its letter spacing, --type-<style>-letter-spacing.
+ * A board other than the default one replaces the board colors with data-board on <html>, in
+ * both themes.
  */
 
 :root {
@@ -200,4 +202,26 @@
     --shadow-pop: 0 12px 30px rgba(40, 32, 10, 0.14);
     --shadow-modal: 0 24px 60px rgba(40, 32, 10, 0.2);
   }
+}
+
+:root[data-board='wood'] {
+  --board-light: #e8d2a6;
+  --board-dark: #a97b50;
+  --board-last-light: #ebca7b;
+  --board-last-dark: #c79849;
+  --board-select-light: #eec55f;
+  --board-select-dark: #dbab45;
+  --board-coord-on-light: #654a30;
+  --board-coord-on-dark: #21160b;
+}
+
+:root[data-board='slate'] {
+  --board-light: #d6dbe0;
+  --board-dark: #5b6b7a;
+  --board-last-light: #e1d09d;
+  --board-last-dark: #9a8f62;
+  --board-select-light: #e8c870;
+  --board-select-dark: #c3a651;
+  --board-coord-on-light: #495662;
+  --board-coord-on-dark: #f5f1e8;
 }

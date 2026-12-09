@@ -23,3 +23,12 @@ export const GAME_ACTION_TEXTS = Object.freeze({
 
 /** The media query of the layout of a phone, under the 720 px of the mobile artboards. */
 export const PHONE_LAYOUT_QUERY = '(width < 720px)';
+
+/** The moves the board shows for the selected piece when the setting of the moves is off. */
+export const NO_TARGETS = Object.freeze([]);
+
+/**
+ * The piece that a pawn becomes on its last rank, without asking, when the setting « Promotion
+ * automatique en dame » is on.
+ */
+export const AUTO_PROMOTION_TYPE = 'queen';

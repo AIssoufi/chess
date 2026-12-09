@@ -1,5 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MOTION_ATTRIBUTE } from '../../../../design-system/motion/constants.js';
+import { applyMotion } from '../../../../design-system/motion/utils.js';
 import { useMoveAnimation } from './useMoveAnimation.js';
 
 /** A move of the knight of g1 to f3. */
@@ -45,6 +47,7 @@ describe('useMoveAnimation', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    document.documentElement.removeAttribute(MOTION_ATTRIBUTE);
   });
 
   it('slides the piece of a fresh move from the square it left', () => {
@@ -74,6 +77,26 @@ describe('useMoveAnimation', () => {
     renderHook(() => useMoveAnimation({ boardRef, freshMove: KNIGHT_MOVE, orientation: 'white' }));
 
     expect(pieces.f3.animate.mock.calls[0][0]).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+  });
+
+  it('fades the piece in when the setting reduces the motion of the page', () => {
+    stubReducedMotion(false);
+    applyMotion(true);
+    const { boardRef, pieces } = buildBoard(['f3']);
+
+    renderHook(() => useMoveAnimation({ boardRef, freshMove: KNIGHT_MOVE, orientation: 'white' }));
+
+    expect(pieces.f3.animate.mock.calls[0][0]).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+  });
+
+  it('slides the piece when the page keeps every effect, whatever the device', () => {
+    stubReducedMotion(true);
+    applyMotion(false);
+    const { boardRef, pieces } = buildBoard(['f3']);
+
+    renderHook(() => useMoveAnimation({ boardRef, freshMove: KNIGHT_MOVE, orientation: 'white' }));
+
+    expect(pieces.f3.animate.mock.calls[0][1].duration).toBe(220);
   });
 
   it('slides the piece without matchMedia', () => {

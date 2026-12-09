@@ -23,6 +23,7 @@ const EVERY_SCREEN_ROUTE = Object.freeze([
   '/ordinateur',
   '/partie/locale',
   '/partie/ordinateur',
+  '/parametres',
   '/salon',
 ]);
 
@@ -37,6 +38,7 @@ describe('App', () => {
     ['/ordinateur', "Réglages contre l'ordinateur"],
     ['/partie/locale', 'Partie locale'],
     ['/partie/ordinateur', "Partie contre l'ordinateur"],
+    ['/parametres', 'Paramètres'],
   ])('renders the screen of %s', (route, title) => {
     renderAt(route);
 
@@ -107,6 +109,7 @@ describe('App', () => {
     ['/ordinateur', "Réglages contre l'ordinateur · Jeu d'échecs"],
     ['/partie/locale', "Partie locale · Jeu d'échecs"],
     ['/partie/ordinateur', "Partie contre l'ordinateur · Jeu d'échecs"],
+    ['/parametres', "Paramètres · Jeu d'échecs"],
     ['/salon', "Page introuvable · Jeu d'échecs"],
   ])('gives the document of %s its title', (route, title) => {
     renderAt(route);

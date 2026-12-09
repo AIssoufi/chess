@@ -27,6 +27,8 @@ import './Board.css';
  *   over.
  * @property {boolean} [areKingsLit] Whether both kings light up, on a draw.
  * @property {boolean} [isGlowing] Whether the board glows golden, on a win.
+ * @property {boolean} [showsCoordinates] Whether the corners of the bottom row and of the left
+ *   column show their file letter and rank number, as the setting « Afficher les coordonnées » asks.
  * @property {(square: string) => void} [onSquareClick] Called with a square when it is clicked,
  *   tapped, or chosen with Enter or Space.
  * @property {import('react').ReactNode} [children] What shows over the board, such as the
@@ -37,9 +39,10 @@ import './Board.css';
 /**
  * The chessboard of the design system: 8 × 8 buttons in a grid, a piece glyph on each occupied
  * square, the squares of the last move, the selected piece and its possible moves (dots and
- * rings), the king in check, and the coordinates in the corners. One square takes the Tab key, the
- * arrows move the focus from square to square as the board is shown, and Enter or Space choose a
- * square. The move just played slides in; the board does not know the rules nor the mode.
+ * rings), the king in check, and, unless told otherwise, the coordinates in the corners. One
+ * square takes the Tab key, the arrows move the focus from square to square as the board is shown,
+ * and Enter or Space choose a square. The move just played slides in; the board does not know the
+ * rules nor the mode.
  * It preloads the font of the pieces, so that only the screens with a board ask for it early.
  *
  * @param {BoardProps} props
@@ -54,6 +57,7 @@ export function Board({
   fallenKingColor = null,
   areKingsLit = false,
   isGlowing = false,
+  showsCoordinates = true,
   onSquareClick,
   children = null,
   ref,
@@ -94,6 +98,8 @@ export function Board({
               const piece = pieces[square] ?? null;
               const isKing = piece?.type === 'king';
               const isTakenHere = freshMove?.capturedSquare === square;
+              const showsFile = showsCoordinates && rowIndex === FILE_ROW;
+              const showsRank = showsCoordinates && columnIndex === RANK_COLUMN;
               return (
                 <BoardSquare
                   key={square}
@@ -109,8 +115,8 @@ export function Board({
                   isRaised={raisedSquares.includes(square)}
                   takenPiece={isTakenHere ? freshMove.captured : null}
                   takenKey={freshMove?.ply}
-                  file={rowIndex === FILE_ROW ? square[0] : null}
-                  rank={columnIndex === RANK_COLUMN ? square[1] : null}
+                  file={showsFile ? square[0] : null}
+                  rank={showsRank ? square[1] : null}
                   isTabbable={square === activeSquare}
                   onClick={onSquareClick}
                   onFocus={setActiveSquare}
