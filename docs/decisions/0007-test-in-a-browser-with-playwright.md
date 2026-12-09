@@ -360,6 +360,21 @@ In the pull request that closes #78:
   pieces, the kings of the color tiles included; it now reads only the pieces that the page draws,
   since a phone hides the board beside the settings. The 30 tests of `computer-game.spec.js` pass
   in the five projects, as the rest of the suite, Firefox on macOS included, with no `test.fixme`.
+- Update of 2026-12-09 (#315): the game screen takes back a move and ends a local game on a draw
+  its players agree to, so `e2e/web/local-game.spec.js` checks that « Annuler le coup », in the
+  panel of a desktop or the action bar of a phone, is disabled before the first move, takes back
+  a promotion and a castling, the move list and the saved game included, and that « Déclarer
+  nulle » opens its modal over the board alone on a desktop, or a sheet over the whole window on
+  a phone, which « Annuler » closes without a change, while a confirmed draw shows the card
+  « Nulle » with both kings lit, tells the live region, and stays after a reload. On a phone, both
+  actions of the bar keep 44 px. In both themes, every text of that modal or sheet keeps 4.5:1.
+  With a keyboard, taking back the only move gives the focus to the piece that came back, and
+  the modal, as the sheet in a window of 390x844, takes the focus on « Annuler », keeps Tab and
+  Shift+Tab inside, rings « Déclarer nulle » in `--brass-ink` at 3:1, gives the focus back to its
+  opener with Escape, and to « Rejouer » once the draw is confirmed. The check of the focus ring
+  moves to `expectBrassFocusRing`. Of its 130 tests in the five projects, 107 pass, Firefox on
+  macOS included, with no `test.fixme`, and 23 are skipped: the 9 tests of the phones on the
+  desktops, and the 14 keyboard tests on the phones.
 
 ## Alternatives considered
 
