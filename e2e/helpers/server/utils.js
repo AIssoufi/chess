@@ -1,5 +1,10 @@
 import { createServer } from 'node:net';
-import { ANY_FREE_PORT, HEADER_LINE_SEPARATOR, PREVIEW_HOST } from './constants.js';
+import {
+  ANY_FREE_PORT,
+  HEADER_LINE_SEPARATOR,
+  NOT_FOUND_RESOURCE_ERROR,
+  PREVIEW_HOST,
+} from './constants.js';
 
 /**
  * Opens a server on a port of `PREVIEW_HOST` that the system picks.
@@ -144,4 +149,30 @@ export function findMissingHeaders({ headers = {}, lines = [] }) {
 
     return sentHeaders[header.name.toLowerCase()] !== header.value;
   });
+}
+
+/**
+ * Tells whether a console error only reports a page that the site answered with 404 on purpose,
+ * the page of an unknown path, which shows « Page introuvable »: the browser logs the status of the
+ * page as an error, though the page loads and runs as any other.
+ *
+ * @param {object} params
+ * @param {unknown} params.text The text of the console error.
+ * @param {unknown} params.url The address of the resource that the error is about, as the
+ *   `location()` of the message gives it.
+ * @param {Iterable<string>} [params.notFoundPages] The addresses of the pages that the site
+ *   answered with 404.
+ * @returns {boolean} Whether the error is the 404 message of one of these pages; `false` for any
+ *   other error, and for a 404 of another resource, such as a missing script or picture.
+ * @example
+ * isNotFoundPageError({
+ *   text: NOT_FOUND_RESOURCE_ERROR,
+ *   url: 'http://127.0.0.1:4173/salon',
+ *   notFoundPages: ['http://127.0.0.1:4173/salon'],
+ * }); // true
+ */
+export function isNotFoundPageError({ text, url, notFoundPages = [] }) {
+  const isNotFoundMessage = text === NOT_FOUND_RESOURCE_ERROR;
+  const isNotFoundPage = [...(notFoundPages ?? [])].includes(url);
+  return isNotFoundMessage && isNotFoundPage;
 }

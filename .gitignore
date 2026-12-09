@@ -82,7 +82,7 @@ test-results/
 playwright-report/
 
 # Wrangler and the Cloudflare Vite plugin: the local state of the Worker, and the deploy config
-# that the build writes beside the page it builds, in app/
+# that the build writes beside the app it builds, in apps/web/
 .wrangler/
 
 # The engine of the React app, which its Vite plugin copies from the stockfish package

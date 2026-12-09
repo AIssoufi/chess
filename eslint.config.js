@@ -4,11 +4,11 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
 
 /**
- * ESLint flat config: the recommended rules everywhere, browser globals for the game, the React
- * app and the redirect page, Node.js globals for the configs and the tests, and only those of the
- * language for the sources of the packages. The React app adds the rules of hooks and those of
- * Fast Refresh. Prettier owns the formatting, and none of these configs holds a formatting rule, so
- * the two never conflict.
+ * ESLint flat config: the recommended rules everywhere, browser globals for the React app and the
+ * redirect page, those of a service worker for the Worker, Node.js globals for the configs and the
+ * tests, and only those of the language for the sources of the packages. The React app adds the
+ * rules of hooks and those of Fast Refresh. Prettier owns the formatting, and none of these configs
+ * holds a formatting rule, so the two never conflict.
  */
 export default [
   {
@@ -24,7 +24,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['app/**/*.js', 'redirect/**/*.js'],
+    files: ['redirect/**/*.js'],
     languageOptions: { globals: globals.browser },
   },
   {
@@ -45,6 +45,12 @@ export default [
     },
   },
   {
+    // The Worker runs in workerd, whose globals are those of a service worker: `fetch`, `Request`,
+    // `Response`, `URL`, never those of a page nor of Node.js.
+    files: ['apps/server/src/**/*.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     files: [
       '*.config.js',
       'apps/*/*.config.js',
@@ -57,8 +63,8 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
-    // The UI tests run in happy-dom, and the end-to-end tests run code in the page, so they use the
-    // browser globals too.
+    // The tests of the tooling may run in happy-dom, and the end-to-end tests run code in the page,
+    // so they use the browser globals too.
     files: ['test/**/*.js', 'e2e/**/*.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },

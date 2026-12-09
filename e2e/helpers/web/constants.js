@@ -1,11 +1,3 @@
-import { PREVIEW_HOST } from '../server/constants.js';
-
-/**
- * The address of the preview server of the React app, on the port that `playwright.config.js`
- * picks and shares with the workers through `E2E_WEB_PORT`.
- */
-export const WEB_BASE_URL = `http://${PREVIEW_HOST}:${process.env.E2E_WEB_PORT}/`;
-
 /** A path that no route of the app matches, which shows its not-found screen. */
 export const UNKNOWN_PATH_SAMPLE = '/salon';
 

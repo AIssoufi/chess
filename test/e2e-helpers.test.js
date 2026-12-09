@@ -19,14 +19,14 @@ import {
   readFirstColor,
   toPixelBox,
 } from '../e2e/helpers/contrast/utils.js';
-import { CSS_URL_PATTERN } from '../e2e/helpers/photo/constants.js';
 import { MACOS_PLATFORM } from '../e2e/helpers/platform/constants.js';
 import { isFirefoxOnMacOS } from '../e2e/helpers/platform/utils.js';
-import { PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
+import { NOT_FOUND_RESOURCE_ERROR, PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
 import {
   findFreePorts,
   findHeaderValue,
   findMissingHeaders,
+  isNotFoundPageError,
   parseHeaderRules,
   splitHeaderLine,
 } from '../e2e/helpers/server/utils.js';
@@ -373,6 +373,60 @@ describe('findMissingHeaders', () => {
   });
 });
 
+describe('isNotFoundPageError', () => {
+  const unknownPage = 'http://127.0.0.1:4173/salon';
+  const notFoundPages = new Set([unknownPage]);
+
+  it('takes the 404 that the browser logs for a page the site answered with 404', () => {
+    expect(
+      isNotFoundPageError({ text: NOT_FOUND_RESOURCE_ERROR, url: unknownPage, notFoundPages })
+    ).toBe(true);
+    expect(
+      isNotFoundPageError({
+        text: NOT_FOUND_RESOURCE_ERROR,
+        url: unknownPage,
+        notFoundPages: [unknownPage],
+      })
+    ).toBe(true);
+  });
+
+  it('keeps the 404 of another resource, such as a missing script', () => {
+    const url = 'http://127.0.0.1:4173/assets/missing.js';
+
+    expect(isNotFoundPageError({ text: NOT_FOUND_RESOURCE_ERROR, url, notFoundPages })).toBe(false);
+  });
+
+  it.each([
+    ['another status', 'Failed to load resource: the server responded with a status of 500 ()'],
+    ['a violation of the policy', 'Refused to apply inline style because it violates…'],
+    ['an empty text', ''],
+    ['a text that is not a string', 404],
+    ['no text', undefined],
+  ])('keeps %s on the page of an unknown path', (_case, text) => {
+    expect(isNotFoundPageError({ text, url: unknownPage, notFoundPages })).toBe(false);
+  });
+
+  it.each([
+    ['no pages', undefined],
+    ['null pages', null],
+    ['an empty list', []],
+  ])('keeps the 404 of a page with %s answered 404', (_case, pages) => {
+    expect(
+      isNotFoundPageError({
+        text: NOT_FOUND_RESOURCE_ERROR,
+        url: unknownPage,
+        notFoundPages: pages,
+      })
+    ).toBe(false);
+  });
+
+  it('keeps an error without an address', () => {
+    expect(
+      isNotFoundPageError({ text: NOT_FOUND_RESOURCE_ERROR, url: undefined, notFoundPages })
+    ).toBe(false);
+  });
+});
+
 describe('parseCssColor', () => {
   it('reads an opaque rgb() color', () => {
     expect(parseCssColor('rgb(0, 0, 0)')).toEqual({ red: 0, green: 0, blue: 0, alpha: 1 });
@@ -651,23 +705,6 @@ describe('getLowestPixelContrast', () => {
     ['a color that is a string', '#fff'],
   ])('gives null for %s', (_case, foreground) => {
     expect(getLowestPixelContrast({ foreground, pixels: [0, 0, 0, CHANNEL_MAX] })).toBeNull();
-  });
-});
-
-describe('CSS_URL_PATTERN', () => {
-  it('reads the address of a computed background image', () => {
-    const backgroundImage = 'url("http://127.0.0.1:4173/assets/bg-1a2b3c.jpg")';
-    const [, url] = backgroundImage.match(CSS_URL_PATTERN);
-    expect(url).toBe('http://127.0.0.1:4173/assets/bg-1a2b3c.jpg');
-  });
-
-  it.each([
-    ['no image', 'none'],
-    ['an empty address', 'url("")'],
-    ['an empty value', ''],
-    ['a gradient', 'linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255))'],
-  ])('matches nothing for %s', (_case, backgroundImage) => {
-    expect(backgroundImage.match(CSS_URL_PATTERN)).toBeNull();
   });
 });
 

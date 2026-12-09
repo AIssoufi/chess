@@ -51,14 +51,12 @@ jobs:
       # drops under its thresholds in vitest.config.js.
       - run: pnpm test:coverage
 
+      # The React app alone, into dist/, as Cloudflare Pages builds it while it stays the fallback
+      # of the Worker.
       - run: pnpm build
 
-      # The React app of the redesign, which the site does not serve yet: its build must keep
-      # working, and test/build.test.js of the app checks that it fits the Content Security Policy.
-      - run: pnpm --filter @chess/web build
-
-      # The Worker and the page it serves, as Workers Builds builds them before deploying; the e2e
-      # jobs build it again to test it.
+      # The Worker and the React app it serves, as Workers Builds builds them before deploying; the
+      # e2e jobs build it again to test it.
       - run: pnpm --filter @chess/server build
 
   # Reads the Playwright version of the lockfile, so the e2e job runs in the image of that exact

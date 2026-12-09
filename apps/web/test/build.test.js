@@ -19,7 +19,7 @@ const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BUILD_TIMEOUT_MS = 60_000;
 
 /**
- * What the Content Security Policy of app/public/_headers refuses in a page, an event handler
+ * What the Content Security Policy of public/_headers refuses in a page, an event handler
  * attribute aside: a script without `src`, a style element and a style attribute.
  */
 const INLINE_CODE_SELECTOR = 'script:not([src]), style, [style]';
@@ -91,6 +91,22 @@ const SERVICE_WORKER_CALLS = Object.freeze([
   'self.clients.claim()',
   'createHandlerBoundToURL',
 ]);
+
+/**
+ * The files of `public/` that only the server and the robots read, which a build copies as they
+ * are and the service worker leaves out: the rules of the response headers, which the Worker
+ * applies and never serves, the files of the search engines, and the picture of the social
+ * previews.
+ */
+const SERVER_AND_ROBOT_FILES = Object.freeze([
+  '_headers',
+  'robots.txt',
+  'sitemap.xml',
+  'og-image.jpg',
+]);
+
+/** The folder of the files that a build copies to the root of the site as they are. */
+const PUBLIC_DIR = join(APP_ROOT, 'public');
 
 /** The file of the web app manifest in a build, which `vite-plugin-pwa` writes. */
 const MANIFEST_FILE = 'manifest.webmanifest';
@@ -309,6 +325,18 @@ describe('readPrecacheUrls', () => {
   });
 });
 
+/**
+ * Tells whether a build holds a file at the root of the site.
+ *
+ * @param {object} params
+ * @param {{ fileName: string }[]} params.files The files of the build.
+ * @param {string} params.name The path of the file under the build folder.
+ * @returns {boolean} Whether the build holds it.
+ */
+function hasFile({ files, name }) {
+  return files.some(({ fileName }) => fileName === name);
+}
+
 describe('the build of the app', () => {
   /** The files of one build, shared by the tests of this group. */
   let files = [];
@@ -415,13 +443,17 @@ describe('the build of the app', () => {
   });
 
   it('precaches every other file of the build: the page, its code, the fonts and the engine', () => {
+    // Each of them is in the build, so that leaving them out hides no file that the build lost.
+    expect(SERVER_AND_ROBOT_FILES.every((name) => hasFile({ files, name }))).toBe(true);
+
     const [serviceWorker] = readTextFiles({
       files,
       isWanted: (fileName) => fileName === SERVICE_WORKER_FILE,
     });
     const otherFiles = files
       .map(({ fileName }) => fileName)
-      .filter((fileName) => fileName !== SERVICE_WORKER_FILE);
+      .filter((fileName) => fileName !== SERVICE_WORKER_FILE)
+      .filter((fileName) => !SERVER_AND_ROBOT_FILES.includes(fileName));
     const precached = readPrecacheUrls(serviceWorker);
 
     expect(precached.toSorted()).toEqual(otherFiles.toSorted());
@@ -437,6 +469,13 @@ describe('the build of the app', () => {
     );
     expect(new Set(precached).size).toBe(precached.length);
     expect(precached.filter((url) => url.endsWith('.woff2'))).toHaveLength(FONT_COUNT);
+  });
+
+  it.each(SERVER_AND_ROBOT_FILES)('copies %s to the root of the site as it is', async (name) => {
+    const [built] = files.filter(({ fileName }) => fileName === name);
+    const source = new Uint8Array(await readFile(join(PUBLIC_DIR, name)));
+
+    expect(built?.source).toEqual(source);
   });
 
   it('updates itself at once and answers every navigation with the page', () => {
