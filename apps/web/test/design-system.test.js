@@ -24,7 +24,7 @@ import {
   readThemes,
   readTypeDeclarations,
 } from '../scripts/design-system/utils/tokens.js';
-import { DEFAULT_THEME } from '../src/design-system/theme/constants.js';
+import { DEFAULT_THEME, THEME_COLORS } from '../src/design-system/theme/constants.js';
 
 /** The reference output of tokens.json that the design system documents. */
 const REFERENCE_TOKENS_CSS_FILE = new URL(
@@ -637,6 +637,13 @@ describe('the design system of the app', () => {
     for (const [name, value] of expected) {
       expect(normalizeValue(properties.get(name)), name).toBe(normalizeValue(value));
     }
+  });
+
+  it('gives the browser the ground of each theme of tokens.json as its color', async () => {
+    const tokens = JSON.parse(await readFile(TOKENS_SOURCE_FILE, 'utf8'));
+    const ground = tokens.color.tokens.find(({ name }) => name === 'ground');
+
+    expect(THEME_COLORS).toEqual(ground.value);
   });
 
   it('holds the custom properties of the reference tokens.css, no more and no less', async () => {

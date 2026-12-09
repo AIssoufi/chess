@@ -1,4 +1,12 @@
-import { DEFAULT_THEME, LIGHT_SCHEME_QUERY, THEME_ATTRIBUTE, THEMES } from './constants.js';
+import {
+  DEFAULT_THEME,
+  LIGHT_SCHEME_QUERY,
+  THEME_ATTRIBUTE,
+  THEME_COLOR_ATTRIBUTE,
+  THEME_COLOR_SELECTOR,
+  THEME_COLORS,
+  THEMES,
+} from './constants.js';
 
 /** The values of `THEMES`, which `isTheme` accepts. */
 const THEME_VALUES = Object.freeze(Object.values(THEMES));
@@ -39,7 +47,26 @@ export function getOtherTheme(theme) {
 }
 
 /**
- * Shows a theme, by setting `data-theme` on `<html>`, which the blocks of `tokens.css` match.
+ * Gives the browser's interface around the page the color of a theme, by setting it on every
+ * `theme-color` element of the page. index.html gives one per appearance of the device, which
+ * holds until the app shows its theme; from then on, both hold the color of the theme shown, so
+ * that the theme chosen in the settings wins over the appearance of the device.
+ *
+ * @param {unknown} theme The theme; any other value takes the color of the default theme.
+ * @returns {string} The color set, such as `#0d0f0e`; also when the page has no `theme-color`.
+ */
+export function applyThemeColor(theme) {
+  const shownTheme = isTheme(theme) ? theme : DEFAULT_THEME;
+  const color = THEME_COLORS[shownTheme];
+  for (const element of document.querySelectorAll(THEME_COLOR_SELECTOR)) {
+    element.setAttribute(THEME_COLOR_ATTRIBUTE, color);
+  }
+  return color;
+}
+
+/**
+ * Shows a theme, by setting `data-theme` on `<html>`, which the blocks of `tokens.css` match, and
+ * its color on the browser's interface around the page.
  *
  * @param {unknown} theme The theme; any other value shows the default theme.
  * @returns {'dark' | 'light'} The theme shown.
@@ -47,5 +74,6 @@ export function getOtherTheme(theme) {
 export function applyTheme(theme) {
   const shownTheme = isTheme(theme) ? theme : DEFAULT_THEME;
   document.documentElement.setAttribute(THEME_ATTRIBUTE, shownTheme);
+  applyThemeColor(shownTheme);
   return shownTheme;
 }

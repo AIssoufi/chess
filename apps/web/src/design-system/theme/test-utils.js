@@ -1,5 +1,51 @@
 import { vi } from 'vitest';
-import { LIGHT_SCHEME_QUERY } from './constants.js';
+import {
+  LIGHT_SCHEME_QUERY,
+  THEME_COLOR_ATTRIBUTE,
+  THEME_COLOR_SELECTOR,
+  THEME_COLORS,
+  THEMES,
+} from './constants.js';
+
+/** The media query of the `theme-color` of index.html for a device set to a dark appearance. */
+const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+
+/**
+ * Puts in `<head>` the two `theme-color` elements of index.html, each with the color of the theme
+ * of its appearance, until `removeThemeColorElements` takes them out.
+ *
+ * @returns {HTMLMetaElement[]} The elements, that of the dark appearance first.
+ */
+export function addThemeColorElements() {
+  const appearances = [
+    { query: DARK_SCHEME_QUERY, color: THEME_COLORS[THEMES.dark] },
+    { query: LIGHT_SCHEME_QUERY, color: THEME_COLORS[THEMES.light] },
+  ];
+  return appearances.map(({ query, color }) => {
+    const element = document.createElement('meta');
+    element.setAttribute('name', 'theme-color');
+    element.setAttribute(THEME_COLOR_ATTRIBUTE, color);
+    element.setAttribute('media', query);
+    document.head.append(element);
+    return element;
+  });
+}
+
+/** Takes every `theme-color` element out of the page. */
+export function removeThemeColorElements() {
+  for (const element of document.querySelectorAll(THEME_COLOR_SELECTOR)) element.remove();
+}
+
+/**
+ * Reads the color of each `theme-color` element of the page.
+ *
+ * @returns {(string | null)[]} The colors, in document order.
+ */
+export function readThemeColors() {
+  return [...document.querySelectorAll(THEME_COLOR_SELECTOR)].map((element) =>
+    element.getAttribute(THEME_COLOR_ATTRIBUTE)
+  );
+}
 
 /** The appearances a device can state, as the tests of the theme give them to `matchMedia`. */
 export const DEVICE_APPEARANCES = Object.freeze({
