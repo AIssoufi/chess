@@ -6,7 +6,13 @@ import {
   HEADERS_FILE,
   NOT_FOUND_STATUS,
 } from './server/constants.js';
-import { findHeaderValue, isNotFoundPageError, parseHeaderRules } from './server/utils.js';
+import {
+  findHeaderValue,
+  isApiPageError,
+  isApiUrl,
+  isNotFoundPageError,
+  parseHeaderRules,
+} from './server/utils.js';
 
 /** The Content Security Policy that `_headers` sets on every page of the site. */
 const PAGE_POLICY = findHeaderValue({
@@ -32,6 +38,17 @@ const PAGE_RESOURCE_TYPE = 'document';
  */
 function isPageResponse(response) {
   return response.request().resourceType() === PAGE_RESOURCE_TYPE;
+}
+
+/**
+ * Tells whether a response is that of the API opened as a page, as a link of an e-mail is: JSON or
+ * a redirect from the Worker, never a page of the app.
+ *
+ * @param {import('@playwright/test').Response} response A response of the site.
+ * @returns {boolean} Whether it answers the request of a page under `/api/`.
+ */
+function isApiPageResponse(response) {
+  return isPageResponse(response) && isApiUrl(response.url());
 }
 
 /**
@@ -76,14 +93,16 @@ export async function openPageWithoutPolicy(context) {
  * console error of the page, a violation of that policy included, but the 404 that the browser
  * logs for the page of an unknown path, which the Worker answers with that status on purpose. A
  * page that the service worker of the app serves from its cache keeps the headers it was precached
- * with.
+ * with. An answer of the API opened as a page, as a link of an e-mail is, is JSON or a redirect,
+ * not a page of the app: neither check reads it.
  */
 export const test = base.extend({
   contentSecurityPolicy: [
     async ({ page }, use) => {
       const pagePolicies = [];
       page.on('response', (response) => {
-        if (isPageResponse(response)) pagePolicies.push(readPagePolicy(response));
+        const isAppPage = isPageResponse(response) && !isApiPageResponse(response);
+        if (isAppPage) pagePolicies.push(readPagePolicy(response));
       });
       await use(PAGE_POLICY);
 
@@ -99,10 +118,12 @@ export const test = base.extend({
       const errors = [];
       const consoleErrors = [];
       const notFoundPages = new Set();
+      const apiPages = new Set();
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('response', (response) => {
         const isNotFoundPage = isPageResponse(response) && response.status() === NOT_FOUND_STATUS;
         if (isNotFoundPage) notFoundPages.add(response.url());
+        if (isApiPageResponse(response)) apiPages.add(response.url());
       });
       page.on('console', (message) => {
         if (message.type() !== 'error') return;
@@ -112,8 +133,11 @@ export const test = base.extend({
 
       // Filtered once the test is over: the browser may log the 404 of a page before Playwright
       // reports its response.
+      const isExpectedError = ({ text, url }) =>
+        isNotFoundPageError({ text, url, notFoundPages }) ||
+        isApiPageError({ text, url, apiPages });
       const unexpectedConsoleErrors = consoleErrors
-        .filter(({ text, url }) => !isNotFoundPageError({ text, url, notFoundPages }))
+        .filter((error) => !isExpectedError(error))
         .map(({ text }) => text);
       expect([...errors, ...unexpectedConsoleErrors]).toEqual([]);
     },

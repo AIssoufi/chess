@@ -14,3 +14,11 @@ export const SERVICE_WORKER_SCOPE = '/';
 
 /** The `readyState` of a document whose `load` event has fired. */
 export const LOADED_DOCUMENT_STATE = 'complete';
+
+/**
+ * The navigations that the service worker leaves to the network, rather than answering them with
+ * the page of the app: those of the API, under `/api/`, such as the links of the e-mails of the
+ * accounts, `/api/auth/verify-email` and `/api/auth/reset-password`, which the Worker answers with
+ * a redirect (deviation #459). Workbox tests it against the path and the query of the address.
+ */
+export const NETWORK_ONLY_NAVIGATIONS = Object.freeze([/^\/api\//]);
