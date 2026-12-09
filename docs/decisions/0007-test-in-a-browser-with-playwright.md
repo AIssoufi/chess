@@ -623,6 +623,47 @@ In the pull request that closes #78:
   space-10 under the footer, it fails at the five windows. The 35 runs of the new tests in the
   five projects pass, Firefox on macOS included, with no `test.fixme`; the keyboard test stays
   skipped on the touch phones, as before.
+- Update of 2026-12-09 (#439): the accounts get their screens, so the new `e2e/sign-in.spec.js`
+  follows a player through them on the build. The CI gives the Worker of the tests no secret, so its
+  API answers 503 there: `e2e/helpers/account/` answers `/api/**` in place of it, as Better Auth and
+  `GET /api/me` answer a success, and blocks the service worker, which would hide the requests
+  from `page.route`. It answers successes only, since the fixtures fail on the console error that
+  a browser logs for a 4xx or a 5xx: the component tests cover the errors. The spec checks the
+  sign-up and the banner of an address to confirm, with « Renvoyer »; the sign-in, the account
+  menu and the sign-out; the forgotten password; the new password from the link of the e-mail;
+  the link of the confirmation e-mail; a signed-in player sent home; the layout at 1440, 720, 719,
+  390 and 320 px; the order of the focus and its brass rings, in both themes; and the contrast of
+  the sign-up errors, of the dialog and of the banner and the open menu, in both themes. The header
+  gains « Se connecter » after the link to the code, so `app-shell.spec.js`, `privacy.spec.js` and
+  `settings.spec.js` start their focus order from it, and the narrowest phone checks its right
+  edge and the mark of the logo alone; the home of a visitor shows « Créer un compte », « Créer un
+  compte gratuit » and « Suivez votre progression » again, which `home.spec.js` now expects, its
+  keyboard test counting them before the links of the footer, and its footer test measuring from
+  the last section in the flow of the page, past the fixed live region of the toasts. A player
+  signed in opens the settings from the account menu, and finds no link to them in the header
+  (deviation #454). The links of the e-mails get a test of their own, with the service worker in
+  control of the page (deviation #459): the link of the confirmation and that of a new password,
+  under `/api/auth/`, must reach the Worker, never the page of the app. Without the
+  `navigateFallbackDenylist` of the service worker, both fail in the five projects, the worker
+  answering them with its page. The Worker of the tests answers them with 503, in JSON: the
+  fixtures leave out such an answer of the API opened as a page, which carries no Content Security
+  Policy of a page and whose status Chromium and WebKit log as a console error. At 390 px, the
+  width of the "Mobile connexion" artboard, the header of a visitor fills its row with the fonts of
+  the site, but overflowed it by 2 px with the fallback font, so the tests that read the width of
+  the page before the fonts arrived failed in four projects; the word of the logo is now cut
+  instead, and `sign-in.spec.js` holds the fonts back to measure the header in the fallback font,
+  then once they arrive. Without that cut, it fails in the five projects. The app of the accounts
+  is heavier, so the browser may now render the privacy policy after its load event; Safari, with
+  no scroll anchoring, then left the window where the section of `#cookies` was before the fonts
+  set the text above it shorter, and `app-shell.spec.js` failed in three runs of four on the
+  emulated iPhone. `useScrollToTop` now brings the section back once the fonts have loaded, and a
+  new test of `app-shell.spec.js` holds the fonts back until the policy shows on its section, then
+  checks that it stays there once they arrive. WebKit sometimes keeps the section in view by itself,
+  when the app renders before the load ends, so without the fix that test fails in a part of the
+  runs only: the tests of the hook cover the rest.
+  Of the 165 runs of `sign-in.spec.js` in the five projects, 157 pass, Firefox included, with no
+  `test.fixme`, and the 8 of the keyboard stay skipped on the touch phones, as in the other specs;
+  the whole suite passes, 1561 runs, 219 skipped.
 
 ## Alternatives considered
 

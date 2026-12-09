@@ -116,6 +116,13 @@ const PHONE_HEADER_HEIGHT_PX = 56;
 /** The side of an icon button of the design system, `icon-button`, in CSS pixels. */
 const ICON_BUTTON_SIDE_PX = 44;
 
+/**
+ * The decimal digits to which a side of the header is compared: Firefox counts in sixtieths of a
+ * pixel, so a button that « Connexion », of a width in fractions of a pixel, moves by a fraction
+ * measures 44.00003 px there.
+ */
+const BOX_PRECISION_DIGITS = 2;
+
 /** The side of the mark of the logo, `space-7` on a wide screen and `space-6` on a phone. */
 const MARK_SIDES_PX = Object.freeze({ wide: 32, phone: 24 });
 
@@ -266,10 +273,9 @@ test.describe('on a phone', () => {
       header.getByRole('link', { name: SETTINGS_LINK_NAME }),
       header.getByRole('link', { name: SOURCE_CODE_LINK_NAME }),
     ]) {
-      expect(await readBox(control)).toMatchObject({
-        width: ICON_BUTTON_SIDE_PX,
-        height: ICON_BUTTON_SIDE_PX,
-      });
+      const { width, height } = await readBox(control);
+      expect(width).toBeCloseTo(ICON_BUTTON_SIDE_PX, BOX_PRECISION_DIGITS);
+      expect(height).toBeCloseTo(ICON_BUTTON_SIDE_PX, BOX_PRECISION_DIGITS);
     }
   });
 
