@@ -278,12 +278,13 @@ themes, its buttons stacked across the screen on three phones, and its knight, w
 when the device asks for reduced motion. `local-game.spec.js` plays the local game by clicks, taps
 and the keyboard: a checkmate and a new game, castling, en passant, a promotion chosen or cancelled,
 a stalemate, a draw and the resignation of each side kept in `localStorage`, « Abandonner » in
-coral after « Déclarer nulle », with its modal at 4.5:1 and its focus under a keyboard, a reload,
-the turned board, a board that fits the width of each screen, the coordinates at 4.5:1 on every
-state of their square, and the hint of the promotion choice for a mouse or for a touch screen; on a
-phone, the action bar at the bottom of the window, the sheets of the moves and of the promotion,
-opened and closed by a press, a swipe or the keyboard, with the focus kept inside and given back,
-and their texts at 4.5:1 in both themes.
+coral after « Déclarer nulle », at 4.5:1 also on the background of its hover, with its modal at
+4.5:1 and its focus under a keyboard, a reload, the turned board, a board that fits the width of
+each screen, the coordinates at 4.5:1 on every state of their square, and the hint of the
+promotion choice for a mouse or for a touch screen; on a phone, the action bar at the bottom of
+the window, the sheets of the moves and of the promotion, opened and closed by a press, a swipe
+or the keyboard, with the focus kept inside and given back, and their texts at 4.5:1 in both
+themes.
 `settings.spec.js` opens the settings from the gear of the header and checks that each setting
 applies at once, survives a reload and reaches the local game: the theme, in step with the header
 and following the device under « Système », the coordinates, the possible moves, the automatic

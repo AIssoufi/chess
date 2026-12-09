@@ -397,6 +397,12 @@ In the pull request that closes #78:
   Of the 155 tests of the local game in the five projects, 130 pass, Firefox on macOS included,
   with no `test.fixme`, and 25 are skipped: the 9 tests of the phones on the desktops, and the 16
   keyboard tests on the phones; the 40 of the computer game pass.
+- Update of 2026-12-09 (#369): `danger-bg` and `danger-line` of the light theme follow the darker
+  coral, `#a84430`, so `e2e/web/local-game.spec.js` also hovers « Abandonner » in the panel of a
+  desktop, waits for its background to be `--danger-bg`, and checks in both themes that its text
+  keeps 4.5:1 on it: 4.59:1 in the light theme. The phones skip that test, with no pointer to
+  hover with. Of the 165 tests of the local game in the five projects, 136 pass, Firefox on
+  macOS included, with no `test.fixme`, and 29 are skipped.
 
 ## Alternatives considered
 

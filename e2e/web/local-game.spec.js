@@ -119,6 +119,26 @@ async function openKeptGame({ page, moves }) {
 }
 
 /**
+ * Reads a color token of the current theme as `getComputedStyle` writes a color, such as
+ * `rgb(168, 68, 48)` or `rgba(168, 68, 48, 0.1)`, to compare it with the color of an element.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {string} params.token The custom property of the token, such as `--coral`.
+ * @returns {Promise<string>} The color of the token.
+ */
+function readTokenColor({ page, token }) {
+  return page.evaluate((property) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${property})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, token);
+}
+
+/**
  * Finds an action of the game in progress: in the side panel of a desktop, or in the action bar
  * of a phone.
  *
@@ -378,15 +398,7 @@ test('puts « Abandonner » in coral after « Déclarer nulle », as the artboar
   const resign = await getGameAction({ page, name: 'Abandonner' });
   const draw = await getGameAction({ page, name: 'Déclarer nulle' });
 
-  const coral = await page.evaluate(() => {
-    const probe = document.createElement('span');
-    probe.style.color = 'var(--coral)';
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  });
-  await expect(resign).toHaveCSS('color', coral);
+  await expect(resign).toHaveCSS('color', await readTokenColor({ page, token: '--coral' }));
   const resignBox = await resign.boundingBox();
   const drawBox = await draw.boundingBox();
   // On one row: the panel of a desktop puts the three actions side by side, as the bar of a phone.
@@ -629,6 +641,27 @@ for (const theme of Object.values(THEMES)) {
         expect.arrayContaining(['Abandonner', 'Continuer'])
       );
       expectReadableTexts({ texts, state: 'modal of the resignation' });
+    });
+
+    test('keeps « Abandonner » at 4.5:1 on the coral background of its hover', async ({
+      page,
+      hasTouch,
+    }) => {
+      test.skip(hasTouch, 'a touch screen has no pointer to hover with');
+      await openKeptGame({ page, moves: ['e2e4'] });
+      const resign = await getGameAction({ page, name: 'Abandonner' });
+
+      await resign.hover();
+      // Waits for the end of the transition of the button, so that the contrast is the final one.
+      await expect(resign).toHaveCSS(
+        'background-color',
+        await readTokenColor({ page, token: '--danger-bg' })
+      );
+      const texts = await readPageTexts({ page, rootSelector: '.game-panel__actions--wrap' });
+      const resignTexts = texts.filter(({ text }) => text === 'Abandonner');
+
+      expect(resignTexts).toHaveLength(1);
+      expectReadableTexts({ texts: resignTexts, state: '« Abandonner » hovered' });
     });
 
     test.describe('on the screen of a phone', () => {
