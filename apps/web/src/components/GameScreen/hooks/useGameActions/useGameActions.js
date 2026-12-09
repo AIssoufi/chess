@@ -72,7 +72,10 @@ export function useGameActions({ source, boardRef, onAction }) {
 
   useEffect(() => {
     const movesBeforeUndo = movesBeforeUndoRef.current;
-    if (movesBeforeUndo === null) return;
+    // A press may come before React runs the effects of the last render, which it then runs
+    // first, on the very moves before the undo: they do not show it yet (#436).
+    const showsUndo = movesBeforeUndo !== null && moves !== movesBeforeUndo;
+    if (!showsUndo) return;
     movesBeforeUndoRef.current = null;
     if (hasUndoLeft) return;
     const undoneMove = findUndoneMove({ movesBeforeUndo, moves });
