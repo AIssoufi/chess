@@ -28,7 +28,7 @@ import {
 } from './helpers/web/utils.js';
 import { SITE_URL } from './helpers/server/constants.js';
 
-/** Every screen of the app: each route of phase 2, and the not-found screen. */
+/** Every screen of the app: each route of phase 2, the privacy policy and the not-found screen. */
 const SCREEN_PATHS = Object.freeze([...Object.values(ROUTE_PATHS), UNKNOWN_PATH_SAMPLE]);
 
 /** A value that the theme key may hold without being a theme. */

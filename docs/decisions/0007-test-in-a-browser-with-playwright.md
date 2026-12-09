@@ -532,6 +532,20 @@ In the pull request that closes #78:
   moves of every test fail to land; with the check of the reduced motion removed, the last test
   reads 7,746 pixels. The 25 tests of the spec in the five projects pass, Firefox on macOS
   included, with no `test.fixme` and none skipped.
+- Update of 2026-12-09 (#406): the app gets a privacy policy at `/confidentialite`, so the new
+  `e2e/privacy.spec.js` checks that it opens at its top from the link under the settings scrolled
+  to their bottom, since a link of the app keeps the scroll position of the screen left; that it
+  loads directly, its seven sections in order, and leads back to the settings; that it fits the
+  screen at 1440, 720, 719, 390 and 320 px, its heading included, in one column no wider than
+  600 px and 16 px at least from each side; and that the keyboard rings its two links in both
+  themes. Its path in `ROUTE_PATHS` puts it in the checks of every screen of
+  `design-system.spec.js` (every text at 4.5:1, at rest and under each link hovered, with a line
+  height of the tokens and a font of the site, in both themes, and no preload of the font of the
+  pieces) and of `headers.spec.js` (200 on a direct load); `app-shell.spec.js` checks it under the
+  header with its title, and `settings.spec.js` rings the new link of the settings last. Without
+  the `useScrollToTop` of the screen, the first test reads a scroll of 336 to 476 px. Of the 45
+  tests of the spec in the five projects, 41 pass, Firefox on macOS included, with no
+  `test.fixme`, and 4 are skipped: the keyboard on the touch phones.
 
 ## Alternatives considered
 

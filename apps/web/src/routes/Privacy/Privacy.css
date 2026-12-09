@@ -1,0 +1,55 @@
+/*
+ * The privacy policy, which no artboard draws (deviation #414): one column no wider than
+ * `board-game`, 600 px, for want of a token of text width, as the sentence of the not-found
+ * screen, with the top padding and the side margins of the settings. The heading is in title-1,
+ * the sentence under it in body-lg and ink-soft, the date in caption and ink-muted, then the
+ * sections, 24 px apart. Under 720 px, the rhythm of « Mobile paramètres »: 20 px above and the
+ * side margins of a phone, and the heading in title-2, so that « confidentialité » fits the
+ * narrowest phone.
+ */
+.privacy {
+  box-sizing: content-box;
+  max-width: var(--board-game);
+  margin: 0 auto;
+  padding: var(--space-8) clamp(var(--space-4), 4vw, var(--space-8)) var(--space-9);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.privacy__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.privacy__title {
+  margin: 0;
+  font: var(--type-title-1);
+  letter-spacing: var(--type-title-1-letter-spacing);
+}
+
+.privacy__lead {
+  margin: 0;
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  color: var(--ink-soft);
+}
+
+.privacy__date {
+  margin: 0;
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+@media (width < 720px) {
+  .privacy {
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+
+  .privacy__title {
+    font: var(--type-title-2);
+    letter-spacing: var(--type-title-2-letter-spacing);
+  }
+}

@@ -71,5 +71,8 @@ décision s'en charge.
 
 ## Reporter la décision dans les sources
 
-Si la décision change une maquette, une capture ou un document de design, mettez-le à jour comme
-d'habitude, et citez l'issue de l'écart dans cette livraison.
+Si la décision change une maquette, une capture ou un document de design, écrivez dans la
+décision ce qui change, assez précisément pour être appliqué tel quel (le texte exact, la valeur,
+l'élément de la maquette) : la session qui applique l'écart met la source à jour dans sa pull
+request. Ne modifiez aucun fichier dans le dossier du dépôt : une modification laissée sur le
+disque n'arrive jamais sur GitHub, et personne ne la voit.

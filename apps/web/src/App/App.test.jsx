@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { HERO_TITLE } from '../routes/Home/HomeHero/constants.js';
@@ -37,13 +37,17 @@ function readPath() {
   return screen.getByTestId('path').textContent;
 }
 
-/** A path of each screen: every route of phase 2, and an unknown path for the not-found screen. */
+/**
+ * A path of each screen: every route of phase 2, the privacy policy, and an unknown path for the
+ * not-found screen.
+ */
 const EVERY_SCREEN_ROUTE = Object.freeze([
   '/',
   '/ordinateur',
   '/partie/locale',
   '/partie/ordinateur',
   '/parametres',
+  '/confidentialite',
   '/salon',
 ]);
 
@@ -59,6 +63,7 @@ describe('App', () => {
     ['/partie/locale', 'Partie locale'],
     [COMPUTER_GAME_ENTRY, 'Contre l’ordinateur'],
     ['/parametres', 'Paramètres'],
+    ['/confidentialite', 'Politique de confidentialité'],
   ])('renders the screen of %o', (route, title) => {
     renderAt(route, { showsPath: true });
 
@@ -150,11 +155,27 @@ describe('App', () => {
     ['/partie/locale', "Partie locale · Jeu d'échecs"],
     [COMPUTER_GAME_ENTRY, "Partie contre l'ordinateur · Jeu d'échecs"],
     ['/parametres', "Paramètres · Jeu d'échecs"],
+    ['/confidentialite', "Politique de confidentialité · Jeu d'échecs"],
     ['/salon', "Page introuvable · Jeu d'échecs"],
   ])('gives the document of %o its title', (route, title) => {
     renderAt(route);
 
     expect(document.title).toBe(title);
+  });
+
+  it('opens the privacy policy from the settings, and goes back to them from its text', () => {
+    renderAt('/parametres', { showsPath: true });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Politique de confidentialité' }));
+
+    expect(readPath()).toBe('/confidentialite');
+    expect(getScreenTitle()).toBe('Politique de confidentialité');
+    expect(screen.getByRole('link', { name: 'Jouer' }).hasAttribute('aria-current')).toBe(false);
+
+    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Paramètres' }));
+
+    expect(readPath()).toBe('/parametres');
+    expect(getScreenTitle()).toBe('Paramètres');
   });
 
   it('gives the document the title of the next screen after a move', () => {

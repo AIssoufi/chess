@@ -1,9 +1,10 @@
+import { Link } from 'react-router';
 import { useToast } from '../../components/Toast/hooks/useToast/useToast.js';
 import { Toast } from '../../components/Toast/Toast.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle/useDocumentTitle.js';
 import { useSettings } from '../../settings/hooks/useSettings/useSettings.js';
 import { updateSettings } from '../../settings/store.js';
-import { SCREEN_NAMES } from '../constants.js';
+import { ROUTE_PATHS, SCREEN_NAMES } from '../constants.js';
 import {
   FORCED_REDUCED_MOTION_HINT,
   SAVED_ON_CHANGE_NOTE,
@@ -25,8 +26,9 @@ import './Settings.css';
  * navigation of the sections on a desktop. Each change applies at once, is kept in `localStorage`
  * through the settings module, and shows the toast « Enregistré », or a warning when the browser
  * keeps nothing. The switch « Réduire les animations » stays on, and cannot change, while the
- * device asks for reduced motion, and its hint then says why (deviation #339). It names its
- * document after itself and needs a router around it.
+ * device asks for reduced motion, and its hint then says why (deviation #339). Under the note of
+ * the sections, a link leads to the privacy policy, which the artboard does not place (deviation
+ * #415). It names its document after itself and needs a router around it.
  */
 export function Settings() {
   useDocumentTitle(SCREEN_NAMES.settings);
@@ -72,6 +74,11 @@ export function Settings() {
             </SettingsSection>
           ))}
           <p className="settings__note">{SAVED_ON_CHANGE_NOTE}</p>
+          <p className="settings__note">
+            <Link className="settings__privacy-link" to={ROUTE_PATHS.privacy}>
+              {SCREEN_NAMES.privacy}
+            </Link>
+          </p>
         </div>
       </div>
       <Toast toast={toast} />

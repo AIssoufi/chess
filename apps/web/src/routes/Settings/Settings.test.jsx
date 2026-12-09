@@ -305,4 +305,16 @@ describe('Settings', () => {
 
     expect(screen.getByText('Chaque réglage est enregistré dès qu’il change.').tagName).toBe('P');
   });
+
+  it('leads to the privacy policy from under that note, the last link of the screen', () => {
+    openSettings();
+
+    const link = screen.getByRole('link', { name: 'Politique de confidentialité' });
+    expect(link.getAttribute('href')).toBe('/confidentialite');
+    expect(link.className).toBe('settings__privacy-link');
+    expect(link.parentElement.previousElementSibling.textContent).toBe(
+      'Chaque réglage est enregistré dès qu’il change.'
+    );
+    expect(screen.getAllByRole('link').at(-1)).toBe(link);
+  });
 });

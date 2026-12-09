@@ -477,6 +477,7 @@ test.describe('with the keyboard', () => {
         ...SETTINGS_SECTIONS.map(({ title }) => navigation.getByRole('link', { name: title })),
         getThemeTile({ page, name: 'Système' }),
         ...Object.keys(SWITCH_TEXTS).map((key) => getSwitch({ page, key })),
+        page.getByRole('main').getByRole('link', { name: SCREEN_NAMES.privacy }),
       ];
       await page
         .getByRole('banner')
