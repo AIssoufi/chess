@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { playGame } from '../../../game/test-utils.js';
 import { MoveLine } from './MoveLine.jsx';
@@ -48,6 +49,40 @@ describe('MoveLine', () => {
 
     expect(readLine()).toEqual(['…', '2.Cf3Cc6', '3.Fc4Cf6', '4.Cg5d5']);
     expect(document.querySelector('.move-line__move--current').textContent).toBe('d5');
+  });
+
+  it('ends on the move shown while the game is reviewed, in brass', () => {
+    const { moves } = playGame(ITALIAN);
+    render(<MoveLine moves={moves} shownPly={5} />);
+
+    expect(readLine()).toEqual(['1.e4e5', '2.Cf3Cc6', '3.Fc4']);
+    const current = document.querySelectorAll('.move-line__move--current');
+    expect([...current].map((move) => move.textContent)).toEqual(['Fc4']);
+  });
+
+  it('shows the last three turns before the move shown, after « … »', () => {
+    const { moves } = playGame(ITALIAN);
+    render(<MoveLine moves={moves} shownPly={8} />);
+
+    expect(readLine()).toEqual(['…', '2.Cf3Cc6', '3.Fc4Cf6', '4.Cg5d5']);
+  });
+
+  it.each([
+    ['past the last move', 12],
+    ['before the first move', 0],
+    ['not a number', Number.NaN],
+  ])('ends on the last move for a move shown %s', (_, shownPly) => {
+    const { moves } = playGame(ITALIAN);
+    render(<MoveLine moves={moves} shownPly={shownPly} />);
+
+    expect(document.querySelector('.move-line__move--current').textContent).toBe('exd5');
+  });
+
+  it('hands its button to its ref', () => {
+    const ref = createRef();
+    render(<MoveLine ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole('button', { name: 'Voir tous les coups' }));
   });
 
   it('calls onOpen when pressed', () => {

@@ -25,18 +25,39 @@
   color: var(--ink-muted);
 }
 
+/* The list keeps room on its four sides for the focus ring of its moves, which it would clip. */
 .move-list__moves {
   display: flex;
   flex-direction: column;
   gap: calc(var(--space-1) / 2);
   max-height: var(--move-list-max-height);
-  padding: 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
   overflow-y: auto;
-  border-radius: var(--radius-sm);
 }
 
-.move-list__moves:focus-visible {
-  outline: 2px solid var(--brass);
+/* Each move is a button that shows its position, as wide as its column. */
+.move-list__move {
+  margin: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* The move shown keeps the brass and its ink of ec-move--current, which this rule would override. */
+.move-list__move:not(.ec-move--current) {
+  background: transparent;
+  color: inherit;
+}
+
+.move-list__move:not(.ec-move--current):hover {
+  background: var(--surface-2);
+}
+
+/* Outside the move, so that the ring stands on the card rather than on the brass of the move. */
+.move-list__move:focus-visible {
+  outline: 2px solid var(--brass-ink);
   outline-offset: 2px;
 }
 
@@ -53,7 +74,7 @@
   flex: 0 1 auto;
   min-height: 0;
   max-height: none;
-  padding: 0;
+  padding: var(--space-1);
   overscroll-behavior: contain;
   touch-action: pan-y;
 }

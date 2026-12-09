@@ -1,6 +1,6 @@
 import { getOpponent } from '@chess/rules';
 import { AGREED_DRAW_REASON, GAME_OUTCOMES } from '../constants.js';
-import { getGameOutcome } from '../moves/utils.js';
+import { getGameOutcome, getUciMoves, replayMoves } from '../moves/utils.js';
 
 /**
  * Lists the squares that each piece of the side to play can reach.
@@ -108,4 +108,32 @@ export function readResignationView({ view, color }) {
     winner: getOpponent(color),
   };
   return { ...view, legalMoves: {}, outcome, isOver: true };
+}
+
+/**
+ * @typedef {object} ReviewViewParams
+ * @property {readonly import('../types.js').PlayedMove[]} moves The moves of the game, in order.
+ * @property {number} ply How many of them the position has seen: `1` for the position after the
+ *   first move, `moves.length` for the current one, `0` for the starting position.
+ */
+
+/**
+ * Reads a position of a game as the players review it: the pieces after a move, that move as the
+ * last one and the king it checks, replayed from the starting position. Its pieces take no move,
+ * so its legal moves are empty, and it knows nothing of a draw or a resignation that came later.
+ *
+ * @param {ReviewViewParams} params
+ * @returns {import('../types.js').GameView | null} The view of that position, or `null` when the
+ *   moves are not a list of legal moves or the number is not one of a move of the game.
+ * @example
+ * readReviewView({ moves: playGame(['e2e4', 'e7e5']).moves, ply: 1 }).lastMove.notation; // 'e4'
+ * readReviewView({ moves, ply: 3 }); // null, with two moves
+ */
+export function readReviewView({ moves, ply }) {
+  if (!Array.isArray(moves)) return null;
+  const isPlyOfGame = Number.isInteger(ply) && ply >= 0 && ply <= moves.length;
+  if (!isPlyOfGame) return null;
+  const replayed = replayMoves(getUciMoves(moves.slice(0, ply)));
+  if (!replayed) return null;
+  return { ...readGameView(replayed), legalMoves: {} };
 }

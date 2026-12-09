@@ -35,6 +35,21 @@ describe('getFocusableElements', () => {
     expect(ids).toEqual(['A', 'enabled', 'field', 'choice', 'text', 'list']);
   });
 
+  it('leaves out the controls that a tabindex of -1 takes out of the Tab order', () => {
+    const container = mount(`
+      <button id="earlier" tabindex="-1">e4</button>
+      <button id="shown" tabindex="0">e5</button>
+      <button id="later" tabindex="-1">Cf3</button>
+      <a href="/" tabindex="-1">link</a>
+      <input tabindex="-1">
+      <button id="next">Coup suivant</button>
+    `);
+
+    const ids = getFocusableElements(container).map(({ id }) => id);
+
+    expect(ids).toEqual(['shown', 'next']);
+  });
+
   it('lists nothing in a container without controls', () => {
     expect(getFocusableElements(mount('<p>Aucun coup joué</p>'))).toEqual([]);
   });

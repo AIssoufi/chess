@@ -4,7 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { useDialogFocus } from './useDialogFocus.js';
 
 /** A dialog with a close button, then two choices, the content that takes the focus first. */
-function Dialog({ onCancel, withContent = true, hasControls = true, focusesRook = false }) {
+function Dialog({
+  onCancel,
+  withContent = true,
+  hasControls = true,
+  focusesRook = false,
+  returnFocusRef,
+}) {
   const dialogRef = useRef(null);
   const contentRef = useRef(null);
   const rookRef = useRef(null);
@@ -12,6 +18,7 @@ function Dialog({ onCancel, withContent = true, hasControls = true, focusesRook 
     dialogRef,
     contentRef: withContent ? contentRef : undefined,
     initialFocusRef: focusesRook ? rookRef : undefined,
+    returnFocusRef,
     onCancel,
   });
   return (
@@ -58,6 +65,33 @@ function Page({ dialogProps = {} }) {
             Fermer ailleurs
           </button>
         </>
+      )}
+    </>
+  );
+}
+
+/**
+ * A page whose button « Revoir » leaves it as it opens the dialog, as the end of game card does,
+ * with the line of the moves that may take the focus back once the dialog closes.
+ */
+function VanishingOpenerPage({ keepsOpener = false, returnsFocus = true }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const lineRef = useRef(null);
+  return (
+    <>
+      {(keepsOpener || !isOpen) && (
+        <button type="button" onClick={() => setIsOpen(true)}>
+          Revoir
+        </button>
+      )}
+      <button type="button" ref={lineRef}>
+        Voir tous les coups
+      </button>
+      {isOpen && (
+        <Dialog
+          returnFocusRef={returnsFocus ? lineRef : undefined}
+          onCancel={() => setIsOpen(false)}
+        />
       )}
     </>
   );
@@ -174,6 +208,45 @@ describe('useDialogFocus', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
 
     expect(document.activeElement).toBe(opener);
+  });
+
+  it('gives the focus to the element it is given once the opener has left the page', () => {
+    render(<VanishingOpenerPage />);
+    const opener = screen.getByRole('button', { name: 'Revoir' });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(screen.queryByRole('button', { name: 'Revoir' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Dame' }));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Voir tous les coups' })
+    );
+  });
+
+  it('gives the focus back to the opener rather than to the element it is given', () => {
+    render(<VanishingOpenerPage keepsOpener />);
+    const opener = screen.getByRole('button', { name: 'Revoir' });
+    opener.focus();
+    fireEvent.click(opener);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('leaves the focus nowhere once the opener has left the page, without an element', () => {
+    render(<VanishingOpenerPage returnsFocus={false} />);
+    const opener = screen.getByRole('button', { name: 'Revoir' });
+    opener.focus();
+    fireEvent.click(opener);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('leaves the focus where the screen moved it as the dialog closed', () => {

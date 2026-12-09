@@ -270,8 +270,9 @@ test.describe('with a keyboard', () => {
     await expectMoveList({ page, text: MOVE_PATTERNS.afterKnightReply, timeout });
     const undo = page.getByRole('complementary').getByRole('button', { name: 'Annuler le coup' });
 
-    // The list of the moves takes the focus, then the next element is the first action.
-    await page.getByRole('list', { name: 'Coups' }).focus();
+    // « Dernier coup », the last button under the list of the moves, takes the focus, then the next
+    // element is the first action.
+    await page.getByRole('complementary').getByRole('button', { name: 'Dernier coup' }).focus();
     await page.keyboard.press(getNextElementKey(browserName));
     await expect(undo).toBeFocused();
     await expectBrassFocusRing(page);

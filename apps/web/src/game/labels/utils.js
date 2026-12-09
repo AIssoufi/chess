@@ -1,5 +1,6 @@
 import { getOpponent } from '@chess/rules';
 import { GAME_OUTCOMES } from '../constants.js';
+import { PLIES_PER_TURN } from '../endings/constants.js';
 import {
   ANNOUNCEMENT_TEXTS,
   CHECK_LABEL,
@@ -87,18 +88,22 @@ export function getSquareLabel({ square, piece, isSelected, isTarget, isCheck })
 }
 
 /**
+ * @typedef {object} DescribeMoveParams
+ * @property {import('../types.js').PlayedMove} move The move.
+ * @property {string} [text] The start of the sentence, whose `{piece}`, `{from}` and `{to}` name
+ *   the move; `ANNOUNCEMENT_TEXTS.lastMove` by default.
+ * @property {Readonly<Record<string, string>>} [values] The other values of its placeholders.
+ */
+
+/**
  * Describes a move in one sentence, such as `Dernier coup : pion blanc de e2 à e4.`.
  *
- * @param {import('../view/utils.js').PlayedMove} move The move.
+ * @param {DescribeMoveParams} params
  * @returns {string} The sentence, with the piece taken, the special move and the promotion.
  */
-function describeMove({ from, to, piece, captured, specialMove, promotion }) {
-  const parts = [
-    fillText({
-      text: ANNOUNCEMENT_TEXTS.lastMove,
-      values: { piece: getPieceLabel(piece), from, to },
-    }),
-  ];
+function describeMove({ move, text = ANNOUNCEMENT_TEXTS.lastMove, values = {} }) {
+  const { from, to, piece, captured, specialMove, promotion } = move;
+  const parts = [fillText({ text, values: { ...values, piece: getPieceLabel(piece), from, to } })];
   if (captured) {
     parts.push(
       fillText({ text: ANNOUNCEMENT_TEXTS.capture, values: { piece: getPieceLabel(captured) } })
@@ -158,7 +163,38 @@ function describeOutcome({ outcome, color, winner, isCheck, drawReason }) {
  * // 'Aux blancs de jouer.'
  */
 export function getAnnouncement({ lastMove, outcome }) {
-  const sentences = lastMove ? [describeMove(lastMove)] : [];
+  const sentences = lastMove ? [describeMove({ move: lastMove })] : [];
   sentences.push(...describeOutcome(outcome));
+  return sentences.join(SENTENCE_SEPARATOR);
+}
+
+/**
+ * Writes what screen readers announce when the players review a position of the game: the
+ * number and the side of the move shown, the move itself, and whether it checks the king of the
+ * other side, so that the position is not taken for the current one.
+ *
+ * @param {object} params
+ * @param {import('../types.js').PlayedMove | null} params.lastMove The move shown, the last one
+ *   of the position.
+ * @param {import('../types.js').GameOutcome} params.outcome What the position leaves the side to
+ *   play in.
+ * @returns {string} The announcement, empty without a move.
+ * @example
+ * getReviewAnnouncement(readReviewView({ moves, ply: 2 }));
+ * // 'Position après le coup 1 des noirs : pion noir de e7 à e5.'
+ */
+export function getReviewAnnouncement({ lastMove, outcome }) {
+  if (!lastMove) return '';
+  const values = {
+    number: String(Math.ceil(lastMove.ply / PLIES_PER_TURN)),
+    side: SIDE_LABELS[lastMove.piece.color],
+  };
+  const sentences = [
+    describeMove({ move: lastMove, text: ANNOUNCEMENT_TEXTS.reviewedMove, values }),
+  ];
+  if (outcome?.isCheck) {
+    const side = SIDE_LABELS[outcome.color];
+    sentences.push(fillText({ text: ANNOUNCEMENT_TEXTS.check, values: { side } }));
+  }
   return sentences.join(SENTENCE_SEPARATOR);
 }

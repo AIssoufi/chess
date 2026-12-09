@@ -75,6 +75,8 @@ export const ANNOUNCEMENT_TEXTS = Object.freeze({
   resignation: 'Les {side} abandonnent, les {winner} gagnent.',
   stalemate: 'Pat, match nul.',
   draw: `Match nul${NBSP}: {reason}.`,
+  // Provisional, until the designer settles the text read under review (deviation #385).
+  reviewedMove: `Position après le coup {number} des {side}${NBSP}: {piece} de {from} à {to}`,
 });
 
 /** A `{name}` placeholder of the texts, whose first group is the name. */

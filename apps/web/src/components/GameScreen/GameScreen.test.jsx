@@ -69,6 +69,20 @@ function openResignationModal(opener) {
   return screen.getByRole('dialog', { name: RESIGNATION_TITLE });
 }
 
+/** Returns the button of a move of the move list, by its notation. */
+function getMove(notation) {
+  return within(screen.getByRole('list', { name: 'Coups' })).getByRole('button', {
+    name: notation,
+  });
+}
+
+/** Reads the squares of the last move that the board highlights. */
+function readLastMoveSquares() {
+  return [...document.querySelectorAll('.board__square--last')].map(
+    ({ dataset }) => dataset.square
+  );
+}
+
 /** Reads the names of the players, from the top of the board to its bottom. */
 function readStripNames() {
   return [...document.querySelectorAll('.player-strip__name')].map((name) => name.textContent);
@@ -277,10 +291,133 @@ describe('GameScreen', () => {
     expect(screen.queryByRole('region', { name: 'Les noirs gagnent' })).toBeNull();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByText('Les noirs gagnent').className).toBe('game-status__title');
-    expect(document.activeElement).toBe(getSquare('h4'));
+    expect(document.activeElement).toBe(getMove('Dh4#'));
+    expect(getMove('Dh4#').getAttribute('aria-current')).toBe('true');
 
     clickSquares('e2');
     expect(document.querySelector('.board__square--selected')).toBeNull();
+  });
+
+  it('goes back through the finished game, without the marks of its end but on its last move', () => {
+    renderGame(FOOLS_MATE);
+    fireEvent.click(screen.getByRole('button', { name: 'Revoir' }));
+
+    fireEvent.keyDown(getMove('Dh4#'), { key: 'ArrowLeft' });
+
+    expect(document.activeElement).toBe(getMove('g4'));
+    expect(getSquare('h4').getAttribute('aria-label')).toBe('h4, vide');
+    expect(getSquare('e1').querySelector('.board__piece--fallen')).toBeNull();
+    expect(document.querySelector('.board--glowing')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Les noirs gagnent' })).toBeNull();
+
+    fireEvent.keyDown(getMove('g4'), { key: 'End' });
+
+    expect(getSquare('e1').querySelector('.board__piece--fallen')).not.toBeNull();
+    expect(document.querySelector('.board--glowing')).not.toBeNull();
+  });
+
+  it('shows the position of a past move, read-only, and the current one again from « Dernier coup »', () => {
+    renderGame(['e2e4', 'e7e5', 'g1f3']);
+
+    fireEvent.click(getMove('e4'));
+
+    expect(getMove('e4').getAttribute('aria-current')).toBe('true');
+    expect(getSquare('e4').getAttribute('aria-label')).toBe('e4, pion blanc');
+    expect(getSquare('e7').getAttribute('aria-label')).toBe('e7, pion noir');
+    expect(getSquare('g1').getAttribute('aria-label')).toBe('g1, cavalier blanc');
+    expect(readLastMoveSquares().sort()).toEqual(['e2', 'e4']);
+    expect(screen.getByRole('status').textContent).toBe(
+      `Position après le coup 1 des blancs${NBSP}: pion blanc de e2 à e4.`
+    );
+    // The game goes on behind: black is still the side to play.
+    expect(document.querySelector('.ec-player--active').dataset.color).toBe('black');
+    expect(screen.getByText('Aux noirs de jouer')).toBeDefined();
+
+    clickSquares('b8', 'c6');
+    expect(document.querySelector('.board__square--selected')).toBeNull();
+    expect(getSquare('b8').getAttribute('aria-label')).toBe('b8, cavalier noir');
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e52.Cf3');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dernier coup' }));
+
+    expect(getSquare('f3').getAttribute('aria-label')).toBe('f3, cavalier blanc');
+    expect(getMove('Cf3').getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('status').textContent).toBe(
+      `Dernier coup${NBSP}: cavalier blanc de g1 à f3. Aux noirs de jouer.`
+    );
+    clickSquares('b8', 'c6');
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e52.Cf3Cc6');
+  });
+
+  it('goes through the moves with the arrows of the list and the buttons under it', () => {
+    renderGame(['e2e4', 'e7e5', 'g1f3']);
+    getMove('Cf3').focus();
+
+    fireEvent.keyDown(getMove('Cf3'), { key: 'Home' });
+
+    expect(document.activeElement).toBe(getMove('e4'));
+    expect(getSquare('e5').getAttribute('aria-label')).toBe('e5, vide');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Coup suivant' }));
+
+    expect(getMove('e5').getAttribute('aria-current')).toBe('true');
+    expect(getSquare('e5').getAttribute('aria-label')).toBe('e5, pion noir');
+    expect(screen.getByRole('status').textContent).toBe(
+      `Position après le coup 1 des noirs${NBSP}: pion noir de e7 à e5.`
+    );
+  });
+
+  it('shows the king in check and the pieces taken of the position reviewed', () => {
+    renderGame(['e2e4', 'f7f6', 'd1h5', 'g7g6', 'h5g6']);
+    expect(document.querySelector('.player-strip__advantage').textContent).toBe('+1');
+
+    fireEvent.click(getMove('Dh5+'));
+
+    expect(getSquare('e8').getAttribute('aria-label')).toBe('e8, roi noir, en échec');
+    expect(document.querySelector('.player-strip__advantage')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe(
+      `Position après le coup 2 des blancs${NBSP}: dame blanche de d1 à h5. ` +
+        'Les noirs sont en échec.'
+    );
+  });
+
+  it('forgets the selection and the promotion choice to review a move', () => {
+    renderGame(BEFORE_PROMOTION);
+    clickSquares('b7', 'a8');
+    expect(screen.getByRole('dialog', { name: 'Promouvoir le pion en' })).toBeDefined();
+
+    fireEvent.click(getMove('a4'));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(getSquare('a4').getAttribute('aria-label')).toBe('a4, pion blanc');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dernier coup' }));
+    clickSquares('b7');
+    expect(getSquare('b7').getAttribute('aria-label')).toBe('b7, pion blanc, sélectionnée');
+    fireEvent.click(getMove('a4'));
+    expect(document.querySelector('.board__square--selected')).toBeNull();
+  });
+
+  it('shows the current position again on an action of the game', () => {
+    renderGame(['e2e4', 'e7e5', 'g1f3']);
+    fireEvent.click(getMove('e4'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
+
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e5');
+    expect(getMove('e5').getAttribute('aria-current')).toBe('true');
+    expect(getSquare('e5').getAttribute('aria-label')).toBe('e5, pion noir');
+  });
+
+  it('shows the current position again on a new game', () => {
+    renderGame(['e2e4', 'e7e5', 'g1f3']);
+    fireEvent.click(getMove('e4'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
+    clickSquares('d2', 'd4');
+
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.d4');
+    expect(getSquare('d4').getAttribute('aria-label')).toBe('d4, pion blanc');
   });
 
   it('starts a new game from the end of game card', () => {
@@ -537,6 +674,36 @@ describe('GameScreen', () => {
     expect(screen.getByText('À vous de jouer')).toBeDefined();
   });
 
+  it('keeps the position reviewed while the computer answers behind it', async () => {
+    const { startEngine, searches } = createFakeEngine();
+    render(
+      <MemoryRouter>
+        <ComputerGameScreen startEngine={startEngine} />
+      </MemoryRouter>
+    );
+    await act(async () => {
+      searches[0].resolve('e2e4');
+    });
+    clickSquares('e7', 'e5');
+
+    fireEvent.click(getMove('e4'));
+    await act(async () => {
+      searches[1].resolve('g1f3');
+    });
+
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e52.Cf3');
+    expect(getMove('e4').getAttribute('aria-current')).toBe('true');
+    expect(getSquare('e7').getAttribute('aria-label')).toBe('e7, pion noir');
+    expect(getSquare('g1').getAttribute('aria-label')).toBe('g1, cavalier blanc');
+    clickSquares('b8', 'c6');
+    expect(getSquare('c6').getAttribute('aria-label')).toBe('c6, vide');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dernier coup' }));
+    clickSquares('b8', 'c6');
+
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e52.Cf3Cc6');
+  });
+
   it('takes back the move of the player while the computer thinks, and stops its search', async () => {
     const { startEngine, searches, engine } = createFakeEngine();
     render(
@@ -697,6 +864,77 @@ describe('GameScreen', () => {
 
       const sheet = screen.getByRole('dialog', { name: 'Coups' });
       expect(within(sheet).getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e5');
+    });
+
+    it('reviews a past position from the sheet, then under the board once it is closed', () => {
+      renderGame(['e2e4', 'e7e5', 'g1f3']);
+      const line = screen.getByRole('button', { name: 'Voir tous les coups' });
+      line.focus();
+      fireEvent.click(line);
+      const sheet = screen.getByRole('dialog', { name: 'Coups' });
+
+      fireEvent.click(within(sheet).getByRole('button', { name: 'e5' }));
+
+      expect(getSquare('e5').getAttribute('aria-label')).toBe('e5, pion noir');
+      expect(getSquare('f3').getAttribute('aria-label')).toBe('f3, vide');
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(document.activeElement).toBe(line);
+      expect(line.textContent).toBe('1.e4e5');
+      expect(getSquare('f3').getAttribute('aria-label')).toBe('f3, vide');
+      clickSquares('b8');
+      expect(document.querySelector('.board__square--selected')).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Dernier coup' }));
+
+      expect(getSquare('f3').getAttribute('aria-label')).toBe('f3, cavalier blanc');
+      expect(line.textContent).toBe('1.e4e52.Cf3');
+      expect(document.activeElement).toBe(line);
+      expect(screen.queryByRole('button', { name: 'Dernier coup' })).toBeNull();
+    });
+
+    it('opens the review in the sheet from « Revoir », then gives the focus to the line', () => {
+      renderGame(FOOLS_MATE);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Revoir' }));
+
+      expect(screen.queryByRole('region', { name: 'Les noirs gagnent' })).toBeNull();
+      const sheet = screen.getByRole('dialog', { name: 'Coups' });
+      expect(document.activeElement).toBe(within(sheet).getByRole('button', { name: 'Dh4#' }));
+      fireEvent.keyDown(document.activeElement, { key: 'ArrowLeft' });
+      expect(getSquare('h4').getAttribute('aria-label')).toBe('h4, vide');
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Voir tous les coups' })
+      );
+      expect(screen.getByRole('button', { name: 'Dernier coup' })).toBeDefined();
+    });
+
+    it('reviews from the sheet over the end of game card, which shows the end again once closed', () => {
+      renderGame(FOOLS_MATE);
+      fireEvent.click(screen.getByRole('button', { name: 'Coups' }));
+      const sheet = screen.getByRole('dialog', { name: 'Coups' });
+
+      fireEvent.click(within(sheet).getByRole('button', { name: 'e5' }));
+
+      expect(getSquare('h4').getAttribute('aria-label')).toBe('h4, vide');
+      expect(getSquare('e1').querySelector('.board__piece--fallen')).toBeNull();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      expect(screen.getByRole('region', { name: 'Les noirs gagnent' })).toBeDefined();
+      expect(getSquare('h4').getAttribute('aria-label')).toBe('h4, dame noire');
+      expect(getSquare('e1').querySelector('.board__piece--fallen')).not.toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Coups' }));
+      const reopened = screen.getByRole('dialog', { name: 'Coups' });
+      expect(
+        within(reopened).getByRole('button', { name: 'Dh4#' }).getAttribute('aria-current')
+      ).toBe('true');
     });
 
     it('turns the board from « Retourner » of the action bar', () => {

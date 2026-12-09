@@ -132,33 +132,35 @@ they compile the JSX as the build does:
   service worker of `service-worker/`, in a production build alone, once the page has loaded;
   `vitest.setup.js` unmounts what each test rendered;
 - in happy-dom too, the game screen and its parts in `components/`: the board (the names of its
-  squares, the arrows as it is shown, the marks of the selection, the last move, the check and
-  the end of the game, the piece just taken), the animation of the move just played, the player
-  strips, the move list and its line of the last moves, the promotion choice (Escape, Tab kept
-  inside, the scrim) over the board or in a sheet, the `Sheet` of the mobile artboards (its
-  grip, its scrim, Escape, the focus kept inside and given back, and the swipe down that closes
-  it), the `Modal` of the design system (a window on its scrim or over the board alone, or a
-  sheet on a phone, its cancel button focused first, Escape and the scrim, and the coral action
-  of a destructive one), the end of game card, the panel of a desktop with « Annuler le coup »,
-  « Déclarer nulle » and « Abandonner », the title, the status, the panel and the action bar of a
-  phone, and `useGameActions`, which takes back a move, then gives the focus to the piece that
-  came back once no move is left to take back, and asks to confirm a draw or a resignation, then
-  whole games of the local game: a move, a promotion played or cancelled, a move taken back, a
-  promotion and a castling included, a draw declared or cancelled, the resignation of each side,
-  cancelled or confirmed, the turned board, a checkmate, a stalemate, the review and a new game,
-  and the layout of a phone under 720 px;
-- the game of `game/`, beside each module: the moves played and replayed, in French notation,
-  bad moves and bad saved games included; the view of a game, its labels and the live region's
-  sentences; the captured pieces and the material; the saved game, its format, the draw its
-  players agreed to, the resignation, and a blocked, missing or full storage; the endings shared
-  by the modes, the number of the move of a resignation, and the 8 levels of the computer; the
-  local game source, `useLocalGame`, its status, its end, the moves it takes back, the draw it
-  declares and the resignation of the side to play; and the source of the computer,
-  `useComputerGame`, on a fake engine: its replies, its thinking, an engine that fails or answers
-  an illegal move, a new game, a resignation or a departure during a search, its endings, and the
-  moves it takes back: the reply of the computer with the move of the player on their turn, the
-  move of the player alone during a search, a promotion and a castling included, never before the
-  first move of the player nor once the game is over;
+  squares, the arrows as it is shown, the marks of the selection, the last move, the check and the
+  end of the game, the piece just taken), the animation of the move just played, the player strips,
+  the move list and its line of the last moves, whose moves show their position, by a press, the
+  arrows, Home and End or the buttons under the list, the promotion choice (Escape, Tab kept inside,
+  the scrim) over the board or in a sheet, the `Sheet` of the mobile artboards (its grip, its scrim,
+  Escape, the focus kept inside and given back, to a fallback when its opener left the page, and the
+  swipe down that closes it), the `Modal` of the design system (a window on its scrim or over the
+  board alone, or a sheet on a phone, its cancel button focused first, Escape and the scrim, and the
+  coral action of a destructive one), the end of game card, the panel of a desktop with « Annuler le
+  coup », « Déclarer nulle » and « Abandonner », the title, the status, the panel and the action bar
+  of a phone, and `useGameActions`, which takes back a move, then gives the focus to the piece that
+  came back once no move is left to take back, and asks to confirm a draw or a resignation,
+  `useReview`, which keeps the move whose position the screen shows, then whole games of the local
+  game: a move, a promotion played or cancelled, a move taken back, a promotion and a castling
+  included, a draw declared or cancelled, the resignation of each side, cancelled or confirmed, the
+  turned board, a checkmate, a stalemate, the review of past positions, read-only, from the list,
+  the sheet of a phone or « Revoir », and a new game, and the layout of a phone under 720 px;
+- the game of `game/`, beside each module: the moves played and replayed, in French notation, bad
+  moves and bad saved games included; the view of a game and of the position after any of its moves,
+  its labels and the live region's sentences, a reviewed position included; the captured pieces and
+  the material; the saved game, its format, the draw its players agreed to, the resignation, and a
+  blocked, missing or full storage; the endings shared by the modes, the number of the move of a
+  resignation, and the 8 levels of the computer; the local game source, `useLocalGame`, its status,
+  its end, the moves it takes back, the draw it declares and the resignation of the side to play;
+  and the source of the computer, `useComputerGame`, on a fake engine: its replies, its thinking, an
+  engine that fails or answers an illegal move, a new game, a resignation or a departure during a
+  search, its endings, and the moves it takes back: the reply of the computer with the move of the
+  player on their turn, the move of the player alone during a search, a promotion and a castling
+  included, never before the first move of the player nor once the game is over;
 - the engine of `engine/`, on a fake Web Worker: the UCI commands of each level, the searches and
   their order, the think time, `cancel`, `terminate` and a worker that fails or cannot start;
 - in happy-dom too, the settings of a game against the computer, their level and color fields,
@@ -304,37 +306,40 @@ its focus under a keyboard, a reload, the turned board, a board that fits the wi
 the coordinates at 4.5:1 on every state of their square, and the hint of the promotion choice for a
 mouse or for a touch screen; on a phone, the action bar at the bottom of the window, the sheets of
 the moves and of the promotion, opened and closed by a press, a swipe or the keyboard, with the
-focus kept inside and given back, and their texts at 4.5:1 in both themes. `settings.spec.js` opens
-the settings from the gear of the header and checks that each setting applies at once, survives a
-reload and reaches the local game: the theme, in step with the header and following the device under
-« Système », the coordinates, the possible moves, the automatic queen, the turned board, and the
-reduced motion, whose animations then move nothing, and which the device can force on. It checks the
-warning of a storage that keeps nothing, where the toast shows, the layout on each side of 960 and
-720 px down to 320 px with no sideways scroll, and the focus rings of a keyboard in both themes.
-`computer-game.spec.js` checks that the site serves the engine, its WebAssembly and its license from
-`/engine/`, starts games from the settings and plays them against the real engine under the policy,
-as white at level 1 and as black at level 8, takes back the reply of the engine with the move of the
-player down to the start, and the move of the player alone during the search of level 8, whose reply
-never comes, with « Annuler le coup » before « Abandonner » on one row, at 4.5:1 in both themes and
-ringed in brass under a keyboard, checks that a direct visit of the game opens the settings, that
-the engine stops when the player leaves, and lays the settings out on each side of 720 px.
-`offline.spec.js` visits the app once, waits until its service worker controls the page, cuts the
-network and reloads: the app loads again, a whole local game ends in a checkmate, and a whole game
-against the engine at level 8 ends in its mate, the player opening its king to it. Offline, an
-unknown path shows the « Hors ligne » state, which leads to the local game and to the settings of
-the computer and turns back to the not-found screen with the network; the spec checks its texts at
-4.5:1 with a line height of the tokens in both themes, the `brass-ink` ring of each control, its
-picture and its two cards on a desktop, and its tile and its buttons stacked across three phones
-with no sideways scroll. `install.spec.js` checks, in Chromium, the installability criteria on the
-manifest as Chromium parsed it (`Page.getAppManifest`), since `Page.getInstallabilityErrors` no
-longer reports them; in every browser, that the icons come as pictures and stay available offline
-with the manifest, and that `theme-color` follows the theme of the device, of the header switch and
-of each tile of the settings. The photo behind the page loses its blur, which WebKit paints slowly
-without a GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`. [ADR
-0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they check.
-`scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars of a
-desktop window, which take room from the page where the overlay ones of a phone take none.
-`forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
+focus kept inside and given back, and their texts at 4.5:1 in both themes. `move-review.spec.js`
+shows the position after a move of the list, read-only, in the panel of a desktop and in the sheet
+of a phone, where the review goes on under the board, from « Revoir » too, then the current one
+again, with the keyboard and its brass rings, and the texts of the moves at 4.5:1 in both themes.
+`settings.spec.js` opens the settings from the gear of the header and checks that each setting
+applies at once, survives a reload and reaches the local game: the theme, in step with the header
+and following the device under « Système », the coordinates, the possible moves, the automatic
+queen, the turned board, and the reduced motion, whose animations then move nothing, and which the
+device can force on. It checks the warning of a storage that keeps nothing, where the toast shows,
+the layout on each side of 960 and 720 px down to 320 px with no sideways scroll, and the focus
+rings of a keyboard in both themes. `computer-game.spec.js` checks that the site serves the engine,
+its WebAssembly and its license from `/engine/`, starts games from the settings and plays them
+against the real engine under the policy, as white at level 1 and as black at level 8, takes back
+the reply of the engine with the move of the player down to the start, and the move of the player
+alone during the search of level 8, whose reply never comes, with « Annuler le coup » before «
+Abandonner » on one row, at 4.5:1 in both themes and ringed in brass under a keyboard, checks that a
+direct visit of the game opens the settings, that the engine stops when the player leaves, and lays
+the settings out on each side of 720 px. `offline.spec.js` visits the app once, waits until its
+service worker controls the page, cuts the network and reloads: the app loads again, a whole local
+game ends in a checkmate, and a whole game against the engine at level 8 ends in its mate, the
+player opening its king to it. Offline, an unknown path shows the « Hors ligne » state, which leads
+to the local game and to the settings of the computer and turns back to the not-found screen with
+the network; the spec checks its texts at 4.5:1 with a line height of the tokens in both themes, the
+`brass-ink` ring of each control, its picture and its two cards on a desktop, and its tile and its
+buttons stacked across three phones with no sideways scroll. `install.spec.js` checks, in Chromium,
+the installability criteria on the manifest as Chromium parsed it (`Page.getAppManifest`), since
+`Page.getInstallabilityErrors` no longer reports them; in every browser, that the icons come as
+pictures and stay available offline with the manifest, and that `theme-color` follows the theme of
+the device, of the header switch and of each tile of the settings. The photo behind the page loses
+its blur, which WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`,
+such as `contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md)
+lists what they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic
+scrollbars of a desktop window, which take room from the page where the overlay ones of a phone take
+none. `forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
 emulation, but paints the normal colors of the page. The `mobile-webkit` project runs the other
 specs on an emulated iPhone SE (320x568, touch), and the `mobile-chromium` project on an emulated
 Android phone, a Pixel 7 (412x839, touch). There the helpers tap the squares and buttons instead of

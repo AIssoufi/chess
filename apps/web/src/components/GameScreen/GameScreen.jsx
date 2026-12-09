@@ -1,6 +1,6 @@
 import { getOpponent } from '@chess/rules';
 import { useRef, useState } from 'react';
-import { getAnnouncement } from '../../game/labels/utils.js';
+import { getAnnouncement, getReviewAnnouncement } from '../../game/labels/utils.js';
 import { getCapturedTypes, getMaterialAdvantage } from '../../game/pieces/utils.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery/useMediaQuery.js';
 import { useSettings } from '../../settings/hooks/useSettings/useSettings.js';
@@ -21,6 +21,7 @@ import {
 } from './constants.js';
 import { GamePanel } from './GamePanel/GamePanel.jsx';
 import { useGameActions } from './hooks/useGameActions/useGameActions.js';
+import { useReview } from './hooks/useReview/useReview.js';
 import { PhoneGameLayout } from './PhoneGameLayout/PhoneGameLayout.jsx';
 import { getBottomColor, getEndingEffects, getModalContent, getSquareAction } from './utils.js';
 import './GameScreen.css';
@@ -50,8 +51,15 @@ import './GameScreen.css';
  * « Annuler le coup » takes back the last move, and « Déclarer nulle » and « Abandonner » ask to
  * confirm the draw or the resignation in a modal over the board, or in a sheet on a phone.
  *
+ * A move of the move list shows the position after it, read-only: the board, the pieces taken and
+ * the live region follow it, the board takes no move, and « Dernier coup » shows the current
+ * position again, as does any action of the game. « Revoir » of the end of game card opens that
+ * review, on the last move, which takes the focus. The game goes on behind a review.
+ *
  * Under 720 px, `PhoneGameLayout` lays it out as the "Mobile partie" artboard does, and the
- * promotion choice and the modals of the actions open in a sheet rather than over the board.
+ * promotion choice and the modals of the actions open in a sheet rather than over the board. The
+ * review happens in the sheet of the moves, which « Revoir » opens, and goes on under the board
+ * once the sheet is closed.
  *
  * @param {GameScreenProps} props
  */
@@ -62,8 +70,10 @@ export function GameScreen({ source }) {
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [isReviewing, setIsReviewing] = useState(false);
+  const [isEndCardHidden, setIsEndCardHidden] = useState(false);
+  const [isMoveSheetOpen, setIsMoveSheetOpen] = useState(false);
   const { settings } = useSettings();
+  const review = useReview(view);
   const flipsEachTurn = Boolean(source.canFlipEachTurn) && settings.flipsBoardInLocalGame;
   const clearSelection = () => {
     setSelectedSquare(null);
@@ -72,8 +82,17 @@ export function GameScreen({ source }) {
   const { actions, openModal, focusesEndCard, closeModal, confirmModal, reset } = useGameActions({
     source,
     boardRef,
-    onAction: clearSelection,
+    // An action changes the game itself: the board shows it again.
+    onAction: () => {
+      clearSelection();
+      review.stopReview();
+    },
   });
+
+  const showsEndCard = ending !== null && !isEndCardHidden;
+  // The end of game card takes the place of the move list, but in the sheet of a phone.
+  const isReviewShown = review.isReviewing && (!showsEndCard || isMoveSheetOpen);
+  const shownView = isReviewShown ? review.shownView : view;
 
   const bottomColor = getBottomColor({
     turn: view.turn,
@@ -82,7 +101,8 @@ export function GameScreen({ source }) {
     isFlipped,
   });
   const topColor = getOpponent(bottomColor);
-  const playableColor = pendingPromotion ? null : source.playableColor;
+  const isBoardLocked = Boolean(pendingPromotion) || isReviewShown;
+  const playableColor = isBoardLocked ? null : source.playableColor;
   const targets = (selectedSquare && view.legalMoves[selectedSquare]) || NO_TARGETS;
   const shownTargets = settings.showsLegalMoves ? targets : NO_TARGETS;
 
@@ -117,13 +137,29 @@ export function GameScreen({ source }) {
   const handleNewGame = () => {
     clearSelection();
     reset();
-    setIsReviewing(false);
+    review.stopReview();
+    setIsEndCardHidden(false);
     source.startNewGame();
   };
 
+  // The panel, or the sheet of a phone, takes the place of the card with the last move focused.
   const handleReview = () => {
-    setIsReviewing(true);
-    boardRef.current?.focusSquare(view.lastMove?.to);
+    review.stopReview();
+    setIsEndCardHidden(true);
+    if (isPhone) setIsMoveSheetOpen(true);
+  };
+
+  /** @param {number} ply */
+  const handleShowMove = (ply) => {
+    clearSelection();
+    review.showMove(ply);
+  };
+
+  /** @param {boolean} isOpen */
+  const handleMoveSheetChange = (isOpen) => {
+    setIsMoveSheetOpen(isOpen);
+    // Closed over the end of game card, the sheet takes its review with it.
+    if (!isOpen && showsEndCard) review.stopReview();
   };
 
   /** @param {'white' | 'black'} color */
@@ -132,13 +168,12 @@ export function GameScreen({ source }) {
       name={players[color].name}
       detail={players[color].detail}
       color={color}
-      capturedTypes={getCapturedTypes({ moves: view.moves, color })}
-      advantage={getMaterialAdvantage({ pieces: view.pieces, color })}
+      capturedTypes={getCapturedTypes({ moves: shownView.moves, color })}
+      advantage={getMaterialAdvantage({ pieces: shownView.pieces, color })}
       isActive={!view.isOver && view.turn === color}
     />
   );
 
-  const showsEndCard = ending !== null && !isReviewing;
   const boardColumnClassName = isPhone
     ? 'game-screen__board-column game-screen__board-column--compact'
     : 'game-screen__board-column';
@@ -174,14 +209,14 @@ export function GameScreen({ source }) {
       {renderStrip(topColor)}
       <Board
         ref={boardRef}
-        pieces={view.pieces}
+        pieces={shownView.pieces}
         orientation={bottomColor}
         selectedSquare={selectedSquare}
         targets={shownTargets}
         showsCoordinates={settings.showsCoordinates}
-        lastMove={view.lastMove}
-        checkSquare={view.checkSquare}
-        {...getEndingEffects({ view, ending })}
+        lastMove={shownView.lastMove}
+        checkSquare={shownView.checkSquare}
+        {...getEndingEffects({ view, ending: isReviewShown ? null : ending })}
         onSquareClick={handleSquareClick}
       >
         {!isPhone && promotionChooser}
@@ -201,7 +236,8 @@ export function GameScreen({ source }) {
       onReview={handleReview}
     />
   ) : null;
-  const liveRegion = <VisuallyHidden role="status">{getAnnouncement(view)}</VisuallyHidden>;
+  const announcement = isReviewShown ? getReviewAnnouncement(shownView) : getAnnouncement(view);
+  const liveRegion = <VisuallyHidden role="status">{announcement}</VisuallyHidden>;
   const flip = () => setIsFlipped(!isFlipped);
   const panel = {
     status: source.status,
@@ -210,6 +246,8 @@ export function GameScreen({ source }) {
     flipsEachTurn,
     onFlipsEachTurnChange: () => updateSettings({ flipsBoardInLocalGame: !flipsEachTurn }),
     moves: view.moves,
+    shownPly: isReviewShown ? review.shownPly : view.moves.length,
+    onShowMove: handleShowMove,
     onNewGame: handleNewGame,
   };
 
@@ -223,6 +261,8 @@ export function GameScreen({ source }) {
         endCard={endCard}
         panel={panel}
         actions={actions}
+        isMoveSheetOpen={isMoveSheetOpen}
+        onMoveSheetChange={handleMoveSheetChange}
         onFlip={flip}
       >
         {promotionChooser}
@@ -246,6 +286,7 @@ export function GameScreen({ source }) {
             isOfflineCapable={source.isOfflineCapable}
             {...panel}
             {...actions}
+            focusesShownMove={isEndCardHidden}
             onFlip={flip}
           />
         )}

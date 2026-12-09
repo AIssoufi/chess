@@ -1,7 +1,5 @@
 import { THEMES } from '../../apps/web/src/design-system/theme/constants.js';
 import { NBSP } from '../../apps/web/src/game/labels/constants.js';
-import { SAVED_GAME_KEY } from '../../apps/web/src/game/saved-game/constants.js';
-import { serializeSavedGame } from '../../apps/web/src/game/saved-game/utils.js';
 import {
   BEFORE_CASTLING,
   BEFORE_EN_PASSANT,
@@ -14,9 +12,19 @@ import { press } from '../helpers/board/utils.js';
 import { AA_TEXT_CONTRAST_RATIO } from '../helpers/contrast/constants.js';
 import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
-import { expectMoveList, getGameAction, isPhoneLayout } from '../helpers/game-screen/utils.js';
+import {
+  expectMoveList,
+  getGameAction,
+  isPhoneLayout,
+  openKeptGame,
+} from '../helpers/game-screen/utils.js';
 import { WEB_BASE_URL } from '../helpers/web/constants.js';
-import { expectBrassFocusRing, expectReadableTexts, readPageTexts } from '../helpers/web/utils.js';
+import {
+  expectBrassFocusRing,
+  expectReadableTexts,
+  readPageTexts,
+  readTokenColor,
+} from '../helpers/web/utils.js';
 
 /** The scholar's mate, white mates on its fourth move: each move as its two squares. */
 const SCHOLARS_MATE = Object.freeze([
@@ -95,43 +103,6 @@ async function playMoves({ page, moves }) {
     await press(getSquare({ page, square: from }));
     await press(getSquare({ page, square: to }));
   }
-}
-
-/**
- * Opens the local game after the moves of an earlier visit, which `localStorage` keeps as the
- * current page keeps them.
- *
- * @param {object} params
- * @param {import('@playwright/test').Page} params.page The page.
- * @param {readonly string[]} params.moves The moves in UCI.
- */
-async function openKeptGame({ page, moves }) {
-  await page.goto(ROUTE_PATHS.localGame);
-  await page.evaluate(
-    ([key, value]) => localStorage.setItem(key, value),
-    [SAVED_GAME_KEY, serializeSavedGame({ moves: [...moves] })]
-  );
-  await page.reload();
-}
-
-/**
- * Reads a color token of the current theme as `getComputedStyle` writes a color, such as
- * `rgb(168, 68, 48)` or `rgba(168, 68, 48, 0.1)`, to compare it with the color of an element.
- *
- * @param {object} params
- * @param {import('@playwright/test').Page} params.page The page.
- * @param {string} params.token The custom property of the token, such as `--coral`.
- * @returns {Promise<string>} The color of the token.
- */
-function readTokenColor({ page, token }) {
-  return page.evaluate((property) => {
-    const probe = document.createElement('span');
-    probe.style.color = `var(${property})`;
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  }, token);
 }
 
 test('plays a whole game by pressing the squares, then a new one', async ({ page }) => {
@@ -257,8 +228,11 @@ test('ends a stalemate and a draw with their own card, then reviews the board', 
   await expect(draw).toContainText('Position répétée trois fois.');
   await press(draw.getByRole('button', { name: 'Revoir' }));
 
+  // The panel of a desktop shows the list in place of the card, the sheet of a phone opens on it.
   await expect(draw).toBeHidden();
-  await expectMoveList({ page, text: '1.Cf3Cf62.Cg1Cg83.Cf3Cf64.Cg1Cg8' });
+  await expect(page.getByRole('list', { name: 'Coups' })).toHaveText(
+    '1.Cf3Cf62.Cg1Cg83.Cf3Cf64.Cg1Cg8'
+  );
 });
 
 test('takes back the last move, a promotion and a castling included', async ({ page }) => {
@@ -795,16 +769,22 @@ test.describe('with a keyboard', () => {
       await page.keyboard.press('Enter');
 
       const sheet = page.getByRole('dialog', { name: 'Coups' });
-      const list = sheet.getByRole('list', { name: 'Coups' });
+      const shown = sheet.getByRole('button', { name: 'e5' });
       const grip = sheet.getByRole('button', { name: 'Fermer' });
-      await expect(list).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(grip).toBeFocused();
+      const last = sheet.getByRole('button', { name: 'Dernier coup' });
+      // The move shown, the one stop of the list, comes first; the grip sits above it, and the
+      // buttons of the navigation under it end the sheet.
+      await expect(shown).toBeFocused();
       await expectBrassFocusRing(page);
-      await page.keyboard.press('Tab');
-      await expect(list).toBeFocused();
       await page.keyboard.press('Shift+Tab');
       await expect(grip).toBeFocused();
+      await expectBrassFocusRing(page);
+      await page.keyboard.press('Shift+Tab');
+      await expect(last).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(grip).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(shown).toBeFocused();
       await page.keyboard.press('Escape');
 
       await expect(sheet).toBeHidden();

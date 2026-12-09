@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { MOVE_LIST_TEXTS } from '../../MoveList/constants.js';
 import { MoveList } from '../../MoveList/MoveList.jsx';
 import { Sheet } from '../../Sheet/Sheet.jsx';
@@ -17,7 +17,11 @@ import './PhoneGameLayout.css';
  * @property {import('react').ReactNode} [endCard] The card of the end of the game, shown in place
  *   of the panel under the board when given.
  * @property {import('../MobileGamePanel/MobileGamePanel.jsx').MobileGamePanelProps} [panel] What
- *   the panel under the board shows, but the opening of the moves, which the layout handles.
+ *   the panel under the board shows, but the opening of the moves, which the layout handles; its
+ *   moves, the move shown and `onShowMove` go to the sheet of the moves too.
+ * @property {boolean} [isMoveSheetOpen] Whether the sheet of every move is open.
+ * @property {(isOpen: boolean) => void} [onMoveSheetChange] Called with `true` when the line of the
+ *   moves or « Coups » of the bar opens the sheet, and with `false` when the player closes it.
  * @property {import('../hooks/useGameActions/useGameActions.js').GameActions} [actions] What
  *   « Annuler », « Nulle » and « Abandon » of the action bar may do, and do.
  * @property {() => void} [onFlip] Called by « Retourner » of the action bar.
@@ -29,8 +33,10 @@ import './PhoneGameLayout.css';
  * The game screen of a phone, as the "Mobile partie" artboard lays it out: the title of the game,
  * the board, the status and the moves on one line each, then the action bar at the bottom of the
  * window, with « Annuler », « Nulle » and « Abandon » of a game on one screen. The line of the
- * moves and « Coups » of the bar open every move in a sheet, which gives the focus back to them
- * once closed.
+ * moves and « Coups » of the bar open every move in a sheet, as the "Mobile coups" artboard draws
+ * it, where a move shows its position on the board behind; the sheet gives the focus back to the
+ * control that opened it once closed, or to the line of the moves when that control has left the
+ * page, such as « Revoir » of the end of game card.
  *
  * @param {PhoneGameLayoutProps} props
  */
@@ -42,11 +48,13 @@ export function PhoneGameLayout({
   endCard = null,
   panel = {},
   actions = {},
+  isMoveSheetOpen = false,
+  onMoveSheetChange,
   onFlip,
   children = null,
 }) {
-  const [isMoveSheetOpen, setIsMoveSheetOpen] = useState(false);
-  const openMoveSheet = () => setIsMoveSheetOpen(true);
+  const moveLineRef = useRef(null);
+  const openMoveSheet = () => onMoveSheetChange?.(true);
   const hasEndCard = Boolean(endCard);
 
   return (
@@ -60,13 +68,26 @@ export function PhoneGameLayout({
         />
         {board}
         <aside className="phone-game-layout__panel">
-          {hasEndCard ? endCard : <MobileGamePanel {...panel} onShowMoves={openMoveSheet} />}
+          {hasEndCard ? (
+            endCard
+          ) : (
+            <MobileGamePanel {...panel} moveLineRef={moveLineRef} onShowMoves={openMoveSheet} />
+          )}
         </aside>
       </div>
       <GameActionBar {...actions} onShowMoves={openMoveSheet} onFlip={onFlip} />
       {isMoveSheetOpen && (
-        <Sheet title={MOVE_LIST_TEXTS.title} onClose={() => setIsMoveSheetOpen(false)}>
-          <MoveList moves={panel?.moves} isInSheet />
+        <Sheet
+          title={MOVE_LIST_TEXTS.title}
+          returnFocusRef={moveLineRef}
+          onClose={() => onMoveSheetChange?.(false)}
+        >
+          <MoveList
+            moves={panel?.moves}
+            shownPly={panel?.shownPly}
+            onShowMove={panel?.onShowMove}
+            isInSheet
+          />
         </Sheet>
       )}
       {children}

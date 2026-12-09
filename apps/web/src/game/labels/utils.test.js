@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_OUTCOMES } from '../constants.js';
 import { BEFORE_CASTLING, BEFORE_EN_PASSANT, BEFORE_PROMOTION, playGame } from '../test-utils.js';
+import { readReviewView } from '../view/utils.js';
 import { NBSP, SIDE_LABELS } from './constants.js';
-import { fillText, getAnnouncement, getLabel, getPieceLabel, getSquareLabel } from './utils.js';
+import {
+  fillText,
+  getAnnouncement,
+  getLabel,
+  getPieceLabel,
+  getReviewAnnouncement,
+  getSquareLabel,
+} from './utils.js';
 
 describe('getLabel', () => {
   it('reads a label by its key', () => {
@@ -128,5 +136,48 @@ describe('getAnnouncement', () => {
     ],
   ])('says the end of the game: %o', (outcome, announcement) => {
     expect(getAnnouncement({ lastMove: null, outcome })).toBe(announcement);
+  });
+});
+
+describe('getReviewAnnouncement', () => {
+  /**
+   * Reads the position after a move of a game.
+   *
+   * @param {readonly string[]} ucis The moves of the game.
+   * @param {number} ply How many of them the position has seen.
+   */
+  const review = (ucis, ply) => readReviewView({ moves: playGame(ucis).moves, ply });
+
+  it('says the number and the side of the move shown, then the move', () => {
+    expect(getReviewAnnouncement(review(['e2e4', 'e7e5', 'g1f3'], 1))).toBe(
+      `Position après le coup 1 des blancs${NBSP}: pion blanc de e2 à e4.`
+    );
+    expect(getReviewAnnouncement(review(['e2e4', 'e7e5', 'g1f3'], 2))).toBe(
+      `Position après le coup 1 des noirs${NBSP}: pion noir de e7 à e5.`
+    );
+    expect(getReviewAnnouncement(review(['e2e4', 'e7e5', 'g1f3'], 3))).toBe(
+      `Position après le coup 2 des blancs${NBSP}: cavalier blanc de g1 à f3.`
+    );
+  });
+
+  it('says a capture, a special move and a promotion', () => {
+    expect(getReviewAnnouncement(review([...BEFORE_PROMOTION, 'b7a8q'], 9))).toBe(
+      `Position après le coup 5 des blancs${NBSP}: pion blanc de b7 à a8, prend tour noire, ` +
+        'promu en dame.'
+    );
+  });
+
+  it('says the king that the move checks', () => {
+    expect(getReviewAnnouncement(review(['e2e4', 'f7f6', 'd1h5'], 3))).toBe(
+      `Position après le coup 2 des blancs${NBSP}: dame blanche de d1 à h5. Les noirs sont en échec.`
+    );
+  });
+
+  it('says nothing without a move, and leaves out an outcome it lacks', () => {
+    expect(getReviewAnnouncement(review(['e2e4'], 0))).toBe('');
+    const { lastMove } = review(['e2e4'], 1);
+    expect(getReviewAnnouncement({ lastMove })).toBe(
+      `Position après le coup 1 des blancs${NBSP}: pion blanc de e2 à e4.`
+    );
   });
 });
