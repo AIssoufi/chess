@@ -1,0 +1,40 @@
+/*
+ * The Field of the design system, on the ec-field, ec-label, ec-input and ec-help classes: the type
+ * styles of the tokens give each line its height (#266), and the line of the label holds a control
+ * at its end, such as « Mot de passe oublié ? ».
+ */
+.text-field__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.text-field__label {
+  font: var(--type-body-sm);
+  font-weight: 500;
+  letter-spacing: var(--type-body-sm-letter-spacing);
+}
+
+/* The input fills the width of its form, and its focus shows as a ring, never only as a border. */
+.text-field__input {
+  width: 100%;
+  min-width: 0;
+}
+
+.text-field__input:focus-visible {
+  outline: 2px solid var(--brass-ink);
+  outline-offset: 2px;
+}
+
+.text-field__input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.text-field__note {
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+}

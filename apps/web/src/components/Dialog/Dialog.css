@@ -1,0 +1,43 @@
+/*
+ * The dialog of a desktop, on ec-modal: a scrim over the whole window, with the window in its
+ * middle, which scrolls inside the scrim when the window is too low for it.
+ */
+.dialog {
+  position: fixed;
+  inset: 0;
+  /* Over the board, whose layers go up to 3, as the Modal. */
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: var(--scrim);
+  animation: dialog-fade-in 200ms ease-out;
+}
+
+.dialog__window {
+  max-width: 100%;
+}
+
+.dialog__window:focus {
+  outline: none;
+}
+
+.dialog__description {
+  margin: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-soft);
+}
+
+@keyframes dialog-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* With reduced motion, the scrim fades in over 150 ms, as every animation of the design system. */
+:root[data-motion='reduced'] .dialog {
+  animation-duration: 150ms;
+  animation-timing-function: linear;
+}
