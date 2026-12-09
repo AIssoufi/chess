@@ -112,6 +112,57 @@ function watchParticles(page) {
 }
 
 /**
+ * Starts watching the layer of particles at each frame of the screen, on the clock of the page,
+ * for colors drawn opaque: until every one of them has shown, in any frame, or until the canvas,
+ * once drawn, is empty again, its effects over. Its colors are read across frames rather than in
+ * one, and its end is the one of the page, not a time of the test: WebKit on the CI may handle a
+ * click a few seconds after Playwright sends it, then draw its large canvas a few times a second
+ * (#436).
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {readonly string[]} params.colors Colors to watch for, as `getComputedStyle` writes
+ *   them, such as `rgb(227, 180, 72)`.
+ * @returns {Promise<import('@playwright/test').JSHandle<{ missing: Promise<string[]> }>>} The
+ *   watch, whose `missing` gives the colors that never showed once it is over, none when every
+ *   color showed.
+ */
+function watchParticleColors({ page, colors }) {
+  return page.evaluateHandle((targets) => {
+    const canvas = document.querySelector('.particle-layer');
+    const targetValues = targets.map((color) => color.match(/\d+/g).map(Number));
+    const isSeen = targets.map(() => false);
+    let hasDrawn = false;
+    const missing = new Promise((resolve) => {
+      const read = () => {
+        let drawn = 0;
+        if (canvas.width && canvas.height) {
+          const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+          for (let index = 0; index < data.length; index += 4) {
+            const alpha = data[index + 3];
+            if (alpha === 0) continue;
+            drawn += 1;
+            if (alpha !== 255) continue;
+            targetValues.forEach(([red, green, blue], target) => {
+              const isTarget =
+                data[index] === red && data[index + 1] === green && data[index + 2] === blue;
+              if (isTarget) isSeen[target] = true;
+            });
+          }
+        }
+        const isOver = hasDrawn && drawn === 0;
+        hasDrawn = hasDrawn || drawn > 0;
+        const isDone = isSeen.every(Boolean) || isOver;
+        if (isDone) resolve(targets.filter((_, target) => !isSeen[target]));
+        else requestAnimationFrame(read);
+      };
+      requestAnimationFrame(read);
+    });
+    return { missing };
+  }, colors);
+}
+
+/**
  * Finds the area of the window that the burst of a capture may cover: its square, and one square
  * around it, which the shards and the ripple never pass.
  *
@@ -194,15 +245,13 @@ for (const theme of Object.values(THEMES)) {
       const colors = await Promise.all(
         CONFETTI_RAIN.colorTokens.map((token) => readTokenColor({ page, token }))
       );
+      const watch = await watchParticleColors({ page, colors });
 
       await playBoardMoves({ page, moves: [MATING_CAPTURE] });
 
-      // Every color of the confetti shows while they fall, read often since they fall for 3 s.
-      const hasEveryColor = async () =>
-        (await readParticles({ page, colors })).colors.every((count) => count > 0);
-      await expect
-        .poll(hasEveryColor, { timeout: EFFECT_TIMEOUT_MS, intervals: [POLL_INTERVAL_MS] })
-        .toBe(true);
+      // Every color of the confetti shows while they fall.
+      await expect(page.getByRole('region', { name: 'Les blancs gagnent' })).toBeVisible();
+      expect(await watch.evaluate(({ missing }) => missing)).toEqual([]);
     });
   });
 }

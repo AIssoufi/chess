@@ -601,6 +601,15 @@ In the pull request that closes #78:
   With the pointer on every square, as before, the 8 tests fail; without the pointer of the
   target squares, the second one fails. The 40 runs in the five projects pass, Firefox on macOS
   included, with no `test.fixme` and none skipped.
+- Update of 2026-12-09 (#436): the test of the colors of the confetti failed now and then in
+  WebKit on the CI, whose page may handle a click seconds after Playwright sends it, then draws its
+  canvas of 2560 px, at a device scale of 2, about 14 times a second: its poll of 4.6 s from the
+  click could end before a reading held the five colors. It now waits for the card of the win,
+  then a script of the page reads the canvas at each frame, from before the mating capture, until
+  every color of the confetti has shown in some frame or the canvas, once drawn, is blank again,
+  and the test lists the colors that never showed. With every confetto drawn in brass, it fails in
+  Chromium and WebKit, missing three colors. `waitForServiceWorker` joins `e2e/helpers/web/`, for
+  a test that leaves a page right after its load.
 
 ## Alternatives considered
 
