@@ -1,0 +1,67 @@
+/*
+ * The line of the moves of the "Mobile partie" artboard, with the closest tokens: a bar of 44 px,
+ * the height of a touch target, in the mono type of the moves, the last one on brass.
+ */
+.move-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--icon-button);
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: var(--type-mono-sm);
+  letter-spacing: var(--type-mono-sm-letter-spacing);
+  text-align: start;
+  cursor: pointer;
+}
+
+.move-line:hover {
+  border-color: var(--brass);
+}
+
+/* The turns stay on one line, which the button scrolls to its end, out of sight of a finger. */
+.move-line__moves {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.move-line__turn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.move-line__number {
+  flex: none;
+  color: var(--ink-faint);
+}
+
+.move-line__move--current {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--brass);
+  color: var(--on-brass);
+}
+
+.move-line__empty {
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.move-line__chevron {
+  flex: none;
+  color: var(--ink-muted);
+}

@@ -1,0 +1,4 @@
+/* « Nouvelle partie » takes the width of the screen of a phone, as the panel of a desktop does. */
+.mobile-game-panel__new-game {
+  width: 100%;
+}

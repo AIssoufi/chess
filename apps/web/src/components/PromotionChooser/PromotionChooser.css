@@ -3,10 +3,6 @@
  * panel with the four pieces in the middle of it.
  */
 .promotion-chooser {
-  /* Sizes of the artboard: buttons of 76 px, glyphs of 40 px. */
-  --promotion-piece-size: 76px;
-  --promotion-glyph-size: 40px;
-
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -39,59 +35,17 @@
   letter-spacing: var(--type-body-letter-spacing);
 }
 
-.promotion-chooser__pieces {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, var(--promotion-piece-size)));
-  gap: var(--space-3);
-  width: 100%;
-  justify-content: center;
-}
-
-.promotion-chooser__piece {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  min-width: var(--icon-button);
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  cursor: pointer;
-}
-
-.promotion-chooser__piece:hover {
-  border-color: var(--brass);
-}
-
-.promotion-chooser__piece:focus-visible,
-.promotion-chooser__piece:focus {
-  outline: 2px solid var(--brass);
-  outline-offset: 2px;
-  border-color: var(--brass);
-}
-
-.promotion-chooser__glyph {
-  font-family: var(--font-pieces);
-  font-size: var(--promotion-glyph-size);
-  line-height: 1;
-}
-
-.promotion-chooser__glyph--white {
-  color: var(--piece-white);
-  -webkit-text-stroke: 1.4px var(--piece-black);
-}
-
-.promotion-chooser__glyph--black {
-  color: var(--piece-black);
-  -webkit-text-stroke: 1px var(--ink-muted);
-}
-
 .promotion-chooser__hint {
   margin: 0;
   font: var(--type-caption);
   letter-spacing: var(--type-caption-letter-spacing);
   color: var(--ink-muted);
   text-align: center;
+}
+
+/* In the sheet of a phone, the hint starts on the left, as the "Mobile promotion" artboard draws it. */
+.promotion-chooser__hint--sheet {
+  text-align: start;
 }
 
 /*

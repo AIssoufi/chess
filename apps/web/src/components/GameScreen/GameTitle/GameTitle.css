@@ -1,0 +1,33 @@
+/*
+ * The title of a game: the line of the side panel of the "Partie locale" artboard and, prominent,
+ * the title of the mobile header of the "Mobile partie" artboard, in title-4 at 700 as the header
+ * of a phone sets its word (deviation #297).
+ */
+.game-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+.game-title__heading {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.game-title__time-control {
+  white-space: pre;
+}
+
+.game-title--prominent {
+  font: var(--type-title-4);
+  font-weight: 700;
+  letter-spacing: var(--type-title-4-letter-spacing);
+}
+
+.game-title--prominent .game-title__time-control {
+  color: var(--ink-muted);
+}

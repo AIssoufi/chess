@@ -1,4 +1,13 @@
-import { DEFAULT_NEXT_ELEMENT_KEY, NEXT_ELEMENT_KEYS, QUOTED_FAMILY_PATTERN } from './constants.js';
+import { expect } from '@playwright/test';
+import { AA_TEXT_CONTRAST_RATIO } from '../contrast/constants.js';
+import { getWorstContrast } from '../contrast/utils.js';
+import {
+  CONTRAST_CHECKED_SELECTOR,
+  CONTRAST_EXEMPT_SELECTOR,
+  DEFAULT_NEXT_ELEMENT_KEY,
+  NEXT_ELEMENT_KEYS,
+  QUOTED_FAMILY_PATTERN,
+} from './constants.js';
 
 /**
  * Reads the family that a computed `font-family` asks for first, before its fallbacks.
@@ -90,4 +99,71 @@ export function readFocusedElement(page) {
       layers,
     };
   });
+}
+
+/**
+ * Reads every visible text of the page, or of a part of it, with what its legibility and its
+ * layout depend on: its color, the background colors of the boxes around it, from `<html>`
+ * inward, its line height and its font family, and whether the contrast check leaves it out: it
+ * sits in an element of `CONTRAST_EXEMPT_SELECTOR`, unless it matches `CONTRAST_CHECKED_SELECTOR`.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {string} [params.rootSelector] The part of the page to read, the whole body by default.
+ * @returns {Promise<{ text: string, color: string, layers: string[], lineHeight: string,
+ *   fontFamily: string, isContrastExempt: boolean }[]>} The texts, in document order, none when
+ *   no element matches `rootSelector`.
+ */
+export function readPageTexts({ page, rootSelector = 'body' }) {
+  return page.evaluate(
+    ({ exemptSelector, checkedSelector, root }) => {
+      const texts = [];
+      const rootElement = document.querySelector(root);
+      if (rootElement === null) return texts;
+      const walker = document.createTreeWalker(rootElement, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        const element = node.parentElement;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const isBlank = node.textContent.trim() === '';
+        const isHidden = range.getClientRects().length === 0;
+        if (isBlank || isHidden) continue;
+
+        const layers = [];
+        for (let box = element; box !== null; box = box.parentElement) {
+          layers.unshift(getComputedStyle(box).backgroundColor);
+        }
+        const { color, lineHeight, fontFamily } = getComputedStyle(element);
+        const isReadByPlayers = element.matches(checkedSelector);
+        const isContrastExempt = !isReadByPlayers && element.closest(exemptSelector) !== null;
+        const text = node.textContent.trim();
+        texts.push({ text, color, layers, lineHeight, fontFamily, isContrastExempt });
+      }
+      return texts;
+    },
+    {
+      exemptSelector: CONTRAST_EXEMPT_SELECTOR,
+      checkedSelector: CONTRAST_CHECKED_SELECTOR,
+      root: rootSelector,
+    }
+  );
+}
+
+/**
+ * Checks that every text reaches the WCAG AA contrast on its background, except those that WCAG
+ * leaves out: the texts of a disabled control or of a picture.
+ *
+ * @param {object} params
+ * @param {{ text: string, color: string, layers: string[], isContrastExempt: boolean }[]}
+ *   params.texts The texts, as `readPageTexts` reads them.
+ * @param {string} params.state What the page shows, for the message of a failure.
+ */
+export function expectReadableTexts({ texts, state }) {
+  const checkedTexts = texts.filter(({ isContrastExempt }) => !isContrastExempt);
+  expect(checkedTexts.length, state).toBeGreaterThan(0);
+  for (const { text, color, layers } of checkedTexts) {
+    expect(getWorstContrast({ text: color, layers }), `${text} (${state})`).toBeGreaterThanOrEqual(
+      AA_TEXT_CONTRAST_RATIO
+    );
+  }
 }

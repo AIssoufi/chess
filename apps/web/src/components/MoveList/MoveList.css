@@ -43,3 +43,25 @@
 .move-list__number {
   color: var(--ink-faint);
 }
+
+/*
+ * In the sheet of a phone, as the "Mobile coups" artboard draws it: the list takes the height that
+ * the sheet leaves, with rows of 40 px, and scrolls under a finger, which drags the sheet
+ * elsewhere.
+ */
+.move-list__moves--sheet {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.move-list__moves--sheet .ec-move {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-sm);
+  box-sizing: border-box;
+  padding-block: 0;
+}

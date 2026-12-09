@@ -4,16 +4,11 @@ import {
   THEMES,
 } from '../../apps/web/src/design-system/theme/constants.js';
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
-import {
-  AA_NON_TEXT_CONTRAST_RATIO,
-  AA_TEXT_CONTRAST_RATIO,
-} from '../helpers/contrast/constants.js';
+import { AA_NON_TEXT_CONTRAST_RATIO } from '../helpers/contrast/constants.js';
 import { getWorstContrast } from '../helpers/contrast/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
 import {
   ASSETS_PATH,
-  CONTRAST_CHECKED_SELECTOR,
-  CONTRAST_EXEMPT_SELECTOR,
   DEFAULT_LINE_HEIGHT,
   DEVICE_THEMES,
   FOCUS_RING,
@@ -24,20 +19,13 @@ import {
   WEB_BASE_URL,
 } from '../helpers/web/constants.js';
 import {
+  expectReadableTexts,
   getNextElementKey,
   isSameOrigin,
   readFirstFamily,
   readFocusedElement,
+  readPageTexts,
 } from '../helpers/web/utils.js';
-
-/**
- * The selectors of the contrast check: the elements whose texts it leaves out, and the texts it
- * reads all the same.
- */
-const CONTRAST_SELECTORS = Object.freeze({
-  exemptSelector: CONTRAST_EXEMPT_SELECTOR,
-  checkedSelector: CONTRAST_CHECKED_SELECTOR,
-});
 
 /** Every screen of the app: each route of phase 2, and the not-found screen. */
 const SCREEN_PATHS = Object.freeze([...Object.values(ROUTE_PATHS), UNKNOWN_PATH_SAMPLE]);
@@ -152,42 +140,6 @@ function readThemeValues({ page, shownTheme }) {
 }
 
 /**
- * Reads every visible text of the page, with what its legibility and its layout depend on: its
- * color, the background colors of the boxes around it, from `<html>` inward, its line height and
- * its font family, and whether the contrast check leaves it out: it sits in an element of
- * `CONTRAST_EXEMPT_SELECTOR`, unless it matches `CONTRAST_CHECKED_SELECTOR`.
- *
- * @param {import('@playwright/test').Page} page The page.
- * @returns {Promise<{ text: string, color: string, layers: string[], lineHeight: string,
- *   fontFamily: string, isContrastExempt: boolean }[]>} The texts, in document order.
- */
-function readPageTexts(page) {
-  return page.evaluate(({ exemptSelector, checkedSelector }) => {
-    const texts = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      const element = node.parentElement;
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      const isBlank = node.textContent.trim() === '';
-      const isHidden = range.getClientRects().length === 0;
-      if (isBlank || isHidden) continue;
-
-      const layers = [];
-      for (let box = element; box !== null; box = box.parentElement) {
-        layers.unshift(getComputedStyle(box).backgroundColor);
-      }
-      const { color, lineHeight, fontFamily } = getComputedStyle(element);
-      const isReadByPlayers = element.matches(checkedSelector);
-      const isContrastExempt = !isReadByPlayers && element.closest(exemptSelector) !== null;
-      const text = node.textContent.trim();
-      texts.push({ text, color, layers, lineHeight, fontFamily, isContrastExempt });
-    }
-    return texts;
-  }, CONTRAST_SELECTORS);
-}
-
-/**
  * Reads the families of the fonts that the page loaded, once every font it already asked for is
  * in: a font that no text has used yet is not asked for.
  *
@@ -271,25 +223,6 @@ async function readPieceFonts(page) {
   }
   await session.detach();
   return fonts;
-}
-
-/**
- * Checks that every text reaches the WCAG AA contrast on its background, except those that WCAG
- * leaves out: the texts of a disabled control or of a picture.
- *
- * @param {object} params
- * @param {{ text: string, color: string, layers: string[], isContrastExempt: boolean }[]}
- *   params.texts The texts of the page.
- * @param {string} params.state What the page shows, for the message of a failure.
- */
-function expectReadableTexts({ texts, state }) {
-  const checkedTexts = texts.filter(({ isContrastExempt }) => !isContrastExempt);
-  expect(checkedTexts.length, state).toBeGreaterThan(0);
-  for (const { text, color, layers } of checkedTexts) {
-    expect(getWorstContrast({ text: color, layers }), `${text} (${state})`).toBeGreaterThanOrEqual(
-      AA_TEXT_CONTRAST_RATIO
-    );
-  }
 }
 
 /**
@@ -423,7 +356,7 @@ for (const theme of Object.values(THEMES)) {
         await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, theme);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-        const texts = await readPageTexts(page);
+        const texts = await readPageTexts({ page });
         expectReadableTexts({ texts, state: `${path} at rest` });
         for (const { text, lineHeight } of texts) {
           expect(lineHeight, text).not.toBe(DEFAULT_LINE_HEIGHT);
@@ -432,7 +365,7 @@ for (const theme of Object.values(THEMES)) {
         for (const link of await page.getByRole('link').all()) {
           await link.hover();
           const state = `${path}, ${await link.innerText()} hovered`;
-          expectReadableTexts({ texts: await readPageTexts(page), state });
+          expectReadableTexts({ texts: await readPageTexts({ page }), state });
         }
       });
 
@@ -451,7 +384,7 @@ for (const theme of Object.values(THEMES)) {
         // The chess pieces too: the site serves their font since #326.
         const askedFamilies = [
           ...new Set(
-            (await readPageTexts(page)).map(({ fontFamily }) => readFirstFamily(fontFamily))
+            (await readPageTexts({ page })).map(({ fontFamily }) => readFirstFamily(fontFamily))
           ),
         ];
 

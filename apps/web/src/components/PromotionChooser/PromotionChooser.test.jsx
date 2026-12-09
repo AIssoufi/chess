@@ -16,7 +16,7 @@ describe('PromotionChooser', () => {
       'Cavalier',
     ]);
     expect(document.activeElement).toBe(buttons[0]);
-    expect(dialog.querySelectorAll('.promotion-chooser__glyph--black')).toHaveLength(4);
+    expect(dialog.querySelectorAll('.promotion-pieces__glyph--black')).toHaveLength(4);
     expect(within(dialog).getByText('Échap annule le coup · Dame présélectionnée')).toBeDefined();
   });
 
@@ -33,7 +33,7 @@ describe('PromotionChooser', () => {
   it('takes the color of white without props, and lets each action happen without callbacks', () => {
     render(<PromotionChooser />);
 
-    expect(document.querySelectorAll('.promotion-chooser__glyph--white')).toHaveLength(4);
+    expect(document.querySelectorAll('.promotion-pieces__glyph--white')).toHaveLength(4);
     expect(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Fou' }));
       fireEvent.keyDown(document, { key: 'Escape' });
@@ -103,5 +103,60 @@ describe('PromotionChooser', () => {
     const isNotCancelled = fireEvent.keyDown(screen.getByRole('dialog'), { key: 'ArrowRight' });
 
     expect(isNotCancelled).toBe(true);
+  });
+
+  describe('in a sheet', () => {
+    it('offers the four pieces across the sheet, under a brass line, the queen focused first', () => {
+      render(<PromotionChooser color="black" isSheet />);
+
+      const sheet = screen.getByRole('dialog', { name: 'Promouvoir le pion en' });
+      expect(sheet.classList.contains('sheet__panel--accented')).toBe(true);
+      expect(within(sheet).getByRole('heading', { level: 2 }).textContent).toBe(
+        'Promouvoir le pion en'
+      );
+      expect(document.activeElement).toBe(within(sheet).getByRole('button', { name: 'Dame' }));
+      expect(sheet.querySelector('.promotion-pieces--wide')).not.toBeNull();
+      expect(sheet.querySelectorAll('.promotion-pieces__glyph--black')).toHaveLength(4);
+      expect(document.querySelector('.promotion-chooser')).toBeNull();
+    });
+
+    it('writes the hint of a drag for a touch screen, and that of Escape for a mouse', () => {
+      render(<PromotionChooser isSheet />);
+
+      const hint = document.querySelector('.promotion-chooser__hint--sheet');
+      expect([...hint.children].map((node) => [node.className, node.textContent])).toEqual([
+        ['promotion-chooser__hint-pointer', 'Échap annule le coup · Dame présélectionnée'],
+        ['promotion-chooser__hint-touch', 'Glisser la feuille vers le bas annule le coup.'],
+      ]);
+    });
+
+    it('calls onChoose with the piece chosen', () => {
+      const onChoose = vi.fn();
+      render(<PromotionChooser isSheet onChoose={onChoose} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Tour' }));
+
+      expect(onChoose).toHaveBeenCalledWith('rook');
+    });
+
+    it('cancels with Escape, the scrim and the grip of the sheet', () => {
+      const onCancel = vi.fn();
+      render(<PromotionChooser isSheet onCancel={onCancel} />);
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.click(document.querySelector('.sheet'));
+      fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+
+      expect(onCancel).toHaveBeenCalledTimes(3);
+    });
+
+    it('lets each action happen without callbacks', () => {
+      render(<PromotionChooser isSheet />);
+
+      expect(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Fou' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+      }).not.toThrow();
+    });
   });
 });

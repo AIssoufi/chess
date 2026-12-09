@@ -1,68 +1,67 @@
-import { PROMOTION_PIECE_TYPES } from '@chess/rules';
-import { useEffect, useId, useRef } from 'react';
-import { toPieceGlyph } from '../../utils/pieces.js';
-import { CANCEL_KEY, FOCUS_KEY, PROMOTION_LABELS, PROMOTION_TEXTS } from './constants.js';
+import { useId, useRef } from 'react';
+import { useDialogFocus } from '../../hooks/useDialogFocus/useDialogFocus.js';
+import { Sheet } from '../Sheet/Sheet.jsx';
+import { PROMOTION_TEXTS } from './constants.js';
+import { PromotionPieces } from './PromotionPieces/PromotionPieces.jsx';
 import './PromotionChooser.css';
 
 /**
  * @typedef {object} PromotionChooserProps
  * @property {'white' | 'black'} [color] The color of the pawn, which its new pieces take.
+ * @property {boolean} [isSheet] Whether the choice slides up from the bottom of the window in a
+ *   sheet, as on a phone, rather than over the board.
  * @property {(type: string) => void} [onChoose] Called with the type of the chosen piece, one of
  *   `PROMOTION_PIECE_TYPES`.
- * @property {() => void} [onCancel] Called when the player cancels the move, with Escape or a
- *   click beside the choice.
+ * @property {() => void} [onCancel] Called when the player cancels the move: with Escape, a press
+ *   beside the choice or, in a sheet, a press on its grip or a drag of it down.
  */
 
 /**
- * Moves the focus to the next or the previous piece of the choice, from the last one back to the
- * first, so that the Tab key never leaves the choice.
+ * Writes the hint of the choice for each way of playing (deviation #313), which the stylesheet
+ * picks: the one of a mouse or a trackpad, and the one of a touch screen alone.
  *
  * @param {object} params
- * @param {HTMLElement} params.choice The element of the choice.
- * @param {boolean} params.isBackward Whether Shift is held.
+ * @param {string} params.touchHint The hint of a touch screen.
+ * @param {string} [params.className] The class of the paragraph.
+ * @returns {import('react').ReactNode} The hint.
  */
-function cycleFocus({ choice, isBackward }) {
-  const buttons = [...choice.querySelectorAll('button')];
-  const index = buttons.indexOf(document.activeElement);
-  const step = isBackward ? -1 : 1;
-  const next = (index + step + buttons.length) % buttons.length;
-  buttons[next].focus();
+function renderHint({ touchHint, className = 'promotion-chooser__hint' }) {
+  return (
+    <p className={className}>
+      <span className="promotion-chooser__hint-pointer">{PROMOTION_TEXTS.pointerHint}</span>
+      <span className="promotion-chooser__hint-touch">{touchHint}</span>
+    </p>
+  );
 }
 
 /**
- * The choice of the new piece of a pawn that reaches its last rank, as the "Modales de partie"
- * artboard draws it: a dialog over the board, whose scrim covers the board only, with the four
- * pieces in the pawn's color. The queen takes the focus first, Tab stays inside the choice, and
- * Escape or a click on the scrim cancels the move. It renders inside the board.
+ * The choice of a phone, in the sheet of the "Mobile promotion" artboard: the four pieces share
+ * its width under a brass line.
  *
  * @param {PromotionChooserProps} props
  */
-export function PromotionChooser({ color = 'white', onChoose, onCancel }) {
+function PromotionSheet({ color, onChoose, onCancel }) {
+  return (
+    <Sheet title={PROMOTION_TEXTS.title} isAccented onClose={onCancel}>
+      <PromotionPieces color={color} isWide onChoose={onChoose} />
+      {renderHint({
+        touchHint: PROMOTION_TEXTS.sheetTouchHint,
+        className: 'promotion-chooser__hint promotion-chooser__hint--sheet',
+      })}
+    </Sheet>
+  );
+}
+
+/**
+ * The choice over the board, as the "Modales de partie" artboard draws it: a dialog whose scrim
+ * covers the board only. It renders inside the board.
+ *
+ * @param {PromotionChooserProps} props
+ */
+function PromotionOverlay({ color, onChoose, onCancel }) {
   const titleId = useId();
   const choiceRef = useRef(null);
-
-  useEffect(() => {
-    choiceRef.current?.querySelector('button')?.focus();
-  }, []);
-
-  // Escape cancels wherever the focus is, even after a click moved it out of the choice.
-  useEffect(() => {
-    /** @param {KeyboardEvent} event */
-    const handleDocumentKeyDown = (event) => {
-      if (event.key !== CANCEL_KEY) return;
-      event.preventDefault();
-      onCancel?.();
-    };
-    document.addEventListener('keydown', handleDocumentKeyDown);
-    return () => document.removeEventListener('keydown', handleDocumentKeyDown);
-  }, [onCancel]);
-
-  /** @param {import('react').KeyboardEvent} event */
-  const handleKeyDown = (event) => {
-    if (event.key !== FOCUS_KEY) return;
-    event.preventDefault();
-    cycleFocus({ choice: choiceRef.current, isBackward: event.shiftKey });
-  };
+  const handleKeyDown = useDialogFocus({ dialogRef: choiceRef, onCancel });
 
   /** @param {import('react').MouseEvent} event */
   const handleScrimClick = (event) => {
@@ -84,29 +83,21 @@ export function PromotionChooser({ color = 'white', onChoose, onCancel }) {
         <p id={titleId} className="promotion-chooser__title">
           {PROMOTION_TEXTS.title}
         </p>
-        <div className="promotion-chooser__pieces">
-          {PROMOTION_PIECE_TYPES.map((type) => (
-            <button
-              key={type}
-              type="button"
-              className="promotion-chooser__piece"
-              aria-label={PROMOTION_LABELS[type]}
-              onClick={() => onChoose?.(type)}
-            >
-              <span
-                className={`promotion-chooser__glyph promotion-chooser__glyph--${color}`}
-                aria-hidden="true"
-              >
-                {toPieceGlyph(type)}
-              </span>
-            </button>
-          ))}
-        </div>
-        <p className="promotion-chooser__hint">
-          <span className="promotion-chooser__hint-pointer">{PROMOTION_TEXTS.pointerHint}</span>
-          <span className="promotion-chooser__hint-touch">{PROMOTION_TEXTS.touchHint}</span>
-        </p>
+        <PromotionPieces color={color} onChoose={onChoose} />
+        {renderHint({ touchHint: PROMOTION_TEXTS.touchHint })}
       </div>
     </div>
   );
+}
+
+/**
+ * The choice of the new piece of a pawn that reaches its last rank: a modal dialog with the four
+ * pieces in the pawn's color, over the board on a desktop, in a sheet on a phone. The queen takes
+ * the focus first, Tab stays inside the choice, and Escape or a press beside it cancels the move.
+ *
+ * @param {PromotionChooserProps} props
+ */
+export function PromotionChooser({ color = 'white', isSheet = false, onChoose, onCancel }) {
+  const Choice = isSheet ? PromotionSheet : PromotionOverlay;
+  return <Choice color={color} onChoose={onChoose} onCancel={onCancel} />;
 }

@@ -1,0 +1,70 @@
+/*
+ * The four pieces of the promotion choice: squares of 76 px in the "Modales de partie" artboard,
+ * and, in the sheet of the "Mobile promotion" artboard, buttons of 72 px high that share the width.
+ */
+.promotion-pieces {
+  /* Sizes of the artboards: squares of 76 px with glyphs of 40 px, or 72 px high with 46 px. */
+  --promotion-piece-size: 76px;
+  --promotion-glyph-size: 40px;
+  --promotion-wide-piece-height: 72px;
+  --promotion-wide-glyph-size: 46px;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, var(--promotion-piece-size)));
+  gap: var(--space-3);
+  width: 100%;
+  justify-content: center;
+}
+
+.promotion-pieces__piece {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: var(--icon-button);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.promotion-pieces__piece:hover {
+  border-color: var(--brass);
+}
+
+.promotion-pieces__piece:focus-visible,
+.promotion-pieces__piece:focus {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+  border-color: var(--brass);
+}
+
+.promotion-pieces__glyph {
+  font-family: var(--font-pieces);
+  font-size: var(--promotion-glyph-size);
+  line-height: 1;
+}
+
+.promotion-pieces__glyph--white {
+  color: var(--piece-white);
+  -webkit-text-stroke: 1.4px var(--piece-black);
+}
+
+.promotion-pieces__glyph--black {
+  color: var(--piece-black);
+  -webkit-text-stroke: 1px var(--ink-muted);
+}
+
+.promotion-pieces--wide {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.promotion-pieces--wide .promotion-pieces__piece {
+  aspect-ratio: auto;
+  height: var(--promotion-wide-piece-height);
+}
+
+.promotion-pieces--wide .promotion-pieces__glyph {
+  font-size: var(--promotion-wide-glyph-size);
+}

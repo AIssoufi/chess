@@ -43,4 +43,38 @@ describe('MoveList', () => {
 
     expect(list.scrollTop).toBe(480);
   });
+
+  describe('in a sheet', () => {
+    it('shows the list alone, named « Coups », with the rows of a sheet', () => {
+      const { moves } = playGame(['e2e4', 'e7e5', 'g1f3']);
+      render(<MoveList moves={moves} isInSheet />);
+
+      expect(screen.queryByRole('region')).toBeNull();
+      expect(screen.queryByRole('heading')).toBeNull();
+      const list = screen.getByRole('list', { name: 'Coups' });
+      expect(list.getAttribute('aria-labelledby')).toBeNull();
+      expect(list.className).toBe('ec-moves move-list__moves move-list__moves--sheet');
+      expect(list.textContent).toBe('1.e4e52.Cf3');
+      expect(list.tabIndex).toBe(0);
+    });
+
+    it('says that no move was played, without a list', () => {
+      render(<MoveList isInSheet />);
+
+      expect(screen.getByText('Aucun coup joué').className).toBe('move-list__empty');
+      expect(screen.queryByRole('list')).toBeNull();
+      expect(screen.queryByRole('region')).toBeNull();
+    });
+
+    it('scrolls to the last move as it opens', () => {
+      const { moves } = playGame(['e2e4', 'e7e5', 'g1f3']);
+      const { rerender } = render(<MoveList moves={moves.slice(0, 2)} isInSheet />);
+      const list = screen.getByRole('list');
+      Object.defineProperty(list, 'scrollHeight', { value: 240, configurable: true });
+
+      rerender(<MoveList moves={moves} isInSheet />);
+
+      expect(list.scrollTop).toBe(240);
+    });
+  });
 });

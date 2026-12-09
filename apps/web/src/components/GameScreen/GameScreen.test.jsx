@@ -1,11 +1,17 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NBSP } from '../../game/labels/constants.js';
 import { SAVED_GAME_KEY } from '../../game/saved-game/constants.js';
 import { serializeSavedGame } from '../../game/saved-game/utils.js';
 import { useLocalGame } from '../../game/sources/local/useLocalGame.js';
 import { BEFORE_PROMOTION, FOOLS_MATE, STALEMATE } from '../../game/test-utils.js';
 import { GameScreen } from './GameScreen.jsx';
+
+/** The window of a phone, under the 720 px of the mobile layout. */
+const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
+
+/** The window of a desktop, the default one of the tests. */
+const DESKTOP_VIEWPORT = Object.freeze({ width: 1024, height: 768 });
 
 /** The game screen of the local game, the first source that drives it. */
 function LocalGameScreen() {
@@ -36,6 +42,7 @@ function readStripNames() {
 describe('GameScreen', () => {
   afterEach(() => {
     localStorage.clear();
+    window.happyDOM.setViewport(DESKTOP_VIEWPORT);
   });
 
   it('shows the board between its players, white at the bottom, and the panel of the game', () => {
@@ -161,7 +168,7 @@ describe('GameScreen', () => {
 
     expect(screen.queryByRole('region', { name: 'Les noirs gagnent' })).toBeNull();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByText('Les noirs gagnent').className).toBe('game-panel__status-title');
+    expect(screen.getByText('Les noirs gagnent').className).toBe('game-status__title');
     expect(document.activeElement).toBe(getSquare('h4'));
 
     clickSquares('e2');
@@ -197,5 +204,90 @@ describe('GameScreen', () => {
     expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4d52.exd5');
     expect(screen.getByText('· les blancs viennent de prendre en d5')).toBeDefined();
     expect(document.querySelector('.player-strip__advantage').textContent).toBe('+1');
+  });
+
+  // It starts on a desktop: happy-dom misses the first change of a query that matched when its
+  // listener came, which a browser does not.
+  it('takes the layout of a phone and back as the window crosses 720 px', () => {
+    renderGame();
+    expect(screen.getByRole('main').className).toBe('game-screen');
+
+    act(() => window.happyDOM.setViewport(PHONE_VIEWPORT));
+    expect(screen.getByRole('main').className).toBe('phone-game-layout');
+
+    act(() => window.happyDOM.setViewport(DESKTOP_VIEWPORT));
+    expect(screen.getByRole('main').className).toBe('game-screen');
+    expect(screen.queryByRole('navigation', { name: 'Actions de partie' })).toBeNull();
+  });
+
+  describe('on a phone', () => {
+    beforeEach(() => {
+      window.happyDOM.setViewport(PHONE_VIEWPORT);
+    });
+
+    it('lays out the screen of a phone: the title, the board, its panel and the action bar', () => {
+      renderGame(['e2e4']);
+
+      expect(screen.getByRole('main').className).toBe('phone-game-layout');
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
+      expect(screen.getByRole('region', { name: 'Plateau' }).className).toBe(
+        'game-screen__board-column game-screen__board-column--compact'
+      );
+      expect(screen.getByRole('button', { name: 'Voir tous les coups' }).textContent).toBe('1.e4');
+      expect(screen.getByRole('navigation', { name: 'Actions de partie' })).toBeDefined();
+      expect(screen.getByRole('status').textContent).toBe(
+        `Dernier coup${NBSP}: pion blanc de e2 à e4. Aux noirs de jouer.`
+      );
+    });
+
+    it('shows every move in a sheet, which follows the game', () => {
+      renderGame(['e2e4', 'e7e5']);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Coups' }));
+
+      const sheet = screen.getByRole('dialog', { name: 'Coups' });
+      expect(within(sheet).getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4e5');
+    });
+
+    it('turns the board from « Retourner » of the action bar', () => {
+      renderGame();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Retourner le plateau' }));
+
+      expect(screen.getAllByRole('gridcell')[0].dataset.square).toBe('h1');
+      expect(readStripNames()).toEqual(['Blancs', 'Noirs']);
+    });
+
+    it('asks for the new piece of a pawn in a sheet, outside the board', () => {
+      renderGame(BEFORE_PROMOTION);
+
+      clickSquares('b7', 'a8');
+
+      const sheet = screen.getByRole('dialog', { name: 'Promouvoir le pion en' });
+      expect(sheet.closest('.sheet')).not.toBeNull();
+      expect(sheet.closest('[role="grid"]')).toBeNull();
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Dame' }));
+      expect(getSquare('a8').getAttribute('aria-label')).toBe('a8, dame blanche');
+      expect(document.activeElement).toBe(getSquare('a8'));
+    });
+
+    it('starts a new game from the panel under the board', () => {
+      renderGame(['e2e4']);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
+
+      expect(screen.getByRole('button', { name: 'Voir tous les coups' }).textContent).toBe(
+        'Aucun coup joué'
+      );
+    });
+
+    it('shows the end of game card in place of the panel, under the title of the game', () => {
+      renderGame(FOOLS_MATE);
+
+      expect(screen.getByRole('region', { name: 'Les noirs gagnent' })).toBeDefined();
+      expect(screen.queryByRole('button', { name: 'Voir tous les coups' })).toBeNull();
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
+    });
   });
 });

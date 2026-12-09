@@ -16,13 +16,13 @@ describe('GamePanel', () => {
     const status = { title: 'Aux noirs de jouer', detail: 'le roi noir est en échec' };
     const { container, rerender } = render(<GamePanel status={status} />);
 
-    const line = container.querySelector('.game-panel__status');
-    expect(line.className).toBe('game-panel__status');
+    const line = container.querySelector('.game-status');
+    expect(line.className).toBe('game-status');
     expect(line.textContent).toBe('Aux noirs de jouer· le roi noir est en échec');
 
     rerender(<GamePanel status={{ title: 'Les noirs gagnent', detail: null }} isOver />);
 
-    expect(line.className).toBe('game-panel__status game-panel__status--over');
+    expect(line.className).toBe('game-status game-status--over');
     expect(line.textContent).toBe('Les noirs gagnent');
   });
 
@@ -65,7 +65,7 @@ describe('GamePanel', () => {
     const { container } = render(<GamePanel />);
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('');
-    expect(container.querySelector('.game-panel__time-control')).toBeNull();
+    expect(container.querySelector('.game-title__time-control')).toBeNull();
     expect(container.querySelector('.game-panel__offline')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.getByText('Aucun coup joué')).toBeDefined();
