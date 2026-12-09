@@ -46,7 +46,7 @@ const LAYOUT_VIEWPORTS = Object.freeze([
 const WIDE_ONLY_TEXT = 'Roque, prise en passant, promotion, pat et nulles';
 
 /** A text of the phone layout only, the short text of the card of the game against the computer. */
-const NARROW_ONLY_TEXT = 'Du débutant au grand maître, avec indices.';
+const NARROW_ONLY_TEXT = 'Du débutant au grand maître.';
 
 /** The number of files, and of ranks, of the board. */
 const BOARD_SIZE = 8;
@@ -261,7 +261,10 @@ for (const { width, height, isNarrow } of LAYOUT_VIEWPORTS) {
 
     test(`shows the ${isNarrow ? 'phone' : 'wide'} layout`, async ({ page }) => {
       await expect(page.getByText(WIDE_ONLY_TEXT)).toBeVisible({ visible: !isNarrow });
-      await expect(page.getByText(NARROW_ONLY_TEXT)).toBeVisible({ visible: isNarrow });
+      // Exact: the wide text of the card ends with the same words.
+      await expect(page.getByText(NARROW_ONLY_TEXT, { exact: true })).toBeVisible({
+        visible: isNarrow,
+      });
     });
 
     test('keeps the square board inside the window', async ({ page }) => {

@@ -17,7 +17,10 @@ import { ACTION_VARIANTS } from '../constants.js';
 /**
  * The ways to play of the home, with the copy of the "Accueil" and "Mobile accueil" artboards:
  * the local game and the game against the computer, each leading to its route. The online mode of
- * the artboards comes back with the lobby of phase 4, as the designer decided in #301.
+ * the artboards comes back with the lobby of phase 4, as the designer decided in #301. The copy
+ * promises only what works (#343): each text of the artboards that names a feature still to build
+ * comes back with it, the clock, the offline play, the hints, the undo, the evaluation bar and the
+ * analysis.
  *
  * @type {readonly PlayMode[]}
  */
@@ -25,14 +28,14 @@ export const PLAY_MODES = Object.freeze([
   {
     id: 'local',
     pieceType: 'king',
-    tag: 'Hors ligne',
+    tag: 'À deux',
     title: 'Même écran',
     text: 'Deux joueurs, un seul appareil. Idéal à la maison ou en classe.',
     shortText: 'Deux joueurs, un seul appareil.',
     points: Object.freeze([
       'Plateau retourné à chaque tour (option)',
-      'Pendule partagée',
-      'Fonctionne sans internet',
+      'Sans limite de temps',
+      'Aucun compte nécessaire',
     ]),
     action: Object.freeze({
       label: 'Lancer une partie locale',
@@ -46,11 +49,11 @@ export const PLAY_MODES = Object.freeze([
     tag: '8 niveaux',
     title: 'Contre l’ordinateur',
     text: 'Un adversaire qui s’adapte, du débutant au grand maître.',
-    shortText: 'Du débutant au grand maître, avec indices.',
+    shortText: 'Du débutant au grand maître.',
     points: Object.freeze([
-      'Indices et coups annulables',
-      'Barre d’évaluation (option)',
-      'Analyse en fin de partie',
+      'Blancs, noirs ou au hasard',
+      'Huit niveaux de difficulté',
+      'Aucun compte nécessaire',
     ]),
     action: Object.freeze({
       label: 'Défier l’ordinateur',
