@@ -16,16 +16,17 @@ export function readSavedGame() {
 }
 
 /**
- * Keeps the game in progress, or the draw its players agreed to, in `localStorage`, in place of
- * the game kept before.
+ * Keeps the game in progress, the draw its players agreed to or the resignation of the side to
+ * play in `localStorage`, in place of the game kept before.
  *
  * @param {object} params
  * @param {string[]} params.moves The moves in UCI, in the order they were played.
  * @param {boolean} [params.isDrawAgreed] Whether the players agreed to a draw.
+ * @param {boolean} [params.isResigned] Whether the side to play resigned.
  */
-export function saveGame({ moves, isDrawAgreed = false }) {
+export function saveGame({ moves, isDrawAgreed = false, isResigned = false }) {
   try {
-    localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame({ moves, isDrawAgreed }));
+    localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame({ moves, isDrawAgreed, isResigned }));
   } catch {
     // A storage that is full, missing or refused keeps nothing: the game goes on, unsaved.
   }

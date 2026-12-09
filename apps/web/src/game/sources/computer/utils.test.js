@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NBSP } from '../../labels/constants.js';
 import { FOOLS_MATE, REPETITION, STALEMATE, playGame } from '../../test-utils.js';
+import { readResignationView } from '../../view/utils.js';
 import {
   formatReplyTime,
   getComputerEnding,
@@ -59,6 +60,20 @@ describe('getComputerEnding', () => {
     expect(getComputerEnding({ view: foolsMate, playerColor: 'white', level: 1 })).toEqual({
       title: 'Défaite',
       subtitle: 'L’ordinateur gagne en 2 coups.',
+      isWin: false,
+    });
+  });
+
+  it.each([
+    ['white, on its turn', 'white', ['e2e4', 'e7e5'], '2e'],
+    ['white, while the computer thinks', 'white', ['e2e4', 'e7e5', 'g1f3'], '2e'],
+    ['black, before its first move', 'black', ['e2e4'], '1er'],
+  ])('tells the player with %s that they resigned, with no win', (_case, color, moves, move) => {
+    const view = readResignationView({ view: playGame(moves).view, color });
+
+    expect(getComputerEnding({ view, playerColor: color, level: 4 })).toEqual({
+      title: 'Défaite',
+      subtitle: `Vous abandonnez au ${move} coup.`,
       isWin: false,
     });
   });

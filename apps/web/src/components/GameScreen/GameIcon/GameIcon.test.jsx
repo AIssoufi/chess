@@ -23,7 +23,7 @@ describe('GameIcon', () => {
     expect(container.querySelector('svg').getAttribute('width')).toBe('20');
   });
 
-  it.each([undefined, '', 'resign', 'toString', '__proto__'])(
+  it.each([undefined, '', 'chat', 'toString', '__proto__'])(
     'draws nothing for the name %j',
     (name) => {
       const { container } = render(<GameIcon name={name} />);

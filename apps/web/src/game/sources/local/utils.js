@@ -1,12 +1,36 @@
+import { getOpponent } from '@chess/rules';
 import { GAME_OUTCOMES } from '../../constants.js';
-import { countTurns, getDrawEnding } from '../../endings/utils.js';
+import {
+  countTurns,
+  formatResignationMove,
+  getDrawEnding,
+  hasWinner,
+} from '../../endings/utils.js';
 import { SIDE_LABELS } from '../../labels/constants.js';
 import { fillText, getPieceLabel } from '../../labels/utils.js';
 import { LOCAL_TEXTS } from './constants.js';
 
 /**
+ * Writes how a local game was won, for its end of game card: the checkmate and its count of
+ * moves, or the side that resigned and the move it gave up on.
+ *
+ * @param {import('../../types.js').GameView} view The game, won by a side.
+ * @returns {string} The subtitle of the card.
+ */
+function describeWin(view) {
+  const { outcome, winner } = view.outcome;
+  if (outcome === GAME_OUTCOMES.checkmate) {
+    const count = String(countTurns(view.moves));
+    return fillText({ text: LOCAL_TEXTS.checkmate, values: { count } });
+  }
+  const side = SIDE_LABELS[getOpponent(winner)];
+  const move = formatResignationMove(view.moves);
+  return fillText({ text: LOCAL_TEXTS.resignation, values: { side, move } });
+}
+
+/**
  * Writes the result of a finished local game for its end of game card: the winner of a
- * checkmate, or the draw and its reason.
+ * checkmate or of a resignation, or the draw and its reason.
  *
  * @param {import('../../types.js').GameView} view The game.
  * @returns {import('../../types.js').GameEnding | null} The result, or `null` while the game goes
@@ -15,17 +39,34 @@ import { LOCAL_TEXTS } from './constants.js';
  * // After the fool's mate:
  * getLocalEnding(view);
  * // { title: 'Les noirs gagnent', subtitle: 'Échec et mat en 2 coups.', isWin: true }
+ * // After white resigned instead of its 27th move:
+ * // { title: 'Les noirs gagnent', subtitle: 'Les blancs abandonnent au 27e coup.', isWin: true }
  */
 export function getLocalEnding(view) {
   if (!view.isOver) return null;
-  const { outcome, winner } = view.outcome;
-  if (outcome !== GAME_OUTCOMES.checkmate) return getDrawEnding(view);
-  const count = String(countTurns(view.moves));
+  if (!hasWinner(view)) return getDrawEnding(view);
+  const side = SIDE_LABELS[view.outcome.winner];
   return {
-    title: fillText({ text: LOCAL_TEXTS.winner, values: { side: SIDE_LABELS[winner] } }),
-    subtitle: fillText({ text: LOCAL_TEXTS.checkmate, values: { count } }),
+    title: fillText({ text: LOCAL_TEXTS.winner, values: { side } }),
+    subtitle: describeWin(view),
     isWin: true,
   };
+}
+
+/**
+ * Writes what the modal that confirms a resignation says in a local game: the side to play gives
+ * up, since both players share the screen, and the other side wins.
+ *
+ * @param {import('../../types.js').GameView} view The game.
+ * @returns {string} The sentence.
+ * @example
+ * // Black to play:
+ * getLocalResignationText(view); // 'Les noirs abandonnent et les blancs gagnent la partie.'
+ */
+export function getLocalResignationText(view) {
+  const side = SIDE_LABELS[view.turn];
+  const winner = SIDE_LABELS[getOpponent(view.turn)];
+  return fillText({ text: LOCAL_TEXTS.resignationNotice, values: { side, winner } });
 }
 
 /**

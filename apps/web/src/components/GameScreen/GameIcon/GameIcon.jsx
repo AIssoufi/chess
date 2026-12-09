@@ -10,7 +10,7 @@ import { DEFAULT_GAME_ICON_SIZE_PX, GAME_ICON_PATHS } from './constants.js';
 /**
  * The icon of a game action, in the color of its text and hidden from screen readers, since its
  * button carries the name: the list of the moves, the arrows that turn the board, the arrow back
- * that takes back a move, or the line of the draw.
+ * that takes back a move, the line of the draw, or the flag of the resignation.
  *
  * @param {GameIconProps} props
  */

@@ -4,7 +4,7 @@ import { createEngine } from '../../../engine/engine.js';
 import { ROUTE_PATHS } from '../../../routes/constants.js';
 import { formatLevel } from '../../levels/utils.js';
 import { createGame, playMove, playUciMove } from '../../moves/utils.js';
-import { readGameView } from '../../view/utils.js';
+import { readGameView, readResignationView } from '../../view/utils.js';
 import { COMPUTER_TEXTS } from './constants.js';
 import { getComputerEnding, getComputerPlayers, getComputerStatus } from './utils.js';
 
@@ -36,8 +36,9 @@ function createSession() {
  * The source of a game against the computer: the player's moves go through the rules of
  * `@chess/rules`, and the computer's replies come from the engine, which runs in a Web Worker at
  * the strength of the level. While the computer thinks, the board takes no move and the panel says
- * so; the buttons stay active. A new game gives up the search under way, and leaving the screen
- * stops the engine. The game is not kept over a reload.
+ * so; the buttons stay active, and the player may resign at any time. A new game and a
+ * resignation give up the search under way, and leaving the screen stops the engine. The game is
+ * not kept over a reload.
  *
  * @param {ComputerGameParams} params
  * @returns {import('../../types.js').GameSource} The source, for the game screen.
@@ -102,6 +103,14 @@ export function useComputerGame({ level, playerColor, startEngine = createEngine
     [game, view, isPlayerTurn]
   );
 
+  // The player may give up while the computer thinks: the search under way stops with the game
+  // (deviation #370).
+  const resign = useCallback(() => {
+    if (view.isOver) return false;
+    setSession({ game, view: readResignationView({ view, color: playerColor }) });
+    return true;
+  }, [game, view, playerColor]);
+
   const startNewGame = useCallback(() => {
     setSession(createSession());
     setReplyTimeMs(null);
@@ -123,8 +132,11 @@ export function useComputerGame({ level, playerColor, startEngine = createEngine
       status: getComputerStatus({ view, ending, playerColor, replyTimeMs, hasFailed }),
       ending,
       canFlipEachTurn: false,
+      canResign: !view.isOver,
+      resignationText: COMPUTER_TEXTS.resignationNotice,
       play,
+      resign,
       startNewGame,
     };
-  }, [view, level, playerColor, isPlayerTurn, replyTimeMs, hasFailed, play, startNewGame]);
+  }, [view, level, playerColor, isPlayerTurn, replyTimeMs, hasFailed, play, resign, startNewGame]);
 }

@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { createGame, getUciMoves, playMove, replayMoves } from '../../moves/utils.js';
 import { clearSavedGame, readSavedGame, saveGame } from '../../saved-game/storage.js';
-import { readAgreedDrawView, readGameView } from '../../view/utils.js';
+import { readAgreedDrawView, readGameView, readResignationView } from '../../view/utils.js';
 import { LOCAL_GAME_INFO, LOCAL_PLAYERS } from './constants.js';
-import { getLocalEnding, getLocalStatus } from './utils.js';
+import { getLocalEnding, getLocalResignationText, getLocalStatus } from './utils.js';
 
 /**
  * @typedef {object} LocalSession
@@ -35,8 +35,9 @@ function replaySession(moves) {
 }
 
 /**
- * Starts a session on the game that `localStorage` keeps, a draw its players agreed to included,
- * or on a new game when it keeps none or keeps one that is unreadable or illegal.
+ * Starts a session on the game that `localStorage` keeps, a draw its players agreed to and the
+ * resignation of the side to play included, or on a new game when it keeps none or keeps one that
+ * is unreadable or illegal.
  *
  * @returns {LocalSession} The session.
  */
@@ -44,15 +45,20 @@ function restoreSession() {
   const savedGame = readSavedGame();
   const session = replaySession(savedGame?.moves);
   if (!session) return createSession();
-  if (!savedGame.isDrawAgreed) return session;
-  return { ...session, view: readAgreedDrawView(session.view) };
+  const { view } = session;
+  if (savedGame.isDrawAgreed) return { ...session, view: readAgreedDrawView(view) };
+  if (savedGame.isResigned) {
+    return { ...session, view: readResignationView({ view, color: view.turn }) };
+  }
+  return session;
 }
 
 /**
  * The source of a local game, two players on one screen: the rules of `@chess/rules` alone,
  * without network. It finds the game in progress after a reload, keeps each move in
  * `localStorage`, under the key of the current page, and forgets it on a new game. While the game
- * goes on, the players may take back the last move, or agree to a draw, which ends it.
+ * goes on, the players may take back the last move, agree to a draw, which ends it, or let the
+ * side to play resign, which ends it too.
  *
  * @returns {import('../../types.js').GameSource} The source, for the game screen.
  */
@@ -93,6 +99,14 @@ export function useLocalGame() {
     return true;
   }, [game, view]);
 
+  // Both players share the screen: « Abandonner » gives up the game of the side to play.
+  const resign = useCallback(() => {
+    if (view.isOver) return false;
+    saveGame({ moves: getUciMoves(view.moves), isResigned: true });
+    setSession({ game, view: readResignationView({ view, color: view.turn }) });
+    return true;
+  }, [game, view]);
+
   const startNewGame = useCallback(() => {
     clearSavedGame();
     setSession(createSession());
@@ -116,10 +130,13 @@ export function useLocalGame() {
       canFlipEachTurn: true,
       canUndo,
       canDeclareDraw: !view.isOver,
+      canResign: !view.isOver,
+      resignationText: getLocalResignationText(view),
       play,
       undo,
       declareDraw,
+      resign,
       startNewGame,
     };
-  }, [view, canUndo, play, undo, declareDraw, startNewGame]);
+  }, [view, canUndo, play, undo, declareDraw, resign, startNewGame]);
 }

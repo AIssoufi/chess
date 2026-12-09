@@ -1,12 +1,16 @@
 import { SPECIAL_MOVES } from '@chess/rules';
 
-/** What a position leaves the side to play in, as `getGameOutcome` tells it. */
+/**
+ * What a position leaves the side to play in, as `getGameOutcome` tells it, or the resignation
+ * of a player, which the position alone never decides.
+ */
 export const GAME_OUTCOMES = Object.freeze({
   ongoing: 'ongoing',
   check: 'check',
   checkmate: 'checkmate',
   stalemate: 'stalemate',
   draw: 'draw',
+  resignation: 'resignation',
 });
 
 /**

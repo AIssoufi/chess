@@ -15,7 +15,6 @@ import {
   AUTO_PROMOTION_TYPE,
   BOARD_SECTION_LABEL,
   CAPTION_SEPARATOR,
-  DRAW_MODAL_TEXTS,
   NO_TARGETS,
   PHONE_LAYOUT_QUERY,
   SQUARE_ACTIONS,
@@ -23,7 +22,7 @@ import {
 import { GamePanel } from './GamePanel/GamePanel.jsx';
 import { useGameActions } from './hooks/useGameActions/useGameActions.js';
 import { PhoneGameLayout } from './PhoneGameLayout/PhoneGameLayout.jsx';
-import { getBottomColor, getEndingEffects, getSquareAction } from './utils.js';
+import { getBottomColor, getEndingEffects, getModalContent, getSquareAction } from './utils.js';
 import './GameScreen.css';
 
 /**
@@ -48,11 +47,11 @@ import './GameScreen.css';
  * It follows the settings of the visitor: the coordinates and the moves of the selected piece
  * shown or not, a pawn that becomes a queen without asking, and, when the source offers it, a
  * board that turns at each move, whose switch in the panel changes that same setting.
- * « Annuler le coup » takes back the last move, and « Déclarer nulle » asks to confirm the draw
- * in a modal over the board, or in a sheet on a phone.
+ * « Annuler le coup » takes back the last move, and « Déclarer nulle » and « Abandonner » ask to
+ * confirm the draw or the resignation in a modal over the board, or in a sheet on a phone.
  *
  * Under 720 px, `PhoneGameLayout` lays it out as the "Mobile partie" artboard does, and the
- * promotion choice and the modal of the draw open in a sheet rather than over the board.
+ * promotion choice and the modals of the actions open in a sheet rather than over the board.
  *
  * @param {GameScreenProps} props
  */
@@ -70,8 +69,11 @@ export function GameScreen({ source }) {
     setSelectedSquare(null);
     setPendingPromotion(null);
   };
-  const { actions, isDrawModalOpen, focusesEndCard, closeDrawModal, confirmDraw, reset } =
-    useGameActions({ source, boardRef, onAction: clearSelection });
+  const { actions, openModal, focusesEndCard, closeModal, confirmModal, reset } = useGameActions({
+    source,
+    boardRef,
+    onAction: clearSelection,
+  });
 
   const bottomColor = getBottomColor({
     turn: view.turn,
@@ -148,17 +150,23 @@ export function GameScreen({ source }) {
       onCancel={handlePromotionCancel}
     />
   );
-  const drawModal = isDrawModalOpen && (
+  const modalContent = getModalContent({
+    modal: openModal,
+    resignationText: source.resignationText,
+  });
+  const actionModal = modalContent && (
     <Modal
-      title={DRAW_MODAL_TEXTS.title}
-      cancelText={DRAW_MODAL_TEXTS.cancel}
-      confirmText={DRAW_MODAL_TEXTS.confirm}
+      key={openModal}
+      title={modalContent.title}
+      cancelText={modalContent.cancel}
+      confirmText={modalContent.confirm}
+      isDestructive={modalContent.isDestructive}
       isSheet={isPhone}
       isOverBoard={!isPhone}
-      onCancel={closeDrawModal}
-      onConfirm={confirmDraw}
+      onCancel={closeModal}
+      onConfirm={confirmModal}
     >
-      {DRAW_MODAL_TEXTS.text}
+      {modalContent.text}
     </Modal>
   );
   const boardColumn = (
@@ -177,7 +185,7 @@ export function GameScreen({ source }) {
         onSquareClick={handleSquareClick}
       >
         {!isPhone && promotionChooser}
-        {!isPhone && drawModal}
+        {!isPhone && actionModal}
       </Board>
       {renderStrip(bottomColor)}
     </section>
@@ -218,7 +226,7 @@ export function GameScreen({ source }) {
         onFlip={flip}
       >
         {promotionChooser}
-        {drawModal}
+        {actionModal}
         {liveRegion}
       </PhoneGameLayout>
     );

@@ -1,3 +1,4 @@
+import { getOpponent } from '@chess/rules';
 import { AGREED_DRAW_REASON, GAME_OUTCOMES } from '../constants.js';
 import { getGameOutcome } from '../moves/utils.js';
 
@@ -77,5 +78,34 @@ export function readGameView({ game, moves }) {
 export function readAgreedDrawView(view) {
   if (view.isOver) return view;
   const outcome = { ...view.outcome, outcome: GAME_OUTCOMES.draw, drawReason: AGREED_DRAW_REASON };
+  return { ...view, legalMoves: {}, outcome, isOver: true };
+}
+
+/**
+ * @typedef {object} ResignationViewParams
+ * @property {import('../types.js').GameView} view The game.
+ * @property {import('../types.js').Color} color The side that resigns, which may differ from the
+ *   side to play, such as the player who resigns while the computer thinks.
+ */
+
+/**
+ * Ends a game on the resignation of a side: the view of the game, over, with no legal move and
+ * the outcome of a resignation, whose winner is the other side. A game already over keeps its own
+ * result.
+ *
+ * @param {ResignationViewParams} params
+ * @returns {import('../types.js').GameView} The view of the game won by the other side, a new one
+ *   when the game was going on.
+ * @example
+ * readResignationView({ view, color: 'white' }).outcome;
+ * // { outcome: 'resignation', winner: 'black', … }
+ */
+export function readResignationView({ view, color }) {
+  if (view.isOver) return view;
+  const outcome = {
+    ...view.outcome,
+    outcome: GAME_OUTCOMES.resignation,
+    winner: getOpponent(color),
+  };
   return { ...view, legalMoves: {}, outcome, isOver: true };
 }

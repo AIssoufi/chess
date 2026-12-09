@@ -1,6 +1,11 @@
 import { getOpponent } from '@chess/rules';
 import { GAME_OUTCOMES } from '../../constants.js';
-import { countTurns, getDrawEnding } from '../../endings/utils.js';
+import {
+  countTurns,
+  formatResignationMove,
+  getDrawEnding,
+  hasWinner,
+} from '../../endings/utils.js';
 import { fillText } from '../../labels/utils.js';
 import { formatLevel } from '../../levels/utils.js';
 import { COMPUTER_TEXTS, MS_PER_SECOND, REPLY_TIME_FORMAT } from './constants.js';
@@ -37,8 +42,25 @@ export function getComputerPlayers({ playerColor, level }) {
 }
 
 /**
+ * Writes how the player lost a game against the computer, for its end of game card: the
+ * checkmate of the computer and its count of moves, or the move the player gave up on.
+ *
+ * @param {import('../../types.js').GameView} view The game, won by the computer.
+ * @returns {string} The subtitle of the card.
+ */
+function describeLoss(view) {
+  if (view.outcome.outcome === GAME_OUTCOMES.resignation) {
+    const move = formatResignationMove(view.moves);
+    return fillText({ text: COMPUTER_TEXTS.resignation, values: { move } });
+  }
+  const count = String(countTurns(view.moves));
+  return fillText({ text: COMPUTER_TEXTS.lossDetail, values: { count } });
+}
+
+/**
  * Writes the result of a finished game against the computer for its end of game card: the victory
- * of the player, the defeat, or the draw and its reason.
+ * of the player, the defeat, by a checkmate or by the resignation of the player, or the draw and
+ * its reason.
  *
  * @param {object} params
  * @param {import('../../types.js').GameView} params.view The game.
@@ -53,16 +75,12 @@ export function getComputerPlayers({ playerColor, level }) {
  */
 export function getComputerEnding({ view, playerColor, level }) {
   if (!view.isOver) return null;
-  if (view.outcome.outcome !== GAME_OUTCOMES.checkmate) return getDrawEnding(view);
-  const count = String(countTurns(view.moves));
+  if (!hasWinner(view)) return getDrawEnding(view);
   const isPlayerWin = view.outcome.winner === playerColor;
   if (!isPlayerWin) {
-    return {
-      title: COMPUTER_TEXTS.loss,
-      subtitle: fillText({ text: COMPUTER_TEXTS.lossDetail, values: { count } }),
-      isWin: false,
-    };
+    return { title: COMPUTER_TEXTS.loss, subtitle: describeLoss(view), isWin: false };
   }
+  const count = String(countTurns(view.moves));
   return {
     title: COMPUTER_TEXTS.win,
     subtitle: fillText({ text: COMPUTER_TEXTS.winDetail, values: { level: String(level), count } }),

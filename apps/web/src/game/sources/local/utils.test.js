@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_OUTCOMES } from '../../constants.js';
-import { FOOLS_MATE, REPETITION, STALEMATE, playGame } from '../../test-utils.js';
-import { getLocalEnding, getLocalStatus } from './utils.js';
+import { BEFORE_CASTLING, FOOLS_MATE, REPETITION, STALEMATE, playGame } from '../../test-utils.js';
+import { readAgreedDrawView, readResignationView } from '../../view/utils.js';
+import { getLocalEnding, getLocalResignationText, getLocalStatus } from './utils.js';
 
 describe('getLocalEnding', () => {
   it('returns nothing while the game goes on', () => {
@@ -14,6 +15,33 @@ describe('getLocalEnding', () => {
       subtitle: 'Échec et mat en 2 coups.',
       isWin: true,
     });
+  });
+
+  it.each([
+    ['white before its first move', [], 'Les noirs gagnent', 'Les blancs abandonnent au 1er coup.'],
+    [
+      'black before its first move',
+      ['e2e4'],
+      'Les blancs gagnent',
+      'Les noirs abandonnent au 1er coup.',
+    ],
+    [
+      'white at its 8th move',
+      BEFORE_CASTLING,
+      'Les noirs gagnent',
+      'Les blancs abandonnent au 8e coup.',
+    ],
+    [
+      'black at its 8th move',
+      [...BEFORE_CASTLING, 'e1g1'],
+      'Les blancs gagnent',
+      'Les noirs abandonnent au 8e coup.',
+    ],
+  ])('names the winner of a resignation of %s, with the move', (_case, moves, title, subtitle) => {
+    const { view } = playGame(moves);
+    const resigned = readResignationView({ view, color: view.turn });
+
+    expect(getLocalEnding(resigned)).toEqual({ title, subtitle, isWin: true });
   });
 
   it('explains a stalemate with the side that cannot move', () => {
@@ -44,6 +72,25 @@ describe('getLocalEnding', () => {
       'Matériel insuffisant pour mater.'
     );
     expect(getLocalEnding(overView('unknown')).subtitle).toBe('');
+  });
+});
+
+describe('getLocalResignationText', () => {
+  it('lets the side to play give up, and names the winner', () => {
+    expect(getLocalResignationText(playGame([]).view)).toBe(
+      'Les blancs abandonnent et les noirs gagnent la partie.'
+    );
+    expect(getLocalResignationText(playGame(['e2e4']).view)).toBe(
+      'Les noirs abandonnent et les blancs gagnent la partie.'
+    );
+  });
+
+  it('still names the side to play of a game over, whose modal no longer opens', () => {
+    const { view } = playGame(['e2e4']);
+
+    expect(getLocalResignationText(readAgreedDrawView(view))).toBe(
+      'Les noirs abandonnent et les blancs gagnent la partie.'
+    );
   });
 });
 

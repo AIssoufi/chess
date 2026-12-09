@@ -1,6 +1,12 @@
 import { getOpponent, isColor, isPromotionMove } from '@chess/rules';
-import { GAME_OUTCOMES } from '../../game/constants.js';
-import { DEFAULT_PERSPECTIVE, SQUARE_ACTIONS } from './constants.js';
+import { hasWinner } from '../../game/endings/utils.js';
+import {
+  DEFAULT_PERSPECTIVE,
+  DRAW_MODAL_TEXTS,
+  GAME_MODALS,
+  RESIGNATION_MODAL_TEXTS,
+  SQUARE_ACTIONS,
+} from './constants.js';
 
 /**
  * Returns the side shown at the bottom of the board.
@@ -60,8 +66,8 @@ export function getSquareAction({ view, playableColor, selectedSquare, square })
 }
 
 /**
- * Tells how the board marks the end of a game: the mated king tips over, both kings light up on a
- * draw, and the board glows on a win.
+ * Tells how the board marks the end of a game: the king of the side that lost, by a checkmate or
+ * a resignation, tips over, both kings light up on a draw, and the board glows on a win.
  *
  * @param {object} params
  * @param {import('../../game/types.js').GameView} params.view The game.
@@ -74,10 +80,45 @@ export function getSquareAction({ view, playableColor, selectedSquare, square })
  */
 export function getEndingEffects({ view, ending }) {
   if (!ending) return { fallenKingColor: null, areKingsLit: false, isGlowing: false };
-  const isCheckmate = view.outcome.outcome === GAME_OUTCOMES.checkmate;
+  const isWon = hasWinner(view);
   return {
-    fallenKingColor: isCheckmate ? view.outcome.color : null,
-    areKingsLit: !isCheckmate,
+    fallenKingColor: isWon ? getOpponent(view.outcome.winner) : null,
+    areKingsLit: !isWon,
     isGlowing: ending.isWin,
   };
+}
+
+/**
+ * @typedef {object} ModalContent
+ * @property {string} title The question of the modal.
+ * @property {string} text The sentence that says the consequence.
+ * @property {string} cancel The name of the button that cancels.
+ * @property {string} confirm The name of the button that acts.
+ * @property {boolean} isDestructive Whether the action ends the game against the player at the
+ *   screen, whose button is then coral.
+ */
+
+/**
+ * @typedef {object} ModalContentParams
+ * @property {string | null} modal The modal open, one of `GAME_MODALS`, or `null`.
+ * @property {unknown} [resignationText] What the game says of a resignation: who gives up and who
+ *   wins.
+ */
+
+/**
+ * Gives what the modal open to confirm an action of the game says: the draw, with the texts of
+ * the local game, or the resignation, with the sentence of the game and a coral action.
+ *
+ * @param {ModalContentParams} params
+ * @returns {ModalContent | null} The texts, or `null` when no known modal is open.
+ * @example
+ * getModalContent({ modal: 'resignation', resignationText: 'L’ordinateur gagne la partie.' });
+ * // { title: 'Abandonner la partie ?', text: 'L’ordinateur gagne la partie.', cancel: 'Continuer',
+ * //   confirm: 'Abandonner', isDestructive: true }
+ */
+export function getModalContent({ modal, resignationText }) {
+  if (modal === GAME_MODALS.draw) return { ...DRAW_MODAL_TEXTS, isDestructive: false };
+  if (modal !== GAME_MODALS.resignation) return null;
+  const text = typeof resignationText === 'string' ? resignationText : '';
+  return { ...RESIGNATION_MODAL_TEXTS, text, isDestructive: true };
 }

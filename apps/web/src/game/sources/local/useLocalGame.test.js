@@ -297,4 +297,175 @@ describe('useLocalGame', () => {
     expect(result.current).toMatchObject({ ending: null, playableColor: 'white' });
     expect(localStorage.getItem(SAVED_GAME_KEY)).toBeNull();
   });
+
+  it('offers the resignation of the side to play, with who gives up and who wins', () => {
+    const { result } = renderHook(() => useLocalGame());
+
+    expect(result.current.canResign).toBe(true);
+    expect(result.current.resignationText).toBe(
+      'Les blancs abandonnent et les noirs gagnent la partie.'
+    );
+
+    act(() => {
+      result.current.play({ from: 'e2', to: 'e4' });
+    });
+
+    expect(result.current.resignationText).toBe(
+      'Les noirs abandonnent et les blancs gagnent la partie.'
+    );
+  });
+
+  it('ends the game on the resignation of white, before its first move, and keeps it', () => {
+    const { result } = renderHook(() => useLocalGame());
+
+    let isResigned;
+    act(() => {
+      isResigned = result.current.resign();
+    });
+
+    expect(isResigned).toBe(true);
+    expect(result.current).toMatchObject({
+      ending: {
+        title: 'Les noirs gagnent',
+        subtitle: 'Les blancs abandonnent au 1er coup.',
+        isWin: true,
+      },
+      status: { title: 'Les noirs gagnent', detail: null },
+      playableColor: null,
+      canUndo: false,
+      canDeclareDraw: false,
+      canResign: false,
+    });
+    expect(result.current.view.outcome).toMatchObject({
+      outcome: 'resignation',
+      winner: 'black',
+    });
+    expect(JSON.parse(localStorage.getItem(SAVED_GAME_KEY))).toEqual({
+      version: 1,
+      moves: [],
+      isResigned: true,
+    });
+  });
+
+  it.each([
+    ['white, at its 8th move', BEFORE_CASTLING, 'Les noirs gagnent', 'Les blancs abandonnent'],
+    [
+      'black, at its 8th move',
+      [...BEFORE_CASTLING, 'e1g1'],
+      'Les blancs gagnent',
+      'Les noirs abandonnent',
+    ],
+  ])('ends the game on the resignation of %s', (_case, moves, title, resigning) => {
+    localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame({ moves }));
+    const { result } = renderHook(() => useLocalGame());
+
+    act(() => {
+      result.current.resign();
+    });
+
+    expect(result.current.ending).toEqual({
+      title,
+      subtitle: `${resigning} au 8e coup.`,
+      isWin: true,
+    });
+    expect(readKeptMoves()).toEqual([...moves]);
+  });
+
+  it('plays no move, declares no draw and takes no other resignation once resigned', () => {
+    const { result } = renderHook(() => useLocalGame());
+    act(() => {
+      result.current.resign();
+    });
+
+    let isPlayed;
+    let isDeclared;
+    let isResigned;
+    act(() => {
+      isPlayed = result.current.play({ from: 'e2', to: 'e4' });
+      isDeclared = result.current.declareDraw();
+      isResigned = result.current.resign();
+    });
+
+    expect([isPlayed, isDeclared, isResigned]).toEqual([false, false, false]);
+    expect(result.current.ending.title).toBe('Les noirs gagnent');
+    expect(result.current.view.moves).toEqual([]);
+  });
+
+  it('takes no resignation in a game already over, by the rules or by a draw', () => {
+    localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame({ moves: FOOLS_MATE }));
+    const { result } = renderHook(() => useLocalGame());
+
+    let isResigned;
+    act(() => {
+      isResigned = result.current.resign();
+    });
+
+    expect(isResigned).toBe(false);
+    expect(result.current.ending.subtitle).toBe('Échec et mat en 2 coups.');
+
+    act(() => {
+      result.current.startNewGame();
+    });
+    act(() => {
+      result.current.declareDraw();
+    });
+    act(() => {
+      isResigned = result.current.resign();
+    });
+
+    expect(isResigned).toBe(false);
+    expect(result.current.ending.title).toBe('Nulle');
+  });
+
+  it('finds a resignation after a reload, and the side that gave up', () => {
+    localStorage.setItem(
+      SAVED_GAME_KEY,
+      serializeSavedGame({ moves: ['e2e4', 'e7e5', 'g1f3'], isResigned: true })
+    );
+
+    const { result } = renderHook(() => useLocalGame());
+
+    expect(result.current.ending).toEqual({
+      title: 'Les blancs gagnent',
+      subtitle: 'Les noirs abandonnent au 2e coup.',
+      isWin: true,
+    });
+    expect(result.current.playableColor).toBeNull();
+  });
+
+  it('keeps the result of a game that the rules ended, even with a resignation kept', () => {
+    localStorage.setItem(
+      SAVED_GAME_KEY,
+      serializeSavedGame({ moves: FOOLS_MATE, isResigned: true })
+    );
+
+    const { result } = renderHook(() => useLocalGame());
+
+    expect(result.current.ending).toMatchObject({ subtitle: 'Échec et mat en 2 coups.' });
+  });
+
+  it('reads a kept game with a draw and a resignation as the draw', () => {
+    localStorage.setItem(
+      SAVED_GAME_KEY,
+      serializeSavedGame({ moves: ['e2e4'], isDrawAgreed: true, isResigned: true })
+    );
+
+    const { result } = renderHook(() => useLocalGame());
+
+    expect(result.current.ending.title).toBe('Nulle');
+  });
+
+  it('starts a new game after a resignation, and forgets it', () => {
+    const { result } = renderHook(() => useLocalGame());
+    act(() => {
+      result.current.resign();
+    });
+
+    act(() => {
+      result.current.startNewGame();
+    });
+
+    expect(result.current).toMatchObject({ ending: null, playableColor: 'white', canResign: true });
+    expect(localStorage.getItem(SAVED_GAME_KEY)).toBeNull();
+  });
 });

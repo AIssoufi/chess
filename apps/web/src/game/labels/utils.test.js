@@ -114,6 +114,18 @@ describe('getAnnouncement', () => {
       },
       `Les noirs sont en échec. Match nul${NBSP}: matériel insuffisant pour mater.`,
     ],
+    [
+      { outcome: GAME_OUTCOMES.resignation, color: 'white', winner: 'black' },
+      'Les blancs abandonnent, les noirs gagnent.',
+    ],
+    [
+      { outcome: GAME_OUTCOMES.resignation, color: 'black', winner: 'black', isCheck: true },
+      'Les blancs abandonnent, les noirs gagnent.',
+    ],
+    [
+      { outcome: GAME_OUTCOMES.resignation, color: 'black', winner: 'white' },
+      'Les noirs abandonnent, les blancs gagnent.',
+    ],
   ])('says the end of the game: %o', (outcome, announcement) => {
     expect(getAnnouncement({ lastMove: null, outcome })).toBe(announcement);
   });

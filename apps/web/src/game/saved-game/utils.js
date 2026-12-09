@@ -28,29 +28,35 @@ function parseJson(text) {
  * @typedef {object} SavedGame
  * @property {string[]} moves The moves in UCI, in the order they were played.
  * @property {boolean} isDrawAgreed Whether the players agreed to a draw, which ended the game.
+ * @property {boolean} isResigned Whether the side to play resigned, which ended the game.
  */
 
 /**
  * Writes a game as the text that `localStorage` keeps, in the format of the current page: JSON
  * that holds the version of the format and the moves in UCI, in the order they were played. A
- * draw that the players agreed to adds `"isDrawAgreed":true`, which the current page leaves
- * aside, so that the format keeps its version.
+ * draw that the players agreed to adds `"isDrawAgreed":true`, and the resignation of the side to
+ * play `"isResigned":true`, which the current page leaves aside, so that the format keeps its
+ * version.
  *
  * @param {object} [params]
  * @param {unknown} [params.moves] The moves in UCI. A value that is not a list of strings is
  *   written as a game without moves.
  * @param {unknown} [params.isDrawAgreed] Whether the players agreed to a draw; only `true` writes
  *   it.
+ * @param {unknown} [params.isResigned] Whether the side to play resigned; only `true` writes it.
  * @returns {string} The text to keep.
  * @example
  * serializeSavedGame({ moves: ['e2e4'] }); // '{"version":1,"moves":["e2e4"]}'
  * serializeSavedGame({ moves: ['e2e4'], isDrawAgreed: true });
  * // '{"version":1,"moves":["e2e4"],"isDrawAgreed":true}'
+ * serializeSavedGame({ moves: ['e2e4'], isResigned: true });
+ * // '{"version":1,"moves":["e2e4"],"isResigned":true}'
  */
-export function serializeSavedGame({ moves, isDrawAgreed } = {}) {
+export function serializeSavedGame({ moves, isDrawAgreed, isResigned } = {}) {
   const savedMoves = isStringList(moves) ? moves : [];
   const savedGame = { version: SAVED_GAME_VERSION, moves: savedMoves };
   if (isDrawAgreed === true) savedGame.isDrawAgreed = true;
+  if (isResigned === true) savedGame.isResigned = true;
   return JSON.stringify(savedGame);
 }
 
@@ -61,9 +67,11 @@ export function serializeSavedGame({ moves, isDrawAgreed } = {}) {
  * @param {unknown} text The text kept in `localStorage`, `null` when nothing is kept there.
  * @returns {SavedGame | null} The game, or `null` for a value that is not a string, a text that
  *   is not JSON, a format of another version, and moves that are not a list of strings. A draw
- *   flag that is not `true`, or none, as the current page writes, reads as a game going on.
+ *   or a resignation flag that is not `true`, or none, as the current page writes, reads as a
+ *   game going on.
  * @example
- * parseSavedGame('{"version":1,"moves":["e2e4"]}'); // { moves: ['e2e4'], isDrawAgreed: false }
+ * parseSavedGame('{"version":1,"moves":["e2e4"]}');
+ * // { moves: ['e2e4'], isDrawAgreed: false, isResigned: false }
  * parseSavedGame('{"version":1,"moves":"e2e4"}'); // null
  */
 export function parseSavedGame(text) {
@@ -72,5 +80,9 @@ export function parseSavedGame(text) {
   const isCurrentVersion = savedGame?.version === SAVED_GAME_VERSION;
   const isReadable = isCurrentVersion && isStringList(savedGame.moves);
   if (!isReadable) return null;
-  return { moves: savedGame.moves, isDrawAgreed: savedGame.isDrawAgreed === true };
+  return {
+    moves: savedGame.moves,
+    isDrawAgreed: savedGame.isDrawAgreed === true,
+    isResigned: savedGame.isResigned === true,
+  };
 }
