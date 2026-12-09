@@ -156,6 +156,17 @@ describe('Privacy', () => {
     expect(readSection('Vos droits')).toContain('supprimer votre compte');
   });
 
+  it('names the data controller and the address that reaches it, before the questions', () => {
+    openPrivacy();
+
+    expect(readSection('Vos droits')).toContain(
+      'depuis les Paramètres. Le responsable du traitement est Issoufi Adam, joignable à ' +
+        'contact@issoufi.fr. Pour toute question,'
+    );
+    const rights = screen.getByRole('region', { name: 'Vos droits' });
+    expect(within(rights).getAllByRole('link', { name: 'contact@issoufi.fr' })).toHaveLength(1);
+  });
+
   it('puts a no-break space, never a plain one, before each colon', () => {
     openPrivacy();
 

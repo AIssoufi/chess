@@ -1,10 +1,17 @@
 import { ROUTE_PATHS, SCREEN_NAMES } from '../constants.js';
 
 /**
- * The address that the policy gives for any question about personal data: that of the privacy
- * policy of calculator, which this one follows, until the owner answers deviation #416.
+ * The address that the policy gives for any question about personal data, and to reach the data
+ * controller: that of the privacy policy of calculator, which the owner kept (#416).
  */
 export const CONTACT_EMAIL = 'contact@issoufi.fr';
+
+/**
+ * The data controller that the policy names, as the GDPR asks (article 13): the owner of the site,
+ * named at the owner's decision (#416). The policy gives `CONTACT_EMAIL` alone to reach the
+ * controller, without a postal address.
+ */
+export const DATA_CONTROLLER = 'Issoufi Adam';
 
 /**
  * The texts of the head of the privacy policy, a screen that the mockup does not draw: built from
@@ -28,7 +35,8 @@ export const PRIVACY_TEXTS = Object.freeze({
  * one, the services that see a part of it (Google and GitHub, Resend, Cloudflare), the cookies,
  * where the data are and for how long, and the rights of the player. The texts follow the policy
  * of calculator (AIssoufi/calculator#264), said of the game and of the accounts of phase 3
- * (docs/architecture.md, Data and E-mails); the owner signs them (deviation #416).
+ * (docs/architecture.md, Data and E-mails); the owner validated them, and the naming of the data
+ * controller in the rights of the player (#416).
  *
  * @type {readonly import('./types.js').PrivacySectionEntry[]}
  */
@@ -115,7 +123,8 @@ export const PRIVACY_SECTIONS = Object.freeze([
       Object.freeze([
         'Vous pouvez supprimer votre compte, et avec lui vos données, depuis les ',
         Object.freeze({ text: SCREEN_NAMES.settings, to: ROUTE_PATHS.settings }),
-        '. Pour toute question, pour obtenir une copie de vos données ou pour les faire ' +
+        `. Le responsable du traitement est ${DATA_CONTROLLER}, joignable à ${CONTACT_EMAIL}. ` +
+          'Pour toute question, pour obtenir une copie de vos données ou pour les faire ' +
           'corriger\u00a0: ',
         Object.freeze({ text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }),
         '. Vous pouvez aussi adresser une réclamation à la CNIL.',
