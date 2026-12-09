@@ -1,0 +1,25 @@
+/*
+ * The mark of the logo: four squares in a rounded square, 32 px by default (30 in the mockup),
+ * whose side a parent sets with --logo-mark-size.
+ */
+.logo-mark {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: var(--logo-mark-size, var(--space-7));
+  height: var(--logo-mark-size, var(--space-7));
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.logo-mark__square--ivory {
+  background: var(--board-light);
+}
+
+.logo-mark__square--sage {
+  background: var(--board-dark);
+}
+
+.logo-mark__square--brass {
+  background: var(--brass);
+}

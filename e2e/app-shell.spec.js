@@ -216,7 +216,7 @@ test.describe('on a wide screen', () => {
     await expect(play).toBeVisible();
     await expect(play).toHaveAttribute('aria-current', 'true');
     expect((await readBox(header)).height).toBe(WIDE_HEADER_HEIGHT_PX);
-    const mark = header.locator('.header-logo__mark');
+    const mark = header.locator('.logo-mark');
     expect(await readBox(mark)).toMatchObject({
       width: MARK_SIDES_PX.wide,
       height: MARK_SIDES_PX.wide,
@@ -246,7 +246,7 @@ test.describe('on a phone', () => {
     const header = page.getByRole('banner');
     await expect(header.getByRole('navigation')).toBeHidden();
     expect((await readBox(header)).height).toBe(PHONE_HEADER_HEIGHT_PX);
-    expect(await readBox(header.locator('.header-logo__mark'))).toMatchObject({
+    expect(await readBox(header.locator('.logo-mark'))).toMatchObject({
       width: MARK_SIDES_PX.phone,
       height: MARK_SIDES_PX.phone,
     });
