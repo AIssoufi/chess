@@ -1,0 +1,25 @@
+/*
+ * The banner of a form, on ec-banner, with the tighter corners and padding of « Erreur de
+ * connexion »: its icon in the color of its tone, and its sentence in body-sm.
+ */
+.form-banner {
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.form-banner__icon {
+  flex: none;
+  color: var(--coral);
+}
+
+.form-banner__icon--ok {
+  color: var(--sage);
+}
+
+.form-banner__text {
+  margin: 0;
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink);
+}
