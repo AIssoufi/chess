@@ -1,4 +1,4 @@
-import { RESEND_API_URL } from './constants.js';
+import { REPLY_TO_ADDRESS, RESEND_API_URL } from './constants.js';
 
 /**
  * An e-mail to send to one address.
@@ -20,7 +20,8 @@ import { RESEND_API_URL } from './constants.js';
 
 /**
  * Builds the function that sends the e-mails of the accounts through the HTTP API of Resend, with
- * `fetch`, so that no SDK is bundled (docs/architecture.md, « E-mails »).
+ * `fetch`, so that no SDK is bundled (docs/architecture.md, « E-mails »). An answer of the player
+ * goes to `REPLY_TO_ADDRESS`.
  *
  * @param {object} params
  * @param {string} params.apiKey The key of the API of Resend, the secret `RESEND_API_KEY`.
@@ -34,7 +35,7 @@ export function createResendSender({ apiKey, from }) {
     const response = await fetch(RESEND_API_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [to], subject, text, html }),
+      body: JSON.stringify({ from, to: [to], reply_to: REPLY_TO_ADDRESS, subject, text, html }),
     });
     const isRefused = !response.ok;
     if (isRefused) {

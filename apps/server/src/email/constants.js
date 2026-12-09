@@ -1,6 +1,12 @@
 /** The route of the API of Resend that sends one e-mail (docs/architecture.md, « E-mails »). */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
 
+/**
+ * Where a player's answer to an e-mail of the accounts goes: the contact of the site, which the
+ * privacy page names, since the sender `noreply@` receives nothing.
+ */
+export const REPLY_TO_ADDRESS = 'contact@issoufi.fr';
+
 /** The non-breaking space that French puts before `:`, `!`, `?` and `;`. */
 export const NBSP = String.fromCodePoint(0xa0);
 

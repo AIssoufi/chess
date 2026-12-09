@@ -45,6 +45,7 @@ describe('createResendSender', () => {
     expect(JSON.parse(init.body)).toEqual({
       from: FROM,
       to: ['adam@exemple.fr'],
+      reply_to: 'contact@issoufi.fr',
       subject: EMAIL.subject,
       text: EMAIL.text,
       html: EMAIL.html,
