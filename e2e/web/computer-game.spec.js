@@ -57,9 +57,9 @@ const ROW_TOLERANCE_PX = 1;
 /** The smallest side of a control that a finger presses, as WCAG 2.5.5 and the tokens set it. */
 const TOUCH_TARGET_MIN_PX = 44;
 
-// The preview of apps/web sends no header, so the pages and the worker of the engine get the
-// policy of _headers from the test: the engine must run under 'wasm-unsafe-eval' alone.
-test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
+// The preview of apps/web sends the headers of _headers, so the pages and the worker of the engine
+// run under the policy of the site: the engine must run under 'wasm-unsafe-eval' alone.
+test.use({ baseURL: WEB_BASE_URL });
 
 /**
  * Finds a square of the board of the game.

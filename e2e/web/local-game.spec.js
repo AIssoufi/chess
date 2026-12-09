@@ -69,8 +69,7 @@ const SHEET_SHORT_SWIPE_PX = 24;
 /** How many steps a swipe takes, so that the sheet follows the pointer as a finger moves it. */
 const SHEET_SWIPE_STEPS = 10;
 
-// The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
-test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
+test.use({ baseURL: WEB_BASE_URL });
 
 /**
  * Finds a square of the board.
@@ -138,8 +137,11 @@ function readTokenColor({ page, token }) {
 test('plays a whole game by pressing the squares, then a new one', async ({ page }) => {
   await page.goto(ROUTE_PATHS.localGame);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Partie locale');
-  // Not before the app has a service worker (deviation #312).
-  await expect(page.getByText('Hors ligne possible')).toHaveCount(0);
+  // Since the app has a service worker (#363, decision of deviation #312), in the panel of a
+  // desktop, which a phone does not show.
+  const offlineMention = page.getByText('Hors ligne possible', { exact: true });
+  if (await isPhoneLayout(page)) await expect(offlineMention).toBeHidden();
+  else await expect(offlineMention).toBeVisible();
 
   await press(getSquare({ page, square: 'e2' }));
   await expect(getSquare({ page, square: 'e2' })).toHaveAccessibleName(

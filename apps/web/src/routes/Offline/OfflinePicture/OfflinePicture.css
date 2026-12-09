@@ -1,0 +1,77 @@
+/*
+ * The picture of the « Hors ligne » artboard, with the tokens that the decision of #320 gives the
+ * same picture of the not-found screen: square squares of `space-9` (50 × 70 px in the mockup), so
+ * the board is 224 × 112 px, the corners of a board, no opacity, and the king at the 72 px of
+ * `type-result` (76), centered by the grid rather than by margins that depend on its glyph.
+ */
+.offline-picture {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, var(--space-9));
+  grid-template-rows: repeat(2, var(--space-9));
+  border-radius: var(--radius-board);
+  overflow: hidden;
+}
+
+.offline-picture__square--light {
+  background: var(--board-light);
+}
+
+.offline-picture__square--dark {
+  background: var(--board-dark);
+}
+
+.offline-picture__piece {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/*
+ * A black piece of the design system: `piece-black`, outlined with `piece-black-outline`, in the
+ * font of the pieces, in both themes (Board component, Pieces). It sways by 8 degrees on each side
+ * of its foot, over 3 s, as the artboard draws it.
+ */
+.offline-picture__glyph {
+  font: var(--type-result);
+  font-family: var(--font-pieces);
+  font-weight: normal;
+  letter-spacing: normal;
+  color: var(--piece-black);
+  -webkit-text-stroke: var(--piece-black-outline);
+  transform-origin: bottom center;
+  animation: offline-picture-sway 3s ease-in-out infinite;
+}
+
+/* The badge of the artboard: 40 px, the radius of the controls, on the ground of the page. */
+.offline-picture__badge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-md);
+  background: var(--ground);
+}
+
+@keyframes offline-picture-sway {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+/*
+ * When the page reduces its motion, for the device or the setting « Réduire les animations »
+ * (data-motion of <html>), the king stands still.
+ */
+:root[data-motion='reduced'] .offline-picture__glyph {
+  animation: none;
+}

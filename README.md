@@ -19,6 +19,7 @@ the final position, which keeps the result of the game on screen.
 | JavaScript (ES modules)        | Game model and UI of the served page, no framework          |
 | React 19, React Router 8       | Interface of the redesign in `apps/web`, not served yet     |
 | Fontsource fonts               | Self-hosted fonts of the texts and of the chess pieces      |
+| vite-plugin-pwa 2, Workbox 7   | Service worker of `apps/web`, which keeps it for offline    |
 | Vite 8                         | Dev server and production build                             |
 | Vitest 5, happy-dom 21         | Unit tests, with a DOM for the UI                           |
 | Testing Library 16             | Component tests of the React app                            |
@@ -70,7 +71,7 @@ page, which the site serves until the app replaces it:
 | ----------------- | -------------------------------------------------------------------------- |
 | `dev`             | Start its Vite dev server with Fast Refresh, on http://localhost:5173/     |
 | `build`           | Build it into `apps/web/dist/`                                             |
-| `preview`         | Serve that build on http://localhost:4173/                                 |
+| `preview`         | Serve that build on http://localhost:4173/, with the headers of `_headers` |
 | `test`            | Run its tests once; `pnpm test` at the root runs them with the others, too |
 | `design-system`   | Write its `tokens.css` and `bundle.css` again from `docs/design/`          |
 | `pieces-font`     | Write the font of the chess pieces again from its package, with fontTools  |
@@ -119,12 +120,15 @@ they compile the JSX as the build does:
 - in happy-dom, with Testing Library, each component's test beside it in its folder of
   `apps/web/src/`: each screen of `routes/` and the title of its document, the parts of the
   home, such as its sections and their helpers, the lost knight of the not-found screen, the
-  `PlaceholderScreen` of the screens still to build, the glyphs of the pieces of `utils/`, the
-  routes of `App` (every path of phase 2, unknown paths, the two links of the not-found screen,
-  and the shell around every screen), the header of `App/AppShell/` (its logo, its navigation,
+  « Hors ligne » state of `Offline/`, its picture, its icon and its retry, `UnknownPath/`, which
+  shows it for an unknown path while the device is offline, the `PlaceholderScreen` of the
+  screens still to build, the glyphs of the pieces of `utils/`, the routes of `App` (every path
+  of phase 2, unknown paths, online and offline, the two links of the not-found screen, and the
+  shell around every screen), the header of `App/AppShell/` (its logo, its navigation,
   its theme control, a blocked or full storage included, its link to the settings and its link
   to the code) and `main.jsx`, which starts the settings, shows the theme and the motion, and
-  renders the header and the screen of the address of the page;
+  renders the header and the screen of the address of the page; and the registration of the
+  service worker of `service-worker/`, in a production build alone, once the page has loaded;
   `vitest.setup.js` unmounts what each test rendered;
 - in happy-dom too, the game screen and its parts in `components/`: the board (the names of its
   squares, the arrows as it is shown, the marks of the selection, the last move, the check and
@@ -164,13 +168,18 @@ they compile the JSX as the build does:
   object of an older shape included, the store that applies the theme and the motion and follows
   the device and the other tabs, and `useSettings`; the theme and motion helpers of
   `apps/web/src/design-system/`; the settings screen of `routes/Settings/` and the toast of
-  `components/Toast/`; and the `useDocumentTitle`, `useDialogFocus` and `useMediaQuery` hooks of
-  `apps/web/src/hooks/`;
-- in Node.js, `apps/web/test/build.test.js`: a production build in memory, whose `index.html`
-  must hold no inline script, style element, style attribute nor event handler attribute, which
-  the Content Security Policy of `app/public/_headers` would block, and whose stylesheet loads the
-  Latin subset of the three fonts of the texts and the font of the chess pieces, a subset of at
-  most 10 KB, and nothing else, from `/assets/`;
+  `components/Toast/`; and the `useDocumentTitle`, `useDialogFocus`, `useMediaQuery` and
+  `useOnlineStatus` hooks of `apps/web/src/hooks/`;
+- in Node.js, `apps/web/test/build.test.js`: a production build in a temporary folder, whose
+  `index.html` must hold no inline script, style element, style attribute nor event handler
+  attribute, which the Content Security Policy of `app/public/_headers` would block, and whose
+  stylesheet loads the Latin subset of the three fonts of the texts and the font of the chess
+  pieces, a subset of at most 10 KB, and nothing else, from `/assets/`; and its service worker,
+  `sw.js` at the root, which precaches every other file of the build, the engine and its license
+  included, takes the open pages at once and reloads none, and which only the script of the page
+  registers;
+- in Node.js, `apps/web/test/preview-headers.test.js`: the Vite plugin that makes `vite preview`
+  of the app send the headers of `app/public/_headers`, its patterns, a splat or an exact path;
 - in Node.js, `apps/web/test/engine-files.test.js`: the copy of the engine, its WebAssembly and its
   license to `public/engine/`, and the Vite plugin that makes it, which tests skip;
 - in Node.js, `apps/web/test/engine-strength.test.js` and `engine-strength-games.test.js`: the
@@ -258,55 +267,62 @@ without its Content Security Policy, and on any console error, a blocked script 
 `headers.spec.js` checks, in desktop Chromium alone, the headers of the home page, of the hashed
 script and stylesheet, of the public files and of the 404 page, against the rules of `_headers`. The
 suite also builds the React app and serves `apps/web/dist/` on a second free port, for the specs of
-`e2e/web/`, whose pages, and the worker of the engine, get the policy of `_headers` from the test,
-with `addPagePolicy`, since that preview sends no header. `design-system.spec.js` checks the theme
-of a first visit, also as painted before the script runs, and the kept choice, and, on every screen
-in both themes, that each text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but
-those of a disabled control, of a picture or of a decoration hidden from assistive technologies,
-which WCAG leaves out, the coordinates of the game board aside, which players read, has a line
-height set by the tokens, and is drawn in a font loaded from `/assets/` of the site, the chess
-pieces included, which makes no request to another origin. It checks that the screens with a board,
-and only those, preload the font of the pieces, and, in Chromium, whose DevTools protocol tells
-which font drew a text, that the site's font draws every piece the page shows. It also lays out on
-the home a group of Choice tiles, with the classes of the design system alone, and checks that each
-tile and its two lines take the type of the tokens, not the default of a button, and, with a
-keyboard, the `brass-ink` ring of each tile. `app-shell.spec.js` checks that every screen sits under
-the header, whose logo leads home, and has the title of its document, that the theme control
-switches the theme and keeps the choice after a reload, that the keyboard reaches each control of
-the header, then the two buttons of the not-found screen, with the `brass-ink` focus ring of the
-design system, and the size of the header on each side of 720 px and on the narrowest phone.
-`home.spec.js` checks that each action of phase 2 of the home opens its route, its layouts on each
-side of 720 px with no sideways scroll, the squares of its board, and its focus rings and time
-controls under a keyboard. `not-found.spec.js` checks the not-found screen on a desktop in both
-themes, its buttons stacked across the screen on three phones, and its knight, which holds still
-when the device asks for reduced motion. `local-game.spec.js` plays the local game by clicks, taps
-and the keyboard: a checkmate and a new game, castling, en passant, a promotion chosen or cancelled,
-a stalemate, a draw and the resignation of each side kept in `localStorage`, « Abandonner » in
-coral after « Déclarer nulle », at 4.5:1 also on the background of its hover, with its modal at
-4.5:1 and its focus under a keyboard, a reload, the turned board, a board that fits the width of
-each screen, the coordinates at 4.5:1 on every state of their square, and the hint of the
-promotion choice for a mouse or for a touch screen; on a phone, the action bar at the bottom of
-the window, the sheets of the moves and of the promotion, opened and closed by a press, a swipe
-or the keyboard, with the focus kept inside and given back, and their texts at 4.5:1 in both
-themes.
-`settings.spec.js` opens the settings from the gear of the header and checks that each setting
-applies at once, survives a reload and reaches the local game: the theme, in step with the header
-and following the device under « Système », the coordinates, the possible moves, the automatic
-queen, the turned board, and the reduced motion, whose animations then move nothing, and which the
-device can force on. It checks the warning of a storage that keeps nothing, where the toast shows,
-the layout on each side of 960 and 720 px down to 320 px with no sideways scroll, and the focus
-rings of a keyboard in both themes. `computer-game.spec.js` checks that the site serves the engine,
-its WebAssembly and its license from `/engine/`, starts games from the settings and plays them
-against the real engine under the policy, as white at level 1 and as black at level 8, takes back
-the reply of the engine with the move of the player down to the start, and the move of the player
-alone during the search of level 8, whose reply never comes, with « Annuler le coup » before
-« Abandonner » on one row, at 4.5:1 in both themes and ringed in brass under a keyboard, checks that
-a direct visit of the game opens the settings, that the engine stops when the player leaves, and
-lays the settings out on each side of 720 px. The photo behind the page loses its blur, which WebKit
-paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
-`contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what
-they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars
-of a desktop window, which take room from the page where the overlay ones of a phone take none.
+`e2e/web/`, with `vite preview`, which sends the headers of `_headers` through a plugin of the app:
+the pages, the worker of the engine and the responses that the service worker keeps for offline all
+carry the policy of the site. `design-system.spec.js` checks the theme of a first visit, also as
+painted before the script runs, and the kept choice, and, on every screen in both themes, that each
+text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but those of a disabled control,
+of a picture or of a decoration hidden from assistive technologies, which WCAG leaves out, the
+coordinates of the game board aside, which players read, has a line height set by the tokens, and is
+drawn in a font loaded from `/assets/` of the site, the chess pieces included, which makes no
+request to another origin. It checks that the screens with a board, and only those, preload the font
+of the pieces, and, in Chromium, whose DevTools protocol tells which font drew a text, that the
+site's font draws every piece the page shows. It also lays out on the home a group of Choice tiles,
+with the classes of the design system alone, and checks that each tile and its two lines take the
+type of the tokens, not the default of a button, and, with a keyboard, the `brass-ink` ring of each
+tile. `app-shell.spec.js` checks that every screen sits under the header, whose logo leads home, and
+has the title of its document, that the theme control switches the theme and keeps the choice after
+a reload, that the keyboard reaches each control of the header, then the two buttons of the
+not-found screen, with the `brass-ink` focus ring of the design system, and the size of the header
+on each side of 720 px and on the narrowest phone. `home.spec.js` checks that each action of phase 2
+of the home opens its route, its layouts on each side of 720 px with no sideways scroll, the squares
+of its board, and its focus rings and time controls under a keyboard. `not-found.spec.js` checks the
+not-found screen on a desktop in both themes, its buttons stacked across the screen on three phones,
+and its knight, which holds still when the device asks for reduced motion. `local-game.spec.js`
+plays the local game by clicks, taps and the keyboard: « Hors ligne possible » in the panel of a
+desktop, a checkmate and a new game, castling, en passant, a promotion chosen or cancelled, a
+stalemate, a draw and the resignation of each side kept in `localStorage`, « Abandonner » in coral
+after « Déclarer nulle », at 4.5:1 also on the background of its hover, with its modal at 4.5:1 and
+its focus under a keyboard, a reload, the turned board, a board that fits the width of each screen,
+the coordinates at 4.5:1 on every state of their square, and the hint of the promotion choice for a
+mouse or for a touch screen; on a phone, the action bar at the bottom of the window, the sheets of
+the moves and of the promotion, opened and closed by a press, a swipe or the keyboard, with the
+focus kept inside and given back, and their texts at 4.5:1 in both themes. `settings.spec.js` opens
+the settings from the gear of the header and checks that each setting applies at once, survives a
+reload and reaches the local game: the theme, in step with the header and following the device under
+« Système », the coordinates, the possible moves, the automatic queen, the turned board, and the
+reduced motion, whose animations then move nothing, and which the device can force on. It checks the
+warning of a storage that keeps nothing, where the toast shows, the layout on each side of 960 and
+720 px down to 320 px with no sideways scroll, and the focus rings of a keyboard in both themes.
+`computer-game.spec.js` checks that the site serves the engine, its WebAssembly and its license from
+`/engine/`, starts games from the settings and plays them against the real engine under the policy,
+as white at level 1 and as black at level 8, takes back the reply of the engine with the move of the
+player down to the start, and the move of the player alone during the search of level 8, whose reply
+never comes, with « Annuler le coup » before « Abandonner » on one row, at 4.5:1 in both themes and
+ringed in brass under a keyboard, checks that a direct visit of the game opens the settings, that
+the engine stops when the player leaves, and lays the settings out on each side of 720 px.
+`offline.spec.js` visits the app once, waits until its service worker controls the page, cuts the
+network and reloads: the app loads again, a whole local game ends in a checkmate, and a whole game
+against the engine at level 8 ends in its mate, the player opening its king to it. Offline, an
+unknown path shows the « Hors ligne » state, which leads to the local game and to the settings of
+the computer and turns back to the not-found screen with the network; the spec checks its texts at
+4.5:1 with a line height of the tokens in both themes, the `brass-ink` ring of each control, its
+picture and its two cards on a desktop, and its tile and its buttons stacked across three phones
+with no sideways scroll. The photo behind the page loses its blur, which WebKit paints slowly
+without a GPU, except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`. [ADR
+0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they check.
+`scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars of a
+desktop window, which take room from the page where the overlay ones of a phone take none.
 `forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
 emulation, but paints the normal colors of the page. The `mobile-webkit` project runs the other
 specs on an emulated iPhone SE (320x568, touch), and the `mobile-chromium` project on an emulated
@@ -401,8 +417,9 @@ apps/                Applications of the pnpm workspace
                      bundle.css, for `pnpm --filter @chess/web design-system`; pieces-font/:
                      writes the font of the pieces, for `pnpm --filter @chess/web pieces-font`;
                      engine/: the Vite plugin that copies the engine to public/engine/ when Vite
-                     starts, and strength/, which measures the Elo of the levels, for
-                     `pnpm --filter @chess/web engine-strength`
+                     starts; strength/, which measures the Elo of the levels, for
+                     `pnpm --filter @chess/web engine-strength`; preview-headers/: the Vite
+                     plugin that makes `vite preview` send the headers of app/public/_headers
     src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
                      its test and its stylesheet
       App/           The routes of the app, in React Router's declarative mode, inside the
@@ -437,22 +454,31 @@ apps/                Applications of the pnpm workspace
                      fonts/ holds the font of the chess pieces, generated by `pieces-font`, and
                      its license, and pieces-font/ preloads it on the screens with a board
       hooks/         Hooks shared by the screens: useDocumentTitle, which names the document
-                     of a screen, the home screen keeping « Jeu d'échecs » alone
+                     of a screen, the home screen keeping « Jeu d'échecs » alone, and
+                     useOnlineStatus, which follows the network of the device
       main.jsx       Entry: starts the settings, which show the theme and the motion, then
-                     renders the app in a BrowserRouter into the root element
+                     renders the app in a BrowserRouter into the root element and registers
+                     the service worker
       routes/        One folder per screen: Home, ComputerSettings, LocalGame, ComputerGame,
-                     Settings, and NotFound for an unknown path; constants.js holds their paths
-                     and names
+                     Settings, NotFound for an unknown path, and Offline, the « Hors ligne »
+                     state that UnknownPath shows in its place while the device is offline;
+                     constants.js holds their paths and names
+      service-worker/
+                     Registers the service worker that the PWA plugin builds, sw.js, in a
+                     production build alone
       settings/      The settings of the visitors, without React components but useSettings:
                      their defaults and checks, their storage in localStorage (ec-settings, the
                      theme under ec-theme), and the store that applies them and follows the
                      device and the other tabs
       utils/         Helpers shared by the screens: pieces.js, toPieceGlyph, which writes the
                      glyph of a piece in its text presentation
-    test/            Tests outside the components: the Content Security Policy and the fonts of
-                     the build, and the drift of tokens.css and bundle.css from docs/design/
+    test/            Tests outside the components: the Content Security Policy, the fonts and
+                     the service worker of the build, the plugin of the preview headers, and
+                     the drift of tokens.css and bundle.css from docs/design/
     vite.config.js   Vite config: the React plugin, kept off the sources of @chess/rules so that
-                     their coverage matches their own tests, and the plugin of the engine files
+                     their coverage matches their own tests, the plugin of the engine files,
+                     vite-plugin-pwa, which builds the service worker, and the plugin of the
+                     preview headers
     vitest.config.js The Vitest project of the app, on top of its Vite config
     vitest.setup.js  Unmounts what each test rendered
 commitlint/          Ticket reference rule, bot commits and the pull request title config
@@ -746,14 +772,44 @@ Policy, a Permissions Policy, HSTS, `X-Content-Type-Options: nosniff` and `Refer
 strict-origin-when-cross-origin` on every page. Pages sent the last two by itself, the Worker does
 not; nor does it send the `Access-Control-Allow-Origin: *` of Pages, on purpose (#285): nothing
 reads the files of the site from another origin, and the API of phase 3, with its session cookies,
-must not allow it. The policy only allows the scripts, styles, images and requests of the site
-itself, and `'wasm-unsafe-eval'`, which lets the engine of the computer compile its WebAssembly and
+must not allow it. The policy only allows the scripts, styles, images, requests and workers of the
+site itself, `worker-src 'self'` running the worker of the engine and the service worker of the
+app, and `'wasm-unsafe-eval'`, which lets the engine of the computer compile its WebAssembly and
 runs no JavaScript from a string (ADR 0018), never inline code: a page must hold no `<style>`,
 `style` attribute, inline script or event handler attribute. Change `frame-ancestors` in that file
 to embed the game in another site. HSTS lasts one year and covers this host only, without
 `includeSubDomains` or `preload`, since this repository does not serve the parent `issoufi.fr`. The
 rules apply to what the static assets answer, through the assets binding too, but not to a response
 that the code of the Worker builds itself: such a response sets its own headers.
+
+### Offline play and updates
+
+The React app of `apps/web` registers a service worker, `sw.js`, that `vite-plugin-pwa` builds with
+Workbox, once its page has loaded, in a production build alone. The site serves `app/` until the
+switch to the React app, so no visitor gets that worker yet. It precaches every file of the build:
+`index.html`, the hashed scripts, stylesheet and fonts of `/assets/`, and the engine of `/engine/`,
+its WebAssembly and its license, about 2.4 MB. After one visit, the app loads without a network:
+the worker answers every address of the app with the precached `index.html`, and the local game
+and the game against the computer play to their end. While the device is offline, an address that
+needs the server, an unknown path of phase 2 included, shows the « Hors ligne » state, whose
+« Réessayer » loads the page again; the app shows the page of the address again as soon as the
+network comes back.
+
+A deployment reaches the visitors in four steps, without breaking a game in progress:
+
+1. On each load of a page of the app, the browser fetches `sw.js` again, past its HTTP cache. A new
+   deployment changes it, since it lists the revision of every precached file.
+2. The new worker installs beside the old one and downloads the files that changed, while the open
+   pages go on with the old ones.
+3. It then takes over at once (`skipWaiting` and `clientsClaim`) without reloading any page, and
+   deletes the files of the old version (`cleanupOutdatedCaches`). An open game goes on with the
+   code that its page already loaded: the app loads its script with the page, and a game against
+   the computer starts its engine before its first move.
+4. The next load of a page, a reload or a new tab, runs the new version, which reads back the local
+   game that `localStorage` keeps after each move.
+
+The update is silent: no banner asks to reload. `apps/web/test/build.test.js` checks that the
+worker skips the wait, claims the pages and reloads none.
 
 ### Uptime monitor settings
 
@@ -804,6 +860,9 @@ the monitor in Better Stack, under Monitors › Échecs accueil.
   dependency needs one. Those of `esbuild` and `workerd`, which Wrangler and the Cloudflare
   plugins bring, are listed as `false`: they only check the binary that pnpm installs from the
   platform package, and pnpm 12 fails an install on a build script that the file does not name.
+  Its `overrides` lift the `glob` of `workbox-build`, which `vite-plugin-pwa` brings, to version
+  14: the version 11 that it asks for depends on a `minimatch` with known advisories, and
+  `workbox-build` only calls `globSync` with options that version 14 keeps.
 - The React app takes every color, size, radius and type style from the custom properties of
   `apps/web/src/design-system/tokens.css` and the `ec-` classes of `bundle.css`, never a value of
   its own. Both come from `docs/design/`: after a change of `tokens.json` or of the design

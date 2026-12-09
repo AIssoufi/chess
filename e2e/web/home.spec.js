@@ -184,7 +184,7 @@ function readBrassInkColor(page) {
   });
 }
 
-test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
+test.use({ baseURL: WEB_BASE_URL });
 
 test.beforeEach(async ({ page }) => {
   await page.goto(ROUTE_PATHS.home);

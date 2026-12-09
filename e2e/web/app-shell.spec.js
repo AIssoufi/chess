@@ -93,8 +93,7 @@ const ICON_BUTTON_SIDE_PX = 44;
 /** The side of the mark of the logo, `space-7` on a wide screen and `space-6` on a phone. */
 const MARK_SIDES_PX = Object.freeze({ wide: 32, phone: 24 });
 
-// The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
-test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
+test.use({ baseURL: WEB_BASE_URL });
 
 for (const { path, name, title } of SCREENS) {
   test(`shows ${path} under the header, whose logo leads home`, async ({ page }) => {

@@ -15,14 +15,16 @@ export const ROUTE_PATHS = Object.freeze({
 export const UNKNOWN_PATH = '*';
 
 /**
- * The name of each screen, keyed as `ROUTE_PATHS` with the not-found screen in addition: the
- * heading of the screen, and the start of the title of its document, with three exceptions. The
- * home screen is headed by the title of its hero (`HERO_TITLE` of `Home/HomeHero/constants.js`),
- * and its document has the title of the site alone. The not-found screen is headed by the
- * sentence of the « Erreur » artboard (`NOT_FOUND_TEXTS` of `NotFound/constants.js`). Both screens
- * of the computer are headed « Contre l’ordinateur », as the "Ordinateur" and "Partie" artboards
- * do (`COMPUTER_SETTINGS_TEXTS` of `ComputerSettings/constants.js`, `COMPUTER_TEXTS` of
- * `game/sources/computer/constants.js`).
+ * The name of each screen, keyed as `ROUTE_PATHS` with the not-found screen and the « Hors ligne »
+ * state in addition: the heading of the screen, and the start of the title of its document, with
+ * four exceptions. The home screen is headed by the title of its hero (`HERO_TITLE` of
+ * `Home/HomeHero/constants.js`), and its document has the title of the site alone. The not-found
+ * screen is headed by the sentence of the « Erreur » artboard (`NOT_FOUND_TEXTS` of
+ * `NotFound/constants.js`). Both screens of the computer are headed « Contre l’ordinateur », as
+ * the "Ordinateur" and "Partie" artboards do (`COMPUTER_SETTINGS_TEXTS` of
+ * `ComputerSettings/constants.js`, `COMPUTER_TEXTS` of `game/sources/computer/constants.js`). The
+ * « Hors ligne » state is headed by the sentence of its artboard (`OFFLINE_TEXTS` of
+ * `Offline/constants.js`), and its document takes the title of that artboard.
  */
 export const SCREEN_NAMES = Object.freeze({
   home: 'Accueil',
@@ -31,4 +33,5 @@ export const SCREEN_NAMES = Object.freeze({
   computerGame: "Partie contre l'ordinateur",
   settings: 'Paramètres',
   notFound: 'Page introuvable',
+  offline: 'Pas de connexion',
 });

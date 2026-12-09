@@ -72,45 +72,12 @@ export async function openPageWithoutPolicy(context) {
   return page;
 }
 
-/** The folder of the site that serves the engine of the computer, whose script runs in a worker. */
-const ENGINE_PATH = '/engine/';
-
-/**
- * Tells whether a request loads a document that runs under its own Content Security Policy: a
- * page, or the script of the engine, which a worker runs under the policy of its own response.
- *
- * @param {import('@playwright/test').Request} request A request of the page.
- * @returns {boolean} Whether the policy of `_headers` must come with its response.
- */
-function isPolicyHolder(request) {
-  if (request.resourceType() === 'document') return true;
-  const { pathname } = new URL(request.url());
-  return pathname.startsWith(ENGINE_PATH) && pathname.endsWith('.js');
-}
-
-/**
- * Gives a page, and the worker of the engine, the Content Security Policy of `_headers`, which a
- * server that sends no header leaves out, and lets every other request through.
- *
- * @param {import('@playwright/test').Route} route A request of the page.
- * @returns {Promise<void>} Resolves once the request is answered.
- */
-async function addPagePolicyTo(route) {
-  if (!isPolicyHolder(route.request())) return route.continue();
-
-  const response = await route.fetch();
-  await route.fulfill({
-    response,
-    headers: { ...response.headers(), [CSP_HEADER_KEY]: PAGE_POLICY },
-  });
-}
-
 /**
  * The Playwright `test`, with a page whose every document must come with the Content Security
- * Policy of `_headers`, which the Worker sends, that fails its test on any uncaught error or
- * console error of the game, a violation of that policy included, and that shows the photo without
- * its blur unless the test sets `keepPhotoBlur`. The specs of a server that sends no header, such
- * as the preview of `apps/web`, set `addPagePolicy`, which gives each page that policy.
+ * Policy of `_headers`, which the Worker sends, and the preview of `apps/web` too, that fails its
+ * test on any uncaught error or console error of the game, a violation of that policy included, and
+ * that shows the photo without its blur unless the test sets `keepPhotoBlur`. A page that the
+ * service worker of `apps/web` serves from its cache keeps the headers it was precached with.
  */
 export const test = base.extend({
   // The tests that read the real background behind the texts, such as the contrast spec, keep the
@@ -121,19 +88,6 @@ export const test = base.extend({
       const isBlurLifted = !keepPhotoBlur;
       if (isBlurLifted) await page.addInitScript(adoptPhotoBlurLift, NO_PHOTO_BLUR_STYLE);
       await use(isBlurLifted);
-    },
-    { auto: true },
-  ],
-  // The preview of `apps/web` sends no header until the Worker serves the app (#289), so its specs
-  // add the policy of `_headers` to their pages with `test.use({ addPagePolicy: true })`.
-  addPagePolicy: [false, { option: true }],
-  pagePolicyAddition: [
-    async ({ page, addPagePolicy }, use) => {
-      if (addPagePolicy) await page.route('**/*', addPagePolicyTo);
-      await use(addPagePolicy);
-      // A test may end while the worker of the engine still loads its script, whose fetch then
-      // fails with the page: that failure belongs to no test.
-      if (addPagePolicy) await page.unrouteAll({ behavior: 'ignoreErrors' });
     },
     { auto: true },
   ],

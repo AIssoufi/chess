@@ -12,6 +12,12 @@ allowBuilds:
   esbuild: false
   workerd: false
 
+# workbox-build 7.4.1, which vite-plugin-pwa runs at build time to write the service worker, asks
+# for glob 11, whose glob and minimatch carry advisories fixed only in glob 14.0.6 and later. It
+# calls `globSync(pattern, { cwd, follow, ignore })` alone, which glob 14 keeps as it is.
+overrides:
+  workbox-build>glob: ^14.0.6
+
 # Declared once here and referred to as `catalog:` in each package.json, so that every package of
 # the workspace runs the same Vitest, with the same DOM. Change the versions here, never in a
 # package.json.

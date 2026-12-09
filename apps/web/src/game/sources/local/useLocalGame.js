@@ -88,9 +88,9 @@ export function useLocalGame() {
     return {
       view,
       ...LOCAL_GAME_INFO,
-      // The local game needs no network, but the page cannot reload without one until the app has
-      // a service worker: the screen says nothing of it until then (deviation #312).
-      isOfflineCapable: false,
+      // The local game needs no network, and the service worker loads its page without one: the
+      // screen says so, as the « Partie locale » artboard does (#363, decision of deviation #312).
+      isOfflineCapable: true,
       settingsPath: null,
       // Both players share the screen: white at the bottom, unless they turn the board.
       perspective: 'white',
