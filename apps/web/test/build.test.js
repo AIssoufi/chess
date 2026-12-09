@@ -4,8 +4,11 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
+import sharp from 'sharp';
 import { build } from 'vite';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { APP_ICONS } from '../scripts/app-icons/constants.js';
+import { THEME_COLORS } from '../src/design-system/theme/constants.js';
 import { ENGINE_FILES, ENGINE_FOLDER } from '../src/engine/constants.js';
 import { SERVICE_WORKER_FILE } from '../src/service-worker/constants.js';
 
@@ -88,6 +91,54 @@ const SERVICE_WORKER_CALLS = Object.freeze([
   'self.clients.claim()',
   'createHandlerBoundToURL',
 ]);
+
+/** The file of the web app manifest in a build, which `vite-plugin-pwa` writes. */
+const MANIFEST_FILE = 'manifest.webmanifest';
+
+/**
+ * The web app manifest that the app must serve (#375, after the decision of #374): « Jeu
+ * d'échecs », the word of the uptime monitor, in French, opened at the root as a standalone app,
+ * with the colors of the ground of the dark theme (deviation #382) and the icons of 192 and 512
+ * pixels drawn from `app-icon.svg`.
+ */
+const EXPECTED_MANIFEST = Object.freeze({
+  name: "Jeu d'échecs",
+  short_name: 'Échecs',
+  lang: 'fr',
+  id: '/',
+  start_url: '/',
+  scope: '/',
+  display: 'standalone',
+  theme_color: '#0d0f0e',
+  background_color: '#0d0f0e',
+  icons: [
+    { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+  ],
+});
+
+/**
+ * Reads the links and the `theme-color` elements of the head of a page.
+ *
+ * @param {string} html The page.
+ * @returns {Promise<{ links: Record<string, string>[], themeColors: Record<string, string>[] }>}
+ *   The attributes of each `<link>` that is not a stylesheet, and of each `theme-color`, in
+ *   document order.
+ */
+async function readHead(html) {
+  const window = new Window();
+  const document = new window.DOMParser().parseFromString(html, 'text/html');
+  const readAttributes = (element) =>
+    Object.fromEntries([...element.attributes].map(({ name, value }) => [name, value]));
+  const links = [...document.head.querySelectorAll('link:not([rel="stylesheet"])')].map(
+    readAttributes
+  );
+  const themeColors = [...document.head.querySelectorAll('meta[name="theme-color"]')].map(
+    readAttributes
+  );
+  await window.happyDOM.close();
+  return { links, themeColors };
+}
 
 /**
  * Lists the files that a service worker of Workbox precaches.
@@ -206,6 +257,27 @@ describe('readCssUrls', () => {
   });
 });
 
+describe('readHead', () => {
+  it('reads the links but the stylesheets, and the theme colors, with their attributes', async () => {
+    const html =
+      '<head><link rel="icon" href="/favicon.svg" type="image/svg+xml">' +
+      '<link rel="stylesheet" href="/assets/index.css">' +
+      '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">' +
+      '<meta name="description" content="x"></head>';
+
+    expect(await readHead(html)).toEqual({
+      links: [{ rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
+      themeColors: [
+        { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
+      ],
+    });
+  });
+
+  it('reads nothing in a page without a head of its own', async () => {
+    expect(await readHead('')).toEqual({ links: [], themeColors: [] });
+  });
+});
+
 describe('readPrecacheUrls', () => {
   it('reads the URL of every entry, with or without a revision', () => {
     const source =
@@ -290,6 +362,58 @@ describe('the build of the app', () => {
     expect(fileNames).toContain(SERVICE_WORKER_FILE);
   });
 
+  it('links the favicons, the touch icon, the manifest and a theme color per appearance', async () => {
+    const [html] = readTextFiles({ files, isWanted: (fileName) => fileName === 'index.html' });
+
+    const { links, themeColors } = await readHead(html);
+
+    expect(links).toEqual([
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/favicon-32.png', sizes: '32x32' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: `/${MANIFEST_FILE}` },
+    ]);
+    expect(themeColors).toEqual([
+      {
+        name: 'theme-color',
+        content: THEME_COLORS.dark,
+        media: '(prefers-color-scheme: dark)',
+      },
+      {
+        name: 'theme-color',
+        content: THEME_COLORS.light,
+        media: '(prefers-color-scheme: light)',
+      },
+    ]);
+  });
+
+  it('holds every file that the head of its page links', async () => {
+    const [html] = readTextFiles({ files, isWanted: (fileName) => fileName === 'index.html' });
+    const fileNames = files.map(({ fileName }) => fileName);
+
+    const { links } = await readHead(html);
+
+    expect(links.length).toBeGreaterThan(0);
+    for (const { href } of links) expect(fileNames, href).toContain(href.slice(1));
+  });
+
+  it('writes the web app manifest of the app', () => {
+    const [manifest] = readTextFiles({ files, isWanted: (fileName) => fileName === MANIFEST_FILE });
+
+    expect(JSON.parse(manifest)).toEqual(EXPECTED_MANIFEST);
+  });
+
+  it('holds each icon of the app at its size', async () => {
+    const pngIcons = APP_ICONS.filter(({ size }) => size !== null);
+
+    for (const { file, size } of pngIcons) {
+      const icon = files.find(({ fileName }) => fileName === file);
+      expect(icon, file).toBeDefined();
+      const metadata = await sharp(icon.source).metadata();
+      expect(metadata, file).toMatchObject({ format: 'png', width: size, height: size });
+    }
+  });
+
   it('precaches every other file of the build: the page, its code, the fonts and the engine', () => {
     const [serviceWorker] = readTextFiles({
       files,
@@ -307,8 +431,11 @@ describe('the build of the app', () => {
         `${ENGINE_FOLDER}/${ENGINE_FILES.script}`,
         `${ENGINE_FOLDER}/${ENGINE_FILES.wasm}`,
         `${ENGINE_FOLDER}/${ENGINE_FILES.license}`,
+        MANIFEST_FILE,
+        ...APP_ICONS.map(({ file }) => file),
       ])
     );
+    expect(new Set(precached).size).toBe(precached.length);
     expect(precached.filter((url) => url.endsWith('.woff2'))).toHaveLength(FONT_COUNT);
   });
 
@@ -329,7 +456,7 @@ describe('the build of the app', () => {
       isWanted: (fileName) => fileName.startsWith('assets/') && fileName.endsWith('.js'),
     });
 
-    expect(html).not.toMatch(/registerSW|manifest/);
+    expect(html).not.toMatch(/registerSW/);
     expect(script).toMatch(SERVICE_WORKER_URL_PATTERN);
   });
 });

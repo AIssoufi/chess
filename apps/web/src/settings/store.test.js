@@ -1,7 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MOTION_ATTRIBUTE } from '../design-system/motion/constants.js';
-import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../design-system/theme/constants.js';
-import { blockLocalStorage } from '../design-system/theme/test-utils.js';
+import {
+  THEME_ATTRIBUTE,
+  THEME_COLORS,
+  THEME_STORAGE_KEY,
+} from '../design-system/theme/constants.js';
+import {
+  addThemeColorElements,
+  blockLocalStorage,
+  readThemeColors,
+  removeThemeColorElements,
+} from '../design-system/theme/test-utils.js';
 import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY } from './constants.js';
 import { storeSettings } from './storage.js';
 import { createSettingsStore, initSettings, settingsStore, updateSettings } from './store.js';
@@ -47,6 +56,7 @@ afterEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute(THEME_ATTRIBUTE);
   document.documentElement.removeAttribute(MOTION_ATTRIBUTE);
+  removeThemeColorElements();
 });
 
 describe('createSettingsStore', () => {
@@ -155,6 +165,39 @@ describe('createSettingsStore', () => {
       expect(readShown().theme).toBe('dark');
     });
 
+    it('gives the browser the color of the theme kept, over that of the device', () => {
+      stubDeviceMedia({ isLight: false });
+      addThemeColorElements();
+      storeSettings({ ...DEFAULT_SETTINGS, theme: 'light' });
+
+      startStore(createSettingsStore());
+
+      expect(readThemeColors()).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+    });
+
+    it('changes the color of the browser with the device while the theme follows it', () => {
+      const device = stubDeviceMedia({ isLight: false });
+      addThemeColorElements();
+      startStore(createSettingsStore());
+      expect(readThemeColors()).toEqual([THEME_COLORS.dark, THEME_COLORS.dark]);
+
+      device.change({ isLight: true });
+
+      expect(readThemeColors()).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+    });
+
+    it('keeps the color of the chosen theme when the device changes its own', () => {
+      const device = stubDeviceMedia({ isLight: true });
+      addThemeColorElements();
+      storeSettings({ ...DEFAULT_SETTINGS, theme: 'dark' });
+      startStore(createSettingsStore());
+
+      device.change({ isLight: false });
+      device.change({ isLight: true });
+
+      expect(readThemeColors()).toEqual([THEME_COLORS.dark, THEME_COLORS.dark]);
+    });
+
     it('follows the device when it starts or stops asking for reduced motion', () => {
       const device = stubDeviceMedia();
       const store = createSettingsStore();
@@ -259,6 +302,33 @@ describe('createSettingsStore', () => {
 
       expect(readShown().theme).toBe('light');
       expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    });
+
+    it('switches the color of the browser with the theme chosen, then back to the device', () => {
+      stubDeviceMedia({ isLight: true });
+      addThemeColorElements();
+      const store = createSettingsStore();
+
+      store.update({ theme: 'dark' });
+      expect(readThemeColors()).toEqual([THEME_COLORS.dark, THEME_COLORS.dark]);
+
+      store.update({ theme: 'light' });
+      expect(readThemeColors()).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+
+      store.update({ theme: 'dark' });
+      store.update({ theme: 'system' });
+      expect(readThemeColors()).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+    });
+
+    it('leaves the color of the browser as it is for a change that does not fit', () => {
+      stubDeviceMedia({ isLight: false });
+      addThemeColorElements();
+      const store = createSettingsStore();
+      store.update({ theme: 'light' });
+
+      store.update({ theme: 'sepia' });
+
+      expect(readThemeColors()).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
     });
 
     it('keeps the reduced motion of the device when the player turns the setting off', () => {

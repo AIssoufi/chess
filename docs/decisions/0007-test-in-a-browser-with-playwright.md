@@ -443,6 +443,20 @@ In the pull request that closes #78:
   `e2e/helpers/game-screen/`. Of the 60 tests of `offline.spec.js` in the five projects, 56 pass,
   Firefox on macOS included, with no `test.fixme`, and the 4 keyboard tests of the phones are
   skipped.
+- Update of 2026-12-09 (#375): the React app serves a web app manifest, its icons and
+  `theme-color`, so the new `e2e/web/install.spec.js` checks, in the two Chromium projects, the
+  installability criteria of Chromium on the manifest that `Page.getAppManifest` gives as Chromium
+  parsed it: no parse error, a name, a start URL, a standalone display, no related applications,
+  icons of 192 and 512 pixels that the page decodes at those sizes, and a secure page. Chromium
+  159 no longer reports these criteria through `Page.getInstallabilityErrors`, which answers no
+  error even for a page without a manifest, so the spec does not rely on it. In every project, it
+  checks that the favicons, the iOS touch icon and the icons of the manifest come as pictures, that
+  the service worker keeps the manifest and the icons for offline after one visit, and that both
+  `theme-color` elements hold the `ground` of the theme shown: that of the device on a first visit,
+  in both appearances, the other one after the switch of the header and a reload, and the theme of
+  each tile of the settings, then the device again under « Système ». Of the 30 tests of the spec
+  in the five projects, 27 pass, Firefox on macOS included, with no `test.fixme`, and the 3
+  installability tests of Firefox and WebKit are skipped.
 
 ## Alternatives considered
 
