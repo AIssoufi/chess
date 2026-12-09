@@ -1,4 +1,5 @@
-import { SOURCE_CODE_LABEL, SOURCE_CODE_URL } from './constants.js';
+import { SOURCE_CODE_URL } from '../../../../constants/sourceCode.js';
+import { SOURCE_CODE_LABEL } from './constants.js';
 import { GitHubIcon } from './GitHubIcon/GitHubIcon.jsx';
 
 /**
