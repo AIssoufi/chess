@@ -56,9 +56,6 @@ export const RESIGNATION_MODAL_TEXTS = Object.freeze({
   confirm: 'Abandonner',
 });
 
-/** The media query of the layout of a phone, under the 720 px of the mobile artboards. */
-export const PHONE_LAYOUT_QUERY = '(width < 720px)';
-
 /** The moves the board shows for the selected piece when the setting of the moves is off. */
 export const NO_TARGETS = Object.freeze([]);
 

@@ -1,0 +1,40 @@
+/*
+ * The page of the "Connexion" artboard: 1,120 px at most, the pitch and the card side by side,
+ * 56 px apart and centered on each other, each at least 420 px wide, so that they wrap one above
+ * the other when the window cannot hold both.
+ */
+.sign-in {
+  --sign-in-max-width: 1120px; /* the width of the page of the artboard */
+  --sign-in-part-width: 420px; /* the smallest width of the pitch and of the card */
+
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-9);
+  max-width: var(--sign-in-max-width);
+  margin: 0 auto;
+  padding: var(--space-9) clamp(var(--space-4), 4vw, var(--space-8));
+}
+
+.sign-in > * {
+  flex: 1 1 var(--sign-in-part-width);
+}
+
+/*
+ * "Mobile connexion": the heading, the lead, then the forms on the ground of the page, without
+ * the frame of the card, 24 px apart, with 20 px above and 40 px below.
+ */
+@media (width < 720px) {
+  .sign-in {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+
+  .sign-in > * {
+    flex: none;
+  }
+}

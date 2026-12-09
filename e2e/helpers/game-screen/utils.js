@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PHONE_LAYOUT_QUERY } from '../../../apps/web/src/components/GameScreen/constants.js';
+import { PHONE_LAYOUT_QUERY } from '../../../apps/web/src/constants/layout.js';
 import { SAVED_GAME_KEY } from '../../../apps/web/src/game/saved-game/constants.js';
 import { serializeSavedGame } from '../../../apps/web/src/game/saved-game/utils.js';
 import { ROUTE_PATHS } from '../../../apps/web/src/routes/constants.js';

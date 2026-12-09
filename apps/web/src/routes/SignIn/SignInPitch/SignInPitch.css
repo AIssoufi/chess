@@ -1,0 +1,90 @@
+/*
+ * The pitch of the "Connexion" artboard: the heading in title-1, the lead in body-lg, 440 px wide
+ * at most, then the advantages 12 px apart (14 px in the artboard), each with a 36 px tile of
+ * surface-2 that holds its brass icon.
+ */
+.sign-in-pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.sign-in-pitch__title {
+  margin: 0;
+  font: var(--type-title-1);
+  letter-spacing: var(--type-title-1-letter-spacing);
+}
+
+.sign-in-pitch__lead {
+  max-width: 440px;
+  margin: 0;
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.sign-in-pitch__perks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sign-in-pitch__perk {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.sign-in-pitch__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--avatar-sm);
+  height: var(--avatar-sm);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--brass-ink);
+}
+
+.sign-in-pitch__perk-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sign-in-pitch__perk-title {
+  font: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--type-body-letter-spacing);
+}
+
+.sign-in-pitch__perk-detail {
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* "Mobile connexion": a smaller heading, and no list of the advantages. */
+@media (width < 720px) {
+  .sign-in-pitch {
+    gap: var(--space-2);
+  }
+
+  .sign-in-pitch__title {
+    font: var(--type-title-2);
+    letter-spacing: var(--type-title-2-letter-spacing);
+  }
+
+  .sign-in-pitch__lead {
+    font: var(--type-body);
+    letter-spacing: var(--type-body-letter-spacing);
+  }
+
+  .sign-in-pitch__perks {
+    display: none;
+  }
+}
