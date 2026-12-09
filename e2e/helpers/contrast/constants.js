@@ -2,19 +2,10 @@
 export const AA_TEXT_CONTRAST_RATIO = 4.5;
 
 /**
- * The lowest contrast ratio of WCAG AA for large text, from 24px or 18.66px bold (1.4.3, Contrast
- * Minimum).
- */
-export const AA_LARGE_TEXT_CONTRAST_RATIO = 3;
-
-/**
  * The lowest contrast ratio of WCAG AA for the graphics that convey something, such as an icon
  * link (1.4.11, Non-text Contrast).
  */
 export const AA_NON_TEXT_CONTRAST_RATIO = 3;
-
-/** The number of values of each pixel in the data of a canvas image: red, green, blue, alpha. */
-export const RGBA_VALUES_PER_PIXEL = 4;
 
 /** The largest value of a red, green or blue channel of a CSS color. */
 export const CHANNEL_MAX = 255;
@@ -36,7 +27,10 @@ export const WHITE = Object.freeze({
   alpha: OPAQUE_ALPHA,
 });
 
-/** The two extremes of any photo, between which the contrast of a text is the lowest. */
+/**
+ * The two extremes of whatever lies under the boxes of a text, between which its contrast is the
+ * lowest: an opaque background of the page covers both.
+ */
 export const PHOTO_EXTREMES = Object.freeze([BLACK, WHITE]);
 
 /**
@@ -45,9 +39,6 @@ export const PHOTO_EXTREMES = Object.freeze([BLACK, WHITE]);
  */
 export const RGB_COLOR_PATTERN =
   /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/;
-
-/** The color at the start of a computed `box-shadow` or of the first stop of a gradient. */
-export const FIRST_COLOR_PATTERN = /rgba?\([^)]*\)/;
 
 /** The computed `box-shadow` of an element without any shadow, such as a square without a ring. */
 export const NO_SHADOW = 'none';
