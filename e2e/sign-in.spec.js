@@ -1,0 +1,445 @@
+import { ACCOUNT_API_PATHS } from '../apps/web/src/account/constants.js';
+import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
+import { THEMES } from '../apps/web/src/design-system/theme/constants.js';
+import { SITE_TITLE, TITLE_SEPARATOR } from '../apps/web/src/hooks/useDocumentTitle/constants.js';
+import { ROUTE_PATHS, SCREEN_NAMES, SIGN_UP_PATH } from '../apps/web/src/routes/constants.js';
+import { EMAIL_CONFIRMATION_TEXTS } from '../apps/web/src/routes/Home/EmailConfirmation/constants.js';
+import { FORGOT_PASSWORD_TEXTS } from '../apps/web/src/routes/SignIn/ForgotPasswordDialog/constants.js';
+import { NEW_PASSWORD_TEXTS } from '../apps/web/src/routes/SignIn/NewPasswordDialog/constants.js';
+import { SIGN_IN_TEXTS } from '../apps/web/src/routes/SignIn/constants.js';
+import { answerAccountApi, readLastBody } from './helpers/account/utils.js';
+import { expect, test } from './helpers/fixtures.js';
+import { SITE_URL } from './helpers/server/constants.js';
+import {
+  expectBrassFocusRing,
+  expectReadableTexts,
+  getNextElementKey,
+  readBox,
+  readPageTexts,
+} from './helpers/web/utils.js';
+
+/** The address, the pseudo and the password that a player types. */
+const PLAYER = Object.freeze({
+  pseudo: 'Testeur_439',
+  email: 'testeur439@exemple.fr',
+  password: 'echecs2026',
+});
+
+/** The token that the link of the e-mail of a forgotten password gives the sign-in screen. */
+const RESET_TOKEN = 'token-439';
+
+/** The address of the link of that e-mail, once Better Auth has checked its token. */
+const RESET_LINK_PATH = `${ROUTE_PATHS.signIn}?token=${RESET_TOKEN}`;
+
+/** The address that the link of the confirmation e-mail leads to, once the address is confirmed. */
+const CONFIRMED_LINK_PATH = '/?adresse=confirmee';
+
+/** The name of the button of the account menu, for the sample account. */
+const MENU_BUTTON_NAME = 'Issoufi, menu du compte';
+
+/** The link of the header to the sign-in screen: « Se connecter », « Connexion » on a phone. */
+const HEADER_SIGN_IN_NAME = new RegExp(
+  `^(${ACCOUNT_ENTRY_TEXTS.signIn}|${ACCOUNT_ENTRY_TEXTS.signInShort})$`
+);
+
+/** A text that starts with a value, which a non-breaking space or a count may follow. */
+function startsWith(text) {
+  return new RegExp(`^${text.replace(/[.?*+()|[\]\\^$]/g, '\\$&')}`);
+}
+
+/**
+ * The windows of the layout: the "Connexion" artboard, the narrowest width of a wide screen, the
+ * widest phone, the "Mobile connexion" artboard and the narrowest phone.
+ */
+const LAYOUT_VIEWPORTS = Object.freeze([
+  { width: 1440, height: 900, isSideBySide: true, isNarrow: false },
+  { width: 720, height: 900, isSideBySide: false, isNarrow: false },
+  { width: 719, height: 900, isSideBySide: false, isNarrow: true },
+  { width: 390, height: 844, isSideBySide: false, isNarrow: true },
+  { width: 320, height: 568, isSideBySide: false, isNarrow: true },
+]);
+
+/** A wide window, for the tests of the keyboard. */
+const WIDE_VIEWPORT = Object.freeze({ width: 1280, height: 900 });
+
+/** The service worker serves the app from its cache: it would hide the requests from `route`. */
+test.use({ serviceWorkers: 'block' });
+
+/**
+ * Finds the panel of the tab shown.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ */
+function getPanel(page) {
+  return page.getByRole('tabpanel');
+}
+
+/**
+ * Types an address and a password in the sign-in, then sends them.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ */
+async function signIn(page) {
+  const panel = getPanel(page);
+  await panel.getByRole('textbox', { name: SIGN_IN_TEXTS.emailLabel }).fill(PLAYER.email);
+  await panel.getByLabel(SIGN_IN_TEXTS.passwordLabel, { exact: true }).fill(PLAYER.password);
+  await panel.getByRole('button', { name: SIGN_IN_TEXTS.signIn }).click();
+}
+
+/**
+ * Reads the border of the focused input, which the design system colors in brass ink in place of
+ * a ring.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<{ borderColor: string, brassInk: string }>} Its color and that of the token.
+ */
+function readFocusedBorder(page) {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--brass-ink)';
+    document.body.append(probe);
+    const brassInk = getComputedStyle(probe).color;
+    probe.remove();
+    return { borderColor: getComputedStyle(document.activeElement).borderTopColor, brassInk };
+  });
+}
+
+test.describe('a visitor', () => {
+  test('reaches the sign-in from the header, without the sign-in by Google or GitHub', async ({
+    page,
+  }) => {
+    await page.goto(ROUTE_PATHS.home);
+
+    await page.getByRole('banner').getByRole('link', { name: HEADER_SIGN_IN_NAME }).click();
+
+    await expect(page).toHaveURL(new URL(ROUTE_PATHS.signIn, SITE_URL).href);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SIGN_IN_TEXTS.heading);
+    await expect(page).toHaveTitle(`${SCREEN_NAMES.signIn}${TITLE_SEPARATOR}${SITE_TITLE}`);
+    await expect(page.getByRole('tab', { selected: true })).toHaveText(SIGN_IN_TEXTS.signInTab);
+    await expect(page.getByRole('button', { name: /Google|GitHub/ })).toHaveCount(0);
+  });
+
+  test('goes home without an account', async ({ page }) => {
+    await page.goto(ROUTE_PATHS.signIn);
+
+    await page.getByRole('link', { name: SIGN_IN_TEXTS.withoutAccount }).click();
+
+    await expect(page).toHaveURL(new URL(ROUTE_PATHS.home, SITE_URL).href);
+  });
+
+  test('creates an account, then finds the home of an address to confirm', async ({ page }) => {
+    const api = await answerAccountApi({ page });
+    await page.goto(ROUTE_PATHS.home);
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: 'Créer un compte', exact: true })
+      .click();
+    await expect(page.getByRole('tab', { selected: true })).toHaveText(SIGN_IN_TEXTS.signUpTab);
+    const panel = getPanel(page);
+
+    await panel.getByRole('textbox', { name: SIGN_IN_TEXTS.pseudoLabel }).fill(PLAYER.pseudo);
+    await panel.getByRole('textbox', { name: SIGN_IN_TEXTS.emailLabel }).fill(PLAYER.email);
+    await panel.getByLabel(SIGN_IN_TEXTS.passwordLabel, { exact: true }).fill(PLAYER.password);
+    await panel.getByRole('button', { name: SIGN_IN_TEXTS.signUp }).click();
+
+    await expect(page).toHaveURL(new URL(ROUTE_PATHS.home, SITE_URL).href);
+    const banner = page.getByRole('region', { name: EMAIL_CONFIRMATION_TEXTS.title });
+    await expect(banner).toContainText(PLAYER.email);
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: `${PLAYER.pseudo}, menu du compte` })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('main').getByRole('link', { name: /^Créer un compte/ })
+    ).toHaveCount(0);
+    expect(readLastBody({ state: api, path: ACCOUNT_API_PATHS.signUp })).toEqual({
+      pseudo: PLAYER.pseudo,
+      email: PLAYER.email,
+      password: PLAYER.password,
+      callbackURL: CONFIRMED_LINK_PATH,
+    });
+
+    await banner.getByRole('button', { name: EMAIL_CONFIRMATION_TEXTS.resend }).click();
+
+    await expect(banner.getByRole('status')).toHaveText(
+      startsWith(`${EMAIL_CONFIRMATION_TEXTS.resent} Nouvel envoi possible dans 60`)
+    );
+    await expect(
+      banner.getByRole('button', { name: EMAIL_CONFIRMATION_TEXTS.resend })
+    ).toBeDisabled();
+    expect(readLastBody({ state: api, path: ACCOUNT_API_PATHS.sendVerificationEmail })).toEqual({
+      email: PLAYER.email,
+      callbackURL: CONFIRMED_LINK_PATH,
+    });
+  });
+
+  test('signs in, then out from the menu of the account', async ({ page }) => {
+    const api = await answerAccountApi({ page });
+    await page.goto(ROUTE_PATHS.signIn);
+
+    await signIn(page);
+
+    await expect(page).toHaveURL(new URL(ROUTE_PATHS.home, SITE_URL).href);
+    const header = page.getByRole('banner');
+    await header.getByRole('button', { name: MENU_BUTTON_NAME }).click();
+    const menu = page.getByRole('menu');
+    await expect(menu).toContainText(api.account.email);
+    await menu.getByRole('menuitem', { name: ACCOUNT_ENTRY_TEXTS.signOut }).click();
+
+    await expect(header.getByRole('link', { name: HEADER_SIGN_IN_NAME })).toBeVisible();
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Créer un compte gratuit' })
+    ).toBeVisible();
+    expect(api.requests.map(({ path }) => path)).toContain(ACCOUNT_API_PATHS.signOut);
+  });
+
+  test('asks for the link of a forgotten password', async ({ page }) => {
+    const api = await answerAccountApi({ page });
+    await page.goto(ROUTE_PATHS.signIn);
+    await getPanel(page)
+      .getByRole('textbox', { name: SIGN_IN_TEXTS.emailLabel })
+      .fill(PLAYER.email);
+
+    await page.getByRole('button', { name: startsWith('Mot de passe oublié') }).click();
+    await expect(page.getByRole('dialog')).toHaveAccessibleName(FORGOT_PASSWORD_TEXTS.title);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('textbox')).toHaveValue(PLAYER.email);
+    await dialog.getByRole('button', { name: FORGOT_PASSWORD_TEXTS.send }).click();
+
+    await expect(dialog).toContainText(FORGOT_PASSWORD_TEXTS.sentTitle);
+    await expect(dialog).toContainText(PLAYER.email);
+    expect(readLastBody({ state: api, path: ACCOUNT_API_PATHS.requestPasswordReset })).toEqual({
+      email: PLAYER.email,
+      redirectTo: ROUTE_PATHS.signIn,
+    });
+
+    await dialog.getByRole('button', { name: FORGOT_PASSWORD_TEXTS.back }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('chooses a new password from the link of the e-mail, then signs in with it', async ({
+    page,
+  }) => {
+    const api = await answerAccountApi({ page });
+    await page.goto(RESET_LINK_PATH);
+
+    const dialog = page.getByRole('dialog', { name: NEW_PASSWORD_TEXTS.title });
+    await expect(page).toHaveURL(new URL(ROUTE_PATHS.signIn, SITE_URL).href);
+    await dialog.getByLabel(NEW_PASSWORD_TEXTS.passwordLabel).fill(PLAYER.password);
+    await dialog.getByLabel(NEW_PASSWORD_TEXTS.confirmationLabel).fill(PLAYER.password);
+    await dialog.getByRole('button', { name: NEW_PASSWORD_TEXTS.save }).click();
+
+    await expect(getPanel(page).getByRole('status')).toHaveText(SIGN_IN_TEXTS.passwordSaved);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(readLastBody({ state: api, path: ACCOUNT_API_PATHS.resetPassword })).toEqual({
+      token: RESET_TOKEN,
+      newPassword: PLAYER.password,
+    });
+
+    await signIn(page);
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: MENU_BUTTON_NAME })
+    ).toBeVisible();
+  });
+
+  test('is welcomed, signed in, by the link of the confirmation e-mail', async ({ page }) => {
+    const api = await answerAccountApi({ page });
+    // Better Auth starts the session as it follows the link, before the page knows of it.
+    api.isSignedIn = true;
+
+    await page.goto(CONFIRMED_LINK_PATH);
+
+    await expect(page.getByRole('status').filter({ hasText: /^Adresse confirmée/ })).toHaveText(
+      EMAIL_CONFIRMATION_TEXTS.confirmed
+    );
+    await expect(page).toHaveURL(new URL(ROUTE_PATHS.home, SITE_URL).href);
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: MENU_BUTTON_NAME })
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: EMAIL_CONFIRMATION_TEXTS.title })).toHaveCount(0);
+  });
+});
+
+test.describe('a player signed in', () => {
+  test('goes home from the sign-in screen', async ({ page }) => {
+    await answerAccountApi({ page, isSignedIn: true });
+
+    await page.goto(ROUTE_PATHS.signIn);
+
+    await expect(page).toHaveURL(new URL(ROUTE_PATHS.home, SITE_URL).href);
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: MENU_BUTTON_NAME })
+    ).toBeVisible();
+  });
+
+  test('finds on the home neither the sign-up nor the progress of a visitor', async ({ page }) => {
+    await answerAccountApi({ page, isSignedIn: true });
+
+    await page.goto(ROUTE_PATHS.home);
+
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: MENU_BUTTON_NAME })
+    ).toBeVisible();
+    const main = page.getByRole('main');
+    await expect(main.getByRole('link', { name: /^Créer un compte/ })).toHaveCount(0);
+    await expect(main.getByRole('heading', { name: 'Suivez votre progression' })).toHaveCount(0);
+    await expect(page).toHaveTitle(/Jeu d'échecs/);
+  });
+});
+
+for (const { width, height, isSideBySide, isNarrow } of LAYOUT_VIEWPORTS) {
+  test.describe(`at ${width}x${height}`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('fits the width of the window, with no sideways scroll', async ({ page }) => {
+      await page.goto(SIGN_UP_PATH);
+      await expect(getPanel(page)).toBeVisible();
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+
+    test(`puts the card ${isSideBySide ? 'beside' : 'under'} the pitch`, async ({ page }) => {
+      await page.goto(ROUTE_PATHS.signIn);
+
+      const pitch = await readBox(page.locator('.sign-in-pitch'));
+      const card = await readBox(page.locator('.sign-in-card'));
+      if (isSideBySide) {
+        expect(card.x).toBeGreaterThanOrEqual(pitch.x + pitch.width);
+      } else {
+        expect(card.y).toBeGreaterThanOrEqual(pitch.y + pitch.height);
+      }
+      const perks = page.getByRole('list', { name: SIGN_IN_TEXTS.perksLabel });
+      await (isNarrow ? expect(perks).toBeHidden() : expect(perks).toBeVisible());
+    });
+  });
+}
+
+test.describe('with the keyboard', () => {
+  test.skip(({ hasTouch }) => hasTouch, 'a touch screen has no keyboard to move the focus with');
+  test.use({ viewport: WIDE_VIEWPORT });
+
+  for (const theme of Object.values(THEMES)) {
+    test(`goes through the sign-in in order, each stop in brass ink, in the ${theme} theme`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(ROUTE_PATHS.signIn);
+      const panel = getPanel(page);
+      const stops = [
+        { locator: page.getByRole('tab', { name: SIGN_IN_TEXTS.signInTab }) },
+        {
+          locator: panel.getByRole('textbox', { name: SIGN_IN_TEXTS.emailLabel }),
+          isInput: true,
+        },
+        { locator: panel.getByRole('button', { name: startsWith('Mot de passe oublié') }) },
+        {
+          locator: panel.getByLabel(SIGN_IN_TEXTS.passwordLabel, { exact: true }),
+          isInput: true,
+        },
+        { locator: panel.getByRole('button', { name: SIGN_IN_TEXTS.signIn }) },
+        { locator: page.getByRole('link', { name: SIGN_IN_TEXTS.withoutAccount }) },
+      ];
+      await page
+        .getByRole('banner')
+        .getByRole('link', { name: ACCOUNT_ENTRY_TEXTS.signIn })
+        .focus();
+
+      for (const { locator, isInput = false } of stops) {
+        await page.keyboard.press(getNextElementKey(browserName));
+
+        await expect(locator).toBeFocused();
+        if (isInput) {
+          const { borderColor, brassInk } = await readFocusedBorder(page);
+          expect(borderColor).toBe(brassInk);
+        } else {
+          await expectBrassFocusRing(page);
+        }
+      }
+    });
+  }
+
+  test('switches the tabs with the arrows, and keeps the tab in the address', async ({ page }) => {
+    await page.goto(ROUTE_PATHS.signIn);
+    await page.getByRole('tab', { name: SIGN_IN_TEXTS.signInTab }).focus();
+
+    await page.keyboard.press('ArrowRight');
+
+    const signUpTab = page.getByRole('tab', { name: SIGN_IN_TEXTS.signUpTab });
+    await expect(signUpTab).toBeFocused();
+    await expect(signUpTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page).toHaveURL(new URL(SIGN_UP_PATH, SITE_URL).href);
+    await expectBrassFocusRing(page);
+  });
+
+  test('opens the menu of the account, moves in it and closes it', async ({ page }) => {
+    await answerAccountApi({ page, isSignedIn: true });
+    await page.goto(ROUTE_PATHS.home);
+    const button = page.getByRole('banner').getByRole('button', { name: MENU_BUTTON_NAME });
+    await button.focus();
+    await expectBrassFocusRing(page);
+
+    await page.keyboard.press('Enter');
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitem', { name: SCREEN_NAMES.settings })).toBeFocused();
+    await expectBrassFocusRing(page);
+    await page.keyboard.press('ArrowDown');
+    await expect(menu.getByRole('menuitem', { name: ACCOUNT_ENTRY_TEXTS.signOut })).toBeFocused();
+    await expectBrassFocusRing(page);
+    await page.keyboard.press('Escape');
+
+    await expect(menu).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+});
+
+for (const theme of Object.values(THEMES)) {
+  test.describe(`in the ${theme} theme`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+    });
+
+    test('keeps the sign-up and its errors at WCAG AA', async ({ page }) => {
+      await page.goto(SIGN_UP_PATH);
+
+      await getPanel(page).getByRole('button', { name: SIGN_IN_TEXTS.signUp }).click();
+
+      await expect(getPanel(page).locator('.ec-help--error')).toHaveCount(3);
+      expectReadableTexts({
+        texts: await readPageTexts({ page, rootSelector: 'main' }),
+        state: `the errors of the sign-up, ${theme} theme`,
+      });
+    });
+
+    test('keeps the dialog of a forgotten password at WCAG AA', async ({ page }) => {
+      await page.goto(ROUTE_PATHS.signIn);
+
+      await page.getByRole('button', { name: startsWith('Mot de passe oublié') }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.evaluate(() =>
+        Promise.all(document.getAnimations().map(({ finished }) => finished))
+      );
+
+      expectReadableTexts({
+        texts: await readPageTexts({ page, rootSelector: '[role="dialog"]' }),
+        state: `the dialog of a forgotten password, ${theme} theme`,
+      });
+    });
+
+    test('keeps the banner of the confirmation and the menu of the account at WCAG AA', async ({
+      page,
+    }) => {
+      await answerAccountApi({ page, account: { emailVerified: false }, isSignedIn: true });
+      await page.goto(ROUTE_PATHS.home);
+
+      await page.getByRole('banner').getByRole('button', { name: MENU_BUTTON_NAME }).click();
+      await expect(page.getByRole('menu')).toBeVisible();
+
+      for (const rootSelector of ['.email-confirmation', '.app-header']) {
+        expectReadableTexts({
+          texts: await readPageTexts({ page, rootSelector }),
+          state: `${rootSelector}, signed in, ${theme} theme`,
+        });
+      }
+    });
+  });
+}
