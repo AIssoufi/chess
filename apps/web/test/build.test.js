@@ -1,8 +1,13 @@
 // @vitest-environment node
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
 import { build } from 'vite';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ENGINE_FILES, ENGINE_FOLDER } from '../src/engine/constants.js';
+import { SERVICE_WORKER_FILE } from '../src/service-worker/constants.js';
 
 /** The folder of the app, which holds its Vite config and its index.html. */
 const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -65,6 +70,37 @@ const CSS_URL_PATTERN = /url\(\s*(['"]?)([^'")]*)\1\s*\)/g;
 const ASSETS_PATH = '/assets/';
 
 /**
+ * Each entry of the precache list that Workbox writes in the service worker, its URL in the first
+ * group: minified in a build (`{url:"index.html",revision:…`), or as JSON over several lines when
+ * `NODE_ENV` is not `production`, as under Vitest.
+ */
+const PRECACHE_ENTRY_PATTERN = /\{\s*"?url"?\s*:\s*"([^"]+)"\s*,\s*"?revision"?\s*:/g;
+
+/** The address of the service worker as a string of a script, between any kind of quotes. */
+const SERVICE_WORKER_URL_PATTERN = new RegExp(`([\`'"])/${SERVICE_WORKER_FILE}\\1`);
+
+/**
+ * What the service worker runs, as Workbox writes it: it takes over from an older worker at once,
+ * takes the open pages, and answers every navigation with the precached page.
+ */
+const SERVICE_WORKER_CALLS = Object.freeze([
+  'self.skipWaiting()',
+  'self.clients.claim()',
+  'createHandlerBoundToURL',
+]);
+
+/**
+ * Lists the files that a service worker of Workbox precaches.
+ *
+ * @param {string} source The script of the service worker.
+ * @returns {string[]} The URL of each entry of its precache list, relative to the site, in the
+ *   order of the list; none for a script without one.
+ */
+function readPrecacheUrls(source) {
+  return [...source.matchAll(PRECACHE_ENTRY_PATTERN)].map(([, url]) => url);
+}
+
+/**
  * Lists the addresses that a stylesheet loads with `url()`, such as the files of its fonts.
  *
  * @param {string} css The stylesheet.
@@ -75,20 +111,35 @@ function readCssUrls(css) {
 }
 
 /**
- * Builds the app for production in memory, as `pnpm build` does, without writing `dist/`.
+ * Builds the app for production, as `pnpm build` does, into a temporary folder rather than
+ * `dist/`, and reads it back: the service worker, which Workbox writes from the files on disk once
+ * the bundle is written, is part of it.
  *
- * @returns {Promise<{ fileName: string, source?: string | Uint8Array }[]>} Every file of the
- *   build, its path under `dist/` and the content of each page, stylesheet and other asset.
+ * @returns {Promise<{ fileName: string, source: Uint8Array }[]>} Every file of the build, its
+ *   path under the build folder and its content.
  */
 async function buildApp() {
-  const result = await build({
-    root: APP_ROOT,
-    mode: 'production',
-    logLevel: 'silent',
-    build: { write: false },
-  });
-  const outputs = Array.isArray(result) ? result : [result];
-  return outputs.flatMap(({ output }) => output);
+  const outDir = await mkdtemp(join(tmpdir(), 'chess-web-build-'));
+  try {
+    await build({
+      root: APP_ROOT,
+      mode: 'production',
+      logLevel: 'silent',
+      build: { outDir, emptyOutDir: true },
+    });
+    const entries = await readdir(outDir, { recursive: true, withFileTypes: true });
+    const filePaths = entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(outDir, join(entry.parentPath, entry.name)));
+    return Promise.all(
+      filePaths.map(async (fileName) => ({
+        fileName: fileName.split(sep).join('/'),
+        source: new Uint8Array(await readFile(join(outDir, fileName))),
+      }))
+    );
+  } finally {
+    await rm(outDir, { recursive: true, force: true });
+  }
 }
 
 /**
@@ -155,6 +206,37 @@ describe('readCssUrls', () => {
   });
 });
 
+describe('readPrecacheUrls', () => {
+  it('reads the URL of every entry, with or without a revision', () => {
+    const source =
+      'precache([{url:"index.html",revision:"214b41c7"},' +
+      '{url:"assets/index-DF81n2g_.js",revision:null},{url:"engine/COPYING",revision:"3c34"}])';
+
+    expect(readPrecacheUrls(source)).toEqual([
+      'index.html',
+      'assets/index-DF81n2g_.js',
+      'engine/COPYING',
+    ]);
+  });
+
+  it('reads the entries of a list written as JSON over several lines', () => {
+    const source =
+      'precacheAndRoute([{\n    "url": "index.html",\n    "revision": "0.4"\n  }, {\n' +
+      '    "url": "engine/COPYING",\n    "revision": "3c34"\n  }], {});';
+
+    expect(readPrecacheUrls(source)).toEqual(['index.html', 'engine/COPYING']);
+  });
+
+  it('reads nothing in a script without a precache list', () => {
+    expect(readPrecacheUrls('self.skipWaiting();')).toEqual([]);
+    expect(readPrecacheUrls('')).toEqual([]);
+  });
+
+  it('skips an entry without a revision field', () => {
+    expect(readPrecacheUrls('[{url:"a.js"},{url:"b.js",revision:null}]')).toEqual(['b.js']);
+  });
+});
+
 describe('the build of the app', () => {
   /** The files of one build, shared by the tests of this group. */
   let files = [];
@@ -200,5 +282,54 @@ describe('the build of the app', () => {
     expect(fontUrls).toHaveLength(FONT_COUNT);
     for (const url of urls) expect(url.startsWith(ASSETS_PATH), url).toBe(true);
     expect(css).not.toContain('@import');
+  });
+
+  it('writes its service worker at the root of the site', () => {
+    const fileNames = files.map(({ fileName }) => fileName);
+
+    expect(fileNames).toContain(SERVICE_WORKER_FILE);
+  });
+
+  it('precaches every other file of the build: the page, its code, the fonts and the engine', () => {
+    const [serviceWorker] = readTextFiles({
+      files,
+      isWanted: (fileName) => fileName === SERVICE_WORKER_FILE,
+    });
+    const otherFiles = files
+      .map(({ fileName }) => fileName)
+      .filter((fileName) => fileName !== SERVICE_WORKER_FILE);
+    const precached = readPrecacheUrls(serviceWorker);
+
+    expect(precached.toSorted()).toEqual(otherFiles.toSorted());
+    expect(precached).toEqual(
+      expect.arrayContaining([
+        'index.html',
+        `${ENGINE_FOLDER}/${ENGINE_FILES.script}`,
+        `${ENGINE_FOLDER}/${ENGINE_FILES.wasm}`,
+        `${ENGINE_FOLDER}/${ENGINE_FILES.license}`,
+      ])
+    );
+    expect(precached.filter((url) => url.endsWith('.woff2'))).toHaveLength(FONT_COUNT);
+  });
+
+  it('updates itself at once and answers every navigation with the page', () => {
+    const [serviceWorker] = readTextFiles({
+      files,
+      isWanted: (fileName) => fileName === SERVICE_WORKER_FILE,
+    });
+
+    for (const call of SERVICE_WORKER_CALLS) expect(serviceWorker).toContain(call);
+    expect(serviceWorker).not.toMatch(/importScripts|location\.reload/);
+  });
+
+  it('leaves the registration of the service worker to the script of the app', () => {
+    const [html] = readTextFiles({ files, isWanted: (fileName) => fileName === 'index.html' });
+    const [script] = readTextFiles({
+      files,
+      isWanted: (fileName) => fileName.startsWith('assets/') && fileName.endsWith('.js'),
+    });
+
+    expect(html).not.toMatch(/registerSW|manifest/);
+    expect(script).toMatch(SERVICE_WORKER_URL_PATTERN);
   });
 });

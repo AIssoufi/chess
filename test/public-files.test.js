@@ -17,8 +17,18 @@ const ROOT_FILES = ['_headers', '404.html', '404.css', 'robots.txt', 'sitemap.xm
 /** A production build takes a few seconds, more than the default timeout of a hook. */
 const BUILD_TIMEOUT_MS = 60_000;
 const ONE_YEAR_IN_SECONDS = 31_536_000;
-/** Directives of the policy that only allow the files of the site. */
-const SELF_ONLY_DIRECTIVES = ['default-src', 'style-src', 'img-src', 'connect-src', 'base-uri'];
+/**
+ * Directives of the policy that only allow the files of the site: `worker-src` for the worker of
+ * the engine and the service worker of the app (#363, ADR 0018).
+ */
+const SELF_ONLY_DIRECTIVES = [
+  'default-src',
+  'worker-src',
+  'style-src',
+  'img-src',
+  'connect-src',
+  'base-uri',
+];
 /** Directives of the policy that allow nothing. */
 const NONE_DIRECTIVES = ['frame-ancestors', 'object-src'];
 /** Sources that keep the policy strict: no 'unsafe-inline', 'unsafe-eval', hash or other host. */
@@ -146,6 +156,12 @@ describe('_headers', () => {
 
     it('limits script-src to the site, and to the WebAssembly of the engine', () => {
       expect(directives.get('script-src')).toEqual(SCRIPT_SOURCES);
+    });
+
+    it('names no directive beyond those that the site needs', () => {
+      const expectedNames = ['script-src', ...SELF_ONLY_DIRECTIVES, ...NONE_DIRECTIVES];
+
+      expect([...directives.keys()].sort()).toEqual(expectedNames.sort());
     });
 
     it.each(NONE_DIRECTIVES)('forbids every source in %s', (name) => {

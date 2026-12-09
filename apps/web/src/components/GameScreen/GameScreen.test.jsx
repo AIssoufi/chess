@@ -91,8 +91,8 @@ describe('GameScreen', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
     expect(screen.getByText('Aux blancs de jouer')).toBeDefined();
     expect(screen.getByRole('status').textContent).toBe('Aux blancs de jouer.');
-    // Not before the app has a service worker (deviation #312).
-    expect(screen.queryByText('Hors ligne possible')).toBeNull();
+    // Since the app has a service worker (#363, decision of deviation #312).
+    expect(screen.getByText('Hors ligne possible')).toBeDefined();
   });
 
   it('selects a piece, shows its moves, then plays one and reads it out', () => {

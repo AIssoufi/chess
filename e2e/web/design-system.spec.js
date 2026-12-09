@@ -86,8 +86,7 @@ const PIECES_PLATFORM_FONT = Object.freeze({ familyName: PIECES_FONT.family, isC
 /** The attribute that marks each element holding a chess piece, for the DevTools protocol. */
 const PIECE_MARK_ATTRIBUTE = 'data-piece-probe';
 
-// The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
-test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
+test.use({ baseURL: WEB_BASE_URL });
 
 /**
  * Keeps a value under the theme key of `localStorage` before the page loads, as a former visit

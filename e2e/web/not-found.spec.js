@@ -45,8 +45,7 @@ const NO_ANIMATION = 'none';
 /** The only entry of the navigation of phase 2. */
 const PLAY_LINK_NAME = 'Jouer';
 
-// The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
-test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
+test.use({ baseURL: WEB_BASE_URL });
 
 /**
  * Finds the parts of the not-found screen that the tests read.

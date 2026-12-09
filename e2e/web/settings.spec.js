@@ -87,8 +87,7 @@ const SETTINGS_LINK_NAME = SCREEN_NAMES.settings;
 /** The label of the option of the game panel that the settings share (deviation #342). */
 const PANEL_FLIP_OPTION_NAME = 'Retourner le plateau à chaque tour';
 
-// The preview of apps/web sends no header, so the pages get the policy of _headers from the test.
-test.use({ baseURL: WEB_BASE_URL, addPagePolicy: true });
+test.use({ baseURL: WEB_BASE_URL });
 
 /**
  * Presses an element as a player of the running project would: a tap on a touch screen, a click

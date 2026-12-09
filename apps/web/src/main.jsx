@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router';
 // ec- classes.
 import './design-system/index.css';
 import { App } from './App/App.jsx';
+import { startServiceWorker } from './service-worker/register.js';
 import { initSettings } from './settings/store.js';
 
 /** The id of the element of index.html that the app renders into. */
@@ -21,3 +22,7 @@ createRoot(document.getElementById(ROOT_ELEMENT_ID)).render(
     </BrowserRouter>
   </StrictMode>
 );
+
+// In a build, the service worker keeps the app, its fonts and the engine for offline play, once
+// the page has loaded.
+startServiceWorker();

@@ -1,0 +1,214 @@
+/*
+ * The « Hors ligne » state, after its artboard, with the closest tokens as the not-found screen has
+ * them (decision of #320): 56 px above and below (72 in the mockup) and the side margins of a page,
+ * 24 px between the parts (28), the heading in `title-1` (44 px in the mockup), the sentence in
+ * `body-lg` no wider than `board-game`, 600 px (560), and 12 px between the cards (14).
+ */
+.offline {
+  --offline-max-width: 880px; /* the width of the column of the « Hors ligne » artboard */
+  --offline-choice-min-width: 260px; /* the width under which the artboard stacks its cards */
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  max-width: var(--offline-max-width);
+  margin: 0 auto;
+  padding: var(--space-9) clamp(var(--space-4), 4vw, var(--space-8));
+  text-align: center;
+}
+
+/* The tile that stands for the picture under 720 px only. */
+.offline__tile {
+  display: none;
+}
+
+.offline__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The « Hors ligne » pill: 4 px above and below (6 in the mockup), 12 px on the sides. */
+.offline__label {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.offline__title {
+  margin: 0;
+  font: var(--type-title-1);
+  letter-spacing: var(--type-title-1-letter-spacing);
+}
+
+.offline__text {
+  max-width: var(--board-game);
+  margin: 0;
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.offline__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* The ways to play without a network, 12 px further down, as the artboard sets them apart. */
+.offline__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-self: stretch;
+  margin-top: var(--space-3);
+}
+
+.offline__caption {
+  margin: 0;
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-faint);
+}
+
+.offline__choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offline__choice-item {
+  display: flex;
+  flex: 1 1 var(--offline-choice-min-width);
+}
+
+/*
+ * A card of the design system, with the 16 px corners of the artboard (20 for an ec-card), that
+ * leads to its screen: its name, then what it says of itself, aligned to the left.
+ */
+.ec-card.offline__choice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+}
+
+/*
+ * The hover of a secondary button, which the cards turn into under 720 px, for a pointer that
+ * hovers only, so that a tap leaves no hover look on a touch screen.
+ */
+@media (hover: hover) {
+  .ec-card.offline__choice:hover {
+    background: var(--surface-2);
+  }
+}
+
+.offline__choice-title {
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  font-weight: 600;
+}
+
+.offline__choice-text {
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-muted);
+}
+
+/*
+ * Under 720 px, the « Mobile hors ligne » artboard, with the layout that the not-found screen
+ * already takes from it: 40 px above (48 in the mockup), 24 px on the sides and 88 px below (96),
+ * 20 px between the parts (18), the heading in `title-2`, the sentence in `body` and the button
+ * across the whole width. The picture gives way to a tile of 72 px with the icon of the network,
+ * and the cards to secondary buttons that only name their screen.
+ */
+@media (width < 720px) {
+  .offline {
+    gap: var(--space-5);
+    padding: var(--space-8) var(--space-6) var(--space-10);
+  }
+
+  .offline .offline-picture {
+    display: none;
+  }
+
+  .offline__tile {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: calc(var(--space-9) + var(--space-4));
+    height: calc(var(--space-9) + var(--space-4));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    background: var(--surface-1);
+  }
+
+  .offline__message {
+    gap: var(--space-5);
+  }
+
+  .offline__title {
+    font: var(--type-title-2);
+    letter-spacing: var(--type-title-2-letter-spacing);
+  }
+
+  .offline__text {
+    font: var(--type-body);
+    letter-spacing: var(--type-body-letter-spacing);
+  }
+
+  .offline__actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .offline__choices {
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .offline__caption {
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-letter-spacing);
+  }
+
+  .offline__choice-list {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .offline__choice-item {
+    flex: none;
+  }
+
+  /* The secondary button of the design system, in its large size, its height holding its border. */
+  .ec-card.offline__choice {
+    box-sizing: border-box;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    min-height: var(--control-lg);
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-md);
+    background: transparent;
+    text-align: center;
+  }
+
+  .offline__choice-text {
+    display: none;
+  }
+}

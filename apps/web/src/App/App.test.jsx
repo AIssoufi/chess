@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HERO_TITLE } from '../routes/Home/HomeHero/constants.js';
 import { App } from './App.jsx';
 
@@ -90,6 +90,17 @@ describe('App', () => {
     renderAt(route);
 
     expect(getScreenTitle()).toBe('Cette page est introuvable');
+  });
+
+  it('renders the « Hors ligne » state for an unknown path offline, and the screens as usual', () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+
+    renderAt('/invitation/abc123');
+    expect(getScreenTitle()).toBe('Pas de connexion internet');
+
+    fireEvent.click(screen.getByRole('link', { name: /^Jouer à deux sur cet écran/ }));
+    expect(getScreenTitle()).toBe('Partie locale');
+    onLine.mockRestore();
   });
 
   it('goes back to the home screen from the not-found screen', () => {

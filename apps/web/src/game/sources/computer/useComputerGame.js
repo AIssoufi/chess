@@ -129,8 +129,8 @@ export function useComputerGame({ level, playerColor, startEngine = createEngine
       timeControl: formatLevel(level),
       settingsPath: ROUTE_PATHS.computerSettings,
       perspective: playerColor,
-      // As the local game, it needs no network, but the page cannot reload without one until the
-      // app has a service worker (deviation #312).
+      // As the local game, it plays without a network, the engine included, but the « Partie
+      // contre l'ordinateur » artboard does not say so, where « Partie locale » does (#363).
       isOfflineCapable: false,
       players: getComputerPlayers({ playerColor, level }),
       playableColor: isPlayerTurn ? playerColor : null,
