@@ -249,3 +249,18 @@ export async function waitForEndOfAnimations(page) {
     )
   );
 }
+
+/**
+ * Waits until the service worker of the site is active, which the app registers on the `load`
+ * event that `page.goto` waits for. A test that leaves a page right after its load waits for it
+ * first: WebKit reports the fetch of `sw.js` that a navigation cuts as an error of the page, « …
+ * sw.js due to access control checks. » (#436).
+ *
+ * @param {import('@playwright/test').Page} page The page, loaded.
+ * @returns {Promise<void>} Resolves once the registration has an active worker.
+ */
+export async function waitForServiceWorker(page) {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+}

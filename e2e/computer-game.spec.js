@@ -16,6 +16,7 @@ import {
   getNextElementKey,
   readBox,
   readPageTexts,
+  waitForServiceWorker,
 } from './helpers/web/utils.js';
 
 /** How long the real engine may take to answer on a slow runner, level 1 thinking 0.3 s. */
@@ -285,6 +286,8 @@ test('opens the settings on a direct visit of the game, in place of its entry', 
   page,
 }) => {
   await page.goto(ROUTE_PATHS.home);
+  // The home is left at once: its service worker first, whose fetch the next visit would cut.
+  await waitForServiceWorker(page);
   const workers = [];
   page.on('worker', (worker) => workers.push(worker));
 
