@@ -3,6 +3,7 @@ import { SAVED_GAME_KEY } from '../apps/web/src/game/saved-game/constants.js';
 import { serializeSavedGame } from '../apps/web/src/game/saved-game/utils.js';
 import { BEFORE_PROMOTION } from '../apps/web/src/game/test-utils.js';
 import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
+import { SQUARE_COUNT } from './helpers/board/constants.js';
 import { press } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import {
@@ -43,15 +44,19 @@ const UNPLAYABLE_SAVED_GAMES = Object.freeze([
 
 /**
  * Reads what the screen shows of the game: the name of each square, which says its piece, and the
- * text of each player strip, which says its captured pieces and whether it is its turn.
+ * text of each player strip, which says its captured pieces and whether it is its turn. It waits
+ * for the whole board first: React renders the screen after the `load` event that `page.goto`
+ * waits for, and the board would read empty before (#436).
  *
  * @param {import('@playwright/test').Page} page The page of the game.
  * @returns {Promise<{ squares: string[], players: string[] }>} The game as shown.
  */
 async function readShownGame(page) {
-  const squares = await page
-    .locator('[data-square]')
-    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')));
+  const squareCells = page.locator('[data-square]');
+  await expect(squareCells).toHaveCount(SQUARE_COUNT);
+  const squares = await squareCells.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('aria-label'))
+  );
   const players = await page.locator('.player-strip').allTextContents();
   return { squares, players };
 }

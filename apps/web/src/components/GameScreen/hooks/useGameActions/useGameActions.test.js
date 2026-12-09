@@ -121,6 +121,22 @@ describe('useGameActions', () => {
     expect(focusSquare).toHaveBeenCalledExactlyOnceWith('e2');
   });
 
+  it('gives the focus to the piece when the effects of the render before the undo run after it', () => {
+    // A press may come before React runs the effects of the last render, such as right after the
+    // screen shows the game: React runs them before the update of the press, on the same moves.
+    const moves = [E4];
+    const { result, rerender, focusSquare } = renderActions(
+      createSource({ moves, canUndo: false })
+    );
+
+    act(() => result.current.actions.onUndo());
+    rerender(createSource({ moves, canUndo: true }));
+    expect(focusSquare).not.toHaveBeenCalled();
+    rerender(createSource({ moves: [] }));
+
+    expect(focusSquare).toHaveBeenCalledExactlyOnceWith('e2');
+  });
+
   it.each([
     ['the player with white, before any move', [E4, E5], [], 'e2'],
     ['the player with black, after the first move of the computer', [E4, E5, NF3], [E4], 'e7'],
