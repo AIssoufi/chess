@@ -45,6 +45,9 @@ const PROMOTION_HINTS = Object.freeze({
 /** The title of the modal that confirms a draw of the local game, which names its dialog. */
 const DRAW_TITLE = `Déclarer la partie nulle${NBSP}?`;
 
+/** The title of the modal that confirms a resignation, which names its dialog. */
+const RESIGNATION_TITLE = `Abandonner la partie${NBSP}?`;
+
 /** How far below the top edge of the scrim of the promotion choice the test presses it. */
 const SCRIM_EDGE_OFFSET_PX = 8;
 
@@ -325,6 +328,72 @@ test('ends the game on a draw once confirmed, over the board alone, and keeps it
   await expect(page.getByText('Aux blancs de jouer', { exact: true })).toBeVisible();
 });
 
+test('resigns the side to play once confirmed, over the board alone, and keeps it', async ({
+  page,
+}) => {
+  await openKeptGame({ page, moves: ['e2e4', 'e7e5'] });
+  const opener = await getGameAction({ page, name: 'Abandonner' });
+  await press(opener);
+
+  const modal = page.getByRole('dialog', { name: RESIGNATION_TITLE });
+  await expect(modal).toContainText('Les blancs abandonnent et les noirs gagnent la partie.');
+  // A game modal covers the board alone on a desktop; a sheet covers the window of a phone.
+  const isPhone = await isPhoneLayout(page);
+  const scrim = await page.locator(isPhone ? '.sheet' : '.modal').boundingBox();
+  const cover = isPhone
+    ? { x: 0, y: 0, ...page.viewportSize() }
+    : await page.locator('.board').boundingBox();
+  for (const side of ['x', 'y', 'width', 'height']) {
+    expect(Math.abs(scrim[side] - cover[side]), side).toBeLessThanOrEqual(SQUARE_SIDE_TOLERANCE_PX);
+  }
+  await press(modal.getByRole('button', { name: 'Continuer' }));
+
+  await expect(modal).toBeHidden();
+  await expect(page.getByText('Aux blancs de jouer', { exact: true })).toBeVisible();
+
+  await playMoves({ page, moves: [['g1', 'f3']] });
+  await press(opener);
+  await expect(modal).toContainText('Les noirs abandonnent et les blancs gagnent la partie.');
+  await press(modal.getByRole('button', { name: 'Abandonner' }));
+
+  const card = page.getByRole('region', { name: 'Les blancs gagnent' });
+  await expect(card).toContainText('Les noirs abandonnent au 2e coup.');
+  await expect(getSquare({ page, square: 'e8' }).locator('.board__piece--fallen')).toHaveCount(1);
+  await expect(page.locator('.board--glowing')).toHaveCount(1);
+  await expect(page.getByRole('status')).toContainText(
+    'Les noirs abandonnent, les blancs gagnent.'
+  );
+
+  await page.reload();
+
+  await expect(card).toContainText('Les noirs abandonnent au 2e coup.');
+  await press(card.getByRole('button', { name: 'Revoir' }));
+  await expect(await getGameAction({ page, name: 'Abandonner' })).toBeDisabled();
+});
+
+test('puts « Abandonner » in coral after « Déclarer nulle », as the artboards do', async ({
+  page,
+}) => {
+  await page.goto(ROUTE_PATHS.localGame);
+  const resign = await getGameAction({ page, name: 'Abandonner' });
+  const draw = await getGameAction({ page, name: 'Déclarer nulle' });
+
+  const coral = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--coral)';
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(resign).toHaveCSS('color', coral);
+  const resignBox = await resign.boundingBox();
+  const drawBox = await draw.boundingBox();
+  // On one row: the panel of a desktop puts the three actions side by side, as the bar of a phone.
+  expect(Math.abs(resignBox.y - drawBox.y)).toBeLessThanOrEqual(SQUARE_SIDE_TOLERANCE_PX);
+  expect(resignBox.x).toBeGreaterThan(drawBox.x + drawBox.width - SQUARE_SIDE_TOLERANCE_PX);
+});
+
 test('turns the board around, and to the side to play when asked to', async ({ page }) => {
   await page.goto(ROUTE_PATHS.localGame);
   const firstSquare = page.getByRole('gridcell').first();
@@ -408,6 +477,7 @@ test.describe('on the screen of a phone', () => {
       bar.getByRole('button', { name: 'Retourner le plateau' }),
       bar.getByRole('button', { name: 'Annuler le coup' }),
       bar.getByRole('button', { name: 'Déclarer nulle' }),
+      bar.getByRole('button', { name: 'Abandonner' }),
       page.getByRole('button', { name: 'Voir tous les coups' }),
     ];
     for (const control of controls) {
@@ -541,6 +611,26 @@ for (const theme of Object.values(THEMES)) {
       expectReadableTexts({ texts, state: 'modal of the draw' });
     });
 
+    test('keeps « Abandonner » and every text of its modal at 4.5:1', async ({ page }) => {
+      await openKeptGame({ page, moves: ['e2e4'] });
+      const isPhone = await isPhoneLayout(page);
+      const actionTexts = await readPageTexts({
+        page,
+        rootSelector: isPhone ? '.game-action-bar' : '.game-panel__actions--wrap',
+      });
+      expect(actionTexts.map(({ text }) => text)).toContain(isPhone ? 'Abandon' : 'Abandonner');
+      expectReadableTexts({ texts: actionTexts, state: 'actions of the game' });
+
+      await press(await getGameAction({ page, name: 'Abandonner' }));
+      await expect(page.getByRole('dialog', { name: RESIGNATION_TITLE })).toBeVisible();
+      const texts = await readPageTexts({ page, rootSelector: isPhone ? '.sheet' : '.modal' });
+
+      expect(texts.map(({ text }) => text)).toEqual(
+        expect.arrayContaining(['Abandonner', 'Continuer'])
+      );
+      expectReadableTexts({ texts, state: 'modal of the resignation' });
+    });
+
     test.describe('on the screen of a phone', () => {
       test.use({ viewport: NARROW_WINDOW });
 
@@ -654,6 +744,45 @@ test.describe('with a keyboard', () => {
     await page.keyboard.press('Enter');
 
     const card = page.getByRole('region', { name: 'Nulle' });
+    await expect(card.getByRole('button', { name: 'Rejouer' })).toBeFocused();
+  });
+
+  test('keeps the focus in the modal of the resignation, then gives it to « Rejouer »', async ({
+    page,
+  }) => {
+    await openKeptGame({ page, moves: ['e2e4'] });
+    const opener = page.getByRole('complementary').getByRole('button', { name: 'Abandonner' });
+    await opener.focus();
+    await page.keyboard.press('Enter');
+
+    const modal = page.getByRole('dialog', { name: RESIGNATION_TITLE });
+    const cancel = modal.getByRole('button', { name: 'Continuer' });
+    const confirm = modal.getByRole('button', { name: 'Abandonner' });
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(confirm).toBeFocused();
+    await expectBrassFocusRing(page);
+    await page.keyboard.press('Tab');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(confirm).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    await expect(modal).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(modal).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+
+    const card = page.getByRole('region', { name: 'Les blancs gagnent' });
+    await expect(card).toContainText('Les noirs abandonnent au 1er coup.');
     await expect(card.getByRole('button', { name: 'Rejouer' })).toBeFocused();
   });
 

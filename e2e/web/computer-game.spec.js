@@ -1,4 +1,5 @@
 import { ENGINE_FILES, ENGINE_FOLDER } from '../../apps/web/src/engine/constants.js';
+import { NBSP } from '../../apps/web/src/game/labels/constants.js';
 import { COMPUTER_LEVELS } from '../../apps/web/src/game/levels/constants.js';
 import { formatElo } from '../../apps/web/src/game/levels/utils.js';
 import { COMPUTER_TEXTS } from '../../apps/web/src/game/sources/computer/constants.js';
@@ -7,7 +8,7 @@ import { describeLevel } from '../../apps/web/src/routes/ComputerSettings/LevelF
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { press } from '../helpers/board/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
-import { expectMoveList } from '../helpers/game-screen/utils.js';
+import { expectMoveList, isPhoneLayout } from '../helpers/game-screen/utils.js';
 import { WEB_BASE_URL } from '../helpers/web/constants.js';
 import { readBox } from '../helpers/web/utils.js';
 
@@ -118,6 +119,31 @@ test('plays black at the strongest level: the engine opens the game', async ({ p
   await playMove({ page, from: 'e7', to: 'e6' });
 
   await expectMoveList({ page, text: MOVE_PATTERNS.afterBlackReply, timeout });
+});
+
+test('resigns the game of the player once confirmed, even while the engine thinks', async ({
+  page,
+}) => {
+  await startGame({ page, level: 'Niveau 8, Grand maître', color: 'Noirs' });
+  const actions = (await isPhoneLayout(page))
+    ? page.getByRole('navigation', { name: 'Actions de partie' })
+    : page.getByRole('complementary');
+  await expect(actions.getByRole('button', { name: 'Annuler le coup' })).toHaveCount(0);
+  await expect(actions.getByRole('button', { name: 'Déclarer nulle' })).toHaveCount(0);
+  const opener = actions.getByRole('button', { name: 'Abandonner', exact: true });
+  await press(opener);
+
+  const modal = page.getByRole('dialog', { name: `Abandonner la partie${NBSP}?` });
+  await expect(modal).toContainText(COMPUTER_TEXTS.resignationNotice);
+  await press(modal.getByRole('button', { name: 'Continuer' }));
+  await expect(modal).toBeHidden();
+  await press(opener);
+  await press(modal.getByRole('button', { name: 'Abandonner' }));
+
+  const card = page.getByRole('region', { name: COMPUTER_TEXTS.loss });
+  await expect(card).toContainText('Vous abandonnez au 1er coup.');
+  await expect(page.locator('.board--glowing')).toHaveCount(0);
+  await expect(getSquare({ page, square: 'e8' }).locator('.board__piece--fallen')).toHaveCount(1);
 });
 
 test('opens the settings on a direct visit of the game, in place of its entry', async ({

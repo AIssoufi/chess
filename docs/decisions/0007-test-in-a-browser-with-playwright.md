@@ -381,6 +381,22 @@ In the pull request that closes #78:
   maître, environ 2 500 Elo », as `describeLevel` writes them, and that the legend ends within the
   width of the screen, on a desktop and on a phone, where it takes two lines. Its 35 tests pass in
   the five projects.
+- Update of 2026-12-09 (#360): « Abandonner » ends a local game on the resignation of the side to
+  play, and a game against the computer on the resignation of the player, so
+  `e2e/web/local-game.spec.js` checks that it sits in coral after « Déclarer nulle » on one row,
+  in the panel of a desktop as in the action bar of a phone, where it keeps 44 px; that its modal
+  covers the board alone on a desktop, or a sheet the whole window on a phone, names the side that
+  gives up and the winner, and goes on with « Continuer »; and that a confirmed resignation of
+  black shows the card « Les blancs gagnent » with the move, tips the black king over, makes the
+  board glow, tells the live region, stays after a reload, and disables the button. In both
+  themes, the button and every text of its modal keep 4.5:1. With a keyboard, the modal takes the
+  focus on « Continuer », keeps Tab and Shift+Tab inside, rings « Abandonner » in `--brass-ink`,
+  gives the focus back to its opener with Escape and « Continuer », and to « Rejouer » once
+  confirmed. `e2e/web/computer-game.spec.js` resigns as black at level 8 at the first move:
+  no « Annuler le coup » nor « Déclarer nulle », the card « Défaite » with the move, and no glow.
+  Of the 155 tests of the local game in the five projects, 130 pass, Firefox on macOS included,
+  with no `test.fixme`, and 25 are skipped: the 9 tests of the phones on the desktops, and the 16
+  keyboard tests on the phones; the 40 of the computer game pass.
 
 ## Alternatives considered
 
