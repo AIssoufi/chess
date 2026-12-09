@@ -134,10 +134,16 @@ describe('App', () => {
 
   it.each(EVERY_SCREEN_ROUTE)('renders %s inside the shell, under the header', (route) => {
     const { container } = renderAt(route);
+    // Only the home has a footer (deviation #415).
+    const isHome = route === '/';
+    const footers = isHome ? [screen.getByRole('contentinfo')] : [];
 
-    expect(container.childElementCount).toBe(2);
-    expect(container.firstElementChild).toBe(screen.getByRole('banner'));
-    expect(container.lastElementChild).toBe(screen.getByRole('main'));
+    expect([...container.children]).toEqual([
+      screen.getByRole('banner'),
+      screen.getByRole('main'),
+      ...footers,
+    ]);
+    expect(screen.queryAllByRole('contentinfo')).toEqual(footers);
   });
 
   it.each(EVERY_SCREEN_ROUTE)('goes back to the home screen from the logo of %s', (route) => {

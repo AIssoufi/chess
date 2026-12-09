@@ -1,7 +1,8 @@
 /*
  * The page of the home: content of the width of a page of the design system, 1,200 px at most,
- * with its side margins around it, as the mockup does, and the 88 px between its sections. Under
- * 720 px, the denser rhythm of "Mobile accueil".
+ * with its side margins around it, as the mockup does, and the 88 px between its sections, which
+ * also part the last one from the footer (deviation #415). Under 720 px, the denser rhythm of
+ * "Mobile accueil", the footer 32 px under the last section, as a section would be.
  */
 .home {
   max-width: 1200px;
@@ -24,7 +25,7 @@
 
 @media (width < 720px) {
   .home {
-    padding: var(--space-6) var(--space-4) var(--space-10);
+    padding: var(--space-6) var(--space-4) var(--space-7);
     gap: var(--space-7);
   }
 

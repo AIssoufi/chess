@@ -1,0 +1,41 @@
+/*
+ * The footer of the home (deviation #415): one line in caption and ink-muted, centered under the
+ * last section, with the side margins of the home and space-9 under it, the end of the page. The
+ * links stay whole when the line wraps, the dot with the first one, and the gap between them is a
+ * space wide. A link longer than the width still wraps inside itself.
+ */
+.home-footer {
+  padding: 0 clamp(var(--space-4), 4vw, var(--space-8)) var(--space-9);
+}
+
+.home-footer__links {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-1);
+  text-align: center;
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+/*
+ * The links of the footer: the brass of the links of the mockup, `brass-ink` so that it reads on
+ * the ground of both themes, underlined, and thicker under the pointer.
+ */
+.home-footer__link {
+  color: var(--brass-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-footer__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (width < 720px) {
+  .home-footer {
+    padding-inline: var(--space-4);
+  }
+}

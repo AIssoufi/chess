@@ -312,7 +312,9 @@ side of 720 px and on the narrowest phone, that a link from the bottom of the ho
 at its top while the back button returns to that bottom, and that an address with a fragment
 opens on its section. `home.spec.js` checks that each action of phase 2 of the
 home opens its route, its layouts on each side of 720 px with no sideways scroll, the squares of its
-board, and its focus rings and time controls under a keyboard. `not-found.spec.js` checks the
+board, its footer, whose links lead to the privacy policy and open the code in a new tab, stay
+whole and centered and keep their spaces down to 320 px, and its focus rings and time controls
+under a keyboard. `not-found.spec.js` checks the
 not-found screen on a desktop in both themes, its buttons stacked across the screen on three phones,
 and its knight, which holds still when the device asks for reduced motion. `local-game.spec.js`
 plays the local game by clicks, taps and the keyboard: « Hors ligne possible » in the panel of a
@@ -353,7 +355,8 @@ coordinates, the possible moves, the automatic queen, the turned board, and the 
 whose animations then move nothing, and which the device can force on. It checks the warning of a storage that keeps nothing, where the toast shows,
 the layout on each side of 960 and 720 px down to 320 px with no sideways scroll, and the focus
 rings of a keyboard in both themes, the link to the privacy policy last. `privacy.spec.js` opens
-the privacy policy at its top from that link, at the bottom of the settings, loads it directly with
+the privacy policy at its top from that link, at the bottom of the settings, and from the footer of
+the home, loads it directly with
 its sections in order and goes back to the settings from its text, lays it out in one column of
 600 px at most from 1440 down to 320 px with no sideways scroll, and checks the focus rings of its
 links in both themes. `computer-game.spec.js` checks that the site serves the engine,

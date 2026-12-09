@@ -27,8 +27,8 @@ import './Settings.css';
  * through the settings module, and shows the toast « Enregistré », or a warning when the browser
  * keeps nothing. The switch « Réduire les animations » stays on, and cannot change, while the
  * device asks for reduced motion, and its hint then says why (deviation #339). Under the note of
- * the sections, a link leads to the privacy policy, which the artboard does not place (deviation
- * #415). It names its document after itself and needs a router around it.
+ * the sections, a link leads to the privacy policy, as the designer decided in deviation #415. It
+ * names its document after itself and needs a router around it.
  */
 export function Settings() {
   useDocumentTitle(SCREEN_NAMES.settings);
