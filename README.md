@@ -111,9 +111,9 @@ they compile the JSX as the build does:
   `PlaceholderScreen` of the screens still to build, the glyphs of the pieces of `utils/`, the
   routes of `App` (every path of phase 2, unknown paths, the two links of the not-found screen,
   and the shell around every screen), the header of `App/AppShell/` (its logo, its navigation,
-  its theme control, a blocked or full storage included, and its link to the code) and
-  `main.jsx`, which shows the theme and renders the header and the screen of the address of the
-  page;
+  its theme control, a blocked or full storage included, its link to the settings and its link
+  to the code) and `main.jsx`, which starts the settings, shows the theme and the motion, and
+  renders the header and the screen of the address of the page;
   `vitest.setup.js` unmounts what each test rendered;
 - in happy-dom too, the game screen and its parts in `components/`: the board (the names of its
   squares, the arrows as it is shown, the marks of the selection, the last move, the check and
@@ -129,10 +129,14 @@ they compile the JSX as the build does:
   bad moves and bad saved games included; the view of a game, its labels and the live region's
   sentences; the captured pieces and the material; the saved game, its format and a blocked,
   missing or full storage; and the local game source, `useLocalGame`, its status and its end;
-- in happy-dom too, the theme module of `apps/web/src/design-system/theme/`: the device's theme on
-  a first visit, dark when it states nothing, and the choice kept in `localStorage`, a blocked,
-  missing or full storage and a kept value that is not a theme included, and the
-  `useDocumentTitle`, `useDialogFocus` and `useMediaQuery` hooks of `apps/web/src/hooks/`;
+- in happy-dom too, the settings module of `apps/web/src/settings/`: the defaults of a first
+  visit, the device's theme when none is chosen, dark when it states nothing, the settings kept
+  in `localStorage`, a blocked, missing or full storage, a kept value of the wrong type and an
+  object of an older shape included, the store that applies the theme and the motion and follows
+  the device and the other tabs, and `useSettings`; the theme and motion helpers of
+  `apps/web/src/design-system/`; the settings screen of `routes/Settings/` and the toast of
+  `components/Toast/`; and the `useDocumentTitle`, `useDialogFocus` and `useMediaQuery` hooks of
+  `apps/web/src/hooks/`;
 - in Node.js, `apps/web/test/build.test.js`: a production build in memory, whose `index.html`
   must hold no inline script, style element, style attribute nor event handler attribute, which
   the Content Security Policy of `app/public/_headers` would block, and whose stylesheet loads the
@@ -248,10 +252,16 @@ width of each screen, the coordinates at 4.5:1 on every state of their square, a
 the promotion choice for a mouse or for a touch screen; on a phone, the action bar at the bottom
 of the window, the sheets of the moves and of the promotion, opened and closed by a press, a
 swipe or the keyboard, with the focus kept inside and given back, and their texts at 4.5:1 in
-both themes. The photo behind the page loses its blur,
-which WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`, such as
-`contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists
-what they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic
+both themes. `settings.spec.js` opens the settings from the gear of the header and checks that
+each setting applies at once, survives a reload and reaches the local game: the theme, in step
+with the header and following the device under « Système », the coordinates, the possible moves,
+the automatic queen, the turned board, and the reduced motion, whose animations then move
+nothing, and which the device can force on. It checks the warning of a storage that keeps
+nothing, where the toast shows, the layout on each side of 960 and 720 px down to 320 px with no
+sideways scroll, and the focus rings of a keyboard in both themes. The photo behind the page loses its blur, which WebKit paints slowly without a GPU,
+except in the specs that set `keepPhotoBlur`, such as `contrast.spec.js`.
+[ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they check.
+`scrollbars.spec.js` runs in desktop Chromium only, launched with the classic
 scrollbars of a desktop window, which take room from the page where the overlay ones of a phone
 take none.
 `forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
@@ -350,12 +360,14 @@ apps/                Applications of the pnpm workspace
                      its test and its stylesheet
       App/           The routes of the app, in React Router's declarative mode, inside the
                      layout route of AppShell/: the header of the mockup (AppHeader/: the logo,
-                     the navigation, the theme control and the link to the code), then the screen
+                     the navigation, the theme control, the links to the settings and to the
+                     code), then the screen
       components/    Components shared by the screens: GameScreen, the screen of every game
                      mode, which plays through a game source, with its GamePanel; Board, its
                      squares and the hooks that animate the move just played; PlayerStrip,
-                     MoveList, PromotionChooser, GameEndCard and VisuallyHidden; and
-                     PlaceholderScreen, which stands in for a screen until its ticket builds it
+                     MoveList, PromotionChooser, GameEndCard and VisuallyHidden; Toast and its
+                     useToast hook; and PlaceholderScreen, which stands in for a screen until
+                     its ticket builds it
       constants/     Values shared by the screens: pieces.js, the glyph of each piece type
       game/          The game behind the screen, without React components: moves/ plays and
                      replays the moves with @chess/rules, view/ reads what the screen shows,
@@ -366,15 +378,21 @@ apps/                Applications of the pnpm workspace
       design-system/ index.css, which the app imports: the self-hosted fonts (fonts.css), the
                      custom properties (tokens.css) and the ec- classes (bundle.css), both from
                      docs/design/ and never edited here, and base.css, with the focus ring and
-                     the size of a button on a link; theme/ reads, shows and keeps the theme;
+                     the size of a button on a link; theme/ reads, shows and keeps the theme,
+                     motion/ shows and reads the reduced motion;
                      fonts/ holds the font of the chess pieces, generated by `pieces-font`, and
                      its license, and pieces-font/ preloads it on the screens with a board
       hooks/         Hooks shared by the screens: useDocumentTitle, which names the document
                      of a screen, the home screen keeping « Jeu d'échecs » alone
-      main.jsx       Entry: shows the theme, then renders the app in a BrowserRouter into the
-                     root element
+      main.jsx       Entry: starts the settings, which show the theme and the motion, then
+                     renders the app in a BrowserRouter into the root element
       routes/        One folder per screen: Home, ComputerSettings, LocalGame, ComputerGame,
-                     and NotFound for an unknown path; constants.js holds their paths and names
+                     Settings, and NotFound for an unknown path; constants.js holds their paths
+                     and names
+      settings/      The settings of the visitors, without React components but useSettings:
+                     their defaults and checks, their storage in localStorage (ec-settings, the
+                     theme under ec-theme), and the store that applies them and follows the
+                     device and the other tabs
       utils/         Helpers shared by the screens: pieces.js, toPieceGlyph, which writes the
                      glyph of a piece in its text presentation
     test/            Tests outside the components: the Content Security Policy and the fonts of
@@ -748,7 +766,15 @@ the monitor in Better Stack, under Monitors › Échecs accueil.
   renders.
 - The theme of the app is `data-theme` on `<html>`, `dark` or `light`: on a first visit, that of
   the device, and dark when it asks for none; a choice is kept under the `ec-theme` key of
-  `localStorage`, through `chooseTheme` of `apps/web/src/design-system/theme/theme.js`.
+  `localStorage`. The motion is `data-motion`, `full` or `reduced`, reduced when the visitor or
+  the device asks for it: a stylesheet reduces its effects under
+  `:root[data-motion='reduced']`, never under its own `prefers-reduced-motion` query, and a
+  script reads `isMotionReduced` of `apps/web/src/design-system/motion/`.
+- The settings of the visitors live in `apps/web/src/settings/`: a component reads them with
+  `useSettings` and changes them with `updateSettings`, which applies them at once and keeps them
+  in `localStorage`, the theme under `ec-theme` and the others under `ec-settings`, with a
+  version. A kept value of the wrong type falls back to its default alone, and the store follows
+  the device and the other tabs.
 
 ## Documentation
 

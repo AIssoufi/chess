@@ -25,7 +25,7 @@ import { getNextElementKey, readBox, readFocusedElement } from '../helpers/web/u
 /** Each screen of the app, with its heading and the title of its document. */
 const SCREENS = Object.freeze([
   { path: ROUTE_PATHS.home, name: HERO_TITLE, title: SITE_TITLE },
-  ...['computerSettings', 'localGame', 'computerGame'].map((key) => ({
+  ...['computerSettings', 'localGame', 'computerGame', 'settings'].map((key) => ({
     path: ROUTE_PATHS[key],
     name: SCREEN_NAMES[key],
     title: `${SCREEN_NAMES[key]}${TITLE_SEPARATOR}${SITE_TITLE}`,
@@ -39,6 +39,9 @@ const SCREENS = Object.freeze([
 
 /** The label of the link of the logo, which leads home. */
 const LOGO_LINK_NAME = 'Échecs, accueil';
+
+/** The label of the link to the settings, the name of their screen. */
+const SETTINGS_LINK_NAME = SCREEN_NAMES.settings;
 
 /** The label of the link to the code of the site. */
 const SOURCE_CODE_LINK_NAME = 'Code source sur GitHub (nouvel onglet)';
@@ -151,6 +154,7 @@ test.describe('with the keyboard', () => {
         LOGO_LINK_NAME,
         PLAY_LINK_NAME,
         THEME_TOGGLE_LABELS[theme],
+        SETTINGS_LINK_NAME,
         SOURCE_CODE_LINK_NAME,
         BACK_HOME_LINK_NAME,
         NEW_GAME_LINK_NAME,
@@ -221,6 +225,7 @@ test.describe('on a phone', () => {
     });
     for (const control of [
       header.getByRole('button', { name: /^Passer au thème / }),
+      header.getByRole('link', { name: SETTINGS_LINK_NAME }),
       header.getByRole('link', { name: SOURCE_CODE_LINK_NAME }),
     ]) {
       expect(await readBox(control)).toMatchObject({
