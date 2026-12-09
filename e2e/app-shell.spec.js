@@ -27,6 +27,7 @@ const SCREENS = Object.freeze([
     { key: 'localGame', name: SCREEN_NAMES.localGame },
     { key: 'computerGame', name: COMPUTER_SETTINGS_TEXTS.heading },
     { key: 'settings', name: SCREEN_NAMES.settings },
+    { key: 'privacy', name: SCREEN_NAMES.privacy },
   ].map(({ key, name }) => ({
     path: ROUTE_PATHS[key],
     name,

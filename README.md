@@ -122,9 +122,12 @@ they compile the JSX as the build does:
   home, such as its sections and their helpers, the lost knight of the not-found screen, the
   « Hors ligne » state of `Offline/`, its picture, its icon and its retry, `UnknownPath/`, which
   shows it for an unknown path while the device is offline, the `PlaceholderScreen` of the
-  screens still to build, the glyphs of the pieces of `utils/`, the routes of `App` (every path
-  of phase 2, unknown paths, online and offline, the two links of the not-found screen, and the
-  shell around every screen), the header of `App/AppShell/` (its logo, its navigation,
+  screens still to build, the glyphs of the pieces of `utils/`, the privacy policy of
+  `Privacy/`, its sections, the pieces of their paragraphs, plain text or links, bad values
+  included, and its `useScrollToTop`, which opens it at its top unless the address targets a
+  section, the routes of `App` (every path of phase 2 and the privacy policy, unknown paths, online
+  and offline, the two links of the not-found screen, the way between the settings and the policy,
+  and the shell around every screen), the header of `App/AppShell/` (its logo, its navigation,
   its theme control, a blocked or full storage included, its link to the settings and its link
   to the code) and `main.jsx`, which starts the settings, shows the theme and the motion, and
   renders the header and the screen of the address of the page; and the registration of the
@@ -310,7 +313,11 @@ and following the device under « Système », the coordinates, the possible mov
 queen, the turned board, and the reduced motion, whose animations then move nothing, and which the
 device can force on. It checks the warning of a storage that keeps nothing, where the toast shows,
 the layout on each side of 960 and 720 px down to 320 px with no sideways scroll, and the focus
-rings of a keyboard in both themes. `computer-game.spec.js` checks that the site serves the engine,
+rings of a keyboard in both themes, the link to the privacy policy last. `privacy.spec.js` opens
+the privacy policy at its top from that link, at the bottom of the settings, loads it directly with
+its sections in order and goes back to the settings from its text, lays it out in one column of
+600 px at most from 1440 down to 320 px with no sideways scroll, and checks the focus rings of its
+links in both themes. `computer-game.spec.js` checks that the site serves the engine,
 its WebAssembly and its license from `/engine/`, starts games from the settings and plays them
 against the real engine under the policy, as white at level 1 and as black at level 8, takes back
 the reply of the engine with the move of the player down to the start, and the move of the player
