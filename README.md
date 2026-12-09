@@ -285,8 +285,10 @@ the default of a button, and, with a keyboard, the `brass-ink` ring of each tile
 `app-shell.spec.js` checks that every screen sits under the header, whose logo leads home, and has
 the title of its document, that the theme control switches the theme and keeps the choice after a
 reload, that the keyboard reaches each control of the header, then the two buttons of the not-found
-screen, with the `brass-ink` focus ring of the design system, and the size of the header on each
-side of 720 px and on the narrowest phone. `home.spec.js` checks that each action of phase 2 of the
+screen, with the `brass-ink` focus ring of the design system, the size of the header on each
+side of 720 px and on the narrowest phone, that a link from the bottom of the home opens its screen
+at its top while the back button returns to that bottom, and that an address with a fragment
+opens on its section. `home.spec.js` checks that each action of phase 2 of the
 home opens its route, its layouts on each side of 720 px with no sideways scroll, the squares of its
 board, and its focus rings and time controls under a keyboard. `not-found.spec.js` checks the
 not-found screen on a desktop in both themes, its buttons stacked across the screen on three phones,
