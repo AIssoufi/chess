@@ -321,6 +321,21 @@ test.describe('a player signed in', () => {
     ).toBeVisible();
   });
 
+  test('opens the settings from the menu of the account, which the header no longer links', async ({
+    page,
+  }) => {
+    await answerAccountApi({ page, isSignedIn: true });
+    await page.goto(ROUTE_PATHS.home);
+    const header = page.getByRole('banner');
+
+    await header.getByRole('button', { name: MENU_BUTTON_NAME }).click();
+    await expect(header.getByRole('link', { name: SCREEN_NAMES.settings })).toHaveCount(0);
+    await page.getByRole('menu').getByRole('menuitem', { name: SCREEN_NAMES.settings }).click();
+
+    await expect(page).toHaveURL(new URL(ROUTE_PATHS.settings, SITE_URL).href);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCREEN_NAMES.settings);
+  });
+
   test('finds on the home neither the sign-up nor the progress of a visitor', async ({ page }) => {
     await answerAccountApi({ page, isSignedIn: true });
 
