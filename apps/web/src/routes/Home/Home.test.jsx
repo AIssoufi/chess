@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { Home } from './Home.jsx';
@@ -60,14 +60,27 @@ describe('Home', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(title);
   });
 
-  it('links only to the screens of phase 2', () => {
+  it('links only to the screens of phase 2 from its main landmark', () => {
     renderHome();
 
-    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-      '/partie/locale',
-      '/partie/locale',
-      '/ordinateur',
-    ]);
+    expect(
+      within(screen.getByRole('main'))
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual(['/partie/locale', '/partie/locale', '/ordinateur']);
+  });
+
+  it('ends with its footer, after the main landmark, with the links to the policy and the code', () => {
+    renderHome();
+
+    const footer = screen.getByRole('contentinfo');
+
+    expect(screen.getByRole('main').nextElementSibling).toBe(footer);
+    expect(
+      within(footer)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual(['/confidentialite', 'https://github.com/AIssoufi/chess']);
   });
 
   it('shows no disabled button for the actions that need an account or the server', () => {
