@@ -210,3 +210,23 @@ export async function expectBrassFocusRing(page) {
     AA_NON_TEXT_CONTRAST_RATIO
   );
 }
+
+/**
+ * Reads a color token of the current theme as `getComputedStyle` writes a color, such as
+ * `rgb(168, 68, 48)` or `rgba(168, 68, 48, 0.1)`, to compare it with the color of an element.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {string} params.token The custom property of the token, such as `--coral`.
+ * @returns {Promise<string>} The color of the token.
+ */
+export function readTokenColor({ page, token }) {
+  return page.evaluate((property) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${property})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, token);
+}

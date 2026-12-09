@@ -1,5 +1,8 @@
 import { expect } from '@playwright/test';
 import { PHONE_LAYOUT_QUERY } from '../../../apps/web/src/components/GameScreen/constants.js';
+import { SAVED_GAME_KEY } from '../../../apps/web/src/game/saved-game/constants.js';
+import { serializeSavedGame } from '../../../apps/web/src/game/saved-game/utils.js';
+import { ROUTE_PATHS } from '../../../apps/web/src/routes/constants.js';
 import { press } from '../board/utils.js';
 
 /**
@@ -78,4 +81,21 @@ export async function getGameAction({ page, name }) {
     ? page.getByRole('navigation', { name: 'Actions de partie' })
     : page.getByRole('complementary');
   return actions.getByRole('button', { name, exact: true });
+}
+
+/**
+ * Opens the local game after the moves of an earlier visit, which `localStorage` keeps as the
+ * current page keeps them.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {readonly string[]} params.moves The moves in UCI.
+ */
+export async function openKeptGame({ page, moves }) {
+  await page.goto(ROUTE_PATHS.localGame);
+  await page.evaluate(
+    ([key, value]) => localStorage.setItem(key, value),
+    [SAVED_GAME_KEY, serializeSavedGame({ moves: [...moves] })]
+  );
+  await page.reload();
 }

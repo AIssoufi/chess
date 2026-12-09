@@ -457,6 +457,25 @@ In the pull request that closes #78:
   each tile of the settings, then the device again under « Système ». Of the 30 tests of the spec
   in the five projects, 27 pass, Firefox on macOS included, with no `test.fixme`, and the 3
   installability tests of Firefox and WebKit are skipped.
+- Update of 2026-12-09 (#316): a move of the list shows the position after it, so
+  `e2e/web/move-review.spec.js` checks, in the panel of a desktop and in the sheet of « Coups » on
+  a phone, that the move pressed turns `--brass` with `aria-current`, that the board shows its
+  pieces and the live region reads « Position après le coup… », that the board takes no move of
+  that position, and that « Dernier coup » shows the current one again, where the board plays.
+  On a phone, the review goes on under the board once the sheet is closed: the line of the moves
+  ends on the move shown, over four buttons of 44 px at least. « Revoir » of the end card opens
+  the review on the last move, which takes the focus, in the panel or in the sheet, which gives
+  the focus to the line of the moves once closed, and « Coup précédent » shows the position before
+  the mate, without the fallen king. With a keyboard, the arrows, Home and End go through the
+  moves, the list is one stop of the Tab key, and the move and the buttons under the list show the
+  ring of `--brass-ink` at 3:1; every text of the moves keeps 4.5:1 under review in both themes.
+  The list itself no longer takes the focus: the test of the sheet of « Coups » in
+  `local-game.spec.js` starts on the move shown and goes through the grip and « Dernier coup »,
+  the keyboard test of `computer-game.spec.js` leaves the list from « Dernier coup », and the
+  draw test reads the list that « Revoir » shows in the panel or in the sheet. `openKeptGame`
+  and `readTokenColor` move to the helpers of `e2e/helpers/`. Of the 25 tests of the review in
+  the five projects, 23 pass, Firefox on macOS included, with no `test.fixme`, and the 2 keyboard
+  tests of the phones are skipped.
 
 ## Alternatives considered
 
