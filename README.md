@@ -133,7 +133,12 @@ they compile the JSX as the build does:
 - in happy-dom too, the game screen and its parts in `components/`: the board (the names of its
   squares, the arrows as it is shown, the marks of the selection, the last move, the check and the
   end of the game, the piece just taken), the animation of the move just played, the drag of a
-  piece with its drop, its shake on a square it cannot reach and its return, the player strips,
+  piece with its drop, its shake on a square it cannot reach and its return, the capture it tells
+  once with the box of its square, the `ParticleLayer` on a fake 2D context and fake animation
+  frames (the ripple and the 12 shards of a capture, the 3 s of confetti of a win in the colors of
+  the theme, their Bézier curves and frames, a canvas resized or gone, bad sizes and colors, and
+  nothing drawn under reduced motion), `useWinConfetti`, which drops the confetti at the moment of
+  a win alone and wipes them for a new game, the player strips,
   the move list and its line of the last moves, whose moves show their position, by a press, the
   arrows, Home and End or the buttons under the list, the promotion choice (Escape, Tab kept inside,
   the scrim) over the board or in a sheet, the `Sheet` of the mobile artboards (its grip, its scrim,
@@ -296,7 +301,10 @@ Chromium phone, whose touches go through the browser as a real finger's do: a dr
 without scrolling the page, a piece settles from where it was let go, a drop on a square it cannot
 reach shakes it and leaves the position, a drop on its own square or off the board brings it back,
 the side that waits drags nothing, and reduced motion fades the piece instead of shaking it.
-`settings.spec.js` opens the settings from the gear of the header and checks that each setting
+`game-effects.spec.js` reads the pixels of the canvas of the particles: a capture bursts into
+shards around its square, which then fade, a win drops confetti in every color of the board in
+both themes, which never take the focus nor a click and go for a new game, and a device that asks
+for reduced motion sees no particle nor confetti. `settings.spec.js` opens the settings from the gear of the header and checks that each setting
 applies at once, survives a reload and reaches the local game: the theme, in step with the header
 and following the device under « Système », the coordinates, the possible moves, the automatic
 queen, the turned board, and the reduced motion, whose animations then move nothing, and which the
@@ -419,7 +427,8 @@ apps/                Applications of the pnpm workspace
       components/    Components shared by the screens: GameScreen, the screen of every game
                      mode, which plays through a game source, with its GamePanel; Board, its
                      squares, the hooks that animate the move just played and usePieceDrag,
-                     which drags a piece and shakes an illegal drop; PlayerStrip,
+                     which drags a piece and shakes an illegal drop; ParticleLayer, the canvas
+                     of the shards of a capture and the confetti of a win; PlayerStrip,
                      MoveList, PromotionChooser, Sheet, Modal, GameEndCard and VisuallyHidden;
                      Toast and its useToast hook; BoardPicture, a board as a picture;
                      ChoiceGroup, a radio group of Choice tiles; and PlaceholderScreen, which
