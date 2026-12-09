@@ -1,0 +1,89 @@
+import { useState } from 'react';
+
+/**
+ * @typedef {object} UseGameActionsParams
+ * @property {import('../../../../game/types.js').GameSource} source The game, which takes back
+ *   its moves and declares its draw.
+ * @property {import('react').RefObject<import('../../../Board/Board.jsx').BoardHandle | null>}
+ *   boardRef The board, which takes the focus when « Annuler le coup » turns disabled.
+ * @property {() => void} [onAction] Called before an action changes the game, so that the screen
+ *   forgets its selection and its promotion choice.
+ */
+
+/**
+ * @typedef {object} GameActions
+ * @property {boolean} canUndo Whether « Annuler le coup » may take back a move now.
+ * @property {(() => void) | undefined} onUndo Takes back the last move; absent for a mode that
+ *   cannot, which then shows no « Annuler le coup ».
+ * @property {boolean} canDeclareDraw Whether « Déclarer nulle » may end the game now.
+ * @property {(() => void) | undefined} onDeclareDraw Opens the modal that confirms the draw;
+ *   absent for a mode that cannot declare one, which then shows no « Déclarer nulle ».
+ */
+
+/**
+ * @typedef {object} GameActionsState
+ * @property {GameActions} actions What the side panel and the action bar of a phone offer.
+ * @property {boolean} isDrawModalOpen Whether the modal that confirms the draw is open.
+ * @property {boolean} focusesEndCard Whether « Rejouer » of the end of game card takes the focus,
+ *   once a confirmed draw has put the card in the place of the button that opened the modal.
+ * @property {() => void} closeDrawModal Closes the modal without a draw.
+ * @property {() => void} confirmDraw Closes the modal and ends the game on a draw.
+ * @property {() => void} reset Forgets the modal and the focus of the card, for a new game.
+ */
+
+/**
+ * Handles the actions of a game in progress on the game screen: « Annuler le coup », which takes
+ * back the last move at once, and « Déclarer nulle », which opens a modal that confirms the draw
+ * first. Taking back the only move left gives the focus to the piece that came back, since the
+ * button turns disabled; a confirmed draw gives it to « Rejouer » of the end of game card. A mode
+ * whose source has no `undo` or no `declareDraw`, such as the game against the computer, gets no
+ * callback for it, so the screen shows no button that could never act.
+ *
+ * @param {UseGameActionsParams} params
+ * @returns {GameActionsState} The actions and the state of the modal.
+ * @example
+ * const { actions, isDrawModalOpen, confirmDraw } = useGameActions({ source, boardRef });
+ * return <GamePanel {...actions} />;
+ */
+export function useGameActions({ source, boardRef, onAction }) {
+  const [isDrawModalOpen, setIsDrawModalOpen] = useState(false);
+  const [focusesEndCard, setFocusesEndCard] = useState(false);
+  const offersUndo = typeof source.undo === 'function';
+  const offersDraw = typeof source.declareDraw === 'function';
+
+  const undo = () => {
+    onAction?.();
+    setIsDrawModalOpen(false);
+    const { lastMove, moves } = source.view;
+    const isOnlyMoveLeft = moves.length === 1;
+    if (!source.undo()) return;
+    if (isOnlyMoveLeft) boardRef.current?.focusSquare(lastMove.from);
+  };
+
+  const openDrawModal = () => {
+    onAction?.();
+    setIsDrawModalOpen(true);
+  };
+
+  const confirmDraw = () => {
+    setIsDrawModalOpen(false);
+    if (source.declareDraw()) setFocusesEndCard(true);
+  };
+
+  return {
+    actions: {
+      canUndo: offersUndo && Boolean(source.canUndo),
+      onUndo: offersUndo ? undo : undefined,
+      canDeclareDraw: offersDraw && Boolean(source.canDeclareDraw),
+      onDeclareDraw: offersDraw ? openDrawModal : undefined,
+    },
+    isDrawModalOpen,
+    focusesEndCard,
+    closeDrawModal: () => setIsDrawModalOpen(false),
+    confirmDraw,
+    reset: () => {
+      setIsDrawModalOpen(false);
+      setFocusesEndCard(false);
+    },
+  };
+}

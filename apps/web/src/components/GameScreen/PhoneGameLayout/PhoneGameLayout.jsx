@@ -18,6 +18,8 @@ import './PhoneGameLayout.css';
  *   of the panel under the board when given.
  * @property {import('../MobileGamePanel/MobileGamePanel.jsx').MobileGamePanelProps} [panel] What
  *   the panel under the board shows, but the opening of the moves, which the layout handles.
+ * @property {import('../hooks/useGameActions/useGameActions.js').GameActions} [actions] What
+ *   « Annuler » and « Nulle » of the action bar may do, and do.
  * @property {() => void} [onFlip] Called by « Retourner » of the action bar.
  * @property {import('react').ReactNode} [children] What the screen lays over the page, such as the
  *   promotion sheet and the live region.
@@ -26,8 +28,8 @@ import './PhoneGameLayout.css';
 /**
  * The game screen of a phone, as the "Mobile partie" artboard lays it out: the title of the game,
  * the board, the status and the moves on one line each, then the action bar at the bottom of the
- * window. The line of the moves and « Coups » of the bar open every move in a sheet, which gives
- * the focus back to them once closed.
+ * window, with « Annuler » and « Nulle » of a game on one screen. The line of the moves and
+ * « Coups » of the bar open every move in a sheet, which gives the focus back to them once closed.
  *
  * @param {PhoneGameLayoutProps} props
  */
@@ -38,6 +40,7 @@ export function PhoneGameLayout({
   board = null,
   endCard = null,
   panel = {},
+  actions = {},
   onFlip,
   children = null,
 }) {
@@ -59,7 +62,7 @@ export function PhoneGameLayout({
           {hasEndCard ? endCard : <MobileGamePanel {...panel} onShowMoves={openMoveSheet} />}
         </aside>
       </div>
-      <GameActionBar onShowMoves={openMoveSheet} onFlip={onFlip} />
+      <GameActionBar {...actions} onShowMoves={openMoveSheet} onFlip={onFlip} />
       {isMoveSheetOpen && (
         <Sheet title={MOVE_LIST_TEXTS.title} onClose={() => setIsMoveSheetOpen(false)}>
           <MoveList moves={panel?.moves} isInSheet />

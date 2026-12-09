@@ -163,3 +163,16 @@ export function replayMoves(moves) {
   }
   return { game, moves: playedMoves };
 }
+
+/**
+ * Lists played moves in UCI, as a saved game keeps them.
+ *
+ * @param {readonly import('../types.js').PlayedMove[]} moves The moves, as `playMove` describes
+ *   them.
+ * @returns {string[]} Their UCI, in the same order.
+ * @example
+ * getUciMoves(replayMoves(['e2e4', 'e7e5']).moves); // ['e2e4', 'e7e5']
+ */
+export function getUciMoves(moves) {
+  return moves.map(({ uci }) => uci);
+}

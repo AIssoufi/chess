@@ -1,3 +1,5 @@
+import { NBSP } from '../../game/labels/constants.js';
+
 /** What choosing a square of the board does, as `getSquareAction` tells it. */
 export const SQUARE_ACTIONS = Object.freeze({
   move: 'move',
@@ -19,6 +21,21 @@ export const CAPTION_SEPARATOR = ' · ';
 export const GAME_ACTION_TEXTS = Object.freeze({
   newGame: 'Nouvelle partie',
   flip: 'Retourner le plateau',
+  undo: 'Annuler le coup',
+  declareDraw: 'Déclarer nulle',
+});
+
+/**
+ * The texts of the modal of a draw that the players at the screen declare, which only the local
+ * game offers, in French, as the "Modales de partie" artboard writes them.
+ */
+export const DRAW_MODAL_TEXTS = Object.freeze({
+  title: `Déclarer la partie nulle${NBSP}?`,
+  text:
+    `En partie locale, les deux joueurs sont d’accord${NBSP}: ` +
+    'la partie s’arrête sur une nulle.',
+  cancel: 'Annuler',
+  confirm: 'Déclarer nulle',
 });
 
 /** The media query of the layout of a phone, under the 720 px of the mobile artboards. */

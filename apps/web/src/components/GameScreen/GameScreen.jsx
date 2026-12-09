@@ -7,6 +7,7 @@ import { useSettings } from '../../settings/hooks/useSettings/useSettings.js';
 import { updateSettings } from '../../settings/store.js';
 import { Board } from '../Board/Board.jsx';
 import { GameEndCard } from '../GameEndCard/GameEndCard.jsx';
+import { Modal } from '../Modal/Modal.jsx';
 import { PlayerStrip } from '../PlayerStrip/PlayerStrip.jsx';
 import { PromotionChooser } from '../PromotionChooser/PromotionChooser.jsx';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
@@ -14,11 +15,13 @@ import {
   AUTO_PROMOTION_TYPE,
   BOARD_SECTION_LABEL,
   CAPTION_SEPARATOR,
+  DRAW_MODAL_TEXTS,
   NO_TARGETS,
   PHONE_LAYOUT_QUERY,
   SQUARE_ACTIONS,
 } from './constants.js';
 import { GamePanel } from './GamePanel/GamePanel.jsx';
+import { useGameActions } from './hooks/useGameActions/useGameActions.js';
 import { PhoneGameLayout } from './PhoneGameLayout/PhoneGameLayout.jsx';
 import { getBottomColor, getEndingEffects, getSquareAction } from './utils.js';
 import './GameScreen.css';
@@ -45,9 +48,11 @@ import './GameScreen.css';
  * It follows the settings of the visitor: the coordinates and the moves of the selected piece
  * shown or not, a pawn that becomes a queen without asking, and, when the source offers it, a
  * board that turns at each move, whose switch in the panel changes that same setting.
+ * « Annuler le coup » takes back the last move, and « Déclarer nulle » asks to confirm the draw
+ * in a modal over the board, or in a sheet on a phone.
  *
  * Under 720 px, `PhoneGameLayout` lays it out as the "Mobile partie" artboard does, and the
- * promotion choice opens in a sheet rather than over the board.
+ * promotion choice and the modal of the draw open in a sheet rather than over the board.
  *
  * @param {GameScreenProps} props
  */
@@ -61,6 +66,12 @@ export function GameScreen({ source }) {
   const [isReviewing, setIsReviewing] = useState(false);
   const { settings } = useSettings();
   const flipsEachTurn = Boolean(source.canFlipEachTurn) && settings.flipsBoardInLocalGame;
+  const clearSelection = () => {
+    setSelectedSquare(null);
+    setPendingPromotion(null);
+  };
+  const { actions, isDrawModalOpen, focusesEndCard, closeDrawModal, confirmDraw, reset } =
+    useGameActions({ source, boardRef, onAction: clearSelection });
 
   const bottomColor = getBottomColor({
     turn: view.turn,
@@ -102,8 +113,8 @@ export function GameScreen({ source }) {
   };
 
   const handleNewGame = () => {
-    setSelectedSquare(null);
-    setPendingPromotion(null);
+    clearSelection();
+    reset();
     setIsReviewing(false);
     source.startNewGame();
   };
@@ -137,6 +148,19 @@ export function GameScreen({ source }) {
       onCancel={handlePromotionCancel}
     />
   );
+  const drawModal = isDrawModalOpen && (
+    <Modal
+      title={DRAW_MODAL_TEXTS.title}
+      cancelText={DRAW_MODAL_TEXTS.cancel}
+      confirmText={DRAW_MODAL_TEXTS.confirm}
+      isSheet={isPhone}
+      isOverBoard={!isPhone}
+      onCancel={closeDrawModal}
+      onConfirm={confirmDraw}
+    >
+      {DRAW_MODAL_TEXTS.text}
+    </Modal>
+  );
   const boardColumn = (
     <section className={boardColumnClassName} aria-label={BOARD_SECTION_LABEL}>
       {renderStrip(topColor)}
@@ -153,6 +177,7 @@ export function GameScreen({ source }) {
         onSquareClick={handleSquareClick}
       >
         {!isPhone && promotionChooser}
+        {!isPhone && drawModal}
       </Board>
       {renderStrip(bottomColor)}
     </section>
@@ -163,6 +188,7 @@ export function GameScreen({ source }) {
       title={ending.title}
       subtitle={ending.subtitle}
       isWin={ending.isWin}
+      focusesReplay={focusesEndCard}
       onReplay={handleNewGame}
       onReview={handleReview}
     />
@@ -188,9 +214,11 @@ export function GameScreen({ source }) {
         board={boardColumn}
         endCard={endCard}
         panel={panel}
+        actions={actions}
         onFlip={flip}
       >
         {promotionChooser}
+        {drawModal}
         {liveRegion}
       </PhoneGameLayout>
     );
@@ -209,6 +237,7 @@ export function GameScreen({ source }) {
             settingsPath={source.settingsPath}
             isOfflineCapable={source.isOfflineCapable}
             {...panel}
+            {...actions}
             onFlip={flip}
           />
         )}

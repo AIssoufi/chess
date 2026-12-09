@@ -1,4 +1,5 @@
 import { DRAW_REASONS, SPECIAL_MOVES } from '@chess/rules';
+import { AGREED_DRAW_REASON } from '../constants.js';
 
 /** The non-breaking space that French puts before `:`, `!`, `?` and `;`. */
 export const NBSP = String.fromCodePoint(0xa0);
@@ -41,6 +42,7 @@ export const DRAW_REASON_LABELS = Object.freeze({
   [DRAW_REASONS.insufficientMaterial]: 'matériel insuffisant pour mater',
   [DRAW_REASONS.fiftyMoveRule]: 'cinquante coups sans prise ni mouvement de pion',
   [DRAW_REASONS.threefoldRepetition]: 'position répétée trois fois',
+  [AGREED_DRAW_REASON]: 'd’un commun accord',
 });
 
 /** What a screen reader says for a square that holds no piece. */

@@ -1,4 +1,5 @@
 import { THEMES } from '../../apps/web/src/design-system/theme/constants.js';
+import { NBSP } from '../../apps/web/src/game/labels/constants.js';
 import { SAVED_GAME_KEY } from '../../apps/web/src/game/saved-game/constants.js';
 import { serializeSavedGame } from '../../apps/web/src/game/saved-game/utils.js';
 import {
@@ -40,6 +41,9 @@ const PROMOTION_HINTS = Object.freeze({
   touch: 'Touchez à côté pour annuler · Dame présélectionnée',
   sheetTouch: 'Glisser la feuille vers le bas annule le coup.',
 });
+
+/** The title of the modal that confirms a draw of the local game, which names its dialog. */
+const DRAW_TITLE = `Déclarer la partie nulle${NBSP}?`;
 
 /** How far below the top edge of the scrim of the promotion choice the test presses it. */
 const SCRIM_EDGE_OFFSET_PX = 8;
@@ -106,9 +110,25 @@ async function openKeptGame({ page, moves }) {
   await page.goto(ROUTE_PATHS.localGame);
   await page.evaluate(
     ([key, value]) => localStorage.setItem(key, value),
-    [SAVED_GAME_KEY, serializeSavedGame([...moves])]
+    [SAVED_GAME_KEY, serializeSavedGame({ moves: [...moves] })]
   );
   await page.reload();
+}
+
+/**
+ * Finds an action of the game in progress: in the side panel of a desktop, or in the action bar
+ * of a phone.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.name The full name of the action, such as `Annuler le coup`.
+ * @returns {Promise<import('@playwright/test').Locator>} The button of the action.
+ */
+async function getGameAction({ page, name }) {
+  const actions = (await isPhoneLayout(page))
+    ? page.getByRole('navigation', { name: 'Actions de partie' })
+    : page.getByRole('complementary');
+  return actions.getByRole('button', { name, exact: true });
 }
 
 test('plays a whole game by pressing the squares, then a new one', async ({ page }) => {
@@ -235,6 +255,76 @@ test('ends a stalemate and a draw with their own card, then reviews the board', 
   await expectMoveList({ page, text: '1.Cf3Cf62.Cg1Cg83.Cf3Cf64.Cg1Cg8' });
 });
 
+test('takes back the last move, a promotion and a castling included', async ({ page }) => {
+  await page.goto(ROUTE_PATHS.localGame);
+  const undo = await getGameAction({ page, name: 'Annuler le coup' });
+  await expect(undo).toBeDisabled();
+
+  await openKeptGame({ page, moves: BEFORE_PROMOTION });
+  await playMoves({ page, moves: [['b7', 'a8']] });
+  const choice = page.getByRole('dialog', { name: 'Promouvoir le pion en' });
+  await press(choice.getByRole('button', { name: 'Dame' }));
+  await expect(getSquare({ page, square: 'a8' })).toHaveAccessibleName('a8, dame blanche');
+  await press(undo);
+
+  await expect(getSquare({ page, square: 'a8' })).toHaveAccessibleName('a8, tour noire');
+  await expect(getSquare({ page, square: 'b7' })).toHaveAccessibleName('b7, pion blanc');
+
+  await openKeptGame({ page, moves: BEFORE_CASTLING });
+  await playMoves({ page, moves: [['e1', 'g1']] });
+  await expect(getSquare({ page, square: 'g1' })).toHaveAccessibleName('g1, roi blanc');
+  await press(undo);
+
+  await expect(getSquare({ page, square: 'e1' })).toHaveAccessibleName('e1, roi blanc');
+  await expect(getSquare({ page, square: 'h1' })).toHaveAccessibleName('h1, tour blanche');
+  await expectMoveList({ page, text: '1.e4e52.d4d53.Cf3Cf64.Fd3Fd65.Cc3Cc66.Fe3Fe67.De2De7' });
+
+  await page.reload();
+
+  await expect(getSquare({ page, square: 'e1' })).toHaveAccessibleName('e1, roi blanc');
+  await expect(page.getByText('Aux blancs de jouer', { exact: true })).toBeVisible();
+});
+
+test('ends the game on a draw once confirmed, over the board alone, and keeps it', async ({
+  page,
+}) => {
+  await openKeptGame({ page, moves: ['e2e4', 'e7e5'] });
+  const opener = await getGameAction({ page, name: 'Déclarer nulle' });
+  await press(opener);
+
+  const modal = page.getByRole('dialog', { name: DRAW_TITLE });
+  await expect(modal).toContainText(
+    `En partie locale, les deux joueurs sont d’accord${NBSP}: la partie s’arrête sur une nulle.`
+  );
+  // A game modal covers the board alone on a desktop; a sheet covers the window of a phone.
+  const isPhone = await isPhoneLayout(page);
+  const scrim = await page.locator(isPhone ? '.sheet' : '.modal').boundingBox();
+  const cover = isPhone
+    ? { x: 0, y: 0, ...page.viewportSize() }
+    : await page.locator('.board').boundingBox();
+  for (const side of ['x', 'y', 'width', 'height']) {
+    expect(Math.abs(scrim[side] - cover[side]), side).toBeLessThanOrEqual(SQUARE_SIDE_TOLERANCE_PX);
+  }
+  await press(modal.getByRole('button', { name: 'Annuler', exact: true }));
+
+  await expect(modal).toBeHidden();
+  await expect(page.getByText('Aux blancs de jouer', { exact: true })).toBeVisible();
+
+  await press(opener);
+  await press(modal.getByRole('button', { name: 'Déclarer nulle' }));
+
+  const card = page.getByRole('region', { name: 'Nulle' });
+  await expect(card).toContainText('Partie nulle d’un commun accord.');
+  await expect(page.locator('.board__piece--lit')).toHaveCount(2);
+  await expect(page.getByRole('status')).toContainText(`Match nul${NBSP}: d’un commun accord.`);
+
+  await page.reload();
+
+  await expect(card).toContainText('Partie nulle d’un commun accord.');
+  await press(card.getByRole('button', { name: 'Rejouer' }));
+  await expect(page.getByText('Aux blancs de jouer', { exact: true })).toBeVisible();
+});
+
 test('turns the board around, and to the side to play when asked to', async ({ page }) => {
   await page.goto(ROUTE_PATHS.localGame);
   const firstSquare = page.getByRole('gridcell').first();
@@ -316,6 +406,8 @@ test.describe('on the screen of a phone', () => {
     const controls = [
       bar.getByRole('button', { name: 'Coups' }),
       bar.getByRole('button', { name: 'Retourner le plateau' }),
+      bar.getByRole('button', { name: 'Annuler le coup' }),
+      bar.getByRole('button', { name: 'Déclarer nulle' }),
       page.getByRole('button', { name: 'Voir tous les coups' }),
     ];
     for (const control of controls) {
@@ -437,6 +529,18 @@ for (const theme of Object.values(THEMES)) {
       await expectReadableCoordinates({ page, state: 'dark square selected' });
     });
 
+    test('keeps every text of the modal of the draw at 4.5:1', async ({ page }) => {
+      await openKeptGame({ page, moves: ['e2e4'] });
+      await press(await getGameAction({ page, name: 'Déclarer nulle' }));
+      await expect(page.getByRole('dialog', { name: DRAW_TITLE })).toBeVisible();
+
+      const rootSelector = (await isPhoneLayout(page)) ? '.sheet' : '.modal';
+      const texts = await readPageTexts({ page, rootSelector });
+
+      expect(texts.map(({ text }) => text)).toContain('Déclarer nulle');
+      expectReadableTexts({ texts, state: 'modal of the draw' });
+    });
+
     test.describe('on the screen of a phone', () => {
       test.use({ viewport: NARROW_WINDOW });
 
@@ -459,6 +563,23 @@ for (const theme of Object.values(THEMES)) {
       });
     });
   });
+}
+
+/**
+ * Checks the focus ring of the focused element: shown, in the brass ink of the design system, and
+ * at the 3:1 of WCAG on what lies behind it.
+ *
+ * @param {import('@playwright/test').Page} page The page of the game.
+ */
+async function expectBrassFocusRing(page) {
+  const ring = await readFocusedElement(page);
+  expect(ring.isFocusVisible, ring.name).toBe(true);
+  expect(ring.outlineStyle).toBe(FOCUS_RING.style);
+  expect(ring.outlineWidth).toBe(FOCUS_RING.width);
+  expect(ring.outlineColor).toBe(ring.brassInk);
+  expect(getWorstContrast({ text: ring.outlineColor, layers: ring.layers })).toBeGreaterThanOrEqual(
+    AA_NON_TEXT_CONTRAST_RATIO
+  );
 }
 
 test.describe('with a keyboard', () => {
@@ -489,6 +610,53 @@ test.describe('with a keyboard', () => {
     await expect(getSquare({ page, square: 'b8' })).toHaveAccessibleName('b8, vide');
   });
 
+  test('takes back the only move, then gives the focus to the piece that came back', async ({
+    page,
+  }) => {
+    await openKeptGame({ page, moves: ['g1f3'] });
+    const undo = page.getByRole('complementary').getByRole('button', { name: 'Annuler le coup' });
+    await undo.focus();
+
+    await page.keyboard.press('Enter');
+
+    await expect(getSquare({ page, square: 'g1' })).toHaveAccessibleName('g1, cavalier blanc');
+    await expect(getSquare({ page, square: 'g1' })).toBeFocused();
+    await expect(undo).toBeDisabled();
+  });
+
+  test('keeps the focus in the modal of the draw, and gives it to « Rejouer » once confirmed', async ({
+    page,
+  }) => {
+    await openKeptGame({ page, moves: ['e2e4'] });
+    const opener = page.getByRole('complementary').getByRole('button', { name: 'Déclarer nulle' });
+    await opener.focus();
+    await page.keyboard.press('Enter');
+
+    const modal = page.getByRole('dialog', { name: DRAW_TITLE });
+    const cancel = modal.getByRole('button', { name: 'Annuler', exact: true });
+    const confirm = modal.getByRole('button', { name: 'Déclarer nulle' });
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(confirm).toBeFocused();
+    await expectBrassFocusRing(page);
+    await page.keyboard.press('Tab');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(confirm).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    await expect(modal).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+
+    const card = page.getByRole('region', { name: 'Nulle' });
+    await expect(card.getByRole('button', { name: 'Rejouer' })).toBeFocused();
+  });
+
   test.describe('on the screen of a phone', () => {
     test.use({ viewport: NARROW_WINDOW });
 
@@ -504,14 +672,7 @@ test.describe('with a keyboard', () => {
       await expect(list).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(grip).toBeFocused();
-      const ring = await readFocusedElement(page);
-      expect(ring.isFocusVisible).toBe(true);
-      expect(ring.outlineStyle).toBe(FOCUS_RING.style);
-      expect(ring.outlineWidth).toBe(FOCUS_RING.width);
-      expect(ring.outlineColor).toBe(ring.brassInk);
-      expect(
-        getWorstContrast({ text: ring.outlineColor, layers: ring.layers })
-      ).toBeGreaterThanOrEqual(AA_NON_TEXT_CONTRAST_RATIO);
+      await expectBrassFocusRing(page);
       await page.keyboard.press('Tab');
       await expect(list).toBeFocused();
       await page.keyboard.press('Shift+Tab');
@@ -520,6 +681,44 @@ test.describe('with a keyboard', () => {
 
       await expect(sheet).toBeHidden();
       await expect(action).toBeFocused();
+    });
+
+    test('keeps the focus in the sheet of the draw, cancel first, then gives it to « Rejouer »', async ({
+      page,
+    }) => {
+      await openKeptGame({ page, moves: ['e2e4'] });
+      const bar = page.getByRole('navigation', { name: 'Actions de partie' });
+      const opener = bar.getByRole('button', { name: 'Déclarer nulle' });
+      await opener.focus();
+      await page.keyboard.press('Enter');
+
+      const sheet = page.getByRole('dialog', { name: DRAW_TITLE });
+      const grip = sheet.getByRole('button', { name: 'Fermer' });
+      const confirm = sheet.getByRole('button', { name: 'Déclarer nulle' });
+      const cancel = sheet.getByRole('button', { name: 'Annuler', exact: true });
+      await expect(cancel).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(grip).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(confirm).toBeFocused();
+      await expectBrassFocusRing(page);
+      await page.keyboard.press('Shift+Tab');
+      await expect(grip).toBeFocused();
+      await page.keyboard.press('Escape');
+
+      await expect(sheet).toBeHidden();
+      await expect(opener).toBeFocused();
+
+      await page.keyboard.press('Enter');
+      await expect(cancel).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(confirm).toBeFocused();
+      await page.keyboard.press('Enter');
+
+      const card = page.getByRole('region', { name: 'Nulle' });
+      await expect(card.getByRole('button', { name: 'Rejouer' })).toBeFocused();
+      await expect(opener).toBeDisabled();
+      await expect(bar.getByRole('button', { name: 'Annuler le coup' })).toBeDisabled();
     });
 
     test('chooses the new piece of a pawn in a sheet, then gives the focus to its square', async ({

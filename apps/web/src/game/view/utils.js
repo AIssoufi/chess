@@ -1,3 +1,4 @@
+import { AGREED_DRAW_REASON, GAME_OUTCOMES } from '../constants.js';
 import { getGameOutcome } from '../moves/utils.js';
 
 /**
@@ -61,4 +62,20 @@ export function readGameView({ game, moves }) {
     moves: [...moves],
     lastMove: moves.at(-1) ?? null,
   };
+}
+
+/**
+ * Ends a game on a draw that its players agreed to: the view of the game, over, with no legal
+ * move and the outcome of a draw by agreement. A game already over keeps its own result.
+ *
+ * @param {import('../types.js').GameView} view The game.
+ * @returns {import('../types.js').GameView} The view of the drawn game, a new one when the game
+ *   was going on.
+ * @example
+ * readAgreedDrawView(view).outcome; // { outcome: 'draw', drawReason: 'agreement', … }
+ */
+export function readAgreedDrawView(view) {
+  if (view.isOver) return view;
+  const outcome = { ...view.outcome, outcome: GAME_OUTCOMES.draw, drawReason: AGREED_DRAW_REASON };
+  return { ...view, legalMoves: {}, outcome, isOver: true };
 }

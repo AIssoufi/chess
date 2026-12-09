@@ -1,0 +1,64 @@
+/*
+ * The Modal of the design system, on top of `ec-modal` of the bundle: a scrim over the whole
+ * window, or over the board alone for a game modal, as the "Modales de partie" artboard draws it,
+ * with the window in its middle.
+ */
+.modal {
+  position: fixed;
+  inset: 0;
+  /* Over the board, whose layers go up to 3, and over the action bar of the game screen. */
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--scrim);
+  animation: modal-fade-in 200ms ease-out;
+}
+
+/* A game modal covers the board only, inside its rounded corners, so the clocks stay visible. */
+.modal--over-board {
+  position: absolute;
+  z-index: 3;
+  padding: var(--space-3);
+  border-radius: var(--radius-board);
+}
+
+/* The window never overflows a small board: it scrolls inside its scrim instead. */
+.modal__window {
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.modal__window:focus {
+  outline: none;
+}
+
+.modal__text {
+  margin: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-soft);
+}
+
+/* The sheet of a phone stacks the action over the cancel button, as the "Mobile sheet" artboard. */
+.modal__sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * When the page reduces its motion, for the device or the setting « Réduire les animations »
+ * (data-motion of <html>), the scrim fades in over 150 ms.
+ */
+:root[data-motion='reduced'] .modal {
+  animation-duration: 150ms;
+  animation-timing-function: linear;
+}

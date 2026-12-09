@@ -85,6 +85,7 @@ describe('GamePanel', () => {
     expect(container.querySelector('.game-panel__offline')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.getByText('Aucun coup joué')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
     expect(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
       fireEvent.click(screen.getByRole('button', { name: 'Retourner le plateau' }));
@@ -95,5 +96,67 @@ describe('GamePanel', () => {
     render(<GamePanel canFlipEachTurn />);
 
     expect(() => fireEvent.click(screen.getByRole('switch'))).not.toThrow();
+  });
+
+  it('offers « Annuler le coup » and « Déclarer nulle » between the moves and the new game', () => {
+    const onUndo = vi.fn();
+    const onDeclareDraw = vi.fn();
+    render(<GamePanel canUndo onUndo={onUndo} canDeclareDraw onDeclareDraw={onDeclareDraw} />);
+
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Annuler le coup',
+      'Déclarer nulle',
+      'Nouvelle partie',
+      '',
+    ]);
+    const draw = screen.getByRole('button', { name: 'Déclarer nulle' });
+    expect(draw.getAttribute('aria-haspopup')).toBe('dialog');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
+    fireEvent.click(draw);
+
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(onDeclareDraw).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables « Annuler le coup » and « Déclarer nulle » while they can do nothing', () => {
+    const onUndo = vi.fn();
+    const onDeclareDraw = vi.fn();
+    render(<GamePanel canDeclareDraw onUndo={onUndo} onDeclareDraw={onDeclareDraw} />);
+
+    const undo = screen.getByRole('button', { name: 'Annuler le coup' });
+    expect(undo.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(false);
+    fireEvent.click(undo);
+
+    expect(onUndo).not.toHaveBeenCalled();
+  });
+
+  it('disables both by default, when the mode offers them', () => {
+    render(<GamePanel onUndo={() => {}} onDeclareDraw={() => {}} />);
+
+    expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(true);
+  });
+
+  it('offers neither without their callbacks, for a mode that cannot', () => {
+    const { container } = render(<GamePanel canUndo canDeclareDraw />);
+
+    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Déclarer nulle' })).toBeNull();
+    expect(container.querySelectorAll('.game-panel__actions')).toHaveLength(1);
+  });
+
+  it.each([
+    ['Annuler le coup', { onUndo: () => {} }],
+    ['Déclarer nulle', { onDeclareDraw: () => {} }],
+  ])('offers « %s » alone when the mode offers it alone', (text, callbacks) => {
+    render(<GamePanel canUndo canDeclareDraw {...callbacks} />);
+
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      text,
+      'Nouvelle partie',
+      '',
+    ]);
   });
 });

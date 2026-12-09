@@ -32,6 +32,12 @@
   cursor: pointer;
 }
 
-.game-action-bar__action:hover {
+.game-action-bar__action:hover:enabled {
   color: var(--ink);
+}
+
+/* An action that can do nothing now, such as « Annuler » before the first move, as `ec-btn`. */
+.game-action-bar__action:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
 }

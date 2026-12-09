@@ -7,7 +7,7 @@ import { SAVED_GAME_KEY } from '../../game/saved-game/constants.js';
 import { serializeSavedGame } from '../../game/saved-game/utils.js';
 import { useComputerGame } from '../../game/sources/computer/useComputerGame.js';
 import { useLocalGame } from '../../game/sources/local/useLocalGame.js';
-import { BEFORE_PROMOTION, FOOLS_MATE, STALEMATE } from '../../game/test-utils.js';
+import { BEFORE_CASTLING, BEFORE_PROMOTION, FOOLS_MATE, STALEMATE } from '../../game/test-utils.js';
 import { SETTINGS_STORAGE_KEY } from '../../settings/constants.js';
 import { settingsStore, updateSettings } from '../../settings/store.js';
 import { GameScreen } from './GameScreen.jsx';
@@ -35,7 +35,7 @@ function ComputerGameScreen({ startEngine }) {
 
 /** Renders the local game, after the moves kept from an earlier visit. */
 function renderGame(moves = []) {
-  if (moves.length > 0) localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame(moves));
+  if (moves.length > 0) localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame({ moves }));
   return render(<LocalGameScreen />);
 }
 
@@ -47,6 +47,16 @@ function getSquare(square) {
 /** Clicks the squares in order. */
 function clickSquares(...squares) {
   for (const square of squares) fireEvent.click(getSquare(square));
+}
+
+/** The title of the modal that confirms a draw, which names its dialog. */
+const DRAW_TITLE = `Déclarer la partie nulle${NBSP}?`;
+
+/** Opens the modal of the draw from a button, which takes the focus first, as a click does. */
+function openDrawModal(opener) {
+  opener.focus();
+  fireEvent.click(opener);
+  return screen.getByRole('dialog', { name: DRAW_TITLE });
 }
 
 /** Reads the names of the players, from the top of the board to its bottom. */
@@ -321,6 +331,145 @@ describe('GameScreen', () => {
     expect(document.querySelector('.player-strip__advantage').textContent).toBe('+1');
   });
 
+  it('takes back the last move from « Annuler le coup », a promotion included', () => {
+    renderGame(BEFORE_PROMOTION);
+    clickSquares('b7', 'a8');
+    fireEvent.click(screen.getByRole('button', { name: 'Dame' }));
+    expect(getSquare('a8').getAttribute('aria-label')).toBe('a8, dame blanche');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
+
+    expect(getSquare('a8').getAttribute('aria-label')).toBe('a8, tour noire');
+    expect(getSquare('b7').getAttribute('aria-label')).toBe('b7, pion blanc');
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe(
+      '1.a4b52.axb5a63.bxa6Fb74.axb7Cc6'
+    );
+    expect(screen.getByText('Aux blancs de jouer')).toBeDefined();
+    expect(JSON.parse(localStorage.getItem(SAVED_GAME_KEY)).moves).toEqual(BEFORE_PROMOTION);
+  });
+
+  it('takes back a castling: the king and the rook go back to their squares', () => {
+    renderGame(BEFORE_CASTLING);
+    clickSquares('e1', 'c1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
+
+    expect(getSquare('e1').getAttribute('aria-label')).toBe('e1, roi blanc');
+    expect(getSquare('a1').getAttribute('aria-label')).toBe('a1, tour blanche');
+    expect(getSquare('c1').getAttribute('aria-label')).toBe('c1, vide');
+    expect(getSquare('d1').getAttribute('aria-label')).toBe('d1, vide');
+  });
+
+  it('disables « Annuler le coup » before the first move, and gives the focus to the piece that came back', () => {
+    renderGame();
+    const undo = screen.getByRole('button', { name: 'Annuler le coup' });
+    expect(undo.disabled).toBe(true);
+    clickSquares('g1', 'f3');
+    expect(undo.disabled).toBe(false);
+
+    undo.focus();
+    fireEvent.click(undo);
+
+    expect(undo.disabled).toBe(true);
+    expect(getSquare('g1').getAttribute('aria-label')).toBe('g1, cavalier blanc');
+    expect(document.activeElement).toBe(getSquare('g1'));
+    expect(screen.getByRole('status').textContent).toBe('Aux blancs de jouer.');
+  });
+
+  it('disables both actions once the game is over', () => {
+    renderGame(FOOLS_MATE);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Revoir' }));
+
+    expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(true);
+  });
+
+  it('asks to confirm the draw in a modal over the board, and goes on when cancelled', () => {
+    renderGame(['e2e4']);
+    const opener = screen.getByRole('button', { name: 'Déclarer nulle' });
+    expect(opener.getAttribute('aria-haspopup')).toBe('dialog');
+
+    const modal = openDrawModal(opener);
+
+    expect(modal.closest('.board')).not.toBeNull();
+    expect(modal.closest('.modal').className).toBe('modal modal--over-board');
+    expect(within(modal).getByText(/la partie s’arrête sur une nulle/)).toBeDefined();
+    expect(document.activeElement).toBe(within(modal).getByRole('button', { name: 'Annuler' }));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    expect(screen.getByText('Aux noirs de jouer')).toBeDefined();
+
+    fireEvent.click(within(openDrawModal(opener)).getByRole('button', { name: 'Annuler' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem(SAVED_GAME_KEY)).toBe('{"version":1,"moves":["e2e4"]}');
+  });
+
+  it('ends the game on a confirmed draw, with its card, which takes the focus', () => {
+    renderGame(['e2e4']);
+    const modal = openDrawModal(screen.getByRole('button', { name: 'Déclarer nulle' }));
+
+    fireEvent.click(within(modal).getByRole('button', { name: 'Déclarer nulle' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const card = screen.getByRole('region', { name: 'Nulle' });
+    expect(within(card).getByText('Partie nulle d’un commun accord.')).toBeDefined();
+    expect(document.activeElement).toBe(within(card).getByRole('button', { name: 'Rejouer' }));
+    expect(document.querySelectorAll('.board__piece--lit')).toHaveLength(2);
+    expect(document.querySelector('.ec-player--active')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe(
+      `Dernier coup${NBSP}: pion blanc de e2 à e4. Match nul${NBSP}: d’un commun accord.`
+    );
+
+    clickSquares('e7');
+    expect(document.querySelector('.board__square--selected')).toBeNull();
+  });
+
+  it('finds the agreed draw after a reload, then starts a new game', () => {
+    localStorage.setItem(
+      SAVED_GAME_KEY,
+      serializeSavedGame({ moves: ['e2e4'], isDrawAgreed: true })
+    );
+    render(<LocalGameScreen />);
+
+    const card = screen.getByRole('region', { name: 'Nulle' });
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.click(within(card).getByRole('button', { name: 'Rejouer' }));
+
+    expect(screen.getByText('Aux blancs de jouer')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(false);
+  });
+
+  it('forgets the promotion choice to ask for the draw, and the draw for a new game', () => {
+    renderGame(BEFORE_PROMOTION);
+    clickSquares('b7', 'b8');
+    expect(screen.getByRole('dialog', { name: 'Promouvoir le pion en' })).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Déclarer nulle' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Promouvoir le pion en' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: DRAW_TITLE })).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('Aucun coup joué')).toBeDefined();
+  });
+
+  it('closes the modal of the draw when « Annuler le coup » takes back a move', () => {
+    renderGame(['e2e4', 'e7e5']);
+    fireEvent.click(screen.getByRole('button', { name: 'Déclarer nulle' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4');
+  });
+
   // It starts on a desktop: happy-dom misses the first change of a query that matched when its
   // listener came, which a browser does not.
   it('takes the layout of a phone and back as the window crosses 720 px', () => {
@@ -403,6 +552,41 @@ describe('GameScreen', () => {
       expect(screen.queryByRole('button', { name: 'Voir tous les coups' })).toBeNull();
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
+    });
+
+    it('takes back the last move from « Annuler » of the action bar', () => {
+      renderGame(['e2e4', 'e7e5']);
+      const bar = screen.getByRole('navigation', { name: 'Actions de partie' });
+
+      fireEvent.click(within(bar).getByRole('button', { name: 'Annuler le coup' }));
+
+      expect(screen.getByRole('button', { name: 'Voir tous les coups' }).textContent).toBe('1.e4');
+      expect(getSquare('e7').getAttribute('aria-label')).toBe('e7, pion noir');
+    });
+
+    it('asks to confirm the draw in a sheet from « Nulle », then ends the game', () => {
+      renderGame(['e2e4']);
+      const bar = screen.getByRole('navigation', { name: 'Actions de partie' });
+      const opener = within(bar).getByRole('button', { name: 'Déclarer nulle' });
+
+      const sheet = openDrawModal(opener);
+
+      expect(sheet.closest('.sheet')).not.toBeNull();
+      expect(sheet.closest('[role="grid"]')).toBeNull();
+      const cancel = within(sheet).getByRole('button', { name: 'Annuler' });
+      expect(document.activeElement).toBe(cancel);
+      fireEvent.click(cancel);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(document.activeElement).toBe(opener);
+
+      fireEvent.click(
+        within(openDrawModal(opener)).getByRole('button', { name: 'Déclarer nulle' })
+      );
+
+      const card = screen.getByRole('region', { name: 'Nulle' });
+      expect(document.activeElement).toBe(within(card).getByRole('button', { name: 'Rejouer' }));
+      expect(opener.disabled).toBe(true);
+      expect(within(bar).getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
     });
   });
 });

@@ -25,30 +25,45 @@ function parseJson(text) {
 }
 
 /**
- * Writes the moves of a game as the text that `localStorage` keeps, in the format of the current
- * page: JSON that holds the version of the format and the moves in UCI, in the order they were
- * played.
+ * @typedef {object} SavedGame
+ * @property {string[]} moves The moves in UCI, in the order they were played.
+ * @property {boolean} isDrawAgreed Whether the players agreed to a draw, which ended the game.
+ */
+
+/**
+ * Writes a game as the text that `localStorage` keeps, in the format of the current page: JSON
+ * that holds the version of the format and the moves in UCI, in the order they were played. A
+ * draw that the players agreed to adds `"isDrawAgreed":true`, which the current page leaves
+ * aside, so that the format keeps its version.
  *
- * @param {unknown} moves The moves in UCI. A value that is not a list of strings is written as a
- *   game without moves.
+ * @param {object} [params]
+ * @param {unknown} [params.moves] The moves in UCI. A value that is not a list of strings is
+ *   written as a game without moves.
+ * @param {unknown} [params.isDrawAgreed] Whether the players agreed to a draw; only `true` writes
+ *   it.
  * @returns {string} The text to keep.
  * @example
- * serializeSavedGame(['e2e4']); // '{"version":1,"moves":["e2e4"]}'
+ * serializeSavedGame({ moves: ['e2e4'] }); // '{"version":1,"moves":["e2e4"]}'
+ * serializeSavedGame({ moves: ['e2e4'], isDrawAgreed: true });
+ * // '{"version":1,"moves":["e2e4"],"isDrawAgreed":true}'
  */
-export function serializeSavedGame(moves) {
+export function serializeSavedGame({ moves, isDrawAgreed } = {}) {
   const savedMoves = isStringList(moves) ? moves : [];
-  return JSON.stringify({ version: SAVED_GAME_VERSION, moves: savedMoves });
+  const savedGame = { version: SAVED_GAME_VERSION, moves: savedMoves };
+  if (isDrawAgreed === true) savedGame.isDrawAgreed = true;
+  return JSON.stringify(savedGame);
 }
 
 /**
- * Reads the text that `serializeSavedGame` wrote back into the moves of the game. It checks the
- * format only, not whether the moves are legal.
+ * Reads the text that `serializeSavedGame` wrote back into the game. It checks the format only,
+ * not whether the moves are legal.
  *
  * @param {unknown} text The text kept in `localStorage`, `null` when nothing is kept there.
- * @returns {string[] | null} The moves in UCI, or `null` for a value that is not a string, a text
- *   that is not JSON, a format of another version, and moves that are not a list of strings.
+ * @returns {SavedGame | null} The game, or `null` for a value that is not a string, a text that
+ *   is not JSON, a format of another version, and moves that are not a list of strings. A draw
+ *   flag that is not `true`, or none, as the current page writes, reads as a game going on.
  * @example
- * parseSavedGame('{"version":1,"moves":["e2e4"]}'); // ['e2e4']
+ * parseSavedGame('{"version":1,"moves":["e2e4"]}'); // { moves: ['e2e4'], isDrawAgreed: false }
  * parseSavedGame('{"version":1,"moves":"e2e4"}'); // null
  */
 export function parseSavedGame(text) {
@@ -56,5 +71,6 @@ export function parseSavedGame(text) {
   const savedGame = parseJson(text);
   const isCurrentVersion = savedGame?.version === SAVED_GAME_VERSION;
   const isReadable = isCurrentVersion && isStringList(savedGame.moves);
-  return isReadable ? savedGame.moves : null;
+  if (!isReadable) return null;
+  return { moves: savedGame.moves, isDrawAgreed: savedGame.isDrawAgreed === true };
 }
