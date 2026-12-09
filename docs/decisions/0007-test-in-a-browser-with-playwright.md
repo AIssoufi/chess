@@ -476,6 +476,23 @@ In the pull request that closes #78:
   and `readTokenColor` move to the helpers of `e2e/helpers/`. Of the 25 tests of the review in
   the five projects, 23 pass, Firefox on macOS included, with no `test.fixme`, and the 2 keyboard
   tests of the phones are skipped.
+- Update of 2026-12-09 (#317): the pieces of the board can be dragged, so the new
+  `e2e/web/piece-drag.spec.js` drags them in the local game with the mouse, and on the Chromium
+  phone with a finger, through `Input.dispatchTouchEvent` of the DevTools protocol, whose touches
+  go through the browser as a real finger's do: without the `touch-action: none` of a piece that
+  may move, the page scrolls and the drag fails. The finger holds still 150 ms before it leaves
+  the screen, as a player who sets a piece down does: lifted while it moves, it flings, and
+  Chromium on Linux, measured on the CI, then takes a tap that follows within a few hundred
+  milliseconds for the stop of that fling, without a click. WebKit sends no touch but a tap, so
+  the iPhone drags with the mouse. The spec records each animation that a script plays, through an init
+  script that wraps `Element.prototype.animate`, since a shake of 420 ms ends before a test could
+  read it from the piece. It checks that a drop plays its move without scrolling the page, that
+  the piece settles from where it was let go, that a drop on a square the piece cannot reach
+  shakes it 6 px to each side then brings it back, still selected, with the position unchanged,
+  that a drop on its own square or off the board slides it back, that the side that waits drags
+  nothing, and that reduced motion fades the piece in instead of shaking it. `dragPiece` and
+  `dragPieceToPoint` join `e2e/helpers/game-screen/`. The 25 tests of the spec in the five
+  projects pass, Firefox on macOS included, with no `test.fixme` and none skipped.
 
 ## Alternatives considered
 

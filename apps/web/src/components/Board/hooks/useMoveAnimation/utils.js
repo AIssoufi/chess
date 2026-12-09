@@ -101,11 +101,32 @@ export function getFadeAnimation() {
  * @property {'white' | 'black'} orientation The side shown at the bottom.
  * @property {number} squareSize The width of a square, in pixels.
  * @property {boolean} reducesMotion Whether the page reduces its motion.
+ * @property {{ x: number, y: number } | null} [dropPosition] Where the player let go of the piece,
+ *   from the center of the square it reached, when it was dragged there: its slide starts there.
  */
 
 /**
- * Lists the animations of a move: the slide of its piece, and the jump of the rook of a castling;
- * under reduced motion, a fade of each instead.
+ * Tells where the piece of a move was let go, when the player dropped it there.
+ *
+ * @param {object} params
+ * @param {import('../../../../game/types.js').PlayedMove} params.move The move just played.
+ * @param {import('../usePieceDrag/usePieceDrag.js').DroppedMove | null} [params.droppedMove] The
+ *   move the player just dropped, if any.
+ * @returns {{ x: number, y: number } | null} Where its piece was let go, from the center of the
+ *   square it reached, or `null` for a move played otherwise, such as by a click or the engine.
+ * @example
+ * getDropPosition({ move: e2e4, droppedMove: { from: 'e2', to: 'e4', position: { x: 9, y: 0 } } });
+ * // { x: 9, y: 0 }
+ */
+export function getDropPosition({ move, droppedMove = null }) {
+  const isDropped = droppedMove?.from === move.from && droppedMove?.to === move.to;
+  return isDropped ? droppedMove.position : null;
+}
+
+/**
+ * Lists the animations of a move: the slide of its piece, from the square it left or from where
+ * the player dropped it, and the jump of the rook of a castling; under reduced motion, a fade of
+ * each instead.
  *
  * @param {MoveAnimationsParams} params
  * @returns {{ square: string, animation: { keyframes: Keyframe[],
@@ -114,13 +135,19 @@ export function getFadeAnimation() {
  * getMoveAnimations({ move: e2e4, orientation: 'white', squareSize: 75, reducesMotion: true });
  * // [{ square: 'e4', animation: { keyframes: [{ opacity: 0 }, { opacity: 1 }], … } }]
  */
-export function getMoveAnimations({ move, orientation, squareSize, reducesMotion }) {
+export function getMoveAnimations({
+  move,
+  orientation,
+  squareSize,
+  reducesMotion,
+  dropPosition = null,
+}) {
   const { from, to, rook } = move;
   if (reducesMotion) {
     const squares = rook ? [to, rook.to] : [to];
     return squares.map((square) => ({ square, animation: getFadeAnimation() }));
   }
-  const travel = getTravel({ from, to, orientation, squareSize });
+  const travel = dropPosition ?? getTravel({ from, to, orientation, squareSize });
   const animations = [{ square: to, animation: getSlideAnimation(travel) }];
   if (rook) {
     const rookTravel = getTravel({ ...rook, orientation, squareSize });

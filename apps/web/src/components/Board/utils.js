@@ -4,6 +4,9 @@ import { COORDINATE_CLASSES, NAVIGATION_STEPS, SHORTCUT_MODIFIERS } from './cons
 /** The number of shades of the squares, light and dark, which alternate. */
 const SQUARE_SHADE_COUNT = 2;
 
+/** Where the center of a square sits, as a share of its side from its top left corner. */
+const SQUARE_CENTER = 0.5;
+
 /**
  * Returns the column and the row where a square is shown, from the top left corner.
  *
@@ -38,6 +41,66 @@ function getSquareAt({ column, row, orientation }) {
   const fileIndex = isBlackBelow ? last - column : column;
   const rankIndex = isBlackBelow ? row : last - row;
   return `${BOARD_FILES[fileIndex]}${rankIndex + FIRST_RANK}`;
+}
+
+/**
+ * @typedef {object} BoardPointParams
+ * @property {{ x: number, y: number }} point Where the pointer is, from the top left corner of
+ *   the window, in pixels, as `clientX` and `clientY` give it.
+ * @property {{ left: number, top: number, width: number, height: number }} rect The box of the
+ *   board, as `getBoundingClientRect` measures it.
+ * @property {'white' | 'black'} orientation The side shown at the bottom.
+ */
+
+/**
+ * Tells whether a column or a row lies on the board.
+ *
+ * @param {number} index The column or the row, from 0.
+ * @returns {boolean} `true` from 0 to 7.
+ */
+function isOnBoard(index) {
+  return Number.isInteger(index) && index >= 0 && index < BOARD_SIZE;
+}
+
+/**
+ * Returns the square under a point of the screen, such as where the player lets go of a piece.
+ *
+ * @param {BoardPointParams} params
+ * @returns {string | null} The square, or `null` off the board or for a board with no size.
+ * @example
+ * const rect = { left: 0, top: 0, width: 600, height: 600 };
+ * getSquareAtPoint({ point: { x: 10, y: 590 }, rect, orientation: 'white' }); // 'a1'
+ * getSquareAtPoint({ point: { x: 10, y: 590 }, rect, orientation: 'black' }); // 'h8'
+ * getSquareAtPoint({ point: { x: 610, y: 590 }, rect, orientation: 'white' }); // null
+ */
+export function getSquareAtPoint({ point, rect, orientation }) {
+  const column = Math.floor(((point.x - rect.left) * BOARD_SIZE) / rect.width);
+  const row = Math.floor(((point.y - rect.top) * BOARD_SIZE) / rect.height);
+  const isInside = isOnBoard(column) && isOnBoard(row);
+  return isInside ? getSquareAt({ column, row, orientation }) : null;
+}
+
+/**
+ * Measures how far a point of the screen lies from the center of a square, such as how far the
+ * player carried a piece from its square.
+ *
+ * @param {BoardPointParams & { square: string }} params The point, the board, and the square,
+ *   such as `'e2'`.
+ * @returns {{ x: number, y: number }} The distance, in pixels, right and down being positive;
+ *   `{ x: 0, y: 0 }` for a value that is not a square or a point that is not a number.
+ * @example
+ * const rect = { left: 0, top: 0, width: 600, height: 600 };
+ * getPointerOffset({ point: { x: 337.5, y: 300 }, square: 'e4', rect, orientation: 'white' });
+ * // { x: 0, y: -37.5 }
+ */
+export function getPointerOffset({ point, square, rect, orientation }) {
+  if (!isSquare(square)) return { x: 0, y: 0 };
+  const { column, row } = getDisplayPosition({ square, orientation });
+  const centerX = rect.left + ((column + SQUARE_CENTER) * rect.width) / BOARD_SIZE;
+  const centerY = rect.top + ((row + SQUARE_CENTER) * rect.height) / BOARD_SIZE;
+  const offset = { x: point.x - centerX, y: point.y - centerY };
+  const isMeasured = Number.isFinite(offset.x) && Number.isFinite(offset.y);
+  return isMeasured ? offset : { x: 0, y: 0 };
 }
 
 /**

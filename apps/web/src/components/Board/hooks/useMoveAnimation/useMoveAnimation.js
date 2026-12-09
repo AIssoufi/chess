@@ -1,7 +1,7 @@
 import { BOARD_SIZE } from '@chess/rules';
 import { useLayoutEffect, useRef } from 'react';
 import { isMotionReduced } from '../../../../design-system/motion/utils.js';
-import { getMoveAnimations } from './utils.js';
+import { getDropPosition, getMoveAnimations } from './utils.js';
 
 /**
  * @typedef {object} MoveAnimationParams
@@ -10,6 +10,9 @@ import { getMoveAnimations } from './utils.js';
  * @property {import('../../../../game/types.js').PlayedMove | null} freshMove The move just played,
  *   as `useFreshMove` tells it, `null` when there is none to animate.
  * @property {'white' | 'black'} orientation The side shown at the bottom.
+ * @property {import('react').RefObject<import('../usePieceDrag/usePieceDrag.js').DroppedMove
+ *   | null>} [droppedMoveRef] The move the player just dropped, whose piece slides from where it
+ *   was let go rather than from the square it left; each render clears it once read.
  */
 
 /**
@@ -29,14 +32,14 @@ function animatePiece({ board, square, animation }) {
 }
 
 /**
- * Animates the move just played: the piece slides from the square it left, and the rook of a
- * castling jumps over its king; when the page reduces its motion, for the device or the setting
- * « Réduire les animations », both fade in. Each move plays once, even when the board turns or
- * renders again while it lasts.
+ * Animates the move just played: the piece slides from the square it left, or settles from where
+ * the player dropped it, and the rook of a castling jumps over its king; when the page reduces its
+ * motion, for the device or the setting « Réduire les animations », both fade in. Each move plays
+ * once, even when the board turns or renders again while it lasts.
  *
  * @param {MoveAnimationParams} params
  */
-export function useMoveAnimation({ boardRef, freshMove, orientation }) {
+export function useMoveAnimation({ boardRef, freshMove, orientation, droppedMoveRef }) {
   const animatedMoveRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -50,7 +53,14 @@ export function useMoveAnimation({ boardRef, freshMove, orientation }) {
       orientation,
       squareSize: board.clientWidth / BOARD_SIZE,
       reducesMotion: isMotionReduced(),
+      dropPosition: getDropPosition({ move: freshMove, droppedMove: droppedMoveRef?.current }),
     });
     for (const { square, animation } of animations) animatePiece({ board, square, animation });
-  }, [boardRef, freshMove, orientation]);
+  }, [boardRef, freshMove, orientation, droppedMoveRef]);
+
+  // A drop belongs to the render that follows it alone: a pawn that asks for its new piece plays
+  // its move later, which then slides from its square.
+  useLayoutEffect(() => {
+    if (droppedMoveRef) droppedMoveRef.current = null;
+  });
 }

@@ -68,3 +68,6 @@ export const COORDINATE_CLASSES = Object.freeze({
   onDark: 'ec-coord--on-dark',
   onDarkLit: 'ec-coord--on-dark-lit',
 });
+
+/** The squares whose piece the player may drag when the board is given none. */
+export const NO_SQUARES = Object.freeze([]);

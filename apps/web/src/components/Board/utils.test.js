@@ -4,6 +4,8 @@ import {
   getDisplayPosition,
   getDisplayRows,
   getNextSquare,
+  getPointerOffset,
+  getSquareAtPoint,
   isLightSquare,
 } from './utils.js';
 
@@ -108,4 +110,74 @@ describe('getCoordinateClassName', () => {
       expect(getCoordinateClassName({ isLight, isHighlighted })).toBe(name);
     }
   );
+});
+
+/** A board of 600 px, 100 px from the left of the window and 50 px from its top: 75 px a square. */
+const RECT = Object.freeze({ left: 100, top: 50, width: 600, height: 600 });
+
+describe('getSquareAtPoint', () => {
+  it.each([
+    [{ x: 100, y: 50 }, 'white', 'a8'],
+    [{ x: 699.9, y: 649.9 }, 'white', 'h1'],
+    [{ x: 437, y: 387 }, 'white', 'e4'],
+    [{ x: 175, y: 125 }, 'white', 'b7'],
+    [{ x: 100, y: 50 }, 'black', 'h1'],
+    [{ x: 437, y: 387 }, 'black', 'd5'],
+  ])('finds the square under %o, seen from %s: %s', (point, orientation, square) => {
+    expect(getSquareAtPoint({ point, rect: RECT, orientation })).toBe(square);
+  });
+
+  it.each([
+    [{ x: 99.9, y: 300 }],
+    [{ x: 700, y: 300 }],
+    [{ x: 300, y: 49.9 }],
+    [{ x: 300, y: 650 }],
+    [{ x: Number.NaN, y: 300 }],
+    [{ x: undefined, y: 300 }],
+  ])('finds no square off the board, at %o', (point) => {
+    expect(getSquareAtPoint({ point, rect: RECT, orientation: 'white' })).toBeNull();
+  });
+
+  it('finds no square on a board with no size, such as one not laid out yet', () => {
+    const rect = { left: 0, top: 0, width: 0, height: 0 };
+    expect(getSquareAtPoint({ point: { x: 0, y: 0 }, rect, orientation: 'white' })).toBeNull();
+  });
+});
+
+describe('getPointerOffset', () => {
+  it('measures the distance from the center of a square, seen from white', () => {
+    const point = { x: 437.5, y: 400 };
+    expect(getPointerOffset({ point, square: 'e4', rect: RECT, orientation: 'white' })).toEqual({
+      x: 0,
+      y: 12.5,
+    });
+    expect(getPointerOffset({ point, square: 'e2', rect: RECT, orientation: 'white' })).toEqual({
+      x: 0,
+      y: -137.5,
+    });
+  });
+
+  it('measures it on the turned board, seen from black', () => {
+    const point = { x: 437.5, y: 387.5 };
+    expect(getPointerOffset({ point, square: 'd5', rect: RECT, orientation: 'black' })).toEqual({
+      x: 0,
+      y: 0,
+    });
+  });
+
+  it.each([['z9'], [''], [null], [undefined]])('measures nothing from %o', (square) => {
+    const point = { x: 300, y: 300 };
+    expect(getPointerOffset({ point, square, rect: RECT, orientation: 'white' })).toEqual({
+      x: 0,
+      y: 0,
+    });
+  });
+
+  it('measures nothing from a point that is not a number', () => {
+    const point = { x: Number.NaN, y: 300 };
+    expect(getPointerOffset({ point, square: 'e4', rect: RECT, orientation: 'white' })).toEqual({
+      x: 0,
+      y: 0,
+    });
+  });
 });

@@ -1,9 +1,12 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PIECES_FONT_URL } from '../../design-system/pieces-font/constants.js';
 import { BEFORE_EN_PASSANT, playGame } from '../../game/test-utils.js';
 import { Board } from './Board.jsx';
+
+/** The box of the board in the tests of a drag: 600 px from the top left, 75 px a square. */
+const BOARD_RECT = Object.freeze({ left: 0, top: 0, width: 600, height: 600 });
 
 /** Returns the button of a square. */
 function getSquare(square) {
@@ -18,6 +21,10 @@ function getTabbableSquares() {
 }
 
 describe('Board', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('shows the 64 squares of an empty board without props, a8 first, seen from white', () => {
     render(<Board />);
 
@@ -191,6 +198,56 @@ describe('Board', () => {
     act(() => ref.current.focusSquare('z9'));
 
     expect(getTabbableSquares()).toEqual(['c6']);
+  });
+
+  it('lets the pieces of draggableSquares alone be dragged, none without it', () => {
+    const { rerender } = render(<Board pieces={playGame().view.pieces} />);
+    expect(document.querySelectorAll('.board__square--draggable')).toHaveLength(0);
+
+    rerender(<Board pieces={playGame().view.pieces} draggableSquares={['e2', 'g1']} />);
+    const draggable = [...document.querySelectorAll('.board__square--draggable')];
+    expect(draggable.map((node) => node.dataset.square)).toEqual(['e2', 'g1']);
+
+    rerender(<Board pieces={playGame().view.pieces} draggableSquares={null} />);
+    expect(document.querySelectorAll('.board__square--draggable')).toHaveLength(0);
+  });
+
+  it('plays a dragged piece through onPieceDrop, and lets it settle where it was let go', () => {
+    const onPieceDragStart = vi.fn();
+    const onPieceDrop = vi.fn(() => true);
+    const { rerender } = render(
+      <Board
+        pieces={playGame().view.pieces}
+        draggableSquares={['e2']}
+        onPieceDragStart={onPieceDragStart}
+        onPieceDrop={onPieceDrop}
+      />
+    );
+    const grid = screen.getByRole('grid');
+    grid.getBoundingClientRect = () => BOARD_RECT;
+    const pointer = { pointerId: 1, isPrimary: true, button: 0 };
+
+    fireEvent.pointerDown(getSquare('e2'), { ...pointer, clientX: 337.5, clientY: 487.5 });
+    fireEvent.pointerMove(grid, { ...pointer, clientX: 340, clientY: 400 });
+    expect(onPieceDragStart).toHaveBeenCalledExactlyOnceWith('e2');
+    expect(document.querySelector('.board').classList).toContain('board--dragging');
+    expect(getSquare('e2').classList).toContain('board__square--dragged');
+
+    const animate = vi.fn();
+    vi.spyOn(HTMLElement.prototype, 'animate').mockImplementation(animate);
+    const { view } = playGame(['e2e4']);
+    // The move that the drop plays renders at once, as the game screen does.
+    onPieceDrop.mockImplementation(() => {
+      rerender(<Board pieces={view.pieces} lastMove={view.lastMove} onPieceDrop={onPieceDrop} />);
+      return true;
+    });
+    fireEvent.pointerUp(grid, { ...pointer, clientX: 340, clientY: 330 });
+
+    expect(onPieceDrop).toHaveBeenCalledExactlyOnceWith({ from: 'e2', to: 'e4' });
+    expect(document.querySelector('.board').classList).not.toContain('board--dragging');
+    const piece = getSquare('e4').querySelector('[data-piece]');
+    expect(animate.mock.contexts).toEqual([piece]);
+    expect(animate.mock.calls[0][0][0]).toEqual({ transform: 'translate(2.5px, -7.5px)' });
   });
 
   it('shows its children over the board', () => {

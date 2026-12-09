@@ -23,7 +23,13 @@ import { GamePanel } from './GamePanel/GamePanel.jsx';
 import { useGameActions } from './hooks/useGameActions/useGameActions.js';
 import { useReview } from './hooks/useReview/useReview.js';
 import { PhoneGameLayout } from './PhoneGameLayout/PhoneGameLayout.jsx';
-import { getBottomColor, getEndingEffects, getModalContent, getSquareAction } from './utils.js';
+import {
+  getBottomColor,
+  getDraggableSquares,
+  getEndingEffects,
+  getModalContent,
+  getSquareAction,
+} from './utils.js';
 import './GameScreen.css';
 
 /**
@@ -43,8 +49,10 @@ import './GameScreen.css';
  * The game screen, the same for every mode: the board between the strips of its players, the
  * side panel with the status, the move list and the actions, and the end of game card once the
  * game is over. It plays through a game source and never knows the mode: the source says what to
- * show and which pieces may move. A click, a tap, Enter or Space selects a piece then its target;
- * a pawn that reaches its last rank asks for its new piece first. A live region reads each move.
+ * show and which pieces may move. A click, a tap, Enter or Space selects a piece then its target,
+ * or the player drags the piece there, with a mouse or a finger: a drop on a square it cannot
+ * reach shakes it back to its square, still selected; a pawn that reaches its last rank asks for
+ * its new piece first. A live region reads each move.
  * It follows the settings of the visitor: the coordinates and the moves of the selected piece
  * shown or not, a pawn that becomes a queen without asking, and, when the source offers it, a
  * board that turns at each move, whose switch in the panel changes that same setting.
@@ -106,18 +114,47 @@ export function GameScreen({ source }) {
   const targets = (selectedSquare && view.legalMoves[selectedSquare]) || NO_TARGETS;
   const shownTargets = settings.showsLegalMoves ? targets : NO_TARGETS;
 
+  const draggableSquares = getDraggableSquares({ view, playableColor });
+
+  /**
+   * Plays a move of the selected piece, or asks for the new piece of a pawn first.
+   *
+   * @param {{ from: string, to: string, isPromotion: boolean }} move The move.
+   */
+  const playSquareMove = ({ from, to, isPromotion }) => {
+    setSelectedSquare(null);
+    const asksForPiece = isPromotion && !settings.autoQueen;
+    if (asksForPiece) setPendingPromotion({ from, to });
+    else if (isPromotion) source.play({ from, to, promotion: AUTO_PROMOTION_TYPE });
+    else source.play({ from, to });
+  };
+
   /** @param {string} square */
   const handleSquareClick = (square) => {
     const action = getSquareAction({ view, playableColor, selectedSquare, square });
     if (action.type === SQUARE_ACTIONS.select) setSelectedSquare(action.square);
     if (action.type === SQUARE_ACTIONS.clear) setSelectedSquare(null);
-    if (action.type !== SQUARE_ACTIONS.move) return;
-    setSelectedSquare(null);
-    const { from, to } = action;
-    const asksForPiece = action.isPromotion && !settings.autoQueen;
-    if (asksForPiece) setPendingPromotion({ from, to });
-    else if (action.isPromotion) source.play({ from, to, promotion: AUTO_PROMOTION_TYPE });
-    else source.play({ from, to });
+    if (action.type === SQUARE_ACTIONS.move) playSquareMove(action);
+  };
+
+  // A dragged piece is selected, which shows its moves.
+  /** @param {string} square */
+  const handlePieceDragStart = (square) => {
+    if (draggableSquares.includes(square)) setSelectedSquare(square);
+  };
+
+  /**
+   * Plays the move of a dropped piece, as a press on its square then on its target would.
+   *
+   * @param {{ from: string, to: string }} move The squares it left and was dropped on.
+   * @returns {boolean} Whether the move is legal; the board shakes the piece back otherwise, and
+   *   keeps it selected.
+   */
+  const handlePieceDrop = ({ from, to }) => {
+    const action = getSquareAction({ view, playableColor, selectedSquare: from, square: to });
+    if (action.type !== SQUARE_ACTIONS.move) return false;
+    playSquareMove(action);
+    return true;
   };
 
   /** @param {string} promotion */
@@ -218,6 +255,9 @@ export function GameScreen({ source }) {
         checkSquare={shownView.checkSquare}
         {...getEndingEffects({ view, ending: isReviewShown ? null : ending })}
         onSquareClick={handleSquareClick}
+        draggableSquares={draggableSquares}
+        onPieceDragStart={handlePieceDragStart}
+        onPieceDrop={handlePieceDrop}
       >
         {!isPhone && promotionChooser}
         {!isPhone && actionModal}

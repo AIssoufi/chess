@@ -2,9 +2,16 @@ import { isSquare } from '@chess/rules';
 import { useImperativeHandle, useRef, useState } from 'react';
 import { preloadPiecesFont } from '../../design-system/pieces-font/pieces-font.js';
 import { BoardSquare } from './BoardSquare/BoardSquare.jsx';
-import { BOARD_LABEL, DEFAULT_ACTIVE_SQUARE, FILE_ROW, RANK_COLUMN } from './constants.js';
+import {
+  BOARD_LABEL,
+  DEFAULT_ACTIVE_SQUARE,
+  FILE_ROW,
+  NO_SQUARES,
+  RANK_COLUMN,
+} from './constants.js';
 import { useFreshMove } from './hooks/useFreshMove/useFreshMove.js';
 import { useMoveAnimation } from './hooks/useMoveAnimation/useMoveAnimation.js';
+import { usePieceDrag } from './hooks/usePieceDrag/usePieceDrag.js';
 import { getDisplayRows, getNextSquare, isLightSquare } from './utils.js';
 import './Board.css';
 
@@ -31,6 +38,13 @@ import './Board.css';
  *   column show their file letter and rank number, as the setting « Afficher les coordonnées » asks.
  * @property {(square: string) => void} [onSquareClick] Called with a square when it is clicked,
  *   tapped, or chosen with Enter or Space.
+ * @property {readonly string[]} [draggableSquares] The squares whose piece the player may drag,
+ *   with a mouse, a finger or a pen; none without it.
+ * @property {(square: string) => void} [onPieceDragStart] Called with the square of a piece once
+ *   the player starts to drag it, such as to select it and show its moves.
+ * @property {(move: { from: string, to: string }) => boolean} [onPieceDrop] Called when a dragged
+ *   piece is dropped on another square of the board; returns `true` when the move is taken,
+ *   otherwise the piece shakes for 200 ms and goes back to its square, as it does without it.
  * @property {import('react').ReactNode} [children] What shows over the board, such as the
  *   promotion choice, which then covers the board only.
  * @property {import('react').Ref<BoardHandle>} [ref] Receives `focusSquare`.
@@ -41,8 +55,9 @@ import './Board.css';
  * square, the squares of the last move, the selected piece and its possible moves (dots and
  * rings), the king in check, and, unless told otherwise, the coordinates in the corners. One
  * square takes the Tab key, the arrows move the focus from square to square as the board is shown,
- * and Enter or Space choose a square. The move just played slides in; the board does not know the
- * rules nor the mode.
+ * and Enter or Space choose a square. A piece of `draggableSquares` can also be dragged to a
+ * square, where it settles, or shakes and goes back when the move is refused. The move just
+ * played slides in; the board does not know the rules nor the mode.
  * It preloads the font of the pieces, so that only the screens with a board ask for it early.
  *
  * @param {BoardProps} props
@@ -59,16 +74,29 @@ export function Board({
   isGlowing = false,
   showsCoordinates = true,
   onSquareClick,
+  draggableSquares = NO_SQUARES,
+  onPieceDragStart,
+  onPieceDrop,
   children = null,
   ref,
 }) {
   preloadPiecesFont();
   const boardRef = useRef(null);
+  const gridRef = useRef(null);
   const [activeSquare, setActiveSquare] = useState(
     DEFAULT_ACTIVE_SQUARE[orientation] ?? DEFAULT_ACTIVE_SQUARE.white
   );
+  // A value that is not a list, such as `null`, lets no piece be dragged rather than throw.
+  const movableSquares = Array.isArray(draggableSquares) ? draggableSquares : NO_SQUARES;
   const freshMove = useFreshMove(lastMove);
-  useMoveAnimation({ boardRef, freshMove, orientation });
+  const { draggedSquare, droppedMoveRef, handlers } = usePieceDrag({
+    gridRef,
+    orientation,
+    draggableSquares: movableSquares,
+    onDragStart: onPieceDragStart,
+    onDrop: onPieceDrop,
+  });
+  useMoveAnimation({ boardRef, freshMove, orientation, droppedMoveRef });
 
   /** @param {string} square */
   const focusSquare = (square) => {
@@ -88,10 +116,21 @@ export function Board({
 
   const lastMoveSquares = lastMove ? [lastMove.from, lastMove.to] : [];
   const raisedSquares = [selectedSquare, lastMove?.to, lastMove?.rook?.to];
-  const boardClassName = isGlowing ? 'board board--glowing' : 'board';
+  const boardClassNames = [
+    'board',
+    isGlowing && 'board--glowing',
+    draggedSquare && 'board--dragging',
+  ];
   return (
-    <div className={boardClassName} ref={boardRef}>
-      <div className="board__grid" role="grid" aria-label={BOARD_LABEL} onKeyDown={handleKeyDown}>
+    <div className={boardClassNames.filter(Boolean).join(' ')} ref={boardRef}>
+      <div
+        className="board__grid"
+        role="grid"
+        aria-label={BOARD_LABEL}
+        ref={gridRef}
+        onKeyDown={handleKeyDown}
+        {...handlers}
+      >
         {getDisplayRows(orientation).map((row, rowIndex) => (
           <div className="board__row" role="row" key={row[0]}>
             {row.map((square, columnIndex) => {
@@ -113,6 +152,8 @@ export function Board({
                   isFallenKing={isKing && piece.color === fallenKingColor}
                   isLitKing={isKing && areKingsLit}
                   isRaised={raisedSquares.includes(square)}
+                  isDraggable={movableSquares.includes(square)}
+                  isDragged={square === draggedSquare}
                   takenPiece={isTakenHere ? freshMove.captured : null}
                   takenKey={freshMove?.ply}
                   file={showsFile ? square[0] : null}
