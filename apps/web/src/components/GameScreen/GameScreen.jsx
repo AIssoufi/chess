@@ -1,6 +1,6 @@
 import { getOpponent } from '@chess/rules';
 import { useRef, useState } from 'react';
-import { LANDSCAPE_PHONE_QUERY } from '../../constants/layout.js';
+import { LANDSCAPE_PHONE_QUERY, PHONE_LAYOUT_QUERY } from '../../constants/layout.js';
 import { getAnnouncement, getReviewAnnouncement } from '../../game/labels/utils.js';
 import { getCapturedTypes, getMaterialAdvantage } from '../../game/pieces/utils.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery/useMediaQuery.js';
@@ -20,7 +20,6 @@ import {
   BOARD_SECTION_LABEL,
   CAPTION_SEPARATOR,
   NO_TARGETS,
-  PHONE_LAYOUT_QUERY,
   SQUARE_ACTIONS,
 } from './constants.js';
 import { GamePanel } from './GamePanel/GamePanel.jsx';
