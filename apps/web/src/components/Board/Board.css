@@ -157,10 +157,14 @@
   animation: board-fade-in 600ms ease-in-out;
 }
 
-/* The piece just taken bursts away from its square, behind the piece that took it. */
+/*
+ * The piece just taken stays on its square, behind the piece that took it, but hidden: the game
+ * screen flies it from there to the reserve of the player who took it. When the page reduces its
+ * motion, it fades out there instead.
+ */
 .board__taken {
   position: absolute;
-  animation: board-taken 600ms ease-out forwards;
+  visibility: hidden;
 }
 
 .board__hint {
@@ -216,17 +220,6 @@
   }
 }
 
-@keyframes board-taken {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.6);
-  }
-}
-
 @keyframes board-glow {
   from {
     box-shadow: var(--shadow-board);
@@ -265,6 +258,7 @@
 }
 
 :root[data-motion='reduced'] .board__taken {
+  visibility: visible;
   animation: board-fade-out 150ms linear forwards;
 }
 

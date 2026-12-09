@@ -58,6 +58,18 @@ describe('PlayerStrip', () => {
     );
   });
 
+  it('tells the type of each piece taken, and keeps its element when one is taken among them', () => {
+    const { container, rerender } = render(<PlayerStrip capturedTypes={['pawn', 'rook']} />);
+    const [pawn, rook] = container.querySelectorAll('.player-strip__captured > span');
+
+    rerender(<PlayerStrip capturedTypes={['pawn', 'knight', 'rook']} />);
+
+    const glyphs = [...container.querySelectorAll('.player-strip__captured > span')];
+    expect(glyphs.map((glyph) => glyph.dataset.capturedType)).toEqual(['pawn', 'knight', 'rook']);
+    expect(glyphs[0]).toBe(pawn);
+    expect(glyphs[2]).toBe(rook);
+  });
+
   it.each([0, -3])('hides an advantage of %i', (advantage) => {
     const { container } = render(<PlayerStrip capturedTypes={['pawn']} advantage={advantage} />);
 

@@ -1,4 +1,5 @@
 import { BOARD_SIZE } from '@chess/rules';
+import { STANDARD_EASING } from '../../design-system/motion/constants.js';
 
 /** What screen readers call the board. */
 export const BOARD_LABEL = 'Échiquier';
@@ -40,7 +41,7 @@ export const DEFAULT_ACTIVE_SQUARE = Object.freeze({ white: 'e2', black: 'e7' })
  */
 export const MOVE_ANIMATION = Object.freeze({
   durationMs: 220,
-  easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+  easing: STANDARD_EASING,
   bouncePx: 4,
   arrivalOffset: 0.75,
   bounceOffset: 0.88,

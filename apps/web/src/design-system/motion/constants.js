@@ -12,3 +12,9 @@ export const MOTION_ATTRIBUTE = 'data-motion';
 
 /** The media query of a device that asks for reduced motion. */
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+/**
+ * The easing of the design system (docs/design/system/README.md, Animations), quick to leave and
+ * slow to arrive: the slide of a move and the flight of a piece taken follow it.
+ */
+export const STANDARD_EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';

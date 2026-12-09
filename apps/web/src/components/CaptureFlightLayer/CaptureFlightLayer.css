@@ -1,0 +1,29 @@
+/*
+ * The layer of the flights of the pieces taken: over the whole of its positioned parent, as the
+ * layer of the particles, and after it, so that a piece flies over the board, the strips and the
+ * shards, but under the bars, the sheets and the toasts of the page. It never takes a click, and
+ * a piece that flies never makes the page scroll.
+ */
+.capture-flight-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * The piece that flies, at the size of a glyph of the board at its full width, a tenth of it, so
+ * that it stays sharp as it shrinks. Its animation lays it over its square, then over its place in
+ * the reserve: it only moves and scales, from its center.
+ */
+.capture-flight-layer__piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-pieces);
+  font-size: calc(var(--board-game) / 10);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}

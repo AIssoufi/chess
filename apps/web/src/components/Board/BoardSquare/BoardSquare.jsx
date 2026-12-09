@@ -19,7 +19,8 @@ import { getCoordinateClassName } from '../utils.js';
  *   rather than scrolls the page.
  * @property {boolean} [isDragged] Whether its piece follows the pointer, above every other square.
  * @property {import('../../../game/types.js').Piece | null} [takenPiece] The piece just taken on
- *   the square, which bursts away.
+ *   the square, hidden there for the screen to fly it away, or which fades out when the page
+ *   reduces its motion.
  * @property {number} [takenKey] The number of the move that took it, so that each capture bursts
  *   anew.
  * @property {string | null} [file] The file letter shown in the corner, on the bottom row.
@@ -95,6 +96,7 @@ export function BoardSquare({
         <span
           key={takenKey}
           className={`board__taken ec-piece ec-piece--${takenPiece.color}`}
+          data-taken=""
           aria-hidden="true"
         >
           {toPieceGlyph(takenPiece.type)}

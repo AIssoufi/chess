@@ -6,10 +6,12 @@ import { useMediaQuery } from '../../hooks/useMediaQuery/useMediaQuery.js';
 import { useSettings } from '../../settings/hooks/useSettings/useSettings.js';
 import { updateSettings } from '../../settings/store.js';
 import { Board } from '../Board/Board.jsx';
+import { CaptureFlightLayer } from '../CaptureFlightLayer/CaptureFlightLayer.jsx';
 import { GameEndCard } from '../GameEndCard/GameEndCard.jsx';
 import { Modal } from '../Modal/Modal.jsx';
 import { ParticleLayer } from '../ParticleLayer/ParticleLayer.jsx';
 import { PlayerStrip } from '../PlayerStrip/PlayerStrip.jsx';
+import { findCapturedPiece } from '../PlayerStrip/utils.js';
 import { PromotionChooser } from '../PromotionChooser/PromotionChooser.jsx';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
 import {
@@ -72,7 +74,9 @@ import './GameScreen.css';
  * once the sheet is closed.
  *
  * A layer of particles covers the screen: a piece taken bursts into shards on its square, and the
- * game won drops confetti, unless the page reduces its motion.
+ * game won drops confetti, unless the page reduces its motion. Above it, the piece taken flies
+ * from its square to its place in the reserve of the player who took it; when the page reduces its
+ * motion, it fades out on its square instead.
  *
  * @param {GameScreenProps} props
  */
@@ -80,6 +84,8 @@ export function GameScreen({ source }) {
   const { view, players, ending } = source;
   const boardRef = useRef(null);
   const particlesRef = useRef(null);
+  const flightsRef = useRef(null);
+  const boardColumnRef = useRef(null);
   const isPhone = useMediaQuery(PHONE_LAYOUT_QUERY);
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
@@ -164,8 +170,22 @@ export function GameScreen({ source }) {
     return true;
   };
 
-  /** @param {{ box: DOMRect }} capture The box of the square of the piece just taken. */
-  const handleCapture = ({ box }) => particlesRef.current?.burst(box);
+  /**
+   * Bursts the piece just taken into shards on its square, and flies it to the reserve of the
+   * player who took it.
+   *
+   * @param {import('../Board/hooks/useCaptureSignal/useCaptureSignal.js').BoardCapture} capture
+   *   The piece just taken, with the boxes of its square and of its glyph.
+   */
+  const handleCapture = ({ box, piece, pieceBox }) => {
+    particlesRef.current?.burst(box);
+    const landing = findCapturedPiece({
+      root: boardColumnRef.current,
+      color: getOpponent(piece.color),
+      type: piece.type,
+    });
+    flightsRef.current?.fly({ piece, from: pieceBox, to: landing });
+  };
 
   /** @param {string} promotion */
   const handlePromotionChoice = (promotion) => {
@@ -252,7 +272,7 @@ export function GameScreen({ source }) {
     </Modal>
   );
   const boardColumn = (
-    <section className={boardColumnClassName} aria-label={BOARD_SECTION_LABEL}>
+    <section className={boardColumnClassName} aria-label={BOARD_SECTION_LABEL} ref={boardColumnRef}>
       {renderStrip(topColor)}
       <Board
         ref={boardRef}
@@ -289,7 +309,12 @@ export function GameScreen({ source }) {
   ) : null;
   const announcement = isReviewShown ? getReviewAnnouncement(shownView) : getAnnouncement(view);
   const liveRegion = <VisuallyHidden role="status">{announcement}</VisuallyHidden>;
-  const particleLayer = <ParticleLayer ref={particlesRef} />;
+  const effectLayers = (
+    <>
+      <ParticleLayer ref={particlesRef} />
+      <CaptureFlightLayer ref={flightsRef} />
+    </>
+  );
   const flip = () => setIsFlipped(!isFlipped);
   const panel = {
     status: source.status,
@@ -320,7 +345,7 @@ export function GameScreen({ source }) {
         {promotionChooser}
         {actionModal}
         {liveRegion}
-        {particleLayer}
+        {effectLayers}
       </PhoneGameLayout>
     );
   }
@@ -346,7 +371,7 @@ export function GameScreen({ source }) {
       </aside>
       {showsEndCard && <VisuallyHidden as="h1">{source.title}</VisuallyHidden>}
       {liveRegion}
-      {particleLayer}
+      {effectLayers}
     </main>
   );
 }

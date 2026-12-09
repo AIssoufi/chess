@@ -25,7 +25,13 @@ const EN_PASSANT = Object.freeze({ ...CAPTURE, from: 'e5', to: 'd6', capturedSqu
 /** A move that takes nothing. */
 const QUIET_MOVE = Object.freeze({ ...CAPTURE, ply: 4, captured: null, capturedSquare: null });
 
-/** Builds a board whose squares d5 and d6 measure SQUARE_BOX. */
+/** The box of the glyph of the piece taken, in the middle of its square. */
+const TAKEN_BOX = Object.freeze({ left: 307.5, top: 82.5, width: 60, height: 60 });
+
+/**
+ * Builds a board whose squares d5 and d6 measure SQUARE_BOX, with the glyph of a piece taken on d5
+ * that measures TAKEN_BOX.
+ */
 function createBoard() {
   const board = document.createElement('div');
   for (const square of ['d5', 'd6']) {
@@ -33,6 +39,9 @@ function createBoard() {
     element.dataset.square = square;
     element.getBoundingClientRect = () => ({ ...SQUARE_BOX, square });
   }
+  const taken = board.firstChild.appendChild(document.createElement('span'));
+  taken.dataset.taken = '';
+  taken.getBoundingClientRect = () => TAKEN_BOX;
   return board;
 }
 
@@ -54,7 +63,7 @@ describe('useCaptureSignal', () => {
     vi.restoreAllMocks();
   });
 
-  it('tells the square, the piece and the box of a capture just played', () => {
+  it('tells the square, the piece, the box of a capture just played and that of its glyph', () => {
     renderSignal({ freshMove: CAPTURE, onCapture });
 
     expect(onCapture).toHaveBeenCalledTimes(1);
@@ -62,7 +71,14 @@ describe('useCaptureSignal', () => {
       square: 'd5',
       piece: BLACK_PAWN,
       box: { ...SQUARE_BOX, square: 'd5' },
+      pieceBox: TAKEN_BOX,
     });
+  });
+
+  it('tells the box of the square as that of the glyph when the square shows none', () => {
+    renderSignal({ freshMove: { ...EN_PASSANT, capturedSquare: null }, onCapture });
+
+    expect(onCapture.mock.calls[0][0].pieceBox).toEqual({ ...SQUARE_BOX, square: 'd6' });
   });
 
   it('tells the square of the pawn taken en passant, not the square reached', () => {
