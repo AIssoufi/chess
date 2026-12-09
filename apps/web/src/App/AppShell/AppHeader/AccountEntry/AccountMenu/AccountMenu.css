@@ -1,0 +1,142 @@
+/*
+ * The account of the header, after the « En-tête » artboard: a pill with a line around it, the
+ * avatar of 36 px and the pseudo in semibold body-sm, then under it, on the right, the menu of
+ * "Compte modales": 280 px wide, 8 px inside, the corners of 16 px, surface-1 and the shadow of a
+ * popover, its items of 44 px with their icon of 18 px, and « Se déconnecter » in coral.
+ */
+.account-menu {
+  --account-menu-width: 280px; /* the width of the menu of the artboard */
+
+  position: relative;
+}
+
+.account-menu__button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--icon-button);
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: var(--type-body-sm);
+  font-weight: 600;
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  cursor: pointer;
+}
+
+.account-menu__button:hover {
+  background: var(--surface-1);
+}
+
+.account-menu__button:focus-visible,
+.account-menu__item:focus-visible {
+  outline: 2px solid var(--brass-ink);
+  outline-offset: 2px;
+}
+
+.account-menu__list {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 5; /* above the board and its toasts, as the dialogs */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: var(--account-menu-width);
+  max-width: calc(100vw - 2 * var(--space-3));
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-pop);
+}
+
+.account-menu__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.ec-avatar.account-menu__avatar {
+  flex: none;
+  width: var(--avatar-md);
+  height: var(--avatar-md);
+}
+
+.account-menu__identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-menu__pseudo {
+  font: var(--type-body);
+  font-weight: 700;
+  letter-spacing: var(--type-body-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+.account-menu__email {
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.account-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--icon-button);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-menu__item:hover,
+.account-menu__item:focus-visible {
+  background: var(--surface-2);
+}
+
+.account-menu__item--danger {
+  color: var(--coral);
+}
+
+.account-menu__item[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.account-menu__separator {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--line);
+}
+
+.account-menu__error {
+  margin: 0;
+  padding: var(--space-1) var(--space-3) var(--space-2);
+}
+
+/* Under 720 px, the avatar alone, as the mobile artboards draw it. */
+@media (width < 720px) {
+  .account-menu__button {
+    padding: var(--space-1);
+  }
+
+  .account-menu__name {
+    display: none;
+  }
+}

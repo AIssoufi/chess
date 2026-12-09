@@ -1,6 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ACCOUNT_API_PATHS } from '../../../account/constants.js';
+import {
+  AccountTestProviders,
+  createAccountWrapper,
+  markSignedIn,
+  resetAccountState,
+  stubAccountApi,
+} from '../../../account/test-utils.js';
 import { THEME_ATTRIBUTE } from '../../../design-system/theme/constants.js';
 import {
   DEVICE_APPEARANCES,
@@ -10,6 +17,7 @@ import { AppHeader } from './AppHeader.jsx';
 
 afterEach(() => {
   document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+  resetAccountState();
   vi.unstubAllGlobals();
 });
 
@@ -22,15 +30,15 @@ describe('AppHeader', () => {
   it('renders without props, as the banner of the page', () => {
     stubDeviceAppearance(DEVICE_APPEARANCES.dark);
 
-    render(<AppHeader />, { wrapper: MemoryRouter });
+    render(<AppHeader />, { wrapper: createAccountWrapper() });
 
     expect(getHeader().className).toBe('app-header');
   });
 
-  it('shows the logo, the navigation, the theme control, then the settings and the code', () => {
+  it('shows the logo, the navigation, the theme control, the settings, the code, then the sign-in', () => {
     stubDeviceAppearance(DEVICE_APPEARANCES.dark);
 
-    render(<AppHeader />, { wrapper: MemoryRouter });
+    render(<AppHeader />, { wrapper: createAccountWrapper() });
 
     const header = getHeader();
     const [logo, navigation, actions] = header.children;
@@ -38,10 +46,13 @@ describe('AppHeader', () => {
     expect(logo.getAttribute('aria-label')).toBe('Échecs, accueil');
     expect(navigation.getAttribute('aria-label')).toBe('Navigation principale');
     expect(actions.className).toBe('app-header__actions');
-    expect([...actions.children].map((action) => action.getAttribute('aria-label'))).toEqual([
+    expect(
+      [...actions.children].map((action) => action.getAttribute('aria-label') ?? action.textContent)
+    ).toEqual([
       'Passer au thème clair',
       'Paramètres',
       'Code source sur GitHub (nouvel onglet)',
+      'Se connecter',
     ]);
   });
 
@@ -49,9 +60,9 @@ describe('AppHeader', () => {
     stubDeviceAppearance(DEVICE_APPEARANCES.dark);
 
     render(
-      <MemoryRouter initialEntries={['/partie/ordinateur']}>
+      <AccountTestProviders initialEntries={['/partie/ordinateur']}>
         <AppHeader />
-      </MemoryRouter>
+      </AccountTestProviders>
     );
 
     expect(
@@ -59,11 +70,19 @@ describe('AppHeader', () => {
     ).toBe('/');
   });
 
-  it('offers no sign-in, which needs the accounts of phase 3', () => {
+  it('shows the account menu in place of « Se connecter » once a session starts', async () => {
     stubDeviceAppearance(DEVICE_APPEARANCES.dark);
+    stubAccountApi({
+      [ACCOUNT_API_PATHS.me]: { body: { email: 'adam@exemple.fr', pseudo: 'Issoufi' } },
+    });
+    markSignedIn();
 
-    render(<AppHeader />, { wrapper: MemoryRouter });
+    render(<AppHeader />, { wrapper: createAccountWrapper() });
 
-    expect(within(getHeader()).queryByText(/connect|connexion/i)).toBeNull();
+    const header = getHeader();
+    expect(
+      await within(header).findByRole('button', { name: 'Issoufi, menu du compte' })
+    ).not.toBeNull();
+    expect(within(header).queryByRole('link', { name: 'Se connecter' })).toBeNull();
   });
 });
