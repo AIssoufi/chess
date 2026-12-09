@@ -199,7 +199,8 @@ function readFocusRing(page) {
 /**
  * Reads the layout of the footer of the home: the lines of its links, each with the left and the
  * right of its items, the number of lines that the text of each link takes, the space between the
- * last section and the line of the links, and the space under that line, at the end of the page.
+ * last section in the flow of the page, the live region of the toasts being fixed, and the line of
+ * the links, and the space under that line, at the end of the page.
  *
  * @param {import('@playwright/test').Page} page The page.
  * @returns {Promise<{ pageWidth: number, rows: { left: number, right: number }[],
@@ -209,7 +210,10 @@ function readFooterLayout(page) {
   return page.getByRole('contentinfo').evaluate((footer) => {
     const line = footer.querySelector('p');
     const lineBox = line.getBoundingClientRect();
-    const lastSection = document.querySelector('main').lastElementChild.getBoundingClientRect();
+    const sectionsInFlow = [...document.querySelector('main').children].filter(
+      (child) => getComputedStyle(child).position !== 'fixed'
+    );
+    const lastSection = sectionsInFlow.at(-1).getBoundingClientRect();
     const rows = new Map();
     for (const item of line.children) {
       const { top, left, right } = item.getBoundingClientRect();

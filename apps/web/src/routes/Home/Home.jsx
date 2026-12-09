@@ -52,9 +52,9 @@ export function Home() {
         <HomeHero showsSignUp={isVisitor} />
         <PlayModes />
         {isVisitor && <Progress />}
+        <Toast toast={toast} />
       </main>
       <HomeFooter />
-      <Toast toast={toast} />
     </>
   );
 }
