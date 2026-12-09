@@ -61,6 +61,31 @@ describe('SignInForm', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('starts with the address it is given, and sends it', async () => {
+    const fetchStub = stubAccountApi({ [SIGN_IN_PATH]: { body: { user: {} } } });
+    renderForm({ initialEmail: 'adam@exemple.fr' });
+
+    expect(screen.getByRole('textbox', { name: 'Adresse e-mail' }).value).toBe('adam@exemple.fr');
+    fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'echecs2026' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
+
+    await vi.waitFor(() =>
+      expect(readRequestBody({ fetchStub, path: SIGN_IN_PATH })).toEqual({
+        email: 'adam@exemple.fr',
+        password: 'echecs2026',
+      })
+    );
+  });
+
+  it.each([[''], [null], [undefined], [42], [{ email: 'adam@exemple.fr' }]])(
+    'starts with an empty address for an initial address %j',
+    (initialEmail) => {
+      renderForm({ initialEmail });
+
+      expect(screen.getByRole('textbox', { name: 'Adresse e-mail' }).value).toBe('');
+    }
+  );
+
   it('asks for the missing fields before it sends anything, and focuses the first one', () => {
     const fetchStub = stubAccountApi();
     renderForm();

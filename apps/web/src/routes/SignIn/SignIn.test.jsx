@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SIGNED_IN_STORAGE_KEY } from '../../account/constants.js';
+import { useAccount } from '../../account/hooks/useAccount/useAccount.js';
 import {
   AccountTestProviders,
   markSignedIn,
@@ -24,6 +25,12 @@ function LocationProbe() {
   return <p data-testid="location">{`${pathname}${search}`}</p>;
 }
 
+/** Shows what the app knows of the player, which the link of an e-mail does not show. */
+function AccountProbe() {
+  const { status } = useAccount();
+  return <p data-testid="account">{status}</p>;
+}
+
 /**
  * Renders the sign-in screen at an address, with the home behind it.
  *
@@ -37,6 +44,7 @@ function renderSignIn(route = '/connexion') {
         <Route path="/connexion" element={<SignIn />} />
       </Routes>
       <LocationProbe />
+      <AccountProbe />
     </AccountTestProviders>
   );
 }
@@ -169,6 +177,33 @@ describe('SignIn', () => {
       token: 'abc',
       newPassword: 'nouveau2026',
     });
+  });
+
+  it('types the address of the account signed in on this page into the sign-in, after a new password', async () => {
+    stubAccountApi({
+      '/api/auth/reset-password': { body: { status: true } },
+      '/api/me': { body: ACCOUNT },
+    });
+    markSignedIn();
+    renderSignIn('/connexion?token=abc');
+    await vi.waitFor(() => expect(screen.getByTestId('account').textContent).toBe('signedIn'));
+
+    saveNewPassword();
+
+    await screen.findByRole('status');
+    expect(within(getPanel()).getByRole('textbox', { name: 'Adresse e-mail' }).value).toBe(
+      'adam@exemple.fr'
+    );
+  });
+
+  it('leaves the address of the sign-in empty after a new password from a visitor', async () => {
+    stubAccountApi({ '/api/auth/reset-password': { body: { status: true } } });
+    renderSignIn('/connexion?token=abc');
+
+    saveNewPassword();
+
+    await screen.findByRole('status');
+    expect(within(getPanel()).getByRole('textbox', { name: 'Adresse e-mail' }).value).toBe('');
   });
 
   it('closes « Choisir un nouveau mot de passe » with Escape', () => {
