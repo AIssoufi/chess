@@ -569,6 +569,16 @@ In the pull request that closes #78:
   Without the hook, both new tests fail in Chromium and WebKit: `/ordinateur` opens scrolled by
   104 px, and the section stays out of the screen. Their 10 runs in the five projects pass,
   Firefox on macOS included.
+- Update of 2026-12-09 (#391): a phone held sideways, 500 px high at most, lays the game screens
+  out on its own, so `layout.spec.js` adds 568x320 and 844x390 to its windows. There, for the
+  local game and for the game against the computer with white, it checks the 64 squares in a grid,
+  white at the bottom, inside the width; no header; the whole board without scrolling, the page no
+  higher than the window; and the strips of the players and the action bar on the right of the
+  board, inside the window. On the local game, it checks that the promotion choice opens inside
+  the window, with the page still at its top, and plays the queen. `app-shell.spec.js` finds the
+  mark of the logo by its new class, `logo-mark`. With the layout of a phone held sideways turned
+  off, the 30 new tests fail. The 70 tests of `layout.spec.js` in the five projects pass, Firefox
+  on macOS included, with no `test.fixme` and none skipped.
 
 ## Alternatives considered
 

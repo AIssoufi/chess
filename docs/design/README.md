@@ -101,6 +101,14 @@ becomes the action bar (chat, moves, flip, draw, resign), the board takes the fu
 modals become sheets that slide up from the bottom. The sub-pages (history, review, settings,
 computer settings, sign-in) have a top bar with a back button in place of the logo.
 
+A phone held sideways, 500 px high at most, has no artboard. The decision on deviation #391 gives
+the game screens a layout of their own there, without the header: the board on the left, as high
+as the screen less `space-2` above and below, and on the right a column with the mark of the logo,
+which leads home, the strip of the top player, the status line, the move list, which scrolls alone,
+the strip of the bottom player and the action bar of a phone, `space-3` apart. The promotion, the
+confirmations and the end of game card open in the windows of a desktop, never in sheets, and stay
+inside the screen. The other screens keep their layout and scroll.
+
 ### Accessibility
 
 Full keyboard play on the board (arrows, Enter), always visible focus, each square announced

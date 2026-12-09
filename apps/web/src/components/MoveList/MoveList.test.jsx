@@ -317,5 +317,63 @@ describe('MoveList', () => {
 
       expect(list.scrollTop).toBe(240);
     });
+
+    it('stays in the sheet when it is said to stand in the column too', () => {
+      const { moves } = playGame(['e2e4']);
+      render(<MoveList moves={moves} isInSheet isInColumn />);
+
+      expect(screen.getByRole('list').className).toBe(
+        'ec-moves move-list__moves move-list__moves--sheet'
+      );
+      expect(screen.getByRole('button', { name: 'Dernier coup' })).toBeDefined();
+    });
+  });
+
+  describe('in the column of a phone held sideways', () => {
+    it('shows the list without its card nor a visible title, named « Coups »', () => {
+      const { moves } = playGame(['e2e4', 'e7e5', 'g1f3']);
+      const { container } = render(<MoveList moves={moves} isInColumn />);
+
+      expect(container.firstElementChild.className).toBe('move-list move-list--column');
+      expect(screen.queryByRole('region')).toBeNull();
+      expect(screen.queryByRole('heading')).toBeNull();
+      const list = screen.getByRole('list', { name: 'Coups' });
+      expect(list.className).toBe('ec-moves move-list__moves move-list__moves--column');
+      expect(list.textContent).toBe('1.e4e52.Cf3');
+    });
+
+    it('shows the navigation only while a past move is shown', () => {
+      const { moves } = playGame(ITALIAN);
+      const onShowMove = vi.fn();
+      const { rerender } = render(<MoveList moves={moves} onShowMove={onShowMove} isInColumn />);
+      expect(screen.queryByRole('button', { name: 'Dernier coup' })).toBeNull();
+
+      rerender(<MoveList moves={moves} shownPly={2} onShowMove={onShowMove} isInColumn />);
+      fireEvent.click(screen.getByRole('button', { name: 'Dernier coup' }));
+
+      expect(onShowMove).toHaveBeenCalledWith(ITALIAN.length);
+      expect(readDisabledButtons()).toEqual([]);
+    });
+
+    it('shows no navigation on the last move, given as its number', () => {
+      const { moves } = playGame(ITALIAN);
+      render(<MoveList moves={moves} shownPly={ITALIAN.length} isInColumn />);
+
+      expect(screen.queryByRole('button', { name: 'Premier coup' })).toBeNull();
+    });
+
+    it('says that no move was played, in the column, without a list', () => {
+      const { container } = render(<MoveList isInColumn />);
+
+      expect(container.firstElementChild.className).toBe('move-list move-list--column');
+      expect(screen.getByText('Aucun coup joué').className).toBe('move-list__empty');
+      expect(screen.queryByRole('list')).toBeNull();
+    });
+
+    it('stays in its card for a value of the column that is not true', () => {
+      render(<MoveList isInColumn="yes" />);
+
+      expect(screen.getByRole('region', { name: 'Coups' }).className).toBe('ec-card move-list');
+    });
   });
 });

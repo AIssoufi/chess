@@ -27,8 +27,11 @@ export function useMediaQuery(query) {
     /** @param {() => void} onChange */
     (onChange) => {
       const list = getMediaQueryList(query);
-      list?.addEventListener('change', onChange);
-      return () => list?.removeEventListener('change', onChange);
+      // A browser whose lists cannot listen still reads the query on each render.
+      const canListen = typeof list?.addEventListener === 'function';
+      if (!canListen) return () => {};
+      list.addEventListener('change', onChange);
+      return () => list.removeEventListener('change', onChange);
     },
     [query]
   );

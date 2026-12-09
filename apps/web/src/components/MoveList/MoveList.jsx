@@ -1,7 +1,20 @@
 import { useEffect, useId, useLayoutEffect, useRef } from 'react';
-import { MOVE_LIST_TEXTS, SCROLL_MARGIN_PX, SHOWN_MOVE_SELECTOR } from './constants.js';
+import {
+  MOVE_LIST_CLASS_NAMES,
+  MOVE_LIST_TEXTS,
+  MOVE_PLACEMENTS,
+  SCROLL_MARGIN_PX,
+  SHOWN_MOVE_SELECTOR,
+} from './constants.js';
 import { MoveNavigation } from './MoveNavigation/MoveNavigation.jsx';
-import { getKeyStep, getMoveTurns, getScrollTopToShow, getShownPly, getStepPly } from './utils.js';
+import {
+  getKeyStep,
+  getMovePlacement,
+  getMoveTurns,
+  getScrollTopToShow,
+  getShownPly,
+  getStepPly,
+} from './utils.js';
 import './MoveList.css';
 
 /**
@@ -16,6 +29,10 @@ import './MoveList.css';
  *   appears, such as when « Revoir » of the end of game card opens the review.
  * @property {boolean} [isInSheet] Whether the list stands in the sheet of a phone, whose title
  *   names it: without its card nor its title, with the taller rows of the "Mobile coups" artboard.
+ * @property {boolean} [isInColumn] Whether the list stands in the column of a phone held sideways
+ *   (deviation #391): without its card nor its title, which screen readers read alone, it takes
+ *   the height that the column leaves it and scrolls there, and shows the navigation only while
+ *   the players review the game. Ignored in a sheet.
  */
 
 /**
@@ -75,7 +92,8 @@ function findMoveButton({ list, ply }) {
  * moves, the up and down arrows through the turns, Home and End to the first and the last move.
  * It keeps the move shown in sight, and scrolls by itself to the last move as the game goes on.
  * It does not know the mode of the game. In the sheet of a phone, it leaves its card and its title
- * to the sheet.
+ * to the sheet; in the column of a phone held sideways, it leaves them out, and the navigation
+ * comes only with a review.
  *
  * @param {MoveListProps} props
  */
@@ -85,6 +103,7 @@ export function MoveList({
   onShowMove,
   focusesShownMove = false,
   isInSheet = false,
+  isInColumn = false,
 }) {
   const titleId = useId();
   const listRef = useRef(null);
@@ -126,19 +145,25 @@ export function MoveList({
     if (ply !== currentPly) onShowMove?.(ply);
   };
 
-  // The sheet names the list by its own title; the card, by the title above the list.
-  const listName = isInSheet
-    ? { 'aria-label': MOVE_LIST_TEXTS.title }
-    : { 'aria-labelledby': titleId };
-  const listClassName = isInSheet
-    ? 'ec-moves move-list__moves move-list__moves--sheet'
-    : 'ec-moves move-list__moves';
+  const placement = getMovePlacement({ isInSheet, isInColumn });
+  const isInCard = placement === MOVE_PLACEMENTS.card;
+  const isReviewing = currentPly < lastPly;
+  const showsNavigation = placement !== MOVE_PLACEMENTS.column || isReviewing;
+  // The list names itself, but in the card, whose title above the list names it.
+  const listName = isInCard
+    ? { 'aria-labelledby': titleId }
+    : { 'aria-label': MOVE_LIST_TEXTS.title };
   const content =
     lastPly === 0 ? (
       <p className="move-list__empty">{MOVE_LIST_TEXTS.empty}</p>
     ) : (
       <>
-        <ol className={listClassName} ref={listRef} onKeyDown={handleKeyDown} {...listName}>
+        <ol
+          className={MOVE_LIST_CLASS_NAMES[placement]}
+          ref={listRef}
+          onKeyDown={handleKeyDown}
+          {...listName}
+        >
           {getMoveTurns(moves).map(({ number, white, black }) => (
             <li key={number}>
               <span className="move-list__number">{`${number}.`}</span>
@@ -147,10 +172,15 @@ export function MoveList({
             </li>
           ))}
         </ol>
-        <MoveNavigation shownPly={currentPly} moveCount={lastPly} onShowMove={onShowMove} />
+        {showsNavigation && (
+          <MoveNavigation shownPly={currentPly} moveCount={lastPly} onShowMove={onShowMove} />
+        )}
       </>
     );
-  if (isInSheet) return content;
+  if (placement === MOVE_PLACEMENTS.sheet) return content;
+  if (placement === MOVE_PLACEMENTS.column) {
+    return <div className="move-list move-list--column">{content}</div>;
+  }
   return (
     <section className="ec-card move-list" aria-labelledby={titleId}>
       <h2 id={titleId} className="move-list__title">

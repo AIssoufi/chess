@@ -1,5 +1,11 @@
 import { SHORTCUT_MODIFIERS } from '../Board/constants.js';
-import { FIRST_PLY, MOVE_STEP_KEYS, MOVE_STEPS, MOVES_PER_TURN } from './constants.js';
+import {
+  FIRST_PLY,
+  MOVE_PLACEMENTS,
+  MOVE_STEP_KEYS,
+  MOVE_STEPS,
+  MOVES_PER_TURN,
+} from './constants.js';
 
 /**
  * @typedef {object} MoveTurn
@@ -132,4 +138,26 @@ export function getScrollTopToShow({ scrollTop, viewHeight, itemTop, itemBottom,
   const viewBottom = scrollTop + viewHeight;
   if (bottom > viewBottom) return Math.max(bottom - viewHeight, 0);
   return scrollTop;
+}
+
+/**
+ * @typedef {object} MovePlacementParams
+ * @property {unknown} [isInSheet] Whether the list stands in the sheet of a phone.
+ * @property {unknown} [isInColumn] Whether the list stands in the column of a phone held sideways.
+ */
+
+/**
+ * Tells where the list stands, one of `MOVE_PLACEMENTS`: in the sheet when it says so, even in the
+ * column, then in the column, and in its card otherwise. Only `true` counts.
+ *
+ * @param {MovePlacementParams} [params]
+ * @returns {'card' | 'sheet' | 'column'} The placement.
+ * @example
+ * getMovePlacement({ isInColumn: true }); // 'column'
+ * getMovePlacement({ isInSheet: true, isInColumn: true }); // 'sheet'
+ */
+export function getMovePlacement({ isInSheet, isInColumn } = {}) {
+  if (isInSheet === true) return MOVE_PLACEMENTS.sheet;
+  if (isInColumn === true) return MOVE_PLACEMENTS.column;
+  return MOVE_PLACEMENTS.card;
 }

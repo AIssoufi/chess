@@ -5,33 +5,14 @@
  * (deviation #297).
  */
 .header-logo {
+  --logo-mark-size: var(--space-7);
+
   display: flex;
   align-items: center;
   gap: var(--space-2);
   border-radius: var(--radius-sm);
   color: var(--ink);
   text-decoration: none;
-}
-
-.header-logo__mark {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: var(--space-7);
-  height: var(--space-7);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-
-.header-logo__square--ivory {
-  background: var(--board-light);
-}
-
-.header-logo__square--sage {
-  background: var(--board-dark);
-}
-
-.header-logo__square--brass {
-  background: var(--brass);
 }
 
 .header-logo__word {
@@ -41,9 +22,8 @@
 
 /* The mobile header of the design system, under 720 px. */
 @media (width < 720px) {
-  .header-logo__mark {
-    width: var(--space-6);
-    height: var(--space-6);
+  .header-logo {
+    --logo-mark-size: var(--space-6);
   }
 
   .header-logo__word {

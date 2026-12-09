@@ -37,11 +37,12 @@ describe('HeaderLogo', () => {
 
     const mark = getLogoLink().firstElementChild;
     expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.className).toBe('logo-mark');
     expect([...mark.children].map((square) => square.className)).toEqual([
-      'header-logo__square header-logo__square--ivory',
-      'header-logo__square header-logo__square--sage',
-      'header-logo__square header-logo__square--sage',
-      'header-logo__square header-logo__square--brass',
+      'logo-mark__square logo-mark__square--ivory',
+      'logo-mark__square logo-mark__square--sage',
+      'logo-mark__square logo-mark__square--sage',
+      'logo-mark__square logo-mark__square--brass',
     ]);
   });
 });

@@ -66,6 +66,36 @@
 }
 
 /*
+ * In the column of a phone held sideways (deviation #391), the list goes without its card and
+ * takes the height that the column leaves it, where it scrolls; the navigation of a review comes
+ * under it, when the column has room for it and a row of moves.
+ */
+.move-list--column {
+  container: move-list-column / size;
+  flex: 1 1 0;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: 0;
+}
+
+.move-list__moves--column {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/*
+ * Under 88 px (space-10), as at 568x320, a row of moves (about 32 px) and the navigation (40 px
+ * and its gap) do not fit together: the list keeps the room, and a move of the list or its keys
+ * take the review back to the last move.
+ */
+@container move-list-column (height < 88px) {
+  .move-navigation {
+    display: none;
+  }
+}
+
+/*
  * In the sheet of a phone, as the "Mobile coups" artboard draws it: the list takes the height that
  * the sheet leaves, with rows of 40 px, and scrolls under a finger, which drags the sheet
  * elsewhere.

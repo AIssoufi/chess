@@ -1,0 +1,39 @@
+/*
+ * The game screen of a phone held sideways (deviation #391): the board on the left, as high as the
+ * screen less 8 px above and below, and the column on the right, 12 px apart, both inside the
+ * height of the screen, so that the page never scrolls.
+ */
+.landscape-game-layout {
+  /* The board never takes more than 60 % of a window nearly as high as wide, for the column. */
+  --landscape-board-max-width: 60vw;
+
+  /* The layer of the particles covers the screen. */
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--space-2);
+}
+
+.landscape-game-layout__board {
+  flex: none;
+  width: min(100vh - 2 * var(--space-2), var(--landscape-board-max-width));
+  width: min(100dvh - 2 * var(--space-2), var(--landscape-board-max-width));
+}
+
+.landscape-game-layout__column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The mark of the logo, alone at the top of the column, keeps the rounded focus ring of a link. */
+.landscape-game-layout__home {
+  align-self: flex-start;
+  border-radius: var(--radius-sm);
+}

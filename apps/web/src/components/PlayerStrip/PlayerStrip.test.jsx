@@ -27,6 +27,14 @@ describe('PlayerStrip', () => {
     );
   });
 
+  it('keeps less room above and below its content when compact, on its turn too', () => {
+    const { container } = render(<PlayerStrip name="Blancs" isActive isCompact />);
+
+    expect(container.firstElementChild.className).toBe(
+      'ec-player ec-player--active player-strip player-strip--compact'
+    );
+  });
+
   it('shows what follows the name, such as the level of the computer', () => {
     render(<PlayerStrip name="Ordinateur" detail="niveau 4" color="black" />);
 

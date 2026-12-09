@@ -18,6 +18,9 @@ import { GameScreen } from './GameScreen.jsx';
 /** The window of a phone, under the 720 px of the mobile layout. */
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
+/** The window of a phone held sideways, 500 px high at most (deviation #391). */
+const SIDEWAYS_PHONE_VIEWPORT = Object.freeze({ width: 844, height: 390 });
+
 /** The window of a desktop, the default one of the tests. */
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1024, height: 768 });
 
@@ -1306,6 +1309,144 @@ describe('GameScreen', () => {
       expect(within(card).getByText('Les blancs abandonnent au 2e coup.')).toBeDefined();
       expect(document.activeElement).toBe(within(card).getByRole('button', { name: 'Rejouer' }));
       expect(opener.disabled).toBe(true);
+    });
+  });
+
+  describe('on a phone held sideways', () => {
+    /** Renders the local game after its moves, in a router for the link of the logo. */
+    const renderSidewaysGame = (moves = []) => {
+      if (moves.length > 0) localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame({ moves }));
+      return render(
+        <MemoryRouter>
+          <LocalGameScreen />
+        </MemoryRouter>
+      );
+    };
+
+    /** Returns the action bar of the column. */
+    const getBar = () => screen.getByRole('navigation', { name: 'Actions de partie' });
+
+    beforeEach(() => {
+      window.happyDOM.setViewport(SIDEWAYS_PHONE_VIEWPORT);
+    });
+
+    it('lays the board on the left and the column of the game on the right', () => {
+      renderSidewaysGame(['e2e4']);
+
+      const main = screen.getByRole('main');
+      expect(main.className).toBe('landscape-game-layout');
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Partie locale');
+      const boardSection = screen.getByRole('region', { name: 'Plateau' });
+      expect(within(boardSection).getByRole('grid', { name: 'Échiquier' })).toBeDefined();
+      expect(within(boardSection).queryByText('Noirs')).toBeNull();
+      expect(screen.getByRole('link', { name: 'Accueil' }).getAttribute('href')).toBe('/');
+      expect(readStripNames()).toEqual(['Noirs', 'Blancs']);
+      expect(document.querySelector('.player-strip--compact')).not.toBeNull();
+      expect(screen.getByRole('list', { name: 'Coups' }).textContent).toBe('1.e4');
+      expect(screen.queryByRole('complementary')).toBeNull();
+      expect(screen.getByRole('status').textContent).toBe(
+        `Dernier coup${NBSP}: pion blanc de e2 à e4. Aux noirs de jouer.`
+      );
+    });
+
+    it('offers the actions of the bar of a phone, but « Coups », whose list stands above', () => {
+      renderSidewaysGame(['e2e4']);
+
+      expect(
+        within(getBar())
+          .getAllByRole('button')
+          .map(({ textContent }) => textContent)
+      ).toEqual(['Retourner', 'Annuler', 'Nulle', 'Abandon']);
+      expect(screen.queryByRole('button', { name: 'Nouvelle partie' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Voir tous les coups' })).toBeNull();
+
+      fireEvent.click(within(getBar()).getByRole('button', { name: 'Retourner le plateau' }));
+
+      expect(readStripNames()).toEqual(['Blancs', 'Noirs']);
+    });
+
+    it('takes the layout of a phone held upright and back as the window turns', () => {
+      renderSidewaysGame();
+
+      act(() => window.happyDOM.setViewport(PHONE_VIEWPORT));
+      expect(screen.getByRole('main').className).toBe('phone-game-layout');
+
+      act(() => window.happyDOM.setViewport(SIDEWAYS_PHONE_VIEWPORT));
+      expect(screen.getByRole('main').className).toBe('landscape-game-layout');
+    });
+
+    it('asks for the new piece of a pawn over the board, not in a sheet', () => {
+      renderSidewaysGame(BEFORE_PROMOTION);
+
+      clickSquares('b7', 'a8');
+
+      const chooser = screen.getByRole('dialog', { name: 'Promouvoir le pion en' });
+      expect(chooser.closest('.sheet')).toBeNull();
+      expect(chooser.closest('.board')).not.toBeNull();
+      fireEvent.click(within(chooser).getByRole('button', { name: 'Dame' }));
+      expect(getSquare('a8').getAttribute('aria-label')).toBe('a8, dame blanche');
+    });
+
+    it('asks to confirm the resignation in a window in the middle of the screen', () => {
+      renderSidewaysGame(['e2e4', 'e7e5']);
+      const opener = within(getBar()).getByRole('button', { name: 'Abandonner' });
+
+      const modal = openResignationModal(opener);
+
+      expect(modal.closest('.sheet')).toBeNull();
+      expect(modal.closest('.board')).toBeNull();
+      expect(modal.parentElement.className).toBe('modal');
+      expect(document.activeElement).toBe(within(modal).getByRole('button', { name: 'Continuer' }));
+
+      fireEvent.click(within(modal).getByRole('button', { name: 'Abandonner' }));
+
+      const card = screen.getByRole('region', { name: 'Les noirs gagnent' });
+      expect(document.activeElement).toBe(within(card).getByRole('button', { name: 'Rejouer' }));
+    });
+
+    it('shows the end of game card over the board, beside the moves', () => {
+      renderSidewaysGame(FOOLS_MATE);
+
+      const card = screen.getByRole('region', { name: 'Les noirs gagnent' });
+      expect(card.parentElement.className).toBe('game-screen__end-card-layer');
+      expect(card.closest('.board')).not.toBeNull();
+      expect(screen.getByRole('list', { name: 'Coups' })).toBeDefined();
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    });
+
+    it('puts the card away for the review from « Revoir », on the last move', () => {
+      renderSidewaysGame(FOOLS_MATE);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Revoir' }));
+
+      expect(screen.queryByRole('region', { name: 'Les noirs gagnent' })).toBeNull();
+      expect(document.activeElement).toBe(getMove('Dh4#'));
+      fireEvent.keyDown(document.activeElement, { key: 'ArrowLeft' });
+      expect(getSquare('h4').getAttribute('aria-label')).toBe('h4, vide');
+    });
+
+    it('puts the card away for the position of a move pressed in the list', () => {
+      renderSidewaysGame(FOOLS_MATE);
+
+      fireEvent.click(getMove('e5'));
+
+      expect(screen.queryByRole('region', { name: 'Les noirs gagnent' })).toBeNull();
+      expect(getSquare('h4').getAttribute('aria-label')).toBe('h4, vide');
+      expect(getMove('e5').getAttribute('aria-current')).toBe('true');
+      expect(screen.getByRole('button', { name: 'Dernier coup' })).toBeDefined();
+    });
+
+    it('keeps the end of game card of a phone held upright, from a move of the sheet', () => {
+      window.happyDOM.setViewport(PHONE_VIEWPORT);
+      renderSidewaysGame(FOOLS_MATE);
+      fireEvent.click(screen.getByRole('button', { name: 'Coups' }));
+
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Coups' })).getByRole('button', { name: 'e5' })
+      );
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      expect(screen.getByRole('region', { name: 'Les noirs gagnent' })).toBeDefined();
     });
   });
 });

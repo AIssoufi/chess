@@ -3,7 +3,7 @@ import { getPieceLabel } from '../../game/labels/utils.js';
 import { toPieceGlyph } from '../../utils/pieces.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.jsx';
 import { ADVANTAGE_SIGN, CAPTURES_LABEL, CAPTURES_SEPARATOR } from './constants.js';
-import { getCapturedKeys } from './utils.js';
+import { getCapturedKeys, getStripClassName } from './utils.js';
 import './PlayerStrip.css';
 
 /**
@@ -16,6 +16,8 @@ import './PlayerStrip.css';
  * @property {number} [advantage] The material advantage of the player in pawns, shown when it is
  *   positive.
  * @property {boolean} [isActive] Whether it is the player's turn, which the brass border shows.
+ * @property {boolean} [isCompact] Whether the strip keeps 4 px above and below its content rather
+ *   than 10, for the column of a phone held sideways (deviation #391).
  * @property {import('react').ReactNode} [children] What shows at the end of the strip, such as a
  *   clock.
  */
@@ -36,14 +38,13 @@ export function PlayerStrip({
   capturedTypes = [],
   advantage = 0,
   isActive = false,
+  isCompact = false,
   children = null,
 }) {
   const takenColor = getOpponent(color) ?? 'black';
   const capturedLabels = capturedTypes.map((type) => getPieceLabel({ type, color: takenColor }));
   const capturedKeys = getCapturedKeys(capturedTypes);
-  const className = isActive
-    ? 'ec-player ec-player--active player-strip'
-    : 'ec-player player-strip';
+  const className = getStripClassName({ isActive, isCompact });
   return (
     <div className={className} data-color={color}>
       <div className="player-strip__identity">

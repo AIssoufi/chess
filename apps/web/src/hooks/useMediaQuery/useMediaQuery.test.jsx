@@ -62,6 +62,15 @@ describe('useMediaQuery', () => {
     expect(result.current).toBe(false);
   });
 
+  it('reads a list that cannot listen, and leaves it alone once the component is gone', () => {
+    vi.stubGlobal('matchMedia', (query) => ({ matches: true, media: query }));
+
+    const { result, unmount } = renderHook(() => useMediaQuery(PHONE_QUERY));
+
+    expect(result.current).toBe(true);
+    expect(() => unmount()).not.toThrow();
+  });
+
   it('does not match without matchMedia', () => {
     vi.stubGlobal('matchMedia', undefined);
 

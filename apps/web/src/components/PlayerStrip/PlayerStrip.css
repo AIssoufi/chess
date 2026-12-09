@@ -9,6 +9,11 @@
   --player-strip-captured-size: 18px;
 }
 
+/* In the column of a phone held sideways (deviation #391): 4 px above and below, 10 in the mockup. */
+.player-strip--compact {
+  padding-block: var(--space-1);
+}
+
 .player-strip__identity {
   display: flex;
   align-items: center;

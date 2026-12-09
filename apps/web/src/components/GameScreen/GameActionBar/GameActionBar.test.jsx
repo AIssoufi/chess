@@ -13,7 +13,9 @@ const OFFERED_ACTIONS = Object.freeze({
 
 describe('GameActionBar', () => {
   it('offers its five actions, each under its icon', () => {
-    render(<GameActionBar canUndo canDeclareDraw canResign {...OFFERED_ACTIONS} />);
+    render(
+      <GameActionBar canUndo canDeclareDraw canResign onShowMoves={() => {}} {...OFFERED_ACTIONS} />
+    );
 
     const bar = screen.getByRole('navigation', { name: 'Actions de partie' });
     const actions = within(bar).getAllByRole('button');
@@ -106,8 +108,29 @@ describe('GameActionBar', () => {
     expect(resign.disabled).toBe(false);
   });
 
+  it('offers no « Coups » without its callback, for a screen that shows the moves', () => {
+    render(<GameActionBar onFlip={() => {}} {...OFFERED_ACTIONS} />);
+
+    expect(screen.getAllByRole('button').map((action) => action.textContent)).toEqual([
+      'Retourner',
+      'Annuler',
+      'Nulle',
+      'Abandon',
+    ]);
+  });
+
+  it('sticks to the bottom of the window, but in the column of a phone held sideways', () => {
+    const { rerender } = render(<GameActionBar />);
+    const bar = screen.getByRole('navigation', { name: 'Actions de partie' });
+    expect(bar.className).toBe('game-action-bar');
+
+    rerender(<GameActionBar isInColumn />);
+
+    expect(bar.className).toBe('game-action-bar game-action-bar--column');
+  });
+
   it('offers no action of the game without their callbacks, and the rest still works', () => {
-    render(<GameActionBar canUndo canDeclareDraw canResign />);
+    render(<GameActionBar canUndo canDeclareDraw canResign onShowMoves={() => {}} />);
 
     const actions = screen.getAllByRole('button');
     expect(actions.map((action) => action.textContent)).toEqual(['Coups', 'Retourner']);
@@ -121,7 +144,7 @@ describe('GameActionBar', () => {
     ['« Nulle » alone', { onDeclareDraw: () => {} }, ['Coups', 'Retourner', 'Nulle']],
     ['« Abandon » alone', { onResign: () => {} }, ['Coups', 'Retourner', 'Abandon']],
   ])('offers %s when the mode offers it alone', (_case, callbacks, texts) => {
-    render(<GameActionBar {...callbacks} />);
+    render(<GameActionBar onShowMoves={() => {}} {...callbacks} />);
 
     expect(screen.getAllByRole('button').map((action) => action.textContent)).toEqual(texts);
   });
