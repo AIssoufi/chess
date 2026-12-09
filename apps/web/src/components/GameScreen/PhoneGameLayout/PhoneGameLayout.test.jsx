@@ -93,11 +93,11 @@ describe('PhoneGameLayout', () => {
     expect(actions.onDeclareDraw).toHaveBeenCalledTimes(1);
   });
 
-  it('disables « Annuler » and « Nulle » without actions', () => {
+  it('offers neither « Annuler » nor « Nulle » without actions', () => {
     render(<PhoneGameLayout />);
 
-    expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
-    expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Déclarer nulle' })).toBeNull();
   });
 
   it('shows the end card in place of the panel', () => {

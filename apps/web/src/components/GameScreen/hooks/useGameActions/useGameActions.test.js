@@ -40,6 +40,30 @@ describe('useGameActions', () => {
     expect(result.current.focusesEndCard).toBe(false);
   });
 
+  it.each([
+    ['no undo nor declareDraw', {}],
+    ['values that are not functions', { undo: true, declareDraw: 'yes' }],
+  ])('gives no callback for a source with %s, such as the computer', (_case, actions) => {
+    const { view } = createSource();
+    const { result } = renderActions({ view, canUndo: true, canDeclareDraw: true, ...actions });
+
+    expect(result.current.actions).toEqual({
+      canUndo: false,
+      onUndo: undefined,
+      canDeclareDraw: false,
+      onDeclareDraw: undefined,
+    });
+  });
+
+  it('offers what the source allows when it leaves its flags out', () => {
+    const { view, undo, declareDraw } = createSource();
+    const { result } = renderActions({ view, undo, declareDraw });
+
+    expect(result.current.actions).toMatchObject({ canUndo: false, canDeclareDraw: false });
+    expect(result.current.actions.onUndo).toBeTypeOf('function');
+    expect(result.current.actions.onDeclareDraw).toBeTypeOf('function');
+  });
+
   it('takes back a move at once, after the screen forgot its selection', () => {
     const { result, source, onAction, focusSquare } = renderActions();
 

@@ -2,9 +2,12 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { GameActionBar } from './GameActionBar.jsx';
 
+/** The callbacks of a mode that takes back moves and declares draws, as the local game. */
+const OFFERED_ACTIONS = Object.freeze({ onUndo: () => {}, onDeclareDraw: () => {} });
+
 describe('GameActionBar', () => {
   it('offers « Coups », « Retourner », « Annuler » and « Nulle », each under its icon', () => {
-    render(<GameActionBar canUndo canDeclareDraw />);
+    render(<GameActionBar canUndo canDeclareDraw {...OFFERED_ACTIONS} />);
 
     const bar = screen.getByRole('navigation', { name: 'Actions de partie' });
     const actions = within(bar).getAllByRole('button');
@@ -25,7 +28,7 @@ describe('GameActionBar', () => {
   });
 
   it('names each action after its full name, which holds its short one', () => {
-    render(<GameActionBar />);
+    render(<GameActionBar {...OFFERED_ACTIONS} />);
 
     expect(screen.getByRole('button', { name: 'Retourner le plateau' }).textContent).toBe(
       'Retourner'
@@ -64,16 +67,29 @@ describe('GameActionBar', () => {
     expect(onUndo).not.toHaveBeenCalled();
     expect(onDeclareDraw).not.toHaveBeenCalled();
 
-    rerender(<GameActionBar canUndo={false} canDeclareDraw />);
+    rerender(
+      <GameActionBar canUndo={false} canDeclareDraw onUndo={onUndo} onDeclareDraw={onDeclareDraw} />
+    );
 
     expect([undo.disabled, draw.disabled]).toEqual([true, false]);
   });
 
-  it('lets each action happen without callbacks', () => {
+  it('offers neither « Annuler » nor « Nulle » without their callbacks, and the rest still works', () => {
     render(<GameActionBar canUndo canDeclareDraw />);
 
+    const actions = screen.getAllByRole('button');
+    expect(actions.map((action) => action.textContent)).toEqual(['Coups', 'Retourner']);
     expect(() => {
-      for (const action of screen.getAllByRole('button')) fireEvent.click(action);
+      for (const action of actions) fireEvent.click(action);
     }).not.toThrow();
+  });
+
+  it.each([
+    ['« Annuler » alone', { onUndo: () => {} }, ['Coups', 'Retourner', 'Annuler']],
+    ['« Nulle » alone', { onDeclareDraw: () => {} }, ['Coups', 'Retourner', 'Nulle']],
+  ])('offers %s when the mode offers it alone', (_case, callbacks, texts) => {
+    render(<GameActionBar {...callbacks} />);
+
+    expect(screen.getAllByRole('button').map((action) => action.textContent)).toEqual(texts);
   });
 });

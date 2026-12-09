@@ -13,9 +13,11 @@ import { useState } from 'react';
 /**
  * @typedef {object} GameActions
  * @property {boolean} canUndo Whether « Annuler le coup » may take back a move now.
- * @property {() => void} onUndo Takes back the last move.
+ * @property {(() => void) | undefined} onUndo Takes back the last move; absent for a mode that
+ *   cannot, which then shows no « Annuler le coup ».
  * @property {boolean} canDeclareDraw Whether « Déclarer nulle » may end the game now.
- * @property {() => void} onDeclareDraw Opens the modal that confirms the draw.
+ * @property {(() => void) | undefined} onDeclareDraw Opens the modal that confirms the draw;
+ *   absent for a mode that cannot declare one, which then shows no « Déclarer nulle ».
  */
 
 /**
@@ -33,7 +35,9 @@ import { useState } from 'react';
  * Handles the actions of a game in progress on the game screen: « Annuler le coup », which takes
  * back the last move at once, and « Déclarer nulle », which opens a modal that confirms the draw
  * first. Taking back the only move left gives the focus to the piece that came back, since the
- * button turns disabled; a confirmed draw gives it to « Rejouer » of the end of game card.
+ * button turns disabled; a confirmed draw gives it to « Rejouer » of the end of game card. A mode
+ * whose source has no `undo` or no `declareDraw`, such as the game against the computer, gets no
+ * callback for it, so the screen shows no button that could never act.
  *
  * @param {UseGameActionsParams} params
  * @returns {GameActionsState} The actions and the state of the modal.
@@ -44,6 +48,8 @@ import { useState } from 'react';
 export function useGameActions({ source, boardRef, onAction }) {
   const [isDrawModalOpen, setIsDrawModalOpen] = useState(false);
   const [focusesEndCard, setFocusesEndCard] = useState(false);
+  const offersUndo = typeof source.undo === 'function';
+  const offersDraw = typeof source.declareDraw === 'function';
 
   const undo = () => {
     onAction?.();
@@ -66,10 +72,10 @@ export function useGameActions({ source, boardRef, onAction }) {
 
   return {
     actions: {
-      canUndo: source.canUndo,
-      onUndo: undo,
-      canDeclareDraw: source.canDeclareDraw,
-      onDeclareDraw: openDrawModal,
+      canUndo: offersUndo && Boolean(source.canUndo),
+      onUndo: offersUndo ? undo : undefined,
+      canDeclareDraw: offersDraw && Boolean(source.canDeclareDraw),
+      onDeclareDraw: offersDraw ? openDrawModal : undefined,
     },
     isDrawModalOpen,
     focusesEndCard,

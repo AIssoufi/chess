@@ -65,6 +65,14 @@ describe('ComputerGame', () => {
     expect(startEngine).not.toHaveBeenCalled();
   });
 
+  it('offers neither « Annuler le coup » nor « Déclarer nulle », which the computer has not yet', () => {
+    renderGame(SETTINGS);
+
+    expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Déclarer nulle' })).toBeNull();
+  });
+
   it('names the document after the screen', () => {
     renderGame(SETTINGS);
 

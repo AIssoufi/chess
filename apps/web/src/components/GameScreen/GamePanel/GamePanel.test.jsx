@@ -85,6 +85,7 @@ describe('GamePanel', () => {
     expect(container.querySelector('.game-panel__offline')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.getByText('Aucun coup joué')).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
     expect(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
       fireEvent.click(screen.getByRole('button', { name: 'Retourner le plateau' }));
@@ -131,17 +132,31 @@ describe('GamePanel', () => {
     expect(onUndo).not.toHaveBeenCalled();
   });
 
-  it('disables both without props, and lets them be used without callbacks', () => {
-    const { rerender } = render(<GamePanel />);
+  it('disables both by default, when the mode offers them', () => {
+    render(<GamePanel onUndo={() => {}} onDeclareDraw={() => {}} />);
 
     expect(screen.getByRole('button', { name: 'Annuler le coup' }).disabled).toBe(true);
     expect(screen.getByRole('button', { name: 'Déclarer nulle' }).disabled).toBe(true);
+  });
 
-    rerender(<GamePanel canUndo canDeclareDraw />);
+  it('offers neither without their callbacks, for a mode that cannot', () => {
+    const { container } = render(<GamePanel canUndo canDeclareDraw />);
 
-    expect(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Annuler le coup' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Déclarer nulle' }));
-    }).not.toThrow();
+    expect(screen.queryByRole('button', { name: 'Annuler le coup' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Déclarer nulle' })).toBeNull();
+    expect(container.querySelectorAll('.game-panel__actions')).toHaveLength(1);
+  });
+
+  it.each([
+    ['Annuler le coup', { onUndo: () => {} }],
+    ['Déclarer nulle', { onDeclareDraw: () => {} }],
+  ])('offers « %s » alone when the mode offers it alone', (text, callbacks) => {
+    render(<GamePanel canUndo canDeclareDraw {...callbacks} />);
+
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      text,
+      'Nouvelle partie',
+      '',
+    ]);
   });
 });
