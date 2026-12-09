@@ -46,6 +46,10 @@ a device set to light the light theme, so that its first paint is never dark.
 Every text keeps a 4.5:1 contrast on its background in both themes. `ink-faint` is never used for
 an action.
 
+The default board is « Sauge ». The boards « Bois » and « Ardoise » of the settings, listed under
+`color.boards` of `tokens.json`, replace its `board-*` colors in both themes with
+`data-board="wood"` or `data-board="slate"` on `<html>` (#337); `board-hint` stays the same.
+
 ## Type
 
 - **Space Grotesk** (`--font-display`) for titles: `display`, `result`, `title-1` to `title-4`.

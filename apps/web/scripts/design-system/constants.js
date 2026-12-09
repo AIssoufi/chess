@@ -29,6 +29,8 @@ export const TOKENS_CSS_HEADER = `/*
  * first paint never shows the dark theme there.
  * Each style of the type scale gives a font shorthand, --type-<style>, which sets its line height
  * with its size, and its letter spacing, --type-<style>-letter-spacing.
+ * A board other than the default one replaces the board colors with data-board on <html>, in
+ * both themes.
  */`;
 
 /** The selector of the custom properties that both themes share. */
@@ -61,6 +63,21 @@ export const THEMED_TOKEN_PATHS = Object.freeze([
 
 /** Where tokens.json lists its themes, each with its `id`, the value of `data-theme`. */
 export const THEMES_PATH = Object.freeze(['color', 'themes']);
+
+/** Where tokens.json lists its colors, those of the board among them. */
+export const COLOR_TOKENS_PATH = Object.freeze(['color', 'tokens']);
+
+/**
+ * Where tokens.json lists the boards that a player may pick besides the default one, each with its
+ * `id`, the value of `BOARD_ATTRIBUTE`, and the board colors it replaces (deviation #337).
+ */
+export const BOARDS_PATH = Object.freeze(['color', 'boards']);
+
+/** The start of the name of each color of the board, the only colors that a board replaces. */
+export const BOARD_TOKEN_PREFIX = 'board-';
+
+/** The attribute of `<html>` that picks a board, which no screen sets yet. */
+export const BOARD_ATTRIBUTE = 'data-board';
 
 /**
  * The name of a token, of a font family, of a theme or of a type style, which becomes part of a
