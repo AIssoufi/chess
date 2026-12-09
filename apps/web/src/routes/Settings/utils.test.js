@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getCurrentSectionId, getNextChoiceIndex } from './utils.js';
 
 /** The ids of the sections of the screen. */
-const SECTION_IDS = Object.freeze(['apparence', 'jeu', 'son']);
+const SECTION_IDS = Object.freeze(['apparence', 'jeu', 'animations']);
 
 describe('getNextChoiceIndex', () => {
   it.each([
@@ -48,7 +48,7 @@ describe('getCurrentSectionId', () => {
   it.each([
     ['#apparence', 'apparence'],
     ['#jeu', 'jeu'],
-    ['#son', 'son'],
+    ['#animations', 'animations'],
   ])('marks the section of the fragment %s', (hash, id) => {
     expect(getCurrentSectionId({ hash, sectionIds: SECTION_IDS })).toBe(id);
   });

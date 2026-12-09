@@ -2,13 +2,13 @@ import { THEME_PREFERENCES } from '../../settings/constants.js';
 
 /**
  * The ids of the sections of the screen, the targets of the links of its navigation, as the
- * « Paramètres » artboard names them. « Compte » waits for the accounts of phase 3 (deviation
- * #338).
+ * « Paramètres » artboard names them. « Compte » waits for the accounts of phase 3, and the
+ * section of the motion takes the id of its title of phase 2 (deviation #338).
  */
 export const SECTION_IDS = Object.freeze({
   appearance: 'apparence',
   game: 'jeu',
-  motion: 'son',
+  motion: 'animations',
 });
 
 /**
@@ -18,14 +18,16 @@ export const SECTION_IDS = Object.freeze({
  */
 
 /**
- * The sections of the screen, in order, as the « Paramètres » artboard titles them.
+ * The sections of the screen, in order, as the « Paramètres » artboard titles them, but the last
+ * one: « Animations » until the first setting of the sound, « Son et animations » then (deviation
+ * #338).
  *
  * @type {readonly SettingsSectionEntry[]}
  */
 export const SETTINGS_SECTIONS = Object.freeze([
   Object.freeze({ id: SECTION_IDS.appearance, title: 'Apparence' }),
   Object.freeze({ id: SECTION_IDS.game, title: 'Plateau et jeu' }),
-  Object.freeze({ id: SECTION_IDS.motion, title: 'Son et animations' }),
+  Object.freeze({ id: SECTION_IDS.motion, title: 'Animations' }),
 ]);
 
 /** What screen readers call the navigation of the sections, as the artboard names it. */
@@ -74,6 +76,13 @@ export const SWITCH_TEXTS = Object.freeze({
   }),
 });
 
+/**
+ * The hint of « Réduire les animations » while the device asks for reduced motion, which keeps the
+ * switch on and disabled: it says why (deviation #339).
+ */
+export const FORCED_REDUCED_MOTION_HINT =
+  'Votre système demande déjà moins d’animations\u00a0: fondus simples, sans particules ni confettis.';
+
 /** The settings of each section that are a switch, in order. */
 export const SECTION_SWITCHES = Object.freeze({
   [SECTION_IDS.appearance]: Object.freeze(['showsCoordinates']),
@@ -84,15 +93,20 @@ export const SECTION_SWITCHES = Object.freeze({
 /** The line under the sections, as the « Mobile paramètres » artboard writes it. */
 export const SAVED_ON_CHANGE_NOTE = 'Chaque réglage est enregistré dès qu’il change.';
 
+/** How long the warning of a setting that the browser does not keep stays, in milliseconds. */
+const NOT_SAVED_TOAST_DURATION_MS = 6000;
+
 /**
  * The toast that follows each change: « Enregistré », as the « Mobile paramètres » artboard
- * shows it, or, when the browser keeps nothing, a warning (deviation #340).
+ * shows it, or, when the browser keeps nothing, a warning, which stays 6 seconds, the time to
+ * read its longer sentence (deviation #340).
  */
 export const SETTINGS_TOASTS = Object.freeze({
   saved: Object.freeze({ message: 'Enregistré', tone: 'ok' }),
   notSaved: Object.freeze({
     message: 'Réglage appliqué, mais votre navigateur ne permet pas de l’enregistrer.',
     tone: 'error',
+    durationMs: NOT_SAVED_TOAST_DURATION_MS,
   }),
 });
 

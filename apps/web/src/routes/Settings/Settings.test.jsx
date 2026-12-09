@@ -59,6 +59,23 @@ function getSwitch(name) {
   return screen.getByRole('switch', { name });
 }
 
+/**
+ * The hint of « Réduire les animations » while the device asks for reduced motion, a no-break
+ * space before its colon.
+ */
+const FORCED_HINT_PATTERN =
+  /^Votre système demande déjà moins d’animations\s: fondus simples, sans particules ni confettis\.$/;
+
+/**
+ * Reads the hint that describes the switch of a setting.
+ *
+ * @param {string} name The name of the setting.
+ */
+function readHint(name) {
+  const hintId = getSwitch(name).getAttribute('aria-describedby');
+  return document.getElementById(hintId).textContent;
+}
+
 /** The text of the toast, `''` while none shows. */
 function readToast() {
   return screen.getByRole('status').textContent;
@@ -82,9 +99,13 @@ describe('Settings', () => {
     openSettings();
 
     const regions = screen.getAllByRole('region');
-    expect(regions.map((region) => region.id)).toEqual(['apparence', 'jeu', 'son']);
+    expect(regions.map((region) => region.id)).toEqual(['apparence', 'jeu', 'animations']);
     const links = within(screen.getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#apparence', '#jeu', '#son']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '#apparence',
+      '#jeu',
+      '#animations',
+    ]);
     expect(links.map((link) => link.textContent)).toEqual(
       regions.map((region) => within(region).getByRole('heading', { level: 2 }).textContent)
     );
@@ -100,7 +121,7 @@ describe('Settings', () => {
         'Retourner le plateau en partie locale',
       ],
     ],
-    ['Son et animations', ['Réduire les animations']],
+    ['Animations', ['Réduire les animations']],
   ])('puts in %s its switches, in order', (section, names) => {
     openSettings();
 
@@ -198,6 +219,20 @@ describe('Settings', () => {
     expect(getSwitch('Afficher les coordonnées').disabled).toBe(false);
   });
 
+  it('says why the switch cannot change while the device asks for reduced motion', () => {
+    openSettings({ reducesMotion: true });
+
+    expect(readHint('Réduire les animations')).toMatch(FORCED_HINT_PATTERN);
+  });
+
+  it('describes the reduced motion as the mockup does while the device leaves it free', () => {
+    openSettings();
+
+    expect(readHint('Réduire les animations')).toBe(
+      'Fondus simples, sans particules ni confettis. Activé d’office si votre système le demande.'
+    );
+  });
+
   it('frees the switch when the device stops asking for reduced motion', () => {
     const device = stubDeviceMedia({ reducesMotion: true });
     settingsStore.reload();
@@ -232,14 +267,33 @@ describe('Settings', () => {
     expect(readToast()).toBe(NOT_SAVED_MESSAGE);
   });
 
-  it('hides the toast after 4 seconds', () => {
+  it('hides « Enregistré » after 4 seconds', () => {
     vi.useFakeTimers();
     try {
       openSettings();
       fireEvent.click(getSwitch('Promotion automatique en dame'));
 
-      act(() => vi.advanceTimersByTime(4000));
+      act(() => vi.advanceTimersByTime(3999));
+      expect(readToast()).toBe('Enregistré');
 
+      act(() => vi.advanceTimersByTime(1));
+      expect(readToast()).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the warning 6 seconds, the time to read it', () => {
+    vi.useFakeTimers();
+    try {
+      openSettings();
+      stubFailingStorage();
+      fireEvent.click(getSwitch('Promotion automatique en dame'));
+
+      act(() => vi.advanceTimersByTime(5999));
+      expect(readToast()).toBe(NOT_SAVED_MESSAGE);
+
+      act(() => vi.advanceTimersByTime(1));
       expect(readToast()).toBe('');
     } finally {
       vi.useRealTimers();

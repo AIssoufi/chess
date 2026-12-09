@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TOAST_DURATION_MS } from '../../constants.js';
+import { getToastDurationMs } from './utils.js';
 
 /**
  * @typedef {object} ToastRequest
  * @property {string} message The text of the toast.
  * @property {'ok' | 'error'} [tone] Its tone, a confirmation without it.
+ * @property {number} [durationMs] How long it stays, the time of the hook without it.
  */
 
 /**
@@ -16,31 +17,38 @@ import { TOAST_DURATION_MS } from '../../constants.js';
  */
 
 /**
- * Keeps the toast of a screen: each toast shows for `durationMs`, and a new one takes the place of
- * the one shown, with a new id, so that screen readers read it even when its text is the same.
+ * Keeps the toast of a screen: each toast shows for its own time or `durationMs`, and a new one
+ * takes the place of the one shown, with a new id, so that screen readers read it even when its
+ * text is the same.
  *
  * @param {object} [params]
- * @param {number} [params.durationMs] How long a toast stays, 4 seconds by default; a value that
- *   is not a positive number takes the default.
+ * @param {number} [params.durationMs] How long a toast stays when it asks for no time of its own,
+ *   4 seconds by default; a value that is not a positive number takes the default.
  * @returns {ToastState} The toast and the function that shows one.
  */
-export function useToast({ durationMs = TOAST_DURATION_MS } = {}) {
+export function useToast({ durationMs } = {}) {
   const [toast, setToast] = useState(null);
   const nextIdRef = useRef(1);
-  const isValidDuration = Number.isFinite(durationMs) && durationMs > 0;
-  const shownDurationMs = isValidDuration ? durationMs : TOAST_DURATION_MS;
 
-  const showToast = useCallback(({ message, tone } = {}) => {
-    const id = nextIdRef.current;
-    nextIdRef.current += 1;
-    setToast({ id, message: typeof message === 'string' ? message : '', tone });
-  }, []);
+  const showToast = useCallback(
+    ({ message, tone, durationMs: requestedMs } = {}) => {
+      const id = nextIdRef.current;
+      nextIdRef.current += 1;
+      setToast({
+        id,
+        message: typeof message === 'string' ? message : '',
+        tone,
+        durationMs: getToastDurationMs({ requestedMs, defaultMs: durationMs }),
+      });
+    },
+    [durationMs]
+  );
 
   useEffect(() => {
     if (toast === null) return undefined;
-    const timer = setTimeout(() => setToast(null), shownDurationMs);
+    const timer = setTimeout(() => setToast(null), toast.durationMs);
     return () => clearTimeout(timer);
-  }, [toast, shownDurationMs]);
+  }, [toast]);
 
   return { toast, showToast };
 }

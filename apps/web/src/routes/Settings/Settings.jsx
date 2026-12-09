@@ -5,6 +5,7 @@ import { useSettings } from '../../settings/hooks/useSettings/useSettings.js';
 import { updateSettings } from '../../settings/store.js';
 import { SCREEN_NAMES } from '../constants.js';
 import {
+  FORCED_REDUCED_MOTION_HINT,
   SAVED_ON_CHANGE_NOTE,
   SECTION_IDS,
   SECTION_SWITCHES,
@@ -24,8 +25,8 @@ import './Settings.css';
  * navigation of the sections on a desktop. Each change applies at once, is kept in `localStorage`
  * through the settings module, and shows the toast « Enregistré », or a warning when the browser
  * keeps nothing. The switch « Réduire les animations » stays on, and cannot change, while the
- * device asks for reduced motion (deviation #339). It names its document after itself and needs a
- * router around it.
+ * device asks for reduced motion, and its hint then says why (deviation #339). It names its
+ * document after itself and needs a router around it.
  */
 export function Settings() {
   useDocumentTitle(SCREEN_NAMES.settings);
@@ -45,7 +46,7 @@ export function Settings() {
       <SwitchRow
         key={key}
         label={SWITCH_TEXTS[key].label}
-        hint={SWITCH_TEXTS[key].hint}
+        hint={isForcedOn ? FORCED_REDUCED_MOTION_HINT : SWITCH_TEXTS[key].hint}
         isChecked={settings[key] || isForcedOn}
         isDisabled={isForcedOn}
         onChange={(isChecked) => changeSettings({ [key]: isChecked })}

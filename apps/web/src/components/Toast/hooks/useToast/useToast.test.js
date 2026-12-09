@@ -35,7 +35,36 @@ describe('useToast', () => {
 
     show(result, { message: 'Enregistré', tone: 'ok' });
 
-    expect(result.current.toast).toEqual({ id: 1, message: 'Enregistré', tone: 'ok' });
+    expect(result.current.toast).toEqual({
+      id: 1,
+      message: 'Enregistré',
+      tone: 'ok',
+      durationMs: TOAST_DURATION_MS,
+    });
+  });
+
+  it('keeps a toast for the time it asks for, over that of the hook', () => {
+    const { result } = renderHook(() => useToast({ durationMs: 1000 }));
+    show(result, { message: 'Pas enregistré', tone: 'error', durationMs: 6000 });
+
+    act(() => {
+      vi.advanceTimersByTime(5999);
+    });
+    expect(result.current.toast).not.toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(result.current.toast).toBeNull();
+  });
+
+  it('keeps the next toast for the time of the hook again', () => {
+    const { result } = renderHook(() => useToast());
+    show(result, { message: 'Pas enregistré', durationMs: 6000 });
+
+    show(result, { message: 'Enregistré' });
+
+    expect(result.current.toast.durationMs).toBe(TOAST_DURATION_MS);
   });
 
   it('hides the toast after 4 seconds, not before', () => {

@@ -7,6 +7,8 @@ import './Toast.css';
  * @property {string} message The text of the toast.
  * @property {'ok' | 'error'} [tone] A confirmation, with a sage dot, or a warning, with a coral
  *   one; a confirmation without it.
+ * @property {number} [durationMs] How long it stays, which `useToast` keeps; the toast itself
+ *   ignores it.
  */
 
 /**
@@ -16,7 +18,7 @@ import './Toast.css';
 
 /**
  * The toast of the design system: a short message at the bottom right of the screen, across the
- * bottom on a phone, after a dot of its tone. Its live region stays on the page while no toast
+ * top on a phone, after a dot of its tone. Its live region stays on the page while no toast
  * shows, so that screen readers read each toast as it comes.
  *
  * @param {ToastProps} props
