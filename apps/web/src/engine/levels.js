@@ -1,4 +1,4 @@
-import { UCI_OPTIONS } from './constants.js';
+import { ALL_MOVES_MULTI_PV, UCI_OPTIONS } from './constants.js';
 
 /**
  * @typedef {object} EngineLevel
@@ -13,18 +13,33 @@ import { UCI_OPTIONS } from './constants.js';
 
 /**
  * The strength of the engine at each level of the computer, from 1 to 8 (ADR 0017): levels 1 to 4
- * use `Skill Level` with a capped depth, below the lowest Elo that Stockfish can aim at, and levels
- * 5 to 8 use `UCI_LimitStrength` with the Elo of the level. A level is the entry at its number
- * minus one.
+ * use `Skill Level` with a capped depth and a `MultiPV` that widens the choice of the lower ones,
+ * below the lowest Elo that Stockfish can aim at, and levels 5 to 8 use `UCI_LimitStrength` with
+ * the Elo of the level. Stockfish picks the move of `Skill Level` at the depth of the skill plus
+ * one, so a deeper cap would change no move. The settings of levels 1 to 4 come from games between
+ * the levels, which `pnpm --filter @chess/web engine-strength` plays again. A level is the entry at
+ * its number minus one.
  *
  * @type {readonly Readonly<EngineLevel>[]}
  */
 export const ENGINE_LEVELS = Object.freeze(
   [
-    { options: { [UCI_OPTIONS.skillLevel]: 0 }, depth: 1, thinkTimeMs: 300 },
-    { options: { [UCI_OPTIONS.skillLevel]: 1 }, depth: 2, thinkTimeMs: 500 },
-    { options: { [UCI_OPTIONS.skillLevel]: 3 }, depth: 4, thinkTimeMs: 700 },
-    { options: { [UCI_OPTIONS.skillLevel]: 5 }, depth: 6, thinkTimeMs: 1000 },
+    {
+      options: { [UCI_OPTIONS.skillLevel]: 0, [UCI_OPTIONS.multiPv]: ALL_MOVES_MULTI_PV },
+      depth: 1,
+      thinkTimeMs: 300,
+    },
+    {
+      options: { [UCI_OPTIONS.skillLevel]: 0, [UCI_OPTIONS.multiPv]: 6 },
+      depth: 1,
+      thinkTimeMs: 500,
+    },
+    {
+      options: { [UCI_OPTIONS.skillLevel]: 1, [UCI_OPTIONS.multiPv]: 8 },
+      depth: 2,
+      thinkTimeMs: 700,
+    },
+    { options: { [UCI_OPTIONS.skillLevel]: 1 }, depth: 2, thinkTimeMs: 1000 },
     {
       options: { [UCI_OPTIONS.limitStrength]: true, [UCI_OPTIONS.elo]: 1600 },
       depth: null,

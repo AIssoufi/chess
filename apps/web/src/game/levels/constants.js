@@ -12,9 +12,9 @@ import { NBSP } from '../labels/constants.js';
 /**
  * The 8 levels of the computer, with the names, the ratings and the descriptions of the
  * "Ordinateur" artboard, in French. The strength of the engine at each one is in
- * `src/engine/levels.js`. Levels 1 to 4 show no rating until a measure of their strength gives
- * one, since the artboard's 400 to 1,300 may be far from it (#346); levels 5 to 8 play at the
- * `UCI_Elo` of their rating.
+ * `src/engine/levels.js`. Levels 1 to 4 show the rating that games between the levels measured
+ * (#355), with `pnpm --filter @chess/web engine-strength`, rounded to the hundred, in place of the
+ * artboard's 400 to 1,300; levels 5 to 8 play at the `UCI_Elo` of their rating.
  *
  * @type {readonly Readonly<ComputerLevel>[]}
  */
@@ -22,19 +22,19 @@ export const COMPUTER_LEVELS = Object.freeze(
   [
     {
       name: 'Débutant',
-      elo: null,
+      elo: 500,
       description:
         'Joue presque au hasard et laisse ses pièces en prise. Parfait pour apprendre les déplacements.',
     },
     {
       name: 'Novice',
-      elo: null,
+      elo: 800,
       description: 'Connaît les règles, rate souvent les menaces simples.',
     },
-    { name: 'Amateur', elo: null, description: 'Prend ce qu’on lui laisse, défend mal son roi.' },
+    { name: 'Amateur', elo: 1000, description: 'Prend ce qu’on lui laisse, défend mal son roi.' },
     {
       name: 'Joueur de club',
-      elo: null,
+      elo: 1300,
       description:
         'Développe ses pièces, voit les tactiques à deux coups et punit les pièces non protégées.',
     },

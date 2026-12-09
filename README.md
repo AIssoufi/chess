@@ -66,17 +66,28 @@ The React app of the redesign, `apps/web` (`@chess/web`), has its own scripts, r
 `pnpm --filter @chess/web <script>`; the root scripts above still serve and build the current
 page, which the site serves until the app replaces it:
 
-| Script          | Purpose                                                                    |
-| --------------- | -------------------------------------------------------------------------- |
-| `dev`           | Start its Vite dev server with Fast Refresh, on http://localhost:5173/     |
-| `build`         | Build it into `apps/web/dist/`                                             |
-| `preview`       | Serve that build on http://localhost:4173/                                 |
-| `test`          | Run its tests once; `pnpm test` at the root runs them with the others, too |
-| `design-system` | Write its `tokens.css` and `bundle.css` again from `docs/design/`          |
-| `pieces-font`   | Write the font of the chess pieces again from its package, with fontTools  |
+| Script            | Purpose                                                                    |
+| ----------------- | -------------------------------------------------------------------------- |
+| `dev`             | Start its Vite dev server with Fast Refresh, on http://localhost:5173/     |
+| `build`           | Build it into `apps/web/dist/`                                             |
+| `preview`         | Serve that build on http://localhost:4173/                                 |
+| `test`            | Run its tests once; `pnpm test` at the root runs them with the others, too |
+| `design-system`   | Write its `tokens.css` and `bundle.css` again from `docs/design/`          |
+| `pieces-font`     | Write the font of the chess pieces again from its package, with fontTools  |
+| `engine-strength` | Measure the Elo of computer levels 1 to 4 by games between the levels      |
 
 Both dev servers default to port 5173: started together, the second one takes the next free
 port, which Vite prints.
+
+`engine-strength` plays levels 1 to 4 against each other and against levels 5 and 6, from each
+opening of `scripts/engine/strength/constants.js` with each side, with the engine of the site under
+Node.js and the settings of `src/engine/levels.js`, then prints the score of each pairing and the
+Elo of each level, anchored on the `UCI_Elo` of levels 5 and 6 (ADR 0017). The full run takes about
+an hour; `--openings <n>` plays the first openings only, `--levels` and `--anchors` take other
+levels (`--levels 3,4 --anchors 5`), `--concurrency <n>` sets the games played at once (one per
+processor but one by default), and `--output <file>` writes each game as a line of JSON. Run it
+again after an update of the `stockfish` package or a change of `levels.js`, and copy the rounded
+ratings to `src/game/levels/constants.js`.
 
 The Worker, `apps/server` (`@chess/server`), serves the current page from `app/` as its static
 assets. Its scripts, run with `pnpm --filter @chess/server <script>`, build and run both together
@@ -156,6 +167,9 @@ they compile the JSX as the build does:
   most 10 KB, and nothing else, from `/assets/`;
 - in Node.js, `apps/web/test/engine-files.test.js`: the copy of the engine, its WebAssembly and its
   license to `public/engine/`, and the Vite plugin that makes it, which tests skip;
+- in Node.js, `apps/web/test/engine-strength.test.js` and `engine-strength-games.test.js`: the
+  script of `engine-strength`, its openings, its schedule, its options and its Elo estimate, and
+  its games, on scripted engines and on the real engine;
 - in Node.js, `apps/web/test/design-system.test.js`: the generator of `tokens.css`, and a check
   that fails when `tokens.css` or `bundle.css` of the app drift from `docs/design/`: the same
   output as the generator, every color and shadow of `tokens.json` in each theme, and every value
@@ -375,7 +389,8 @@ apps/                Applications of the pnpm workspace
                      bundle.css, for `pnpm --filter @chess/web design-system`; pieces-font/:
                      writes the font of the pieces, for `pnpm --filter @chess/web pieces-font`;
                      engine/: the Vite plugin that copies the engine to public/engine/ when Vite
-                     starts
+                     starts, and strength/, which measures the Elo of the levels, for
+                     `pnpm --filter @chess/web engine-strength`
     src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
                      its test and its stylesheet
       App/           The routes of the app, in React Router's declarative mode, inside the

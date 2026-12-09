@@ -375,6 +375,12 @@ In the pull request that closes #78:
   moves to `expectBrassFocusRing`. Of its 130 tests in the five projects, 107 pass, Firefox on
   macOS included, with no `test.fixme`, and 23 are skipped: the 9 tests of the phones on the
   desktops, and the 14 keyboard tests on the phones.
+- Update of 2026-12-09 (#355): levels 1 to 4 of the computer have a measured rating, so
+  `computer-game.spec.js` chooses each of the 8 levels in the settings and checks that the legend
+  gives its name and its rating, « Niveau · Débutant, environ 500 Elo » to « Niveau · Grand
+  maître, environ 2 500 Elo », as `describeLevel` writes them, and that the legend ends within the
+  width of the screen, on a desktop and on a phone, where it takes two lines. Its 35 tests pass in
+  the five projects.
 
 ## Alternatives considered
 

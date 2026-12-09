@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "design-system": "node scripts/design-system/sync.js",
     "pieces-font": "node scripts/pieces-font/subset.js",
+    "engine-strength": "node scripts/engine/strength/measure.js",
     "test": "vitest run"
   },
   "license": "MIT",

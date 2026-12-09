@@ -1,6 +1,9 @@
 import { ENGINE_FILES, ENGINE_FOLDER } from '../../apps/web/src/engine/constants.js';
+import { COMPUTER_LEVELS } from '../../apps/web/src/game/levels/constants.js';
+import { formatElo } from '../../apps/web/src/game/levels/utils.js';
 import { COMPUTER_TEXTS } from '../../apps/web/src/game/sources/computer/constants.js';
 import { COMPUTER_SETTINGS_TEXTS } from '../../apps/web/src/routes/ComputerSettings/constants.js';
+import { describeLevel } from '../../apps/web/src/routes/ComputerSettings/LevelField/utils.js';
 import { ROUTE_PATHS } from '../../apps/web/src/routes/constants.js';
 import { press } from '../helpers/board/utils.js';
 import { expect, test } from '../helpers/fixtures.js';
@@ -146,6 +149,21 @@ test('stops the engine when the player goes back to the settings', async ({ page
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(COMPUTER_SETTINGS_TEXTS.heading);
   await workerEnd;
+});
+
+test('gives the rating of each level in the legend, within the screen', async ({ page }) => {
+  await page.goto(ROUTE_PATHS.computerSettings);
+  const legend = page.locator('.level-field__legend');
+  const innerWidth = await page.evaluate(() => window.innerWidth);
+
+  for (const level of COMPUTER_LEVELS) {
+    await press(page.getByRole('radio', { name: `Niveau ${level.level}, ${level.name}` }));
+
+    await expect(legend).toHaveText(`Niveau · ${describeLevel(level)}`);
+    await expect(legend).toContainText(formatElo(level.elo));
+    const box = await readBox(legend);
+    expect(box.x + box.width).toBeLessThanOrEqual(innerWidth);
+  }
 });
 
 test('lays the settings out for the width of the screen', async ({ page }) => {

@@ -22,8 +22,9 @@ const STRONGEST_LEVEL = COMPUTER_LEVELS.at(-1);
 
 /**
  * The choice of the level of the computer, after the "Ordinateur" artboard: the legend names the
- * chosen level, and its rating from level 5 on (#346), the 8 tiles go from Débutant to Grand maître, 4 by row on a phone,
- * and the description of the level follows them. It is controlled: the caller keeps the level.
+ * chosen level and its rating, measured for levels 1 to 4 (#355), the 8 tiles go from Débutant to
+ * Grand maître, 4 by row on a phone, and the description of the level follows them. It is
+ * controlled: the caller keeps the level.
  *
  * @param {LevelFieldProps} props
  */
