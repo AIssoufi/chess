@@ -9,6 +9,7 @@ import {
   NO_SQUARES,
   RANK_COLUMN,
 } from './constants.js';
+import { useCaptureSignal } from './hooks/useCaptureSignal/useCaptureSignal.js';
 import { useFreshMove } from './hooks/useFreshMove/useFreshMove.js';
 import { useMoveAnimation } from './hooks/useMoveAnimation/useMoveAnimation.js';
 import { usePieceDrag } from './hooks/usePieceDrag/usePieceDrag.js';
@@ -45,6 +46,9 @@ import './Board.css';
  * @property {(move: { from: string, to: string }) => boolean} [onPieceDrop] Called when a dragged
  *   piece is dropped on another square of the board; returns `true` when the move is taken,
  *   otherwise the piece shakes for 200 ms and goes back to its square, as it does without it.
+ * @property {(capture: import('./hooks/useCaptureSignal/useCaptureSignal.js').BoardCapture)
+ *   => void} [onCapture] Called once when the move just played takes a piece, with its square,
+ *   the piece and the box of the square on the screen, such as to burst it into shards there.
  * @property {import('react').ReactNode} [children] What shows over the board, such as the
  *   promotion choice, which then covers the board only.
  * @property {import('react').Ref<BoardHandle>} [ref] Receives `focusSquare`.
@@ -57,7 +61,8 @@ import './Board.css';
  * square takes the Tab key, the arrows move the focus from square to square as the board is shown,
  * and Enter or Space choose a square. A piece of `draggableSquares` can also be dragged to a
  * square, where it settles, or shakes and goes back when the move is refused. The move just
- * played slides in; the board does not know the rules nor the mode.
+ * played slides in, and the board tells its screen when it takes a piece; the board does not know
+ * the rules nor the mode.
  * It preloads the font of the pieces, so that only the screens with a board ask for it early.
  *
  * @param {BoardProps} props
@@ -77,6 +82,7 @@ export function Board({
   draggableSquares = NO_SQUARES,
   onPieceDragStart,
   onPieceDrop,
+  onCapture,
   children = null,
   ref,
 }) {
@@ -97,6 +103,7 @@ export function Board({
     onDrop: onPieceDrop,
   });
   useMoveAnimation({ boardRef, freshMove, orientation, droppedMoveRef });
+  useCaptureSignal({ boardRef, freshMove, onCapture });
 
   /** @param {string} square */
   const focusSquare = (square) => {

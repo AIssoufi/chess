@@ -8,6 +8,8 @@
   --game-screen-max-width: 1320px;
   --game-panel-min-width: 360px;
 
+  /* The layer of the particles covers the screen. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;

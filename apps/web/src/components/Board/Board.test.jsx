@@ -142,6 +142,27 @@ describe('Board', () => {
     expect(taken.textContent).toMatch(/^♟/);
   });
 
+  it('tells onCapture where the piece just taken was on the screen, once', () => {
+    const before = playGame(BEFORE_EN_PASSANT).view;
+    const after = playGame([...BEFORE_EN_PASSANT, 'e5d6']).view;
+    const onCapture = vi.fn();
+    const { rerender } = render(
+      <Board pieces={before.pieces} lastMove={before.lastMove} onCapture={onCapture} />
+    );
+    getSquare('d5').getBoundingClientRect = () => BOARD_RECT;
+    expect(onCapture).not.toHaveBeenCalled();
+
+    rerender(<Board pieces={after.pieces} lastMove={after.lastMove} onCapture={onCapture} />);
+    rerender(<Board pieces={after.pieces} lastMove={after.lastMove} onCapture={onCapture} />);
+
+    expect(onCapture).toHaveBeenCalledTimes(1);
+    expect(onCapture).toHaveBeenCalledWith({
+      square: 'd5',
+      piece: { type: 'pawn', color: 'black' },
+      box: BOARD_RECT,
+    });
+  });
+
   it('calls onSquareClick with the square clicked', () => {
     const onSquareClick = vi.fn();
     render(<Board onSquareClick={onSquareClick} />);

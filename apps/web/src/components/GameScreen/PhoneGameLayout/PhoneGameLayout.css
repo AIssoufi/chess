@@ -3,6 +3,8 @@
  * last, sits at its bottom, and sticks there while a short window scrolls the page.
  */
 .phone-game-layout {
+  /* The layer of the particles covers the screen. */
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: calc(100vh - var(--space-9));
