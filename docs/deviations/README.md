@@ -85,9 +85,9 @@ mais suit la même règle : vous ne l'écrivez pas dans le dépôt. Le circuit e
 les dépôts :
 
 1. Écrivez le paquet hors des dépôts, dans `~/Design/<dépôt>/<AAAA-MM-JJ>-<nom>/`.
-2. Ouvrez dans le dépôt une issue « Paquet de design : <nom> », avec le label `design-package`,
+2. Ouvrez dans le dépôt une issue `Paquet de design : <nom>`, avec le label `design-package`,
    qui donne ce dossier, la liste de ses fichiers et ce qu'ils remplacent. C'est la seule issue
    que vous ouvrez vous-même.
-3. Le maître du dépôt lance une session qui copie le paquet dans `docs/design/`, sans changer
-   les fichiers, par une pull request qui ferme l'issue. Les tickets que le paquet annonce sont
-   ouverts ensuite.
+3. Le maître du dépôt lance une session qui copie le paquet dans le dossier de design du dépôt
+   (`docs/design/`, ou ceux que nomme son `CLAUDE.md`), sans changer les fichiers, par une pull
+   request qui ferme l'issue. Les tickets que le paquet annonce sont ouverts ensuite.
