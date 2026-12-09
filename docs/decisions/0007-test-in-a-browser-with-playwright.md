@@ -601,6 +601,22 @@ In the pull request that closes #78:
   With the pointer on every square, as before, the 8 tests fail; without the pointer of the
   target squares, the second one fails. The 40 runs in the five projects pass, Firefox on macOS
   included, with no `test.fixme` and none skipped.
+- Update of 2026-12-09 (#439): the accounts get their screens, so the new `e2e/sign-in.spec.js`
+  follows a player through them on the build. The CI gives the Worker of the tests no secret, so its
+  API answers 503 there: `e2e/helpers/account/` answers `/api/**` in place of it, as Better Auth and
+  `GET /api/me` answer a success, and blocks the service worker, which would hide the requests
+  from `page.route`. It answers successes only, since the fixtures fail on the console error that
+  a browser logs for a 4xx or a 5xx: the component tests cover the errors. The spec checks the
+  sign-up and the banner of an address to confirm, with « Renvoyer »; the sign-in, the account
+  menu and the sign-out; the forgotten password; the new password from the link of the e-mail;
+  the link of the confirmation e-mail; a signed-in player sent home; the layout at 1440, 720, 719,
+  390 and 320 px; the order of the focus and its brass rings, in both themes; and the contrast of
+  the sign-up errors, of the dialog and of the banner and the open menu, in both themes. The header
+  gains « Se connecter » after the link to the code, so `app-shell.spec.js`, `privacy.spec.js` and
+  `settings.spec.js` start their focus order from it, and the narrowest phone checks its right
+  edge and the mark of the logo alone; the home of a visitor shows « Créer un compte », « Créer un
+  compte gratuit » and « Suivez votre progression » again, which `home.spec.js` now expects.
+  @@RUNS@@
 
 ## Alternatives considered
 
