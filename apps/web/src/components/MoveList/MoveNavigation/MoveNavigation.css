@@ -1,0 +1,27 @@
+/*
+ * The navigation under the list of the moves, as the "Partie" and "Mobile coups" artboards draw
+ * it: four secondary buttons of the same width on one row, an icon in each.
+ */
+.move-navigation {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.move-navigation__button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+
+/* A button that can do nothing now looks as a disabled button of the design system does. */
+.move-navigation__button[aria-disabled='true'] {
+  background: var(--surface-2);
+  color: var(--ink-faint);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+.move-navigation__button[aria-disabled='true']:active {
+  transform: none;
+}
