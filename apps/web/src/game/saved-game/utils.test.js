@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSavedGame, serializeSavedGame } from './utils.js';
 
 describe('serializeSavedGame', () => {
-  it('writes the version and the moves, as the current page does', () => {
+  it('writes the version and the moves, as the former page did', () => {
     expect(serializeSavedGame({ moves: ['e2e4', 'e7e5'] })).toBe(
       '{"version":1,"moves":["e2e4","e7e5"]}'
     );

@@ -1,11 +1,15 @@
-import { exports } from 'cloudflare:workers';
+import { env, exports } from 'cloudflare:workers';
 import { describe, expect, inject, it } from 'vitest';
+import { ROUTE_PATHS } from '../../web/src/routes/constants.js';
 
 /** Any host: the Worker answers every host the same way. */
 const ORIGIN = 'https://chess.test';
 
-/** The title of the French page that answers an unknown path. */
-const NOT_FOUND_TITLE = "<title>Page introuvable | Jeu d'échecs</title>";
+/** The title of the page of the app, which the uptime monitor looks for (#260). */
+const APP_TITLE = "<title>Jeu d'échecs</title>";
+
+/** The element that the React app renders into, which only its page holds. */
+const APP_ROOT_ELEMENT = '<div id="root"></div>';
 
 /**
  * The headers that `_headers` sets on every page, each as its name and its value, which the
@@ -18,9 +22,12 @@ const EVERY_PAGE_HEADERS = inject('everyPageHeaders');
 /** The headers that Cloudflare Pages sent by itself, which `_headers` now sets for the Worker. */
 const HEADERS_PAGES_SENT = Object.freeze(['X-Content-Type-Options', 'Referrer-Policy']);
 
+/** The routes of the app that the Worker answers, the home aside, which a static asset serves. */
+const ROUTES_BEHIND_THE_HOME = Object.values(ROUTE_PATHS).filter((route) => route !== '/');
+
 /**
  * Asks the Worker itself, as a request that matched no static asset does in production, such as a
- * `fetch` or a `curl` of an unknown path.
+ * navigation to a route of the app or a `curl` of an unknown path.
  *
  * @param {object} params
  * @param {string} params.route The path, and its query if any.
@@ -43,6 +50,19 @@ function expectEveryPageHeaders(response) {
   }
 }
 
+/**
+ * Checks that a response is the page of the React app, with the headers of every page.
+ *
+ * @param {Response} response The answer of the Worker.
+ */
+async function expectAppPage(response) {
+  expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+  const page = await response.text();
+  expect(page).toContain(APP_TITLE);
+  expect(page).toContain(APP_ROOT_ELEMENT);
+  expectEveryPageHeaders(response);
+}
+
 describe('the headers of _headers', () => {
   it('set the Content Security Policy, HSTS and the headers that Pages sent', () => {
     const names = EVERY_PAGE_HEADERS.map(({ name }) => name);
@@ -54,21 +74,66 @@ describe('the headers of _headers', () => {
   });
 });
 
+describe('a route of the app', () => {
+  it('leaves at least one route to the Worker', () => {
+    expect(ROUTES_BEHIND_THE_HOME.length).toBeGreaterThan(0);
+  });
+
+  it.each(ROUTES_BEHIND_THE_HOME)('%s answers 200 with the page of the app', async (route) => {
+    const response = await fetchWorker({ route });
+
+    expect(response.status).toBe(200);
+    await expectAppPage(response);
+  });
+
+  it.each([
+    ['/'],
+    ['/parametres/'],
+    ['/Partie/Locale'],
+    ['/p%61rametres'],
+    ['/ordinateur?niveau=8#partie'],
+  ])('%s answers 200 too, as React Router matches it', async (route) => {
+    const response = await fetchWorker({ route });
+
+    expect(response.status).toBe(200);
+    await expectAppPage(response);
+  });
+
+  it('answers a page navigation the same way', async () => {
+    const response = await fetchWorker({
+      route: ROUTE_PATHS.localGame,
+      headers: { 'Sec-Fetch-Mode': 'navigate', Accept: 'text/html' },
+    });
+
+    expect(response.status).toBe(200);
+    await expectAppPage(response);
+  });
+
+  it('answers HEAD with the 200 status and no body', async () => {
+    const response = await fetchWorker({ route: ROUTE_PATHS.settings, method: 'HEAD' });
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('');
+    expectEveryPageHeaders(response);
+  });
+});
+
 describe('an unknown path', () => {
   it.each([
     ['/does-not-exist'],
+    ['/salon'],
     ['/salon/partie/42'],
+    ['/partie/locale/revoir'],
     ['/does-not-exist?coup=e4#fin'],
     ['/robots.txt/'],
+    ['/%E9checs'],
     ['/%2e%2e/wrangler.jsonc'],
     ['/_headers'],
-  ])('%s answers 404 with the French page and the headers of every page', async (route) => {
+  ])('%s answers 404 with the page of the app, which shows « Page introuvable »', async (route) => {
     const response = await fetchWorker({ route });
 
     expect(response.status).toBe(404);
-    expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
-    expect(await response.text()).toContain(NOT_FOUND_TITLE);
-    expectEveryPageHeaders(response);
+    await expectAppPage(response);
   });
 
   it('answers a page navigation the same way', async () => {
@@ -78,8 +143,7 @@ describe('an unknown path', () => {
     });
 
     expect(response.status).toBe(404);
-    expect(await response.text()).toContain(NOT_FOUND_TITLE);
-    expectEveryPageHeaders(response);
+    await expectAppPage(response);
   });
 
   it('answers HEAD with the 404 status and no body', async () => {
@@ -89,22 +153,26 @@ describe('an unknown path', () => {
     expect(await response.text()).toBe('');
     expectEveryPageHeaders(response);
   });
+});
 
+describe('a method that the static assets refuse', () => {
   it.each(['POST', 'PUT', 'DELETE', 'OPTIONS'])(
-    'refuses %s with 405, as Pages did',
+    'answers %s with 405 on any path, as Pages did',
     async (method) => {
-      const response = await fetchWorker({ route: '/does-not-exist', method });
+      for (const route of [ROUTE_PATHS.localGame, '/does-not-exist']) {
+        const response = await fetchWorker({ route, method });
 
-      expect(response.status).toBe(405);
-      expect(await response.text()).toBe('');
-      expectEveryPageHeaders(response);
+        expect(response.status, route).toBe(405);
+        expect(await response.text(), route).toBe('');
+        expectEveryPageHeaders(response);
+      }
     }
   );
 });
 
 describe('a public file', () => {
-  it('is served with the headers of every page', async () => {
-    const response = await fetchWorker({ route: '/robots.txt' });
+  it('is served by the static assets, before the Worker, with the headers of every page', async () => {
+    const response = await env.ASSETS.fetch(`${ORIGIN}/robots.txt`);
 
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
@@ -112,13 +180,10 @@ describe('a public file', () => {
     expectEveryPageHeaders(response);
   });
 
-  it('keeps its own path: /404.html redirects to /404, which shows the 404 page', async () => {
-    const redirect = await fetchWorker({ route: '/404.html' });
-    const page = await fetchWorker({ route: '/404' });
+  it('/index.html redirects to the home page, which the static assets serve', async () => {
+    const response = await env.ASSETS.fetch(`${ORIGIN}/index.html`, { redirect: 'manual' });
 
-    expect(redirect.status).toBe(307);
-    expect(redirect.headers.get('Location')).toBe('/404');
-    expect(page.status).toBe(200);
-    expect(await page.text()).toContain(NOT_FOUND_TITLE);
+    expect(response.status).toBe(307);
+    expect(response.headers.get('Location')).toBe('/');
   });
 });

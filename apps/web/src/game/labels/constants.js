@@ -62,7 +62,7 @@ export const LABEL_SEPARATOR = ', ';
 
 /**
  * The sentences of the announcement that screen readers read after each move, in French, as the
- * current page reads them. A `{name}` placeholder is replaced by its value.
+ * former page read them. A `{name}` placeholder is replaced by its value.
  */
 export const ANNOUNCEMENT_TEXTS = Object.freeze({
   lastMove: `Dernier coup${NBSP}: {piece} de {from} à {to}`,

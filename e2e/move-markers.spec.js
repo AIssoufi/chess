@@ -1,73 +1,44 @@
-import { LAST_MOVE_CLASS } from '../app/js/last-move/constants.js';
-import { BOARD_SQUARE_SELECTOR, PIECE_SELECTOR } from '../app/js/rendering/constants.js';
-import {
-  CAPTURE_MOVE_CLASS,
-  POSSIBLE_MOVE_CLASS,
-  SELECTED_CLASS,
-} from '../app/js/selection/constants.js';
-import {
-  CAPTURE_OPENING_MOVES,
-  CAPTURE_TARGET,
-  EMPTY_TARGET,
-  LAYOUT_VIEWPORTS,
-  SELECTED_SQUARE,
-} from './helpers/board/constants.js';
-import { getSquare, playMoves, press, readLayout } from './helpers/board/utils.js';
-import { AA_NON_TEXT_CONTRAST_RATIO, NO_SHADOW } from './helpers/contrast/constants.js';
-import { getContrastRatio, parseCssColor, readFirstColor } from './helpers/contrast/utils.js';
+import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
+import { press } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
+import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
+import { waitForEndOfAnimations } from './helpers/web/utils.js';
+
+/** 1. e4 d5: the pawn of white on e4 may then move to the empty e5 or take the pawn on d5. */
+const CAPTURE_OPENING_MOVES = Object.freeze([
+  { from: 'e2', to: 'e4' },
+  { from: 'd7', to: 'd5' },
+]);
+
+/** The pawn selected after `CAPTURE_OPENING_MOVES`. */
+const SELECTED_SQUARE = 'e4';
+
+/** The empty square that the selected pawn can reach, marked with a dot. */
+const EMPTY_TARGET = 'e5';
+
+/** The square of the pawn that the selected pawn can take, marked with a ring. */
+const CAPTURE_TARGET = 'd5';
 
 /** The start and target squares of the last move of `CAPTURE_OPENING_MOVES`. */
-const LAST_MOVE_SQUARES = Object.freeze(['d7', 'd5']);
-
-/** The triangles that mark a square of the last move, one per corner. */
-const CORNER_COUNT = 4;
-
-/** The computed `content` of a pseudo-element drawn with an empty string. */
-const EMPTY_CONTENT = '""';
+const LAST_MOVE_SQUARES = Object.freeze(['d5', 'd7']);
 
 /** The computed color of a transparent background. */
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
 /**
- * How far down the square, as a share of its side, a point sits on the band of the ring: the ring
- * starts 4% inside the square and is 8% thick.
- */
-const RING_BAND_SHARE = 0.08;
-
-/** A light square next to `SELECTED_SQUARE`, which no move of `CAPTURE_OPENING_MOVES` reaches. */
-const LIGHT_NEIGHBOR = 'f5';
-
-/** A dark square next to `SELECTED_SQUARE`, which no move of `CAPTURE_OPENING_MOVES` reaches. */
-const DARK_NEIGHBOR = 'f4';
-
-/** A light and a dark neighbor, both colors the ring of the selection must stand out from. */
-const NEIGHBOR_SQUARES = Object.freeze([LIGHT_NEIGHBOR, DARK_NEIGHBOR]);
-
-/**
- * Reads the computed `box-shadow` of a square, where its selection ring is drawn.
+ * Reads the hint of a square, the dot or the ring of a possible move, with the side of the square.
  *
- * @param {import('@playwright/test').Locator} square The button of the square.
- * @returns {Promise<string>} The computed `box-shadow`, `none` without any ring.
+ * @param {import('@playwright/test').Locator} square The square.
+ * @returns {Promise<{ width: number, borderWidth: number, background: string,
+ *   squareWidth: number }>} The width, the border width and the background of the hint, in CSS
+ *   pixels, with the width of the square.
  */
-function readBoxShadow(square) {
-  return square.evaluate((node) => getComputedStyle(node).boxShadow);
-}
-
-/**
- * Reads the marker of a square, its `::before` pseudo-element, and the side of the square.
- *
- * @param {import('@playwright/test').Locator} square The button of the square.
- * @returns {Promise<{ content: string, width: number, borderWidth: number, background: string,
- *   squareWidth: number }>} The computed content, width, border width and background color of the
- *   marker, in CSS pixels, with the width of the square.
- */
-function readMarker(square) {
+function readHint(square) {
   return square.evaluate((node) => {
-    const style = getComputedStyle(node, '::before');
+    const hint = node.querySelector('.board__hint');
+    const style = getComputedStyle(hint);
     return {
-      content: style.content,
-      width: parseFloat(style.width),
+      width: hint.getBoundingClientRect().width,
       borderWidth: parseFloat(style.borderTopWidth),
       background: style.backgroundColor,
       squareWidth: node.getBoundingClientRect().width,
@@ -75,141 +46,117 @@ function readMarker(square) {
   });
 }
 
-for (const { width, height } of LAYOUT_VIEWPORTS) {
-  test.describe(`possible moves at ${width}x${height}`, () => {
-    test.use({ viewport: { width, height } });
-
-    test.beforeEach(async ({ page }) => {
-      await page.goto('/');
-      await playMoves({ page, moves: CAPTURE_OPENING_MOVES });
+/**
+ * Reads the layout of the page: the size of its scrolling area and the box of each square, in CSS
+ * pixels from the top left corner of the viewport.
+ *
+ * @param {import('@playwright/test').Page} page The page of the game.
+ * @returns {Promise<{ scrollWidth: number, scrollHeight: number,
+ *   squares: { square: string, left: number, top: number, width: number, height: number }[] }>}
+ *   The layout.
+ */
+function readLayout(page) {
+  return page.evaluate(() => {
+    const root = document.documentElement;
+    const squares = [...document.querySelectorAll('[data-square]')].map((node) => {
+      const { left, top, width, height } = node.getBoundingClientRect();
+      return { square: node.dataset.square, left, top, width, height };
     });
-
-    test('marks an empty target with a dot and a capture with a ring', async ({ page }) => {
-      await press(getSquare({ page, square: SELECTED_SQUARE }));
-
-      const emptyTarget = getSquare({ page, square: EMPTY_TARGET });
-      const captureTarget = getSquare({ page, square: CAPTURE_TARGET });
-      await expect(emptyTarget).toContainClass(POSSIBLE_MOVE_CLASS);
-      await expect(emptyTarget).not.toContainClass(CAPTURE_MOVE_CLASS);
-      await expect(captureTarget).toContainClass(`${POSSIBLE_MOVE_CLASS} ${CAPTURE_MOVE_CLASS}`);
-
-      const dot = await readMarker(emptyTarget);
-      expect(dot.content).toBe(EMPTY_CONTENT);
-      expect(dot.borderWidth).toBe(0);
-      expect(dot.background).not.toBe(TRANSPARENT);
-      expect(dot.width).toBeLessThan(dot.squareWidth / 2);
-
-      const ring = await readMarker(captureTarget);
-      expect(ring.content).toBe(EMPTY_CONTENT);
-      expect(ring.borderWidth).toBeGreaterThan(0);
-      expect(ring.background).toBe(TRANSPARENT);
-      expect(ring.width).toBeGreaterThan(ring.squareWidth / 2);
-    });
-
-    test('paints the piece to capture over its ring', async ({ page }) => {
-      await press(getSquare({ page, square: SELECTED_SQUARE }));
-
-      const box = await getSquare({ page, square: CAPTURE_TARGET }).boundingBox();
-      const squareOfTopPiece = await page.evaluate(
-        ({ x, y, pieceSelector, squareSelector }) => {
-          const piece = document.elementFromPoint(x, y)?.closest(pieceSelector);
-          return piece?.closest(squareSelector)?.dataset.position ?? null;
-        },
-        {
-          x: box.x + box.width / 2,
-          y: box.y + box.height * RING_BAND_SHARE,
-          pieceSelector: PIECE_SELECTOR,
-          squareSelector: BOARD_SQUARE_SELECTOR,
-        }
-      );
-      expect(squareOfTopPiece).toBe(CAPTURE_TARGET);
-    });
-
-    test('moves no square when the markers show', async ({ page }) => {
-      const before = await readLayout(page);
-      await press(getSquare({ page, square: SELECTED_SQUARE }));
-
-      expect(await readLayout(page)).toEqual(before);
-    });
-  });
-
-  test.describe(`selection at ${width}x${height}`, () => {
-    test.use({ viewport: { width, height } });
-
-    test.beforeEach(async ({ page }) => {
-      await page.goto('/');
-      await playMoves({ page, moves: CAPTURE_OPENING_MOVES });
-      await press(getSquare({ page, square: SELECTED_SQUARE }));
-    });
-
-    test('rings the selected square at 3:1 against a light and a dark square', async ({ page }) => {
-      const selectedSquare = getSquare({ page, square: SELECTED_SQUARE });
-      await expect(selectedSquare).toContainClass(SELECTED_CLASS);
-
-      const ringColor = readFirstColor(await readBoxShadow(selectedSquare));
-      expect(ringColor).not.toBe('');
-      for (const square of NEIGHBOR_SQUARES) {
-        const background = await getSquare({ page, square }).evaluate(
-          (node) => getComputedStyle(node).backgroundColor
-        );
-        const contrast = getContrastRatio({
-          foreground: parseCssColor(ringColor),
-          background: parseCssColor(background),
-        });
-        expect(contrast, `the ring against ${square}`).toBeGreaterThanOrEqual(
-          AA_NON_TEXT_CONTRAST_RATIO
-        );
-      }
-    });
-
-    test('rings no other square', async ({ page }) => {
-      const ringedSquares = await page
-        .locator(BOARD_SQUARE_SELECTOR)
-        .evaluateAll((nodes, noShadow) => {
-          const hasRing = (node) => getComputedStyle(node).boxShadow !== noShadow;
-          return nodes.filter(hasRing).map((node) => node.dataset.position);
-        }, NO_SHADOW);
-
-      expect(ringedSquares).toEqual([SELECTED_SQUARE]);
-    });
-  });
-
-  test.describe(`last move at ${width}x${height}`, () => {
-    test.use({ viewport: { width, height } });
-
-    test.beforeEach(async ({ page }) => {
-      await page.goto('/');
-    });
-
-    test('marks both squares of the last move with corners', async ({ page }) => {
-      await playMoves({ page, moves: CAPTURE_OPENING_MOVES });
-
-      for (const square of LAST_MOVE_SQUARES) {
-        const squareNode = getSquare({ page, square });
-        await expect(squareNode).toContainClass(LAST_MOVE_CLASS);
-        const corners = await squareNode.evaluate((node) => {
-          const style = getComputedStyle(node, '::after');
-          return { content: style.content, image: style.backgroundImage };
-        });
-        expect(corners.content).toBe(EMPTY_CONTENT);
-        expect(corners.image.match(/linear-gradient/g)).toHaveLength(CORNER_COUNT);
-      }
-    });
-
-    test('moves no square when the last move is marked', async ({ page }) => {
-      await playMoves({ page, moves: CAPTURE_OPENING_MOVES });
-      await press(getSquare({ page, square: SELECTED_SQUARE }));
-      const marked = await readLayout(page);
-
-      // The moves themselves may lengthen the page, so compare with the same position unmarked.
-      await page.evaluate((className) => {
-        document
-          .querySelectorAll(`.${className}`)
-          .forEach((node) => node.classList.remove(className));
-      }, LAST_MOVE_CLASS);
-      await expect(page.locator(`.${LAST_MOVE_CLASS}`)).toHaveCount(0);
-
-      expect(await readLayout(page)).toEqual(marked);
-    });
+    return { scrollWidth: root.scrollWidth, scrollHeight: root.scrollHeight, squares };
   });
 }
+
+/**
+ * Lists the squares that the board paints in another color than the plain light or dark of their
+ * shade, as the selection and the last move tint them.
+ *
+ * @param {import('@playwright/test').Page} page The page of the game.
+ * @returns {Promise<{ square: string, background: string }[]>} The tinted squares, sorted by name.
+ */
+function readTintedSquares(page) {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const readToken = (token) => {
+      probe.style.backgroundColor = `var(${token})`;
+      return getComputedStyle(probe).backgroundColor;
+    };
+    const plain = { light: readToken('--board-light'), dark: readToken('--board-dark') };
+    probe.remove();
+    return [...document.querySelectorAll('[data-square]')]
+      .map((node) => {
+        const shade = node.classList.contains('board__square--light') ? 'light' : 'dark';
+        const { backgroundColor } = getComputedStyle(node);
+        return { square: node.dataset.square, background: backgroundColor, plain: plain[shade] };
+      })
+      .filter(({ background, plain: plainBackground }) => background !== plainBackground)
+      .map(({ square, background }) => ({ square, background }))
+      .sort((first, second) => first.square.localeCompare(second.square));
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(ROUTE_PATHS.localGame);
+  await playBoardMoves({ page, moves: CAPTURE_OPENING_MOVES });
+});
+
+test('marks an empty target with a dot and a capture with a ring', async ({ page }) => {
+  await press(getBoardSquare({ page, square: SELECTED_SQUARE }));
+
+  const dot = await readHint(getBoardSquare({ page, square: EMPTY_TARGET }));
+  expect(dot.borderWidth).toBe(0);
+  expect(dot.background).not.toBe(TRANSPARENT);
+  expect(dot.width).toBeLessThan(dot.squareWidth / 2);
+
+  const ring = await readHint(getBoardSquare({ page, square: CAPTURE_TARGET }));
+  expect(ring.borderWidth).toBeGreaterThan(0);
+  expect(ring.background).toBe(TRANSPARENT);
+  expect(ring.width).toBeGreaterThan(ring.squareWidth / 2);
+  await expect(page.locator('.board__hint')).toHaveCount(2);
+});
+
+test('paints the piece to capture over its ring', async ({ page }) => {
+  await press(getBoardSquare({ page, square: SELECTED_SQUARE }));
+  const target = getBoardSquare({ page, square: CAPTURE_TARGET });
+  await expect(target.locator('.board__hint--ring')).toHaveCount(1);
+  // The pawn of d5 may still slide from d7, away from the middle of its square.
+  await waitForEndOfAnimations(page);
+
+  // The piece and the hint let the presses through to their square: let the probe find them.
+  const topClassName = await target.evaluate((node) => {
+    for (const layer of node.querySelectorAll('.board__hint, .board__piece')) {
+      layer.style.pointerEvents = 'auto';
+    }
+    const { left, top, width, height } = node.getBoundingClientRect();
+    return document.elementFromPoint(left + width / 2, top + height / 2)?.className ?? '';
+  });
+  expect(topClassName).toContain('board__piece');
+});
+
+test('moves no square when the markers show', async ({ page }) => {
+  const before = await readLayout(page);
+
+  await press(getBoardSquare({ page, square: SELECTED_SQUARE }));
+
+  await expect(page.locator('.board__hint')).toHaveCount(2);
+  expect(await readLayout(page)).toEqual(before);
+});
+
+test('tints the squares of the last move, then the selected one in its own color', async ({
+  page,
+}) => {
+  const lastMove = await readTintedSquares(page);
+  expect(lastMove.map(({ square }) => square)).toEqual(LAST_MOVE_SQUARES);
+
+  await press(getBoardSquare({ page, square: SELECTED_SQUARE }));
+  await expect(getBoardSquare({ page, square: SELECTED_SQUARE })).toHaveAccessibleName(
+    /sélectionnée?$/
+  );
+
+  const tinted = await readTintedSquares(page);
+  expect(tinted.map(({ square }) => square)).toEqual([...LAST_MOVE_SQUARES, SELECTED_SQUARE]);
+  const selected = tinted.find(({ square }) => square === SELECTED_SQUARE);
+  // e4 and d5 are both light squares: the selection takes a color of its own.
+  const lastMoveOfSameShade = tinted.find(({ square }) => square === 'd5');
+  expect(selected.background).not.toBe(lastMoveOfSameShade.background);
+});

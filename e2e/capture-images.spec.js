@@ -1,23 +1,18 @@
 import { writeFile } from 'node:fs/promises';
-import { CURRENT_PLAYER_LABEL } from '../app/js/labels/constants.js';
-import { SAVED_GAME_KEY } from '../app/js/saved-game/constants.js';
-import { getSquare, playMoves, press } from './helpers/board/utils.js';
+import { SAVED_GAME_KEY } from '../apps/web/src/game/saved-game/constants.js';
+import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
+import { press } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
-import { waitForPhoto } from './helpers/photo/utils.js';
+import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
+import { waitForEndOfAnimations } from './helpers/web/utils.js';
 
-/**
- * Captures the social preview and the README screenshot from the built game, so a refresh runs
- * `CAPTURE_IMAGES=1 pnpm test:e2e e2e/capture-images.spec.js --project=chromium` again. The suite
- * skips it, since it rewrites tracked files.
- */
-
-/** The environment variable that turns the capture on. */
+/** The variable that turns the capture on: the images change only when someone asks for it. */
 const CAPTURE_FLAG = 'CAPTURE_IMAGES';
 
-/** The only project that captures: the images show the game as Chromium renders it. */
+/** The project that captures the images, so that each run writes them once. */
 const CAPTURE_PROJECT = 'chromium';
 
-/** An Italian game after 3...Bc5: the move list holds three turns and white is to move. */
+/** The opening of the scene: 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5, white to play. */
 const SCENE_MOVES = Object.freeze([
   { from: 'e2', to: 'e4' },
   { from: 'e7', to: 'e5' },
@@ -27,73 +22,81 @@ const SCENE_MOVES = Object.freeze([
   { from: 'f8', to: 'c5' },
 ]);
 
-/** The knight selected in the scene: its moves show dots and its capture on e5 a ring. */
+/** The knight selected in the scene, whose moves show a dot or a ring. */
 const SELECTED_SQUARE = 'f3';
 
-/** The social preview: the 1200x630 size that Open Graph cards use, in JPEG. */
+/** The moves of the knight of f3 in the scene: g1, d4, h4, g5, and the capture on e5. */
+const KNIGHT_MOVE_COUNT = 5;
+
+/**
+ * The preview that a link to the site shows on a social network, as `og:image` names it: 1200x630,
+ * the size that the networks ask for, from a window of the same ratio where the whole game fits.
+ */
 const SOCIAL_IMAGE = Object.freeze({
-  file: 'app/public/og-image.jpg',
-  viewport: { width: 1200, height: 630 },
-  qualityPercent: 80,
+  file: 'apps/web/public/og-image.jpg',
+  viewport: { width: 1680, height: 882 },
+  size: { width: 1200, height: 630 },
+  type: 'image/jpeg',
+  quality: 0.8,
 });
 
-/** The README screenshot, in WebP, which Chromium encodes from a canvas. */
+/** The screenshot at the top of the README, at the size of its window. */
 const README_IMAGE = Object.freeze({
   file: 'docs/screenshot.webp',
   viewport: { width: 1280, height: 800 },
-  qualityRatio: 0.8,
+  size: { width: 1280, height: 800 },
+  type: 'image/webp',
+  quality: 0.8,
 });
 
-/** The MIME type of the README screenshot. */
-const WEBP_TYPE = 'image/webp';
-
 /**
- * Encodes a PNG as WebP in a blank page of the browser, whose canvas writes WebP, so the capture
- * needs no image package.
+ * Scales a PNG screenshot to the size of an image and encodes it in its type, in a page of the
+ * browser, since Playwright only writes PNG and JPEG at the size of the window.
  *
  * @param {object} params
- * @param {import('@playwright/test').Page} params.page A page with no Content Security Policy.
- * @param {Buffer} params.png The PNG to encode.
- * @param {number} params.quality The WebP quality, from 0 to 1.
- * @returns {Promise<Buffer>} The WebP bytes.
+ * @param {import('@playwright/test').Page} params.page A page that can draw on a canvas.
+ * @param {Buffer} params.png The screenshot.
+ * @param {{ size: { width: number, height: number }, type: string, quality: number }}
+ *   params.image The size, the type and the quality, from 0 to 1, of the image.
+ * @returns {Promise<Buffer>} The image.
  */
-async function encodeWebp({ page, png, quality }) {
+async function encodeImage({ page, png, image }) {
   const base64 = await page.evaluate(
-    async ({ source, type, level }) => {
+    async ({ source, size, type, quality }) => {
       const blob = await (await fetch(`data:image/png;base64,${source}`)).blob();
       const bitmap = await createImageBitmap(blob);
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-      canvas.getContext('2d').drawImage(bitmap, 0, 0);
-      const webp = await canvas.convertToBlob({ type, quality: level });
-      const bytes = new Uint8Array(await webp.arrayBuffer());
+      const canvas = new OffscreenCanvas(size.width, size.height);
+      const context = canvas.getContext('2d');
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(bitmap, 0, 0, size.width, size.height);
+      const encoded = await canvas.convertToBlob({ type, quality });
+      const bytes = new Uint8Array(await encoded.arrayBuffer());
       return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
     },
-    { source: png.toString('base64'), type: WEBP_TYPE, level: quality }
+    { source: png.toString('base64'), size: image.size, type: image.type, quality: image.quality }
   );
   return Buffer.from(base64, 'base64');
 }
 
 /**
- * Opens the game at a viewport, plays the scene and selects the knight, with the pointer moved
- * off the board so no square shows its hover.
+ * Shows the scene of the images: the opening of `SCENE_MOVES` in a local game, with the knight of
+ * f3 selected and the mouse away from the board.
  *
  * @param {object} params
- * @param {import('@playwright/test').Page} params.page The page of the game.
- * @param {{ width: number, height: number }} params.viewport The size of the capture.
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {{ width: number, height: number }} params.viewport The size of the image.
  */
 async function showScene({ page, viewport }) {
   await page.setViewportSize(viewport);
-  await page.goto('/');
-  await playMoves({ page, moves: SCENE_MOVES });
-  await press(getSquare({ page, square: SELECTED_SQUARE }));
+  await page.goto(ROUTE_PATHS.localGame);
+  await playBoardMoves({ page, moves: SCENE_MOVES });
+  await press(getBoardSquare({ page, square: SELECTED_SQUARE }));
   await page.mouse.move(0, 0);
-  await expect(page.getByText(CURRENT_PLAYER_LABEL)).toBeVisible();
-  await waitForPhoto(page);
+  // The focus of the selected square may scroll the page: the image shows it from the top.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator('.board__hint')).toHaveCount(KNIGHT_MOVE_COUNT);
+  await waitForEndOfAnimations(page);
 }
-
-// The images show the page as a visitor sees it: the photo keeps the blur that the fixtures lift
-// elsewhere, and the side to move its static green, without the blinking that follows a move.
-test.use({ keepPhotoBlur: true, reducedMotion: 'reduce' });
 
 test('captures the social preview and the README screenshot', async ({ page }, testInfo) => {
   const isCaptureOn = Boolean(process.env[CAPTURE_FLAG]);
@@ -105,16 +108,10 @@ test('captures the social preview and the README screenshot', async ({ page }, t
   // scripts of the page replay it, so both start from the starting position.
   await page.addInitScript((key) => localStorage.removeItem(key), SAVED_GAME_KEY);
 
-  await showScene({ page, viewport: SOCIAL_IMAGE.viewport });
-  await page.screenshot({
-    path: SOCIAL_IMAGE.file,
-    type: 'jpeg',
-    quality: SOCIAL_IMAGE.qualityPercent,
-  });
-
-  await showScene({ page, viewport: README_IMAGE.viewport });
-  const png = await page.screenshot({ type: 'png' });
   const blankPage = await page.context().newPage();
-  const webp = await encodeWebp({ page: blankPage, png, quality: README_IMAGE.qualityRatio });
-  await writeFile(README_IMAGE.file, webp);
+  for (const image of [SOCIAL_IMAGE, README_IMAGE]) {
+    await showScene({ page, viewport: image.viewport });
+    const png = await page.screenshot({ type: 'png' });
+    await writeFile(image.file, await encodeImage({ page: blankPage, png, image }));
+  }
 });

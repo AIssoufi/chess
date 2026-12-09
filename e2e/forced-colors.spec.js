@@ -1,17 +1,8 @@
-import { BOARD_SELECTOR } from '../app/js/rendering/constants.js';
-import { getSquare, playMoves, press } from './helpers/board/utils.js';
-import {
-  AA_NON_TEXT_CONTRAST_RATIO,
-  AA_TEXT_CONTRAST_RATIO,
-  NO_SHADOW,
-} from './helpers/contrast/constants.js';
-import {
-  blendColors,
-  getContrastRatio,
-  parseCssColor,
-  readFirstColor,
-} from './helpers/contrast/utils.js';
+import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
+import { press } from './helpers/board/utils.js';
+import { NO_SHADOW } from './helpers/contrast/constants.js';
 import { expect, test } from './helpers/fixtures.js';
+import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
 
 /** The color schemes of a system in forced colors mode, each with its own palette. */
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
@@ -41,73 +32,108 @@ const EMPTY_TARGET = 'e5';
 /** The square of the pawn that the selected pawn can take, marked with a ring. */
 const CAPTURE_TARGET = 'd5';
 
-/** The start and target squares of the last move of `CAPTURE_OPENING_MOVES`. */
-const LAST_MOVE_SQUARES = Object.freeze(['d7', 'd5']);
+/** The target square of the last move of `CAPTURE_OPENING_MOVES`, a light square. */
+const LAST_MOVE_SQUARE = 'd5';
 
-/** A dark square holding a piece, which no move of `CAPTURE_OPENING_MOVES` reaches. */
-const DARK_SQUARE = 'a1';
+/** A light square that no move nor mark reaches, holding a white piece. */
+const PLAIN_LIGHT_SQUARE = 'b1';
 
-/** A light square holding a piece, next to `DARK_SQUARE`, which no move reaches either. */
-const LIGHT_SQUARE = 'b1';
+/** A square that holds a black piece and that no move reaches. */
+const BLACK_PIECE_SQUARE = 'a8';
 
-/** The translucent black that a hovered square takes, over whatever lies behind the board. */
-const HOVERED_SQUARE_BACKGROUND = 'rgba(0, 0, 0, 0.5)';
+/** The elements whose paint the forced colors mode must leave as it is, from the board inward. */
+const PAINTED_SELECTOR = '.board, .board *, .board-picture, .board-picture *, .ec-piece';
 
-/** The squares of the selection and of the capture, whose pieces stand on a marked background. */
-const MARKED_PIECE_SQUARES = Object.freeze([SELECTED_SQUARE, CAPTURE_TARGET]);
+/** The computed `content` of a pseudo-element that draws no text: none, or an empty string. */
+const TEXTLESS_CONTENTS = Object.freeze(['none', 'normal', '""']);
 
-/**
- * The lowest contrast between the two colors of the checkerboard: the 1.96:1 of the board outside
- * forced colors mode, whose colors stay, rounded down. The pieces and marks reach WCAG AA; the
- * checkerboard conveys no state.
- */
-const CHECKERBOARD_CONTRAST_RATIO = 1.9;
-
-/** The triangles that mark a square of the last move, one per corner. */
-const CORNER_COUNT = 4;
-
-/** The white lining of the focus ring, in the computed `box-shadow` of the focused square. */
-const FOCUS_LINING_COLOR = 'rgb(255, 255, 255)';
-
-/** The inset rings of a selected square that has the focus: the white lining and the selection. */
-const FOCUSED_SELECTION_RING_COUNT = 2;
+/** The computed background of a box that paints none. */
+const NO_BACKGROUND = 'rgba(0, 0, 0, 0)';
 
 /**
- * Reads what a square paints.
+ * Reads what each element of the boards and each chess piece of the page paints: its background
+ * and its shadows, the colors of its text when it draws one, such as a piece or a coordinate, the
+ * color of its border when it has one, such as the ring of a capture, and the same of its
+ * `::before`, such as the glow of a king in check. A color that an element only inherits and does
+ * not paint is left out: Firefox forces the one that the board inherits from the page.
  *
- * @param {import('@playwright/test').Locator} square The button of the square.
- * @returns {Promise<{ background: string, backgroundImage: string, boxShadow: string,
- *   pieceColor: string, marker: { background: string, borderColor: string },
- *   cornersImage: string }>} The computed values of the square, its text and its pseudo-elements.
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<Record<string, unknown>[]>} The paint of each element, in document order, with
+ *   its classes and the square it sits on.
  */
-function readSquare(square) {
-  return square.evaluate((node) => {
+function readPaint(page) {
+  return page.evaluate(
+    ({ selector, textlessContents }) => {
+      const readStyle = ({ style, drawsText }) => ({
+        background: style.backgroundColor,
+        backgroundImage: style.backgroundImage,
+        boxShadow: style.boxShadow,
+        text: drawsText
+          ? { color: style.color, shadow: style.textShadow, stroke: style.webkitTextStrokeColor }
+          : null,
+        border: style.borderTopStyle === 'none' ? null : style.borderTopColor,
+      });
+      return [...document.querySelectorAll(selector)].map((node) => {
+        const drawsText = [...node.childNodes].some(
+          (child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim() !== ''
+        );
+        const before = getComputedStyle(node, '::before');
+        return {
+          element: `${node.className} ${node.closest('[data-square]')?.dataset.square ?? ''}`,
+          ...readStyle({ style: getComputedStyle(node), drawsText }),
+          before: readStyle({
+            style: before,
+            drawsText: !textlessContents.includes(before.content),
+          }),
+        };
+      });
+    },
+    { selector: PAINTED_SELECTOR, textlessContents: TEXTLESS_CONTENTS }
+  );
+}
+
+/**
+ * Reads what one square of the board and its marks paint.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {string} params.square The square, from `a1` to `h8`.
+ * @returns {Promise<{ background: string, boxShadow: string, pieceColor: string | null,
+ *   hint: { background: string, boxShadow: string, border: string } | null }>} Its paint.
+ */
+function readSquare({ page, square }) {
+  return getBoardSquare({ page, square }).evaluate((node) => {
     const style = getComputedStyle(node);
-    const marker = getComputedStyle(node, '::before');
+    const piece = node.querySelector('.board__piece');
+    const hint = node.querySelector('.board__hint');
+    const hintStyle = hint && getComputedStyle(hint);
     return {
       background: style.backgroundColor,
-      backgroundImage: style.backgroundImage,
       boxShadow: style.boxShadow,
-      pieceColor: style.color,
-      marker: { background: marker.backgroundColor, borderColor: marker.borderTopColor },
-      cornersImage: getComputedStyle(node, '::after').backgroundImage,
+      pieceColor: piece && getComputedStyle(piece).color,
+      hint: hintStyle && {
+        background: hintStyle.backgroundColor,
+        boxShadow: hintStyle.boxShadow,
+        border: hintStyle.borderTopColor,
+      },
     };
   });
 }
 
 /**
- * Gives the contrast of two computed colors, as `parseCssColor` reads them.
+ * Checks that the page paints its boards and its pieces in forced colors mode exactly as it does
+ * without it, then leaves the page in forced colors mode.
  *
- * @param {object} params
- * @param {string} params.foreground The computed color on top, translucent or not.
- * @param {string} params.background The computed opaque color under it.
- * @returns {number} From 1, for the same colors, to 21, for black on white.
+ * @param {import('@playwright/test').Page} page The page, outside forced colors mode.
  */
-function getCssContrast({ foreground, background }) {
-  return getContrastRatio({
-    foreground: parseCssColor(foreground),
-    background: parseCssColor(background),
-  });
+async function expectSamePaintInForcedColors(page) {
+  const paint = await readPaint(page);
+  expect(paint.length).toBeGreaterThan(0);
+
+  await page.emulateMedia({ forcedColors: 'active' });
+
+  expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+  expect(await readPaint(page)).toEqual(paint);
 }
 
 test.skip(
@@ -117,121 +143,50 @@ test.skip(
 
 for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`forced colors, ${colorScheme} scheme`, () => {
-    test.use({ forcedColors: 'active', colorScheme });
+    test.use({ colorScheme });
 
-    test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+    test('keeps the squares, the marks, the focus and the pieces of the board', async ({
+      page,
+    }) => {
+      await page.goto(ROUTE_PATHS.localGame);
+      await playBoardMoves({ page, moves: CAPTURE_OPENING_MOVES });
+      await press(getBoardSquare({ page, square: SELECTED_SQUARE }));
+      // Back and forth with the arrows, so that the selected square shows the focus of a keyboard.
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowLeft');
+      await expect(getBoardSquare({ page, square: SELECTED_SQUARE })).toBeFocused();
+
+      await expectSamePaintInForcedColors(page);
+
+      const plain = await readSquare({ page, square: PLAIN_LIGHT_SQUARE });
+      const selected = await readSquare({ page, square: SELECTED_SQUARE });
+      const lastMove = await readSquare({ page, square: LAST_MOVE_SQUARE });
+      const blackPiece = await readSquare({ page, square: BLACK_PIECE_SQUARE });
+      const dot = await readSquare({ page, square: EMPTY_TARGET });
+      const ring = await readSquare({ page, square: CAPTURE_TARGET });
+      expect(selected.background).not.toBe(plain.background);
+      expect(lastMove.background).not.toBe(plain.background);
+      expect(selected.boxShadow).not.toBe(NO_SHADOW);
+      expect(plain.pieceColor).not.toBe(blackPiece.pieceColor);
+      expect(dot.hint.background).not.toBe(NO_BACKGROUND);
+      expect([ring.hint.boxShadow, ring.hint.border]).not.toEqual([NO_SHADOW, NO_BACKGROUND]);
     });
 
-    test.describe('after 1. e4 d5, with the pawn on e4 selected', () => {
-      test.beforeEach(async ({ page }) => {
-        await playMoves({ page, moves: CAPTURE_OPENING_MOVES });
-        await press(getSquare({ page, square: SELECTED_SQUARE }));
-      });
+    test('keeps the glow of a king in check', async ({ page }) => {
+      await page.goto(ROUTE_PATHS.localGame);
+      await playBoardMoves({ page, moves: CHECK_MOVES });
+      await expect(getBoardSquare({ page, square: CHECKED_SQUARE })).toHaveClass(
+        /\bboard__square--check\b/
+      );
 
-      test('tells the dark squares from the light ones', async ({ page }) => {
-        const dark = await readSquare(getSquare({ page, square: DARK_SQUARE }));
-        const light = await readSquare(getSquare({ page, square: LIGHT_SQUARE }));
-
-        const contrast = getCssContrast({
-          foreground: dark.background,
-          background: light.background,
-        });
-        expect(contrast).toBeGreaterThanOrEqual(CHECKERBOARD_CONTRAST_RATIO);
-      });
-
-      test('rings the selected square, which no other square shows', async ({ page }) => {
-        const selected = await readSquare(getSquare({ page, square: SELECTED_SQUARE }));
-        const light = await readSquare(getSquare({ page, square: LIGHT_SQUARE }));
-
-        expect(light.boxShadow).toBe(NO_SHADOW);
-        expect(selected.boxShadow).not.toBe(NO_SHADOW);
-        const contrast = getCssContrast({
-          foreground: readFirstColor(selected.boxShadow),
-          background: selected.background,
-        });
-        expect(contrast).toBeGreaterThanOrEqual(AA_NON_TEXT_CONTRAST_RATIO);
-      });
-
-      test('keeps the white lining of the focus around the selected ring', async ({ page }) => {
-        const selectedSquare = getSquare({ page, square: SELECTED_SQUARE });
-
-        await page.keyboard.press('ArrowRight');
-        await page.keyboard.press('ArrowLeft');
-
-        await expect(selectedSquare).toBeFocused();
-        await expect(selectedSquare).toHaveCSS('outline-style', 'solid');
-        const { boxShadow } = await readSquare(selectedSquare);
-        expect(boxShadow.startsWith(FOCUS_LINING_COLOR)).toBe(true);
-        expect(boxShadow.match(/inset/g)).toHaveLength(FOCUSED_SELECTION_RING_COUNT);
-      });
-
-      test('shows the dot of a legal move', async ({ page }) => {
-        const { background, marker } = await readSquare(getSquare({ page, square: EMPTY_TARGET }));
-
-        const contrast = getCssContrast({ foreground: marker.background, background });
-        expect(contrast).toBeGreaterThanOrEqual(AA_NON_TEXT_CONTRAST_RATIO);
-      });
-
-      test('shows the ring of a capture', async ({ page }) => {
-        const { background, marker } = await readSquare(
-          getSquare({ page, square: CAPTURE_TARGET })
-        );
-
-        const contrast = getCssContrast({ foreground: marker.borderColor, background });
-        expect(contrast).toBeGreaterThanOrEqual(AA_NON_TEXT_CONTRAST_RATIO);
-      });
-
-      test('shows the corners of the last move', async ({ page }) => {
-        for (const square of LAST_MOVE_SQUARES) {
-          const { background, cornersImage } = await readSquare(getSquare({ page, square }));
-
-          expect(cornersImage.match(/linear-gradient/g)).toHaveLength(CORNER_COUNT);
-          const contrast = getCssContrast({
-            foreground: readFirstColor(cornersImage),
-            background,
-          });
-          expect(contrast).toBeGreaterThanOrEqual(AA_NON_TEXT_CONTRAST_RATIO);
-        }
-      });
-
-      test('keeps every piece readable on its square', async ({ page }) => {
-        for (const square of [DARK_SQUARE, LIGHT_SQUARE, ...MARKED_PIECE_SQUARES]) {
-          const { background, pieceColor } = await readSquare(getSquare({ page, square }));
-
-          const contrast = getCssContrast({ foreground: pieceColor, background });
-          expect(contrast, `the piece on ${square}`).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST_RATIO);
-        }
-      });
-
-      test('keeps the piece of a hovered square readable', async ({ page, hasTouch }) => {
-        test.skip(hasTouch, 'a touch screen has no pointer to hover the squares with');
-        const square = getSquare({ page, square: DARK_SQUARE });
-        const board = page.locator(BOARD_SELECTOR);
-
-        await square.hover();
-
-        await expect(square).toHaveCSS('background-color', HOVERED_SQUARE_BACKGROUND);
-        const { background, pieceColor } = await readSquare(square);
-        const boardBackground = await board.evaluate(
-          (node) => getComputedStyle(node).backgroundColor
-        );
-        const contrast = getContrastRatio({
-          foreground: parseCssColor(pieceColor),
-          background: blendColors({
-            top: parseCssColor(background),
-            bottom: parseCssColor(boardBackground),
-          }),
-        });
-        expect(contrast).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST_RATIO);
-      });
+      await expectSamePaintInForcedColors(page);
     });
 
-    test('keeps the stripes of a king in check', async ({ page }) => {
-      await playMoves({ page, moves: CHECK_MOVES });
+    test('keeps the squares and the pieces of the board of the home', async ({ page }) => {
+      await page.goto(ROUTE_PATHS.home);
+      await expect(page.locator('.board-picture')).toBeVisible();
 
-      const { backgroundImage } = await readSquare(getSquare({ page, square: CHECKED_SQUARE }));
-      expect(backgroundImage).toContain('repeating-linear-gradient');
+      await expectSamePaintInForcedColors(page);
     });
   });
 }

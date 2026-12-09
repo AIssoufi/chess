@@ -85,7 +85,7 @@ export async function getGameAction({ page, name }) {
 
 /**
  * Opens the local game after the moves of an earlier visit, which `localStorage` keeps as the
- * current page keeps them.
+ * former page kept them.
  *
  * @param {object} params
  * @param {import('@playwright/test').Page} params.page The page.

@@ -5,28 +5,22 @@ import { areOverlapping, getGridPlace, toSides } from '../e2e/helpers/board/util
 import {
   AA_TEXT_CONTRAST_RATIO,
   BLACK,
-  CHANNEL_MAX,
   TRANSPARENT_BLACK,
   WHITE,
 } from '../e2e/helpers/contrast/constants.js';
 import {
   blendColors,
   getContrastRatio,
-  getLowestPixelContrast,
   getRelativeLuminance,
   getWorstContrast,
   parseCssColor,
-  readFirstColor,
-  toPixelBox,
 } from '../e2e/helpers/contrast/utils.js';
-import { CSS_URL_PATTERN } from '../e2e/helpers/photo/constants.js';
-import { MACOS_PLATFORM } from '../e2e/helpers/platform/constants.js';
-import { isFirefoxOnMacOS } from '../e2e/helpers/platform/utils.js';
-import { PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
+import { NOT_FOUND_RESOURCE_ERROR, PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
 import {
   findFreePorts,
   findHeaderValue,
   findMissingHeaders,
+  isNotFoundPageError,
   parseHeaderRules,
   splitHeaderLine,
 } from '../e2e/helpers/server/utils.js';
@@ -373,6 +367,60 @@ describe('findMissingHeaders', () => {
   });
 });
 
+describe('isNotFoundPageError', () => {
+  const unknownPage = 'http://127.0.0.1:4173/salon';
+  const notFoundPages = new Set([unknownPage]);
+
+  it('takes the 404 that the browser logs for a page the site answered with 404', () => {
+    expect(
+      isNotFoundPageError({ text: NOT_FOUND_RESOURCE_ERROR, url: unknownPage, notFoundPages })
+    ).toBe(true);
+    expect(
+      isNotFoundPageError({
+        text: NOT_FOUND_RESOURCE_ERROR,
+        url: unknownPage,
+        notFoundPages: [unknownPage],
+      })
+    ).toBe(true);
+  });
+
+  it('keeps the 404 of another resource, such as a missing script', () => {
+    const url = 'http://127.0.0.1:4173/assets/missing.js';
+
+    expect(isNotFoundPageError({ text: NOT_FOUND_RESOURCE_ERROR, url, notFoundPages })).toBe(false);
+  });
+
+  it.each([
+    ['another status', 'Failed to load resource: the server responded with a status of 500 ()'],
+    ['a violation of the policy', 'Refused to apply inline style because it violates…'],
+    ['an empty text', ''],
+    ['a text that is not a string', 404],
+    ['no text', undefined],
+  ])('keeps %s on the page of an unknown path', (_case, text) => {
+    expect(isNotFoundPageError({ text, url: unknownPage, notFoundPages })).toBe(false);
+  });
+
+  it.each([
+    ['no pages', undefined],
+    ['null pages', null],
+    ['an empty list', []],
+  ])('keeps the 404 of a page with %s answered 404', (_case, pages) => {
+    expect(
+      isNotFoundPageError({
+        text: NOT_FOUND_RESOURCE_ERROR,
+        url: unknownPage,
+        notFoundPages: pages,
+      })
+    ).toBe(false);
+  });
+
+  it('keeps an error without an address', () => {
+    expect(
+      isNotFoundPageError({ text: NOT_FOUND_RESOURCE_ERROR, url: undefined, notFoundPages })
+    ).toBe(false);
+  });
+});
+
 describe('parseCssColor', () => {
   it('reads an opaque rgb() color', () => {
     expect(parseCssColor('rgb(0, 0, 0)')).toEqual({ red: 0, green: 0, blue: 0, alpha: 1 });
@@ -422,38 +470,6 @@ describe('parseCssColor', () => {
     ['a number', 42],
   ])('gives null for %s', (_case, text) => {
     expect(parseCssColor(text)).toBeNull();
-  });
-});
-
-describe('readFirstColor', () => {
-  it('reads the color of a single shadow', () => {
-    expect(readFirstColor('rgb(0, 0, 0) 0px 0px 0px 8.5px inset')).toBe('rgb(0, 0, 0)');
-  });
-
-  it('reads the first color of two shadows', () => {
-    expect(
-      readFirstColor(
-        'rgb(255, 255, 255) 0px 0px 0px 5px inset, rgb(0, 0, 0) 0px 0px 0px 8.5px inset'
-      )
-    ).toBe('rgb(255, 255, 255)');
-  });
-
-  it('reads the translucent color of the first stop of a gradient', () => {
-    expect(
-      readFirstColor('linear-gradient(135deg, rgba(0, 0, 0, 0.5) 20%, rgba(0, 0, 0, 0) 20%)')
-    ).toBe('rgba(0, 0, 0, 0.5)');
-  });
-
-  it.each([
-    ['no shadow', 'none'],
-    ['an empty string', ''],
-    ['a hex color', '#000000 0px 0px 0px 8px inset'],
-    ['null', null],
-    ['undefined', undefined],
-    ['a number', 42],
-    ['an object', { toString: () => 'rgb(0, 0, 0)' }],
-  ])('gives an empty string for %s', (_case, value) => {
-    expect(readFirstColor(value)).toBe('');
   });
 });
 
@@ -556,148 +572,6 @@ describe('getWorstContrast', () => {
     ['layer', { text, layers: ['rgb(0, 0, 0)', '#fff'] }],
   ])('throws on an unreadable %s', (_case, params) => {
     expect(() => getWorstContrast(params)).toThrow('Unreadable CSS color');
-  });
-});
-
-describe('toPixelBox', () => {
-  const screenshot = { width: 390, height: 800 };
-
-  it('keeps the whole pixels inside a box', () => {
-    const rect = { x: 10.5, y: 20.2, width: 20, height: 10 };
-    expect(toPixelBox({ rect, ...screenshot })).toEqual({ x: 11, y: 21, width: 19, height: 9 });
-  });
-
-  it('keeps a box on whole pixels as it is', () => {
-    const rect = { x: 0, y: 0, width: 390, height: 800 };
-    expect(toPixelBox({ rect, ...screenshot })).toEqual(rect);
-  });
-
-  it('clips a box that crosses the edges of the screenshot', () => {
-    const rect = { x: -5, y: 795, width: 400, height: 20 };
-    expect(toPixelBox({ rect, ...screenshot })).toEqual({ x: 0, y: 795, width: 390, height: 5 });
-  });
-
-  it.each([
-    ['narrower than a pixel', { x: 10.2, y: 0, width: 0.6, height: 10 }],
-    ['empty', { x: 10, y: 10, width: 0, height: 10 }],
-    ['right of the screenshot', { x: 390, y: 0, width: 10, height: 10 }],
-    ['above the screenshot', { x: 0, y: -10, width: 10, height: 10 }],
-    ['with a negative width', { x: 10, y: 0, width: -5, height: 10 }],
-  ])('gives null for a box %s', (_case, rect) => {
-    expect(toPixelBox({ rect, ...screenshot })).toBeNull();
-  });
-
-  it.each([
-    ['a missing box', { ...screenshot }],
-    ['a box with a missing side', { rect: { x: 0, y: 0, width: 10 }, ...screenshot }],
-    ['a NaN position', { rect: { x: NaN, y: 0, width: 10, height: 10 }, ...screenshot }],
-    [
-      'a width that is a string',
-      { rect: { x: 0, y: 0, width: 10, height: 10 }, width: '390', height: 800 },
-    ],
-    [
-      'an infinite height',
-      { rect: { x: 0, y: 0, width: 10, height: 10 }, width: 390, height: Infinity },
-    ],
-  ])('gives null for %s', (_case, params) => {
-    expect(toPixelBox(params)).toBeNull();
-  });
-});
-
-describe('getLowestPixelContrast', () => {
-  const GREY = 119;
-
-  it('gives the contrast over the pixel closest to the color', () => {
-    const pixels = [0, 0, 0, CHANNEL_MAX, GREY, GREY, GREY, CHANNEL_MAX];
-    const grey = { red: GREY, green: GREY, blue: GREY, alpha: 1 };
-    const ratio = getLowestPixelContrast({ foreground: WHITE, pixels });
-    expect(ratio).toBe(getContrastRatio({ foreground: WHITE, background: grey }));
-    expect(ratio).toBeLessThan(AA_TEXT_CONTRAST_RATIO);
-  });
-
-  it('reads the pixels of a canvas image', () => {
-    const pixels = new Uint8ClampedArray([CHANNEL_MAX, CHANNEL_MAX, CHANNEL_MAX, CHANNEL_MAX]);
-    expect(getLowestPixelContrast({ foreground: BLACK, pixels })).toBeCloseTo(21, 10);
-  });
-
-  it('reads every pixel as opaque, as a screenshot is', () => {
-    const pixels = [0, 0, 0, 0];
-    expect(getLowestPixelContrast({ foreground: WHITE, pixels })).toBeCloseTo(21, 10);
-  });
-
-  it('paints a translucent color over each pixel first', () => {
-    const pixels = [0, 0, 0, CHANNEL_MAX];
-    expect(getLowestPixelContrast({ foreground: TRANSPARENT_BLACK, pixels })).toBe(1);
-  });
-
-  it('leaves out the values of an incomplete last pixel', () => {
-    const pixels = [0, 0, 0, CHANNEL_MAX, CHANNEL_MAX, CHANNEL_MAX];
-    expect(getLowestPixelContrast({ foreground: WHITE, pixels })).toBeCloseTo(21, 10);
-  });
-
-  it.each([
-    ['no pixels', []],
-    ['an incomplete pixel', [0, 0, 0]],
-    ['missing pixels', undefined],
-    ['null pixels', null],
-    ['a length that is not a number', { length: 'four' }],
-  ])('gives null for %s', (_case, pixels) => {
-    expect(getLowestPixelContrast({ foreground: WHITE, pixels })).toBeNull();
-  });
-
-  it.each([
-    ['a missing color', undefined],
-    ['a null color', null],
-    ['a color that is a string', '#fff'],
-  ])('gives null for %s', (_case, foreground) => {
-    expect(getLowestPixelContrast({ foreground, pixels: [0, 0, 0, CHANNEL_MAX] })).toBeNull();
-  });
-});
-
-describe('CSS_URL_PATTERN', () => {
-  it('reads the address of a computed background image', () => {
-    const backgroundImage = 'url("http://127.0.0.1:4173/assets/bg-1a2b3c.jpg")';
-    const [, url] = backgroundImage.match(CSS_URL_PATTERN);
-    expect(url).toBe('http://127.0.0.1:4173/assets/bg-1a2b3c.jpg');
-  });
-
-  it.each([
-    ['no image', 'none'],
-    ['an empty address', 'url("")'],
-    ['an empty value', ''],
-    ['a gradient', 'linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255))'],
-  ])('matches nothing for %s', (_case, backgroundImage) => {
-    expect(backgroundImage.match(CSS_URL_PATTERN)).toBeNull();
-  });
-});
-
-describe('isFirefoxOnMacOS', () => {
-  it('is true for Firefox on macOS', () => {
-    expect(isFirefoxOnMacOS({ browserName: 'firefox', platform: 'darwin' })).toBe(true);
-  });
-
-  it.each([
-    ['Firefox on Linux', { browserName: 'firefox', platform: 'linux' }],
-    ['Firefox on Windows', { browserName: 'firefox', platform: 'win32' }],
-    ['Chromium on macOS', { browserName: 'chromium', platform: 'darwin' }],
-    ['WebKit on macOS', { browserName: 'webkit', platform: 'darwin' }],
-    ['a browser name in capitals', { browserName: 'Firefox', platform: 'darwin' }],
-    ['an empty browser name', { browserName: '', platform: 'darwin' }],
-    ['a missing browser name', { platform: 'darwin' }],
-    ['a null browser name', { browserName: null, platform: 'darwin' }],
-    ['an empty platform', { browserName: 'firefox', platform: '' }],
-    ['a null platform', { browserName: 'firefox', platform: null }],
-  ])('is false for %s', (_case, params) => {
-    expect(isFirefoxOnMacOS(params)).toBe(false);
-  });
-
-  it('reads the platform of the running process by default', () => {
-    const isMacOS = process.platform === MACOS_PLATFORM;
-    expect(isFirefoxOnMacOS({ browserName: 'firefox' })).toBe(isMacOS);
-  });
-
-  it('is false without parameters', () => {
-    expect(isFirefoxOnMacOS()).toBe(false);
   });
 });
 

@@ -1,5 +1,5 @@
 // The Worker that serves the site. The Cloudflare Vite plugin reads this file and writes the
-// config that Wrangler deploys, with the built page as the directory of the static assets.
+// config that Wrangler deploys, with the built React app as the directory of the static assets.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "chess",
@@ -9,7 +9,8 @@
   "send_metrics": false,
   "assets": {
     "binding": "ASSETS",
-    // An unknown path answers 404 with the nearest 404.html, as Cloudflare Pages did.
-    "not_found_handling": "404-page",
+    // A path that matches no file reaches the Worker, which answers it with the page of the app:
+    // 200 for a route of the app, 404 for an unknown path.
+    "not_found_handling": "none",
   },
 }

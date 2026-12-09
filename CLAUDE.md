@@ -10,14 +10,17 @@ the deployment and more conventions: read its "Conventions" section too.
   "Worker settings" in the README). No workflow deploys it: `.github/workflows/deploy.yml` only
   publishes the page that redirects the old GitHub Pages URL. A route of the zone sends every
   request of `chess.issoufi.fr` to the Worker (see "Domain" in the README); Cloudflare Pages, the
-  former host, still builds the root `pnpm build` and stays behind that route as a fallback until
-  its removal (#284).
-- The Worker builds the page of `app/` itself, with the Cloudflare Vite plugin of
-  `apps/server/vite.config.js`, and the browser tests run against that build in workerd: a change
-  of the page or of `_headers` reaches them without a step of its own.
-- `app/public/_headers` sets the headers of every response of the static assets, on the Worker as
-  on Pages, but not of a response that the code of the Worker builds itself: set those in the
-  Worker.
+  former host, still builds the root `pnpm build`, the app of `apps/web`, and stays behind that
+  route as a fallback until its removal (#284).
+- The Worker builds the React app of `apps/web` itself, with the plugins of
+  `apps/web/vite.config.js` and the Cloudflare Vite plugin of `apps/server/vite.config.js`, serves
+  its page on every route of the app and a 404 elsewhere, and the browser tests run against that
+  build in workerd: a change of the app or of `_headers` reaches them without a step of its own. A
+  new route of the app goes in `ROUTE_PATHS` of `apps/web/src/routes/constants.js`, which the
+  Worker reads too.
+- `apps/web/public/_headers` sets the headers of every response of the static assets, the page of
+  each route included, on the Worker as on Pages, but not of a response that the code of the Worker
+  builds itself: set those in the Worker.
 - pnpm is pinned by `packageManager`; no dependency runs build scripts. If one ever must, allow it
   in `allowBuilds` of `pnpm-workspace.yaml`, never in `package.json`; a new one that only checks
   its binary, as `esbuild` and `workerd` do, is listed there as `false`.
@@ -28,17 +31,18 @@ the deployment and more conventions: read its "Conventions" section too.
 ## Conventions
 
 - `packages/rules/src/Chessboard.js` is the model and holds every rule; it never touches the DOM.
-  `app/js/main.js` re-renders the whole board from the model after each move.
+  The app reads it through the game sources of `apps/web/src/game/sources/` after each move.
   `packages/rules/src/pieces/*.js` only hold the Unicode symbol and the starting squares, never
   movement.
-- The page and its tests import the rules from `@chess/rules`, whose `src/index.js` lists the
+- The app and its tests import the rules from `@chess/rules`, whose `src/index.js` lists the
   public API; a value missing there is added to it, never imported from a path inside the package.
-  `packages/rules` imports nothing from `app/` and holds no French text shown to players, the piece
+  `packages/rules` imports nothing from `apps/` and holds no French text shown to players, the piece
   letters of the French SAN aside, nor page selector, and ESLint gives its sources no browser or
   Node.js global.
 - Code, comments, JSDoc, docs and commits are in English; text shown to players stays in French.
-  A value that reaches the page goes through a French label, such as `COLOR_LABELS` or
-  `SPECIAL_MOVE_LABELS` of `app/js/labels/constants.js`, never the English value itself.
+  A value that reaches the page goes through a French label, such as `SIDE_LABELS` or
+  `SPECIAL_MOVE_LABELS` of `apps/web/src/game/labels/constants.js`, never the English value
+  itself.
 - `color` is `'white'` or `'black'`, nothing else; piece types are `king`, `queen`, `rook`,
   `bishop`, `knight` and `pawn`.
 - Squares are lowercase algebraic notation, `'a1'` to `'h8'`, and the keys of the `board` Map.
@@ -70,10 +74,9 @@ the deployment and more conventions: read its "Conventions" section too.
   whenever a loop calls it, as `_hasNoLegalMove` does, or the loop never ends.
 - A pawn reaching the last rank leaves a pending promotion in `promotionSquare`, and `move`
   returns `null` until `promote` resolves it.
-- `pnpm test:coverage`, which the CI runs, fails under 100% of lines and functions of `app/js/`
-  and of the `src/` of each package (thresholds in `vitest.config.js`): new code comes with its
-  tests.
-- The Content Security Policy of `app/public/_headers` forbids inline code: a page holds no
+- `pnpm test:coverage`, which the CI runs, fails under 100% of lines and functions of the `src/`
+  of each app and package (thresholds in `vitest.config.js`): new code comes with its tests.
+- The Content Security Policy of `apps/web/public/_headers` forbids inline code: a page holds no
   `<style>`, `style` attribute, inline script nor event handler attribute. The browser tests apply
   that policy and fail on any console error, a blocked style or script included.
 - WebKit on the Linux CI image lays text out differently from WebKit on macOS (a taller line

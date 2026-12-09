@@ -1,23 +1,24 @@
 # Chess
 
-A chess game for two players in the browser, written in vanilla JavaScript, with castling, en
-passant, promotion, check, checkmate, stalemate and the draw rules (insufficient material, fifty
-moves, threefold repetition). The moves of the game show in a list, in French algebraic notation,
-above a button that starts a new game. Once a game ends, the players can replay at once or review
-the final position, which keeps the result of the game on screen.
+A chess game in the browser, in React, for two players on one screen or against the computer, a
+Stockfish engine that runs in the page, at six levels. It plays every rule: castling, en passant,
+promotion, check, checkmate, stalemate and the draw rules (insufficient material, fifty moves,
+threefold repetition). The moves show in a list, in French algebraic notation; the players may take
+back a move, agree to a draw or resign, and find the local game they left after a reload. The app
+works offline once loaded, and installs as an app.
 
 **Live demo:** https://chess.issoufi.fr
 
 <p align="center">
-  <img src="docs/screenshot.webp" alt="A game after 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5, listed in the move list beside the board: corners mark f8 and c5, the squares of the last move; the white knight on f3 is selected, dots mark its empty targets and a ring marks its capture on e5" width="800">
+  <img src="docs/screenshot.webp" alt="A local game after 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5, listed in the move list beside the board: f8 and c5, the squares of the last move, are tinted; the white knight on f3 is selected, dots mark its empty targets and a ring marks its capture on e5" width="800">
 </p>
 
 ## Tech stack
 
 | Tool                           | Role                                                        |
 | ------------------------------ | ----------------------------------------------------------- |
-| JavaScript (ES modules)        | Game model and UI of the served page, no framework          |
-| React 19, React Router 8       | Interface of the redesign in `apps/web`, not served yet     |
+| JavaScript (ES modules)        | Rules of the game in `packages/rules`, no framework         |
+| React 19, React Router 8       | Interface of the app in `apps/web`                          |
 | Fontsource fonts               | Self-hosted fonts of the texts and of the chess pieces      |
 | vite-plugin-pwa 2, Workbox 7   | Service worker of `apps/web`, which keeps it for offline    |
 | sharp 0.35                     | Icons of `apps/web`, drawn from the logo at build time      |
@@ -30,7 +31,7 @@ the final position, which keeps the result of the game on screen.
 | Husky, lint-staged, commitlint | Git hooks: formatting, linting, commit format               |
 | pnpm 12, Node.js 26 and 24     | Package manager, with a workspace, and runtime              |
 | Cloudflare Workers, Wrangler 4 | Hosting: the Worker of `apps/server` serves the site        |
-| Cloudflare Vite plugin         | Builds the Worker and its page, runs them in workerd        |
+| Cloudflare Vite plugin         | Builds the Worker and the app, runs them in workerd         |
 | Cloudflare Vitest plugin       | Tests of the Worker, in workerd                             |
 | Cloudflare Pages               | Former host, a fallback behind the Worker until its removal |
 
@@ -43,30 +44,29 @@ Prerequisites:
 
 ```bash
 pnpm install    # install the dependencies and the Git hooks
-pnpm start      # dev server on http://localhost:5173/
-pnpm build      # production build in dist/
+pnpm start      # dev server of the app on http://localhost:5173/
+pnpm build      # production build of the app in dist/
 pnpm preview    # serve dist/ on http://localhost:4173/
 ```
 
 ## Scripts
 
-| Script               | Purpose                                                 |
-| -------------------- | ------------------------------------------------------- |
-| `pnpm start`         | Start the Vite dev server with hot reload               |
-| `pnpm build`         | Build the site into `dist/`                             |
-| `pnpm preview`       | Serve the production build                              |
-| `pnpm test`          | Run the unit tests of the app and of every package once |
-| `pnpm test:coverage` | Run them once with a coverage report, per package       |
-| `pnpm test:e2e`      | Build, then run the browser tests                       |
-| `pnpm format`        | Format every file with Prettier                         |
-| `pnpm format:check`  | Check the formatting without changing files             |
-| `pnpm lint`          | Lint every JavaScript file with ESLint                  |
+| Script               | Purpose                                                  |
+| -------------------- | -------------------------------------------------------- |
+| `pnpm start`         | Start the dev server of the app, with Fast Refresh       |
+| `pnpm build`         | Build the app into `dist/`, for Cloudflare Pages         |
+| `pnpm preview`       | Serve that build, with the headers of `_headers`         |
+| `pnpm test`          | Run the unit tests of the app and of every package once  |
+| `pnpm test:coverage` | Run them once with a coverage report, per package        |
+| `pnpm test:e2e`      | Build the Worker and the app, then run the browser tests |
+| `pnpm format`        | Format every file with Prettier                          |
+| `pnpm format:check`  | Check the formatting without changing files              |
+| `pnpm lint`          | Lint every JavaScript file with ESLint                   |
 
 `pnpm --filter @chess/rules test` runs the tests of the rules alone.
 
-The React app of the redesign, `apps/web` (`@chess/web`), has its own scripts, run with
-`pnpm --filter @chess/web <script>`; the root scripts above still serve and build the current
-page, which the site serves until the app replaces it:
+The React app, `apps/web` (`@chess/web`), has its own scripts, run with
+`pnpm --filter @chess/web <script>`; the root `start`, `build` and `preview` run its own:
 
 | Script            | Purpose                                                                    |
 | ----------------- | -------------------------------------------------------------------------- |
@@ -78,9 +78,6 @@ page, which the site serves until the app replaces it:
 | `pieces-font`     | Write the font of the chess pieces again from its package, with fontTools  |
 | `engine-strength` | Measure the Elo of computer levels 1 to 4 by games between the levels      |
 
-Both dev servers default to port 5173: started together, the second one takes the next free
-port, which Vite prints.
-
 `engine-strength` plays levels 1 to 4 against each other and against levels 5 and 6, from each
 opening of `scripts/engine/strength/constants.js` with each side, with the engine of the site under
 Node.js and the settings of `src/engine/levels.js`, then prints the score of each pairing and the
@@ -91,29 +88,31 @@ processor but one by default), and `--output <file>` writes each game as a line 
 again after an update of the `stockfish` package or a change of `levels.js`, and copy the rounded
 ratings to `src/game/levels/constants.js`.
 
-The Worker, `apps/server` (`@chess/server`), serves the current page from `app/` as its static
-assets. Its scripts, run with `pnpm --filter @chess/server <script>`, build and run both together
-in workerd, the runtime of Cloudflare Workers, with the 404 page of an unknown path, as in
-production:
+The Worker, `apps/server` (`@chess/server`), serves the build of `apps/web` as its static assets:
+the page of the app on each of its routes, and with a 404 on any other path, whose screen
+« Page introuvable » the app shows. Its scripts, run with `pnpm --filter @chess/server <script>`,
+build and run both together in workerd, the runtime of Cloudflare Workers, as in production; the
+dev servers of the Worker and of the app both default to port 5173, and the second one started
+takes the next free port, which Vite prints:
 
 | Script    | Purpose                                                                      |
 | --------- | ---------------------------------------------------------------------------- |
-| `dev`     | Run the Worker and the page in workerd on port 5173, without `_headers`      |
-| `build`   | Build the page into `apps/server/dist/client/` and the Worker beside it      |
+| `dev`     | Run the Worker and the app in workerd on port 5173, without `_headers`       |
+| `build`   | Build the app into `apps/server/dist/client/` and the Worker beside it       |
 | `preview` | Serve that build in workerd on port 4173, with the headers of `_headers`     |
 | `deploy`  | Deploy that build to Cloudflare: Workers Builds runs it on `master`          |
 | `upload`  | Upload that build as a version with its own preview URL, without deploying   |
 | `test`    | Run the tests of the Worker once; the root `pnpm test` runs them with others |
 
-The build also writes `app/.wrangler/deploy/config.json`, which Git ignores, beside the page it
-builds; `deploy` and `upload` name the generated `dist/chess/wrangler.json` instead.
+The build also writes `apps/web/.wrangler/deploy/config.json`, which Git ignores, beside the app
+it builds; `deploy` and `upload` name the generated `dist/chess/wrangler.json` instead.
 
 ## Tests
 
-`pnpm test` runs Vitest on the projects that `vitest.config.js` lists: `app`, the tests of the
-page in `test/`, and one project per folder of `apps/` and of `packages/`, which its own
-`vitest.config.js` describes. The tests are named `*.test.js`, or `*.test.jsx` for those of React
-components.
+`pnpm test` runs Vitest on the projects that `vitest.config.js` lists: `tooling`, the tests of the
+tooling of the repository in `test/`, and one project per folder of `apps/` and of `packages/`,
+which its own `vitest.config.js` describes. The tests are named `*.test.js`, or `*.test.jsx` for
+those of React components.
 
 The `web` project runs the tests of the React app, `apps/web`, on top of its Vite config, so that
 they compile the JSX as the build does:
@@ -176,20 +175,29 @@ they compile the JSX as the build does:
   `useOnlineStatus` hooks of `apps/web/src/hooks/`;
 - in Node.js, `apps/web/test/build.test.js`: a production build in a temporary folder, whose
   `index.html` must hold no inline script, style element, style attribute nor event handler
-  attribute, which the Content Security Policy of `app/public/_headers` would block, and whose
+  attribute, which the Content Security Policy of `apps/web/public/_headers` would block, and whose
   stylesheet loads the Latin subset of the three fonts of the texts and the font of the chess
   pieces, a subset of at most 10 KB, and nothing else, from `/assets/`; the head of its page,
   which links the favicons, the iOS touch icon, the web app manifest and a `theme-color` per
   appearance, and the manifest itself and the icons at their sizes; and its service worker,
   `sw.js` at the root, which precaches every other file of the build, the engine and its license,
   the manifest and the icons included, takes the open pages at once and reloads none, and which
-  only the script of the page registers;
+  only the script of the page registers; and the files that a build copies to the root of the
+  site as they are, `_headers`, `robots.txt`, the sitemap and the social preview, which the
+  service worker leaves out;
+- in Node.js, `apps/web/test/index-page.test.js`: the head of the page of the app, its title,
+  which the uptime monitor looks for, its description, its canonical address, its tags for social
+  networks, its preview image of 1200x630, which `utils.js` reads without decoding it, and the
+  no-break space before a colon;
+- in Node.js, `apps/web/test/public-files.test.js`: `robots.txt`, the sitemap, which lists the
+  home alone, and the HSTS header and the Content Security Policy of `_headers`;
 - in Node.js, `apps/web/test/app-icons.test.js`: the icons that the Vite plugin of
   `scripts/app-icons/` writes to `public/`, each at its size, the mark of `app-icon.svg` on the
   dark `ground` and inside the safe zone of a maskable icon, and the plugin itself, which tests
   skip;
 - in Node.js, `apps/web/test/preview-headers.test.js`: the Vite plugin that makes `vite preview`
-  of the app send the headers of `app/public/_headers`, its patterns, a splat or an exact path;
+  of the app send the headers of `apps/web/public/_headers`, its patterns, a splat or an exact
+  path;
 - in Node.js, `apps/web/test/engine-files.test.js`: the copy of the engine, its WebAssembly and its
   license to `public/engine/`, and the Vite plugin that makes it, which tests skip;
 - in Node.js, `apps/web/test/engine-strength.test.js` and `engine-strength-games.test.js`: the
@@ -200,12 +208,15 @@ they compile the JSX as the build does:
   output as the generator, every color and shadow of `tokens.json` in each theme, and every value
   of the reference `docs/design/system/tokens.css`.
 
-The `server` project runs `apps/server/test/worker.test.js` in workerd, with the Cloudflare Vitest
-plugin: the bindings of `wrangler.jsonc`, and the files of `app/public/` as the static assets, so
-it needs no build. It asks the Worker for unknown paths, a navigation, `HEAD` and the methods that
-static assets refuse, and a public file, and checks the status, the French 404 page and every
-header that `_headers` sets on every page, which its Vitest config reads in Node.js and hands to
-the tests. V8 measures its coverage in workerd too.
+The `server` project runs the tests of `apps/server/test/` in workerd, with the Cloudflare Vitest
+plugin: the bindings of `wrangler.jsonc`, and as the static assets a copy of the page of the app
+and of the root files of `apps/web/public/`, which its Vitest config makes, so it needs no build.
+`worker.test.js` asks the Worker for every route of the app, in capitals, with a trailing slash,
+an encoded letter or a query, for unknown paths, `HEAD` and the methods that static assets refuse,
+and for a public file, and checks the status, the page and every header that `_headers` sets on
+every page, which its Vitest config reads in Node.js and hands to the tests; `pages.test.js` checks
+the matching of a path with the routes of the app, bad values included. V8 measures its coverage
+in workerd too.
 
 The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 
@@ -221,82 +232,51 @@ The `rules` project runs the tests of `packages/rules/test/` in Node.js:
 - `castling.test.js`, `colors.test.js`, `draws.test.js`, `moves.test.js` and `squares.test.js`:
   the helpers of the modules of the rules.
 
-The `app` project runs the tests of `test/`:
+The `tooling` project runs the tests of `test/` in Node.js:
 
-- the tests that need no DOM run in Node.js:
-  - `alert-choices.test.js`, `board-navigation.test.js`, `game-over.test.js`, `labels.test.js`,
-    `notation.test.js` and `status.test.js`: the helpers of the game modules of `app/js/`;
-  - `saved-game.test.js`: the format of the saved game and the replay of its moves;
-  - `accessibility-style.test.js`: the reduced motion and the square focus of the stylesheet;
-  - `not-found-page.test.js`: the French 404 page, parsed with happy-dom's `DOMParser`;
-  - `redirect.test.js`: the page that redirects the old GitHub Pages URL;
-  - `public-files.test.js`: the build copy of the root files, `robots.txt`, the sitemap and the
-    HSTS header;
-  - `icons.test.js`: the favicons and the iOS touch icon that both pages declare, their PNG
-    sizes, and their files in the build;
-  - `commitlint.test.js`: the ticket reference rule, the bot commits and the pull
-    request titles of commitlint;
-  - `e2e-helpers.test.js`: the helpers of the browser tests, the contrast ratios of WCAG
-    and the reading of `_headers` included;
-  - `landscape-helpers.test.js`: the checks of the panels and capture zones of the landscape layout;
-- the tests that need a DOM run in happy-dom, chosen by a `// @vitest-environment happy-dom`
-  comment on their first line:
-  - `index-page.test.js`: the head of the page and its social preview image;
-  - `accessibility-page.test.js`: the landmarks, the board, the move list and the screen reader
-    names;
-  - `french-punctuation.test.js`: the French punctuation of the shown texts;
-  - `copyright.test.js`: the footer year;
-  - `main.test.js`: the UI controller, the game found after a reload included;
-  - `saved-game-storage.test.js`: the saved game in `localStorage`, full or refused included;
-  - `piece-factory.test.js`: the piece factory;
-  - `rendering.test.js`: the pieces, square labels, status, result, captures, check, game over
-    board and move list;
-  - `selection.test.js`: the selected square, its moves and what a click does;
-  - `last-move.test.js`: the squares of the last move and their mark on the board; this test and
-    `selection.test.js` set their positions with the FEN reader of the rules, `loadFen`;
-  - `roving-focus.test.js`: the keyboard focus of the board;
-  - `square-nodes.test.js`: the square nodes of the page;
-  - `promotion.test.js`: the promotion choice;
-  - `alerts.test.js`: the game over dialog;
+- `redirect.test.js`: the page that redirects the old GitHub Pages URL;
+- `commitlint.test.js`: the ticket reference rule, the bot commits and the pull request titles of
+  commitlint;
+- `e2e-helpers.test.js`: the helpers of the browser tests, the contrast ratios of WCAG, the reading
+  of `_headers` and the console errors of a 404 page included;
 - `prepare-commit-msg.test.js` runs Git in temporary repositories to test the hook that adds the
   ticket trailer.
 
-`pnpm test:coverage` adds a V8 coverage report of `app/js/` and of the `src/` folder of every
-package and app: a summary in the terminal and an HTML report in `coverage/`, which Git and Prettier
-ignore. It fails when the app or a package, on its own files, drops under the thresholds of
-`vitest.config.js` (100% of lines and functions, 99% of statements, 98% of branches), and the CI
-runs it in the `check` job.
+`pnpm test:coverage` adds a V8 coverage report of the `src/` folder of every app and package: a
+summary in the terminal and an HTML report in `coverage/`, which Git and Prettier ignore. It fails
+when the app or a package, on its own files, drops under the thresholds of `vitest.config.js` (100%
+of lines and functions, 99% of statements, 98% of branches), and the CI runs it in the `check` job.
 
 ### Browser tests
 
 `pnpm test:e2e` runs Playwright on the production build, in Chromium, Firefox and WebKit, and on a
-WebKit and a Chromium phone. It builds the Worker and its page (`pnpm --filter @chess/server
-build`), serves them in workerd with `vite preview` on a free port, and runs the `*.spec.js` files
-of `e2e/`. The Worker sends the headers of `app/public/_headers`: a test fails when a page comes
-without its Content Security Policy, and on any console error, a blocked script or style included.
-`headers.spec.js` checks, in desktop Chromium alone, the headers of the home page, of the hashed
-script and stylesheet, of the public files and of the 404 page, against the rules of `_headers`. The
-suite also builds the React app and serves `apps/web/dist/` on a second free port, for the specs of
-`e2e/web/`, with `vite preview`, which sends the headers of `_headers` through a plugin of the app:
-the pages, the worker of the engine and the responses that the service worker keeps for offline all
-carry the policy of the site. `design-system.spec.js` checks the theme of a first visit, also as
-painted before the script runs, and the kept choice, and, on every screen in both themes, that each
-text keeps the 4.5:1 of WCAG AA, at rest and with a link hovered, but those of a disabled control,
-of a picture or of a decoration hidden from assistive technologies, which WCAG leaves out, the
-coordinates of the game board aside, which players read, has a line height set by the tokens, and is
-drawn in a font loaded from `/assets/` of the site, the chess pieces included, which makes no
-request to another origin. It checks that the screens with a board, and only those, preload the font
-of the pieces, and, in Chromium, whose DevTools protocol tells which font drew a text, that the
-site's font draws every piece the page shows. It also lays out on the home a group of Choice tiles,
-with the classes of the design system alone, and checks that each tile and its two lines take the
-type of the tokens, not the default of a button, and, with a keyboard, the `brass-ink` ring of each
-tile. `app-shell.spec.js` checks that every screen sits under the header, whose logo leads home, and
-has the title of its document, that the theme control switches the theme and keeps the choice after
-a reload, that the keyboard reaches each control of the header, then the two buttons of the
-not-found screen, with the `brass-ink` focus ring of the design system, and the size of the header
-on each side of 720 px and on the narrowest phone. `home.spec.js` checks that each action of phase 2
-of the home opens its route, its layouts on each side of 720 px with no sideways scroll, the squares
-of its board, and its focus rings and time controls under a keyboard. `not-found.spec.js` checks the
+WebKit and a Chromium phone. It builds the Worker and the app (`pnpm --filter @chess/server build`),
+serves them in workerd with `vite preview` on a free port, and runs the `*.spec.js` files of `e2e/`.
+The Worker sends the headers of `apps/web/public/_headers`: a test fails when a page comes without
+its Content Security Policy, and on any console error, a blocked script or style included, but the
+failed load of a page that answers 404 on purpose. `headers.spec.js` checks the status and the
+headers of every route of the app on a direct load and a reload, of an unknown path, which answers
+404 with the not-found screen, of the hashed scripts and stylesheets, of the public files, of the
+service worker and of the manifest, against the rules of `_headers`; the pages, the worker of the
+engine and the responses that the service worker keeps for offline all carry the policy of the site.
+`design-system.spec.js` checks the theme of a first visit, also as painted before the script runs,
+and the kept choice, and, on every screen in both themes, that each text keeps the 4.5:1 of WCAG AA,
+at rest and with a link hovered, but those of a disabled control, of a picture or of a decoration
+hidden from assistive technologies, which WCAG leaves out, the coordinates of the game board aside,
+which players read, has a line height set by the tokens, and is drawn in a font loaded from
+`/assets/` of the site, the chess pieces included, which makes no request to another origin. It
+checks that the screens with a board, and only those, preload the font of the pieces, and, in
+Chromium, whose DevTools protocol tells which font drew a text, that the site's font draws every
+piece the page shows. It also lays out on the home a group of Choice tiles, with the classes of the
+design system alone, and checks that each tile and its two lines take the type of the tokens, not
+the default of a button, and, with a keyboard, the `brass-ink` ring of each tile.
+`app-shell.spec.js` checks that every screen sits under the header, whose logo leads home, and has
+the title of its document, that the theme control switches the theme and keeps the choice after a
+reload, that the keyboard reaches each control of the header, then the two buttons of the not-found
+screen, with the `brass-ink` focus ring of the design system, and the size of the header on each
+side of 720 px and on the narrowest phone. `home.spec.js` checks that each action of phase 2 of the
+home opens its route, its layouts on each side of 720 px with no sideways scroll, the squares of its
+board, and its focus rings and time controls under a keyboard. `not-found.spec.js` checks the
 not-found screen on a desktop in both themes, its buttons stacked across the screen on three phones,
 and its knight, which holds still when the device asks for reduced motion. `local-game.spec.js`
 plays the local game by clicks, taps and the keyboard: « Hors ligne possible » in the panel of a
@@ -340,27 +320,35 @@ buttons stacked across three phones with no sideways scroll. `install.spec.js` c
 the installability criteria on the manifest as Chromium parsed it (`Page.getAppManifest`), since
 `Page.getInstallabilityErrors` no longer reports them; in every browser, that the icons come as
 pictures and stay available offline with the manifest, and that `theme-color` follows the theme of
-the device, of the header switch and of each tile of the settings. The photo behind the page loses
-its blur, which WebKit paints slowly without a GPU, except in the specs that set `keepPhotoBlur`,
-such as `contrast.spec.js`. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md)
-lists what they check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic
-scrollbars of a desktop window, which take room from the page where the overlay ones of a phone take
-none. `forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
+the device, of the header switch and of each tile of the settings. `saved-game.spec.js` checks that
+a game that the former page kept in `localStorage` goes on in the local game of the app, which the
+home leads to, the position, the captures and the side to move after a reload, « Rejouer », which
+forgets the game, and the saved games that cannot be replayed, which show the starting position.
+`move-markers.spec.js` checks the dot of an empty target and the ring of a capture under its piece,
+which move no square, and the tints of the last move and of the selection; `move-list.spec.js`, a
+turn number of three digits and the longest moves whole on one line, and the focus of the list;
+`promotion.spec.js`, the four pieces of the choice within the window, Tab and Shift+Tab kept on
+them, and the focus given back to the promoted piece; `layout.spec.js`, from 320x568 to 1280x800,
+the 64 squares in a grid, white at the bottom, and the whole board without scrolling, clear of the
+strips and of the panel; `game-result.spec.js`, the card of a checkmate and of a resignation clear
+of the board, which the end of the game does not move; `ios-button-color.spec.js`, with the blue
+that WebKit gives buttons on iOS under the rules of the page, that no text shows it and that each
+keeps 4.5:1. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
+check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars of a
+desktop window, which take room from the page where the overlay ones of a phone take none.
+`forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
 emulation, but paints the normal colors of the page. The `mobile-webkit` project runs the other
 specs on an emulated iPhone SE (320x568, touch), and the `mobile-chromium` project on an emulated
 Android phone, a Pixel 7 (412x839, touch). There the helpers tap the squares and buttons instead of
-clicking them, and the phones skip the mouse hover tests and the keyboard tests of
-`promotion.spec.js`, since a touch screen has no mouse nor Tab key; they check instead that a tap
-leaves no hover look on the promotion pieces and the social icons. `contrast.spec.js` checks that
-every text of the game frame outside the board keeps the 4.5:1 of WCAG AA over any photo, and that
-the title, the footer and the social icons keep theirs over the pixels of the photo behind them.
+clicking them, and the phones skip the mouse hover tests and the keyboard tests, since a touch
+screen has no mouse nor Tab key.
 
-`capture-images.spec.js` rewrites the social preview `app/public/og-image.jpg` (1200x630) and the
-README screenshot `docs/screenshot.webp` (1280x800) from the production build: a game after three
-moves, with a knight selected and the photo kept blurred. The suite skips it, since it changes
-tracked files. Refresh both images after a visible change of the page, in Chromium only, and
-update the alt texts of `og:image:alt` in `app/index.html` and of the screenshot above if the
-scene changes:
+`capture-images.spec.js` rewrites the social preview `apps/web/public/og-image.jpg` (1200x630,
+from a window of 1680x882 where the whole game fits) and the README screenshot
+`docs/screenshot.webp` (1280x800) from the production build: a local game after three moves, with
+a knight selected. The suite skips it, since it changes tracked files. Refresh both images after a
+visible change of the game screen, in Chromium only, and update the alt texts of `og:image:alt` in
+`apps/web/index.html` and of the screenshot above if the scene changes:
 
 ```bash
 CAPTURE_IMAGES=1 pnpm test:e2e e2e/capture-images.spec.js --project=chromium
@@ -378,10 +366,9 @@ The three browsers serve the five projects of `playwright.config.js`: `chromium`
 `--project=<project>` runs one of them alone, such as `pnpm test:e2e --project=firefox`.
 
 A test that fails on an open layout issue is marked `test.fixme`, with the issue number in its
-title, and shows as skipped until that issue is fixed. Three layout tests are `test.fixme` in
-Firefox on macOS only, whose system fonts differ from those of the CI: the deviation
-CHESS-212-E1, [#266](https://github.com/AIssoufi/chess/issues/266), names them. A failure writes
-its error context to `test-results/`, which Git and Prettier ignore.
+title, and shows as skipped until that issue is fixed; none is, Firefox on macOS included, whose
+system fonts differ from those of the CI ([#266](https://github.com/AIssoufi/chess/issues/266)). A
+failure writes its error context to `test-results/`, which Git and Prettier ignore.
 
 ## Project structure
 
@@ -392,49 +379,26 @@ its error context to `test-results/`, which Git and Prettier ignore.
   workflows/         CI, commit message checks, actionlint, the layout measure, the live check and
                      the GitHub Pages redirect
 .husky/              Git hooks: lint-staged, the ticket trailer and commitlint
-app/                 Vite root: the page, its styles and images
-  css/               Styles and images
-  js/                Game code
-    alerts/          Game over dialog: writes the winner or the draw reason, shows and hides it,
-                     and tells whether the button that closed it starts a new game
-    board-navigation/ Keyboard navigation of the board: the key moves and the roving focus
-    copyright/       Writes the current year at the end of the footer copyright
-    game-over/       Move outcome (check, mate, stalemate, draw) and its alert
-    labels/          French names shown to the players: the pieces and the squares for screen
-                     readers, the colors, the draw reasons and the special moves
-    last-move/       Marks the start and target squares of the last move on the board
-    main.js          Wiring: listens to the board, the promotion, the dialog and the new game
-                     button, calls the modules, and replays the saved game on load
-    new-game/        The selector of the button that starts a new game
-    notation/        French SAN of the move list, through the rules, and the turns of the list
-    PieceFactory.js  Creates the DOM node of a piece from its type and color
-    promotion/       Promotion choice: a modal dialog that keeps the focus on the pieces of the
-                     pawn color and reads the click
-    rendering/       Renders the pieces, square labels, status, result, captures, check and the
-                     move list, with the selectors of the board, its squares and the panels
-    saved-game/      Keeps the moves of the game in localStorage (key ec-game) after each move,
-                     and replays them on load, so that a reload finds the game in progress
-    selection/       Selected square, its moves and their highlight, and what a click does
-    squares/         The square nodes of the page (getSquareNode in nodes.js)
-    status/          Status announcement: the last move, whose turn it is and the game outcome,
-                     and the result of a finished game on its own
-  public/            Files copied as they are to the build: the _headers of the static assets, the
-                     404 page and its stylesheet, the SVG favicon, its 32x32 PNG fallback and
-                     the 180x180 iOS touch icon (apple-touch-icon.png), the 1200x630 social
-                     preview image (og-image.jpg), robots.txt and the sitemap
 apps/                Applications of the pnpm workspace
   server/            @chess/server: the Cloudflare Worker that serves the site
-    src/index.js     Worker entry: hands a request that matched no static asset to the assets
-                     binding, which answers an unknown path with the 404 page
+    src/index.js     Worker entry: answers a request that matched no static asset with the page
+                     of the app, from the assets binding, with a 200 on a route of the app and a
+                     404 elsewhere; pages/ matches a path with the routes of ROUTE_PATHS
     test/            Tests of the Worker, in workerd
-    vite.config.js   Vite config: the Cloudflare plugin builds the page of app/ as the static
-                     assets and the Worker beside it, into dist/
-    vitest.config.js The Vitest project of the Worker, with the Cloudflare plugin
-    wrangler.jsonc   Worker config: its name, its compatibility date and its static assets
-  web/               @chess/web: the React app of the redesign, not served yet
-    index.html       The page that Vite builds, around the root element of the app, with the
+    vite.config.js   Vite config: on the root of apps/web, the plugins of the app and the
+                     Cloudflare plugin build the app as the static assets and the Worker beside
+                     it, into dist/
+    vitest.config.js The Vitest project of the Worker, with the Cloudflare plugin, and the copy
+                     of the page and of the root files of the app that it serves as assets
+    wrangler.jsonc   Worker config: its name, its compatibility date and its static assets,
+                     whose unmatched paths reach the Worker (not_found_handling: none)
+  web/               @chess/web: the React app that the site serves
+    index.html       The page that Vite builds, around the root element of the app, with its
+                     description, its canonical address, its tags for social networks, the
                      links of the icons and a theme-color per appearance of the device
-    public/          Not tracked: engine/, the Stockfish script, its WebAssembly and its license
+    public/          Files copied as they are to the build: the _headers of the static assets,
+                     the 1200x630 social preview (og-image.jpg), robots.txt and the sitemap; and,
+                     not tracked, engine/, the Stockfish script, its WebAssembly and its license
                      (COPYING), which the engine-files plugin copies from the stockfish package,
                      and the icons, which the app-icons plugin draws from docs/design/assets/
     scripts/         design-system/: writes tokens.css from docs/design/tokens.json and copies
@@ -443,7 +407,7 @@ apps/                Applications of the pnpm workspace
                      engine/: the Vite plugin that copies the engine to public/engine/ when Vite
                      starts; strength/, which measures the Elo of the levels, for
                      `pnpm --filter @chess/web engine-strength`; preview-headers/: the Vite
-                     plugin that makes `vite preview` send the headers of app/public/_headers;
+                     plugin that makes `vite preview` send the headers of public/_headers;
                      app-icons/: the Vite plugin that draws the favicons, the iOS touch icon
                      and the icons of the manifest in public/ when Vite starts, with sharp
     src/             JavaScript with JSDoc; a component is a .jsx file in its own folder, beside
@@ -465,7 +429,7 @@ apps/                Applications of the pnpm workspace
                      replays the moves with @chess/rules, view/ reads what the screen shows,
                      labels/ the French names of the squares and the live region's sentences,
                      pieces/ the pieces taken and the material, saved-game/ the game kept in
-                     localStorage (ec-game, as the current page, with the draw its players
+                     localStorage (ec-game, as the page before the app, with the draw its players
                      agreed to or the resignation), endings/ the draws of every mode and the
                      move of a resignation, levels/ the 8 levels of the computer, sources/
                      the game sources, which start and replay their sessions with utils.js:
@@ -500,13 +464,15 @@ apps/                Applications of the pnpm workspace
       utils/         Helpers shared by the screens: pieces.js, toPieceGlyph, which writes the
                      glyph of a piece in its text presentation
     test/            Tests outside the components: the Content Security Policy, the fonts, the
-                     icons, the manifest and the service worker of the build, the plugins of the
-                     app icons and of the preview headers, and the drift of tokens.css,
-                     bundle.css and the theme colors from docs/design/
-    vite.config.js   Vite config: the React plugin, kept off the sources of @chess/rules so that
-                     their coverage matches their own tests, the plugins of the engine files and
-                     of the app icons, vite-plugin-pwa, which builds the web app manifest and the
-                     service worker, and the plugin of the preview headers
+                     icons, the manifest and the service worker of the build, the head of the
+                     page, the public files, the plugins of the app icons and of the preview
+                     headers, and the drift of tokens.css, bundle.css and the theme colors from
+                     docs/design/
+    vite.config.js   Vite config: createAppPlugins, which the Worker builds the app with too: the
+                     React plugin, kept off the sources of @chess/rules so that their coverage
+                     matches their own tests, the plugins of the engine files and of the app
+                     icons, and vite-plugin-pwa, which builds the web app manifest and the
+                     service worker; then the plugin of the preview headers
     vitest.config.js The Vitest project of the app, on top of its Vite config
     vitest.setup.js  Unmounts what each test rendered
 commitlint/          Ticket reference rule, bot commits and the pull request title config
@@ -519,10 +485,8 @@ docs/                Documentation, and the README screenshot (screenshot.webp)
   deviations/        The designer's guide to the deviation issues, in French, and the files
                      where the deviations were written until 2026-12-08
   evolution.md       The tools and the architecture since 2018
-e2e/                 Browser tests (Playwright): the layout, landscape, scrollbar, contrast,
-                     forced colors, photo blur, footer, move marker, move list, piece cursor,
-                     promotion, game, game result, saved game and response header specs, the
-                     image capture, and helpers; web/ holds the specs of the React app
+e2e/                 Browser tests (Playwright): one spec per screen or concern of the app, the
+                     image capture, and helpers/
 packages/            Packages of the pnpm workspace
   rules/             @chess/rules: the rules of chess, without DOM or network, and their tests
     src/             ES modules, no build step; index.js is the public API that package.json
@@ -549,9 +513,10 @@ packages/            Packages of the pnpm workspace
     vitest.config.js The Vitest project of the rules
 playwright.config.js Playwright config: the browsers, and the preview server on a free port
 redirect/            Page that redirects the old GitHub Pages URL to the new domain
-test/                Unit tests of the app
+test/                Unit tests of the tooling: the redirect page, commitlint, the Git hook and
+                     the helpers of the browser tests
 vitest.config.js     Vitest config: the projects of the workspace and the coverage thresholds of
-                     each package
+                     each app and package
 ```
 
 ## The rules API
@@ -656,9 +621,9 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   - `check`: compares the projects of `playwright.config.js` with the matrix of `e2e`, then runs
     `pnpm audit --audit-level high` (which fails on an advisory of high or critical severity),
     `pnpm format:check`, `pnpm lint`, `pnpm test:coverage` (which fails under the coverage
-    thresholds), `pnpm build`, `pnpm --filter @chess/web build`, the build of the React app, and
-    `pnpm --filter @chess/server build`, the build of the Worker, on the Node.js version of
-    `.nvmrc` (26);
+    thresholds), `pnpm build`, the build of the React app that Pages makes, and
+    `pnpm --filter @chess/server build`, the build of the Worker and of the app it serves, on the
+    Node.js version of `.nvmrc` (26);
   - `test (node 24)`: `pnpm test` again on Node.js 24;
   - `playwright-version`: reads the exact `@playwright/test` version of the lockfile;
   - `e2e (chromium)`, `e2e (firefox)`, `e2e (webkit)`, `e2e (mobile-webkit)` and
@@ -679,17 +644,22 @@ The PGN reader reads a stored game back, for the review screen to replay it move
 - **The Worker** (`apps/server`) serves the game on https://chess.issoufi.fr and on
   https://chess.issoufi-adam1.workers.dev: Workers Builds, the Git integration of Cloudflare
   Workers, builds it and deploys `master`, and uploads every other branch as a version with its
-  own preview URL (see [Worker settings](#worker-settings) and [Domain](#domain)). The page is
-  served from the root of the domain, so Vite keeps its default `base` of `/`. An unknown path
-  answers 404 with `app/public/404.html`, a French page that links back to the game, through the
-  `not_found_handling` of `wrangler.jsonc`; the root `pnpm preview` serves the game page there
-  instead.
+  own preview URL (see [Worker settings](#worker-settings) and [Domain](#domain)). The app is
+  served from the root of the domain, so Vite keeps its default `base` of `/`. Each route of the
+  app answers 200 with its page on a direct load or a reload, and any other path 404 with the same
+  page, whose screen « Page introuvable » links back to the game: `not_found_handling` of
+  `wrangler.jsonc` is `none`, so a path that matches no static asset reaches the Worker, which
+  matches it with `ROUTE_PATHS`; the root `pnpm preview` serves the page with a 200 there instead.
+  A visitor of the page that the site served before the app gets the app at the next load: that
+  page registered no service worker and its HTML is served with `max-age=0, must-revalidate`, so
+  no cache keeps it.
 - **Cloudflare Pages**, the former host, stays behind the Worker as a fallback until its
   retirement, planned 14 days after the move, around 2026-12-22 (#284). It still builds the root
-  `pnpm build` of `master` and of every other branch, and links a preview URL from each pull
-  request (see [Cloudflare Pages settings](#cloudflare-pages-settings)), but visitors of
+  `pnpm build` of `master` and of every other branch, the React app, and links a preview URL from
+  each pull request (see [Cloudflare Pages settings](#cloudflare-pages-settings)), but visitors of
   https://chess.issoufi.fr reach it only when the Worker cannot take a request. Both hosts read
-  the same `_headers`, so the site keeps its headers on either.
+  the same `_headers`, so the site keeps its headers on either. Pages serves its own 404 page on a
+  route of the app, which only a load from the home reaches there.
 - **GitHub Pages redirect** (`deploy.yml`): on a push to `master` that changes `redirect/` or the
   workflow, or when run by hand, publishes `redirect/` to the old URL,
   https://aissoufi.github.io/chess/, with a copy of its `index.html` as `404.html`. The page sends
@@ -703,7 +673,7 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   - **`live-check.yml`** is the deeper check: every hour on https://chess.issoufi.fr, or by hand
     on any origin, such as https://chess.issoufi-adam1.workers.dev, the Worker's own URL, it
     checks that the site serves its home page, the scripts and styles it links, the social preview
-    image, the favicons and the iOS touch icon, the security headers of `app/public/_headers` (CSP
+    image, the favicons and the iOS touch icon, the security headers of `_headers` (CSP
     with `script-src 'self'`, HSTS and `nosniff`), an `immutable` cache on the hashed script, a
     404 on an unknown path, and that the old GitHub Pages URL still redirects to
     https://chess.issoufi.fr, whatever the host checked. Its hourly schedule is best effort:
@@ -721,7 +691,7 @@ The PGN reader reads a stored game back, for the review screen to replay it move
 ### Worker settings
 
 `apps/server/wrangler.jsonc` sets the Worker: its name, `chess`, its entry, its compatibility date
-and its static assets, which the Cloudflare Vite plugin points at the page it builds. Workers
+and its static assets, which the Cloudflare Vite plugin points at the app it builds. Workers
 Builds and the domain are set up by hand in the Cloudflare dashboard, on the owner's account, not
 in this repository. Workers Builds was set up on 2026-12-08 (#282), with these settings:
 
@@ -744,6 +714,16 @@ in this repository. Workers Builds was set up on 2026-12-08 (#282), with these s
 `issoufi-adam1` is the `workers.dev` subdomain of the account. Run `live-check.yml` by hand with
 https://chess.issoufi-adam1.workers.dev as its host to check the Worker on its own URL, apart from
 the domain.
+
+To roll the site back to an earlier deployment, such as the page that the site served before the
+React app (#389), open Workers & Pages › `chess` › Deployments in the Cloudflare dashboard and
+choose « Rollback » on that version, or run `pnpm --filter @chess/server exec wrangler rollback
+<version-id>` with an API token of the account (`wrangler deployments list` gives the ids). The
+rollback takes effect at once, on the route and on the `workers.dev` URL; the next push to
+`master` deploys again, so revert the faulty commit too. A visitor whose app already installed its
+service worker keeps the app until that worker finds no `sw.js` to update from: the page before
+the app serves none, so the browser keeps the last one it fetched. Deploy a `sw.js` that
+unregisters itself to drop it, or roll forward instead.
 
 ### Domain
 
@@ -794,27 +774,28 @@ in this repository, until its retirement (see [Domain](#domain)):
 
 ### Response headers
 
-`app/public/_headers` sets the response headers of the static assets, which the Worker and Pages
-both read: a one-year immutable cache for the hashed files of `/assets/`, and a Content Security
-Policy, a Permissions Policy, HSTS, `X-Content-Type-Options: nosniff` and `Referrer-Policy:
-strict-origin-when-cross-origin` on every page. Pages sent the last two by itself, the Worker does
-not; nor does it send the `Access-Control-Allow-Origin: *` of Pages, on purpose (#285): nothing
-reads the files of the site from another origin, and the API of phase 3, with its session cookies,
-must not allow it. The policy only allows the scripts, styles, images, requests and workers of the
-site itself, `worker-src 'self'` running the worker of the engine and the service worker of the
-app, and `'wasm-unsafe-eval'`, which lets the engine of the computer compile its WebAssembly and
-runs no JavaScript from a string (ADR 0018), never inline code: a page must hold no `<style>`,
-`style` attribute, inline script or event handler attribute. Change `frame-ancestors` in that file
-to embed the game in another site. HSTS lasts one year and covers this host only, without
-`includeSubDomains` or `preload`, since this repository does not serve the parent `issoufi.fr`. The
-rules apply to what the static assets answer, through the assets binding too, but not to a response
-that the code of the Worker builds itself: such a response sets its own headers.
+`apps/web/public/_headers` sets the response headers of the static assets, which the Worker and
+Pages both read, the page of each route of the app included: a one-year immutable cache for the
+hashed files of `/assets/`, and a Content Security Policy, a Permissions Policy, HSTS,
+`X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` on every
+page. Pages sent the last two by itself, the Worker does not; nor does it send the
+`Access-Control-Allow-Origin: *` of Pages, on purpose (#285): nothing reads the files of the site
+from another origin, and the API of phase 3, with its session cookies, must not allow it. The policy
+only allows the scripts, styles, images, requests and workers of the site itself, `worker-src
+'self'` running the worker of the engine and the service worker of the app, and
+`'wasm-unsafe-eval'`, which lets the engine of the computer compile its WebAssembly and runs no
+JavaScript from a string (ADR 0018), never inline code: a page must hold no `<style>`, `style`
+attribute, inline script or event handler attribute. Change `frame-ancestors` in that file to embed
+the game in another site. HSTS lasts one year and covers this host only, without `includeSubDomains`
+or `preload`, since this repository does not serve the parent `issoufi.fr`. The rules apply to what
+the static assets answer, through the assets binding too, but not to a response that the code of the
+Worker builds itself: such a response sets its own headers.
 
 ### Offline play and updates
 
 The React app of `apps/web` registers a service worker, `sw.js`, that `vite-plugin-pwa` builds with
-Workbox, once its page has loaded, in a production build alone. The site serves `app/` until the
-switch to the React app, so no visitor gets that worker yet. It precaches every file of the build:
+Workbox, once its page has loaded, in a production build alone. It precaches every file of the
+build:
 `index.html`, the hashed scripts, stylesheet and fonts of `/assets/`, the icons and the web app
 manifest, and the engine of `/engine/`, its WebAssembly and its license, about 2.4 MB. After one
 visit, the app loads without a network: the worker answers every address of the app with the

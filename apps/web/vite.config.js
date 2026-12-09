@@ -76,19 +76,29 @@ const SERVICE_WORKER_PLUGIN_OPTIONS = {
 };
 
 /**
- * Vite config of the React app: the dev server, the build into `dist/` and its preview. The React
- * plugin compiles the JSX and, in the dev server only, adds Fast Refresh; the engine plugin puts
- * the files of Stockfish in `public/engine/`, which the site serves at `/engine/`; the icons
- * plugin draws the icons of the app in `public/`; the PWA plugin writes the web app manifest and
- * the service worker of the build; and the preview sends the headers of `_headers`, as the Worker
- * does.
+ * The plugins of the app, which its own config and that of the Worker share: the Worker builds the
+ * app as its static assets (`apps/server/vite.config.js`). The React plugin compiles the JSX and,
+ * in a dev server only, adds Fast Refresh; the engine plugin puts the files of Stockfish in
+ * `public/engine/`, which the site serves at `/engine/`; the icons plugin draws the icons of the
+ * app in `public/`; and the PWA plugin writes the web app manifest and the service worker of the
+ * build. Each call makes new plugins, the PWA one with its own copy of the options it completes.
+ *
+ * @returns {import('vite').PluginOption[]} The plugins, in the order they run.
  */
-export default defineConfig({
-  plugins: [
+export function createAppPlugins() {
+  return [
     react({ exclude: [...NON_REACT_FILES] }),
     engineFiles(),
     appIcons(),
-    VitePWA(SERVICE_WORKER_PLUGIN_OPTIONS),
-    previewHeaders(),
-  ],
+    VitePWA(structuredClone(SERVICE_WORKER_PLUGIN_OPTIONS)),
+  ];
+}
+
+/**
+ * Vite config of the React app: its dev server, its build into `dist/` and the preview of that
+ * build, with the plugins of `createAppPlugins`, and the one that makes the preview send the
+ * headers of `_headers`, as the Worker does.
+ */
+export default defineConfig({
+  plugins: [...createAppPlugins(), previewHeaders()],
 });

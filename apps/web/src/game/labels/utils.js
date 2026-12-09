@@ -149,7 +149,7 @@ function describeOutcome({ outcome, color, winner, isCheck, drawReason }) {
 }
 
 /**
- * Writes what screen readers announce after each move, as the current page does: the move, then
+ * Writes what screen readers announce after each move, as the former page did: the move, then
  * the end of the game, or the side to play and whether it is in check.
  *
  * @param {object} params

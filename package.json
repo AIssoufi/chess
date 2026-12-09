@@ -1,7 +1,7 @@
 {
   "name": "chess",
   "version": "2.0.0",
-  "description": "A chess game for two players in the browser, in vanilla JavaScript",
+  "description": "A chess game in the browser, for two players on one screen or against the computer",
   "homepage": "https://chess.issoufi.fr",
   "type": "module",
   "packageManager": "pnpm@12.16.1",
@@ -9,9 +9,9 @@
     "node": "^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "start": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "start": "pnpm --filter @chess/web dev",
+    "build": "pnpm --filter @chess/web build --outDir ../../dist --emptyOutDir",
+    "preview": "pnpm --filter @chess/web preview --outDir ../../dist",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
@@ -23,7 +23,7 @@
   "keywords": [
     "chess",
     "game",
-    "vanilla-javascript"
+    "react"
   ],
   "author": "ADAM Issoufi",
   "license": "MIT",
@@ -34,10 +34,8 @@
     ],
     "*.{json,css,html,md,yml,yaml}": "prettier --write"
   },
-  "dependencies": {
-    "@chess/rules": "workspace:*"
-  },
   "devDependencies": {
+    "@chess/rules": "workspace:*",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/lint": "^21.3.0",

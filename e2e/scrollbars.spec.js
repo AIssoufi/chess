@@ -1,25 +1,17 @@
-import { FRAME_SELECTOR, PHONE_LANDSCAPE_VIEWPORT } from './helpers/board/constants.js';
-import { readLayout } from './helpers/board/utils.js';
+import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
 import { expect, test } from './helpers/fixtures.js';
 
-/**
- * Chromium options for the classic scrollbars of a desktop window, which take room from the page:
- * Playwright hides scrollbars in headless Chromium, and macOS draws overlay ones that take none.
- */
+/** Chromium draws a classic scrollbar, which takes room from the page, with these options. */
 const CLASSIC_SCROLLBARS_LAUNCH_OPTIONS = Object.freeze({
   args: ['--disable-features=OverlayScrollbar'],
   ignoreDefaultArgs: ['--hide-scrollbars'],
 });
 
-/**
- * Windows whose page is taller than the screen, so a vertical scrollbar takes its width: the
- * narrowest supported width, a phone upright, the 600px window of #48 and a phone held sideways.
- */
+/** The windows where the page of the game scrolls, so that the scrollbar takes room from it. */
 const SCROLLING_VIEWPORTS = Object.freeze([
   { width: 320, height: 568 },
   { width: 390, height: 800 },
   { width: 600, height: 800 },
-  PHONE_LANDSCAPE_VIEWPORT,
 ]);
 
 test.use({ launchOptions: CLASSIC_SCROLLBARS_LAUNCH_OPTIONS });
@@ -39,19 +31,22 @@ for (const viewport of SCROLLING_VIEWPORTS) {
   test.describe(`at ${width}x${height} with a classic scrollbar`, () => {
     test.use({ viewport });
 
-    test('keeps the board inside the game frame, without scrolling sideways', async ({ page }) => {
-      await page.goto('/');
-      const frameLocator = page.locator(FRAME_SELECTOR);
-      await expect(frameLocator).toBeVisible();
+    test('keeps the board inside the page, without scrolling sideways', async ({ page }) => {
+      await page.goto(ROUTE_PATHS.localGame);
+      const board = page.locator('.board');
+      await expect(board).toBeVisible();
 
-      const { board, scrollWidth, clientWidth } = await readLayout(page);
-      const viewportWidth = await page.evaluate(() => window.innerWidth);
-      const frame = await frameLocator.boundingBox();
+      const { scrollWidth, clientWidth, innerWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        innerWidth: window.innerWidth,
+      }));
+      const { x, width: boardWidth } = await board.boundingBox();
 
-      expect(clientWidth, 'the scrollbar takes room from the page').toBeLessThan(viewportWidth);
+      expect(clientWidth, 'the scrollbar takes room from the page').toBeLessThan(innerWidth);
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
-      expect(board.left).toBeGreaterThanOrEqual(frame.x);
-      expect(board.right).toBeLessThanOrEqual(frame.x + frame.width);
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x + boardWidth).toBeLessThanOrEqual(clientWidth);
     });
   });
 }

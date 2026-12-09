@@ -19,7 +19,7 @@ const APP_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BUILD_TIMEOUT_MS = 60_000;
 
 /**
- * What the Content Security Policy of app/public/_headers refuses in a page, an event handler
+ * What the Content Security Policy of public/_headers refuses in a page, an event handler
  * attribute aside: a script without `src`, a style element and a style attribute.
  */
 const INLINE_CODE_SELECTOR = 'script:not([src]), style, [style]';
@@ -92,6 +92,22 @@ const SERVICE_WORKER_CALLS = Object.freeze([
   'createHandlerBoundToURL',
 ]);
 
+/**
+ * The files of `public/` that only the server and the robots read, which a build copies as they
+ * are and the service worker leaves out: the rules of the response headers, which the Worker
+ * applies and never serves, the files of the search engines, and the picture of the social
+ * previews.
+ */
+const SERVER_AND_ROBOT_FILES = Object.freeze([
+  '_headers',
+  'robots.txt',
+  'sitemap.xml',
+  'og-image.jpg',
+]);
+
+/** The folder of the files that a build copies to the root of the site as they are. */
+const PUBLIC_DIR = join(APP_ROOT, 'public');
+
 /** The file of the web app manifest in a build, which `vite-plugin-pwa` writes. */
 const MANIFEST_FILE = 'manifest.webmanifest';
 
@@ -122,17 +138,18 @@ const EXPECTED_MANIFEST = Object.freeze({
  *
  * @param {string} html The page.
  * @returns {Promise<{ links: Record<string, string>[], themeColors: Record<string, string>[] }>}
- *   The attributes of each `<link>` that is not a stylesheet, and of each `theme-color`, in
- *   document order.
+ *   The attributes of each `<link>` to a file of the site, but the stylesheets, which the build
+ *   links itself, and of each `theme-color`, in document order. The canonical address names the
+ *   site, not a file, and is left out.
  */
 async function readHead(html) {
   const window = new Window();
   const document = new window.DOMParser().parseFromString(html, 'text/html');
   const readAttributes = (element) =>
     Object.fromEntries([...element.attributes].map(({ name, value }) => [name, value]));
-  const links = [...document.head.querySelectorAll('link:not([rel="stylesheet"])')].map(
-    readAttributes
-  );
+  const links = [
+    ...document.head.querySelectorAll('link:not([rel="stylesheet"]):not([rel="canonical"])'),
+  ].map(readAttributes);
   const themeColors = [...document.head.querySelectorAll('meta[name="theme-color"]')].map(
     readAttributes
   );
@@ -258,9 +275,10 @@ describe('readCssUrls', () => {
 });
 
 describe('readHead', () => {
-  it('reads the links but the stylesheets, and the theme colors, with their attributes', async () => {
+  it('reads the links but the stylesheets and the canonical address, and the theme colors', async () => {
     const html =
-      '<head><link rel="icon" href="/favicon.svg" type="image/svg+xml">' +
+      '<head><link rel="canonical" href="https://chess.issoufi.fr/">' +
+      '<link rel="icon" href="/favicon.svg" type="image/svg+xml">' +
       '<link rel="stylesheet" href="/assets/index.css">' +
       '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">' +
       '<meta name="description" content="x"></head>';
@@ -308,6 +326,18 @@ describe('readPrecacheUrls', () => {
     expect(readPrecacheUrls('[{url:"a.js"},{url:"b.js",revision:null}]')).toEqual(['b.js']);
   });
 });
+
+/**
+ * Tells whether a build holds a file at the root of the site.
+ *
+ * @param {object} params
+ * @param {{ fileName: string }[]} params.files The files of the build.
+ * @param {string} params.name The path of the file under the build folder.
+ * @returns {boolean} Whether the build holds it.
+ */
+function hasFile({ files, name }) {
+  return files.some(({ fileName }) => fileName === name);
+}
 
 describe('the build of the app', () => {
   /** The files of one build, shared by the tests of this group. */
@@ -415,13 +445,17 @@ describe('the build of the app', () => {
   });
 
   it('precaches every other file of the build: the page, its code, the fonts and the engine', () => {
+    // Each of them is in the build, so that leaving them out hides no file that the build lost.
+    expect(SERVER_AND_ROBOT_FILES.every((name) => hasFile({ files, name }))).toBe(true);
+
     const [serviceWorker] = readTextFiles({
       files,
       isWanted: (fileName) => fileName === SERVICE_WORKER_FILE,
     });
     const otherFiles = files
       .map(({ fileName }) => fileName)
-      .filter((fileName) => fileName !== SERVICE_WORKER_FILE);
+      .filter((fileName) => fileName !== SERVICE_WORKER_FILE)
+      .filter((fileName) => !SERVER_AND_ROBOT_FILES.includes(fileName));
     const precached = readPrecacheUrls(serviceWorker);
 
     expect(precached.toSorted()).toEqual(otherFiles.toSorted());
@@ -437,6 +471,13 @@ describe('the build of the app', () => {
     );
     expect(new Set(precached).size).toBe(precached.length);
     expect(precached.filter((url) => url.endsWith('.woff2'))).toHaveLength(FONT_COUNT);
+  });
+
+  it.each(SERVER_AND_ROBOT_FILES)('copies %s to the root of the site as it is', async (name) => {
+    const [built] = files.filter(({ fileName }) => fileName === name);
+    const source = new Uint8Array(await readFile(join(PUBLIC_DIR, name)));
+
+    expect(built?.source).toEqual(source);
   });
 
   it('updates itself at once and answers every navigation with the page', () => {

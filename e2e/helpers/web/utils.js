@@ -230,3 +230,22 @@ export function readTokenColor({ page, token }) {
     return color;
   }, token);
 }
+
+/**
+ * Waits for the animations of the page that end, such as the slide of a move, the glow of the
+ * board or the fall of a king, or for their cancellation by the next state; a pulse that repeats
+ * for ever does not end, and is left out.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<void>} Resolves once every finite animation is over.
+ */
+export async function waitForEndOfAnimations(page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+        .map(({ finished }) => finished.catch(() => {}))
+    )
+  );
+}

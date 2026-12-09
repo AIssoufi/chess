@@ -12,9 +12,10 @@ const COVERAGE_THRESHOLDS = Object.freeze({
 });
 
 /**
- * One Vitest run for the whole workspace: the tests of the app, in `test/`, and the project of
- * each package, which its own `vitest.config.js` describes. The coverage is measured once for all
- * of them, and each package must reach the thresholds on its own files.
+ * One Vitest run for the whole workspace: the project of each app and package, which its own
+ * `vitest.config.js` describes, and the tests of the tooling of the repository, in `test/`. The
+ * coverage is measured once for all of them, and each app and package must reach the thresholds on
+ * its own files.
  */
 export default defineConfig({
   test: {
@@ -23,7 +24,7 @@ export default defineConfig({
       'packages/*',
       {
         test: {
-          name: 'app',
+          name: 'tooling',
           include: ['test/**/*.test.js'],
           // Tests run in Node.js; a test of DOM code opts into happy-dom with a
           // `// @vitest-environment happy-dom` comment on its first line.
@@ -33,11 +34,10 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['app/js/**/*.js', 'apps/*/src/**/*.{js,jsx}', 'packages/*/src/**/*.js'],
+      include: ['apps/*/src/**/*.{js,jsx}', 'packages/*/src/**/*.js'],
       reporter: ['text', 'html'],
-      // One entry per package: a new package adds its own.
+      // One entry per app and package: a new one adds its own.
       thresholds: {
-        'app/js/**': { ...COVERAGE_THRESHOLDS },
         'apps/server/src/**': { ...COVERAGE_THRESHOLDS },
         'apps/web/src/**': { ...COVERAGE_THRESHOLDS },
         'packages/rules/src/**': { ...COVERAGE_THRESHOLDS },

@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
-import { CSP_HEADER_NAME, EVERY_PAGE_PATTERN, HEADERS_FILE } from './server/constants.js';
-import { findHeaderValue, parseHeaderRules } from './server/utils.js';
+import {
+  CSP_HEADER_NAME,
+  EVERY_PAGE_PATTERN,
+  HEADERS_FILE,
+  NOT_FOUND_STATUS,
+} from './server/constants.js';
+import { findHeaderValue, isNotFoundPageError, parseHeaderRules } from './server/utils.js';
 
 /** The Content Security Policy that `_headers` sets on every page of the site. */
 const PAGE_POLICY = findHeaderValue({
@@ -13,28 +18,21 @@ if (PAGE_POLICY === null) {
   throw new Error(`No ${CSP_HEADER_NAME} for ${EVERY_PAGE_PATTERN} in ${HEADERS_FILE}`);
 }
 
-/**
- * The style that lifts the blur of the photo behind the page. WebKit on the Linux CI image paints
- * without a GPU and takes 140 ms for a frame of it at 1280x800, against 25 ms without the blur,
- * which makes every test that moves the page several times slower.
- */
-const NO_PHOTO_BLUR_STYLE = 'body::before { filter: none; }';
-
-/**
- * Lifts the blur of the photo in the current document. The fixture runs it as an init script, so in
- * every document the page loads, before its own scripts. The sheet is built from a script, since
- * the Content Security Policy of the page refuses an inline style.
- *
- * @param {string} style The style that lifts the blur.
- */
-function adoptPhotoBlurLift(style) {
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(style);
-  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-}
-
 /** The name of the Content Security Policy header in the headers that Playwright reads. */
 const CSP_HEADER_KEY = CSP_HEADER_NAME.toLowerCase();
+
+/** The Playwright resource type of a page. */
+const PAGE_RESOURCE_TYPE = 'document';
+
+/**
+ * Tells whether a response is that of a page, rather than of a script, a stylesheet or a picture.
+ *
+ * @param {import('@playwright/test').Response} response A response of the site.
+ * @returns {boolean} Whether it answers the request of a page.
+ */
+function isPageResponse(response) {
+  return response.request().resourceType() === PAGE_RESOURCE_TYPE;
+}
 
 /**
  * Reads the Content Security Policy that the server sent with a page.
@@ -60,7 +58,7 @@ async function readPagePolicy(response) {
 export async function openPageWithoutPolicy(context) {
   const page = await context.newPage();
   await page.route('**/*', async (route) => {
-    const isPage = route.request().resourceType() === 'document';
+    const isPage = route.request().resourceType() === PAGE_RESOURCE_TYPE;
     if (!isPage) return route.continue();
 
     const response = await route.fetch();
@@ -74,29 +72,18 @@ export async function openPageWithoutPolicy(context) {
 
 /**
  * The Playwright `test`, with a page whose every document must come with the Content Security
- * Policy of `_headers`, which the Worker sends, and the preview of `apps/web` too, that fails its
- * test on any uncaught error or console error of the game, a violation of that policy included, and
- * that shows the photo without its blur unless the test sets `keepPhotoBlur`. A page that the
- * service worker of `apps/web` serves from its cache keeps the headers it was precached with.
+ * Policy of `_headers`, which the Worker sends, and that fails its test on any uncaught error or
+ * console error of the page, a violation of that policy included, but the 404 that the browser
+ * logs for the page of an unknown path, which the Worker answers with that status on purpose. A
+ * page that the service worker of the app serves from its cache keeps the headers it was precached
+ * with.
  */
 export const test = base.extend({
-  // The tests that read the real background behind the texts, such as the contrast spec, keep the
-  // blur with `test.use({ keepPhotoBlur: true })`.
-  keepPhotoBlur: [false, { option: true }],
-  photoBlurLift: [
-    async ({ page, keepPhotoBlur }, use) => {
-      const isBlurLifted = !keepPhotoBlur;
-      if (isBlurLifted) await page.addInitScript(adoptPhotoBlurLift, NO_PHOTO_BLUR_STYLE);
-      await use(isBlurLifted);
-    },
-    { auto: true },
-  ],
   contentSecurityPolicy: [
     async ({ page }, use) => {
       const pagePolicies = [];
       page.on('response', (response) => {
-        const isPage = response.request().resourceType() === 'document';
-        if (isPage) pagePolicies.push(readPagePolicy(response));
+        if (isPageResponse(response)) pagePolicies.push(readPagePolicy(response));
       });
       await use(PAGE_POLICY);
 
@@ -110,12 +97,25 @@ export const test = base.extend({
   pageErrors: [
     async ({ page }, use) => {
       const errors = [];
+      const consoleErrors = [];
+      const notFoundPages = new Set();
       page.on('pageerror', (error) => errors.push(error.message));
+      page.on('response', (response) => {
+        const isNotFoundPage = isPageResponse(response) && response.status() === NOT_FOUND_STATUS;
+        if (isNotFoundPage) notFoundPages.add(response.url());
+      });
       page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
+        if (message.type() !== 'error') return;
+        consoleErrors.push({ text: message.text(), url: message.location().url });
       });
       await use(errors);
-      expect(errors).toEqual([]);
+
+      // Filtered once the test is over: the browser may log the 404 of a page before Playwright
+      // reports its response.
+      const unexpectedConsoleErrors = consoleErrors
+        .filter(({ text, url }) => !isNotFoundPageError({ text, url, notFoundPages }))
+        .map(({ text }) => text);
+      expect([...errors, ...unexpectedConsoleErrors]).toEqual([]);
     },
     { auto: true },
   ],
