@@ -52,6 +52,20 @@ one into a dark square. A piece takes the classes `ec-piece ec-piece--white` or
   Enter chooses.
 - Click then click, or drag and drop. An illegal move shakes the piece for 200 ms and brings it
   back.
+- Drag and drop, in detail (deviation #395, from #317):
+  - the cursor is an open hand (`grab`) over a piece of the side to move, and a closed hand
+    (`grabbing`) while it is dragged, as over the handle of the sheets;
+  - past 8 px of movement, the piece is selected, its moves show, and it follows the pointer,
+    centered under it, raised and enlarged as a selected piece; a press that does not move stays a
+    click;
+  - after a refused drop, the piece stays selected, its moves shown;
+  - dropped on its own square or off the board, it slides back to its square without a jolt and
+    stays selected;
+  - while it is dragged, and until it settles on a square, the piece is drawn above everything
+    else, the board, its rounded corners and the panel included, and follows the pointer anywhere
+    in the window: the edge of the board never cuts it;
+  - on a touch screen, a finger on a piece of the side to move drags it rather than scrolling the
+    page; anywhere else on the board, it scrolls the page.
 - The board of the home screen has no action: it is a picture (`role="img"`), without buttons,
   named after its position, « Échiquier, position après 1. e4 e5 2. Cf3 ». The side to move is
   not in that name, since the card next to the board says it.
