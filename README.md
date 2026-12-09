@@ -314,6 +314,11 @@ Chromium phone, whose touches go through the browser as a real finger's do: a dr
 without scrolling the page, a piece settles from where it was let go, a drop on a square it cannot
 reach shakes it and leaves the position, a drop on its own square or off the board brings it back,
 the side that waits drags nothing, and reduced motion fades the piece instead of shaking it.
+`board-cursor.spec.js` reads the cursor that the browser computes for each square: the open hand
+on the pieces of the side to move that have a move, the hand on the squares that the selected
+piece can move to unless the settings hide them, the closed hand over the whole board during a
+drag, and the arrow everywhere else, so on the whole board while a promotion waits for its piece,
+while the computer thinks and after a checkmate or a draw, until a new game.
 `game-effects.spec.js` reads the pixels of the canvas of the particles: a capture bursts into
 shards around its square, which then fade, a win drops confetti in every color of the board in
 both themes, which never take the focus nor a click and go for a new game, and a device that asks

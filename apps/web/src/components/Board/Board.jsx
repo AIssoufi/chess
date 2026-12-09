@@ -62,7 +62,9 @@ import './Board.css';
  * rings), the king in check, and, unless told otherwise, the coordinates in the corners. One
  * square takes the Tab key, the arrows move the focus from square to square as the board is shown,
  * and Enter or Space choose a square. A piece of `draggableSquares` can also be dragged to a
- * square, where it settles, or shakes and goes back when the move is refused. The move just
+ * square, where it settles, or shakes and goes back when the move is refused. The mouse shows the
+ * open hand over a piece of `draggableSquares`, the hand over each of `targets`, the closed hand
+ * over the whole board during a drag, and the arrow elsewhere. The move just
  * played slides in, and the board tells its screen when it takes a piece, which it hides on its
  * square for the screen to fly away, or fades out when the page reduces its motion; the board does
  * not know the rules nor the mode.

@@ -52,6 +52,11 @@ one into a dark square. A piece takes the classes `ec-piece ec-piece--white` or
   Enter chooses.
 - Click then click, or drag and drop. An illegal move shakes the piece for 200 ms and brings it
   back.
+- The mouse cursor shows a hand only over what plays (deviation #397): a piece of the side to move
+  that has a legal move, the selected one included, and the squares that the selected piece can
+  move to (`pointer`). Every other square shows the arrow (`default`), and so does the whole board
+  while a promotion waits for its piece, while the computer thinks and once the game is over.
+  During a drag, the cursors of #395 below apply.
 - Drag and drop, in detail (deviation #395, from #317):
   - the cursor is an open hand (`grab`) over a piece of the side to move, and a closed hand
     (`grabbing`) while it is dragged, as over the handle of the sheets;
