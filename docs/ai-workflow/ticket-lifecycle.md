@@ -45,12 +45,17 @@ merged it, as in [#39](https://github.com/AIssoufi/chess/pull/39).
   ticket merges only once it is answered. The `deviation` label stays once the issue closes, so
   [`label:deviation`](https://github.com/AIssoufi/chess/issues?q=is%3Aissue+label%3Adeviation)
   lists every choice a session made alone.
-- The answer is a comment on the issue with a line that starts with `Décision :`. When the
-  provisional choice stays, the issue is closed. When a change is wanted, the `needs-*` label is
-  removed and the issue stays open: the session of the ticket applies it while the ticket is open,
-  and once the ticket has closed, the deviation is a ticket of its own. The pull request that
-  applies it closes it. [`docs/deviations/README.md`](../deviations/README.md) is the designer's
-  guide, in French.
+- The designer answers with exactly one comment on the issue: its first line starts with
+  `Décision :` and can be applied as written, and its last line is the signature
+  `_Décision du designer._` (`_Décision du designer, transmise par le propriétaire._` when the
+  owner posts it). The owner's answers, and the super master's in the owner's place, start with
+  `Décision` too. The designer edits no file: when the decision changes a mockup, a screenshot, the
+  tokens or a design document, the comment says exactly what changes, and the pull request that
+  applies the deviation updates that source. When the provisional choice stays, the issue is
+  closed. When a change is wanted, the `needs-*` label is removed and the issue stays open: the
+  session of the ticket applies it while the ticket is open, and once the ticket has closed, the
+  deviation is a ticket of its own. The pull request that applies it closes it.
+  [`docs/deviations/README.md`](../deviations/README.md) is the designer's guide, in French.
 - Until 2026-12-08 the deviations were written in `docs/deviations/<KEY>.md`, one file per ticket,
   and answered on their `Réponse` line. Those files are an archive: the entries nobody had
   answered became issues, which quote their old identifier, as
