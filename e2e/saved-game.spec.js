@@ -13,13 +13,13 @@ import {
 } from './helpers/game-screen/utils.js';
 
 /**
- * A game as the current page kept it in `localStorage` before the app replaced it, written by hand
+ * A game as the former page kept it in `localStorage` before the app replaced it, written by hand
  * rather than by the serializer of the app: 1. e4 e5 2. Nf3, black to move.
  */
-const CURRENT_PAGE_SAVED_GAME = '{"version":1,"moves":["e2e4","e7e5","g1f3"]}';
+const FORMER_PAGE_SAVED_GAME = '{"version":1,"moves":["e2e4","e7e5","g1f3"]}';
 
-/** The move list of `CURRENT_PAGE_SAVED_GAME`, in French notation, as the list reads its text. */
-const CURRENT_PAGE_MOVE_LIST = '1.e4e52.Cf3';
+/** The move list of `FORMER_PAGE_SAVED_GAME`, in French notation, as the list reads its text. */
+const FORMER_PAGE_MOVE_LIST = '1.e4e52.Cf3';
 
 /** The move of the pawn of b7, which takes the rook of a8 and promotes after `BEFORE_PROMOTION`. */
 const PROMOTING_CAPTURE = Object.freeze({ from: 'b7', to: 'a8' });
@@ -77,9 +77,9 @@ function readSavedGame(page) {
   return page.evaluate((key) => localStorage.getItem(key), SAVED_GAME_KEY);
 }
 
-test('goes on with the game that the current page kept, from the home', async ({ page }) => {
+test('goes on with the game that the former page kept, from the home', async ({ page }) => {
   await page.goto(ROUTE_PATHS.home);
-  await keepSavedGame({ page, text: CURRENT_PAGE_SAVED_GAME });
+  await keepSavedGame({ page, text: FORMER_PAGE_SAVED_GAME });
   await page.reload();
 
   await press(page.getByRole('link', { name: 'Jouer maintenant' }));
@@ -87,7 +87,7 @@ test('goes on with the game that the current page kept, from the home', async ({
   await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.localGame}$`));
   await expect(getBoardSquare({ page, square: 'f3' })).toHaveAccessibleName('f3, cavalier blanc');
   await expect(page.getByText('Aux noirs de jouer', { exact: true })).toBeVisible();
-  await expectMoveList({ page, text: CURRENT_PAGE_MOVE_LIST });
+  await expectMoveList({ page, text: FORMER_PAGE_MOVE_LIST });
 });
 
 test('finds the position, the captures and the side to move after a reload', async ({ page }) => {

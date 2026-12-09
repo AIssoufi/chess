@@ -493,6 +493,32 @@ In the pull request that closes #78:
   nothing, and that reduced motion fades the piece in instead of shaking it. `dragPiece` and
   `dragPieceToPoint` join `e2e/helpers/game-screen/`. The 25 tests of the spec in the five
   projects pass, Firefox on macOS included, with no `test.fixme` and none skipped.
+- Update of 2026-12-09 (#389): the Worker serves the React app in place of the page of `app/`, so
+  the browser tests run against the app alone. One web server, the build of the Worker in workerd,
+  serves every spec; the specs of `e2e/web/`, `move-review.spec.js` and `piece-drag.spec.js`
+  included, move to `e2e/`; and the fixture still checks the Content Security Policy of every
+  document and fails on any console error, but the failed load of a page that answers 404 on
+  purpose. Each check of the former page that still means something is ported to the screens of the
+  app: `headers.spec.js` (each route on a direct load and a reload, an unknown path answering 404
+  with the not-found screen, the hashed files, the public files, the service worker and the
+  manifest), `saved-game.spec.js` (a game kept by the former page goes on in the app, a reload, «
+  Rejouer », and the saved games that cannot be replayed), `forced-colors.spec.js` (the board, the
+  picture of the home and the pieces paint the same with and without forced colors, in Chromium and
+  Firefox, WebKit skipped as before; #390), `move-markers.spec.js`, `move-list.spec.js` (a turn
+  number of three digits and the longest moves whole, on one line), `promotion.spec.js` (the whole
+  choice in the window, Tab and Shift+Tab kept inside, the focus given back), `layout.spec.js` and
+  `scrollbars.spec.js` (from 320x568 to 1280x800), `game-result.spec.js`, `ios-button-color.spec.js`
+  (#193; Firefox skips the promotion choice, whose styles crash its page under an adopted style
+  sheet) and `capture-images.spec.js`, which captures the social preview from a window of 1680x882
+  and scales it down to 1200x630. The checks that only described the former page leave with it:
+  `footer.spec.js` and `photo-blur.spec.js` (the app has neither footer nor photo), the photo
+  contrast of `contrast.spec.js` (`design-system.spec.js` checks every text at 4.5:1 on every
+  screen), `piece-cursor.spec.js` (the app shows the pointer on every square, #397), `game.spec.js`
+  (`local-game.spec.js` plays the same games), `landscape.spec.js` (the redesign has no layout for a
+  phone held sideways yet, #391), the promotion choice left open on Escape (Escape cancels the move,
+  #313), the growth of its pieces under a mouse, and the ring of the selected square, which the
+  board of the redesign tints. Of the 1,310 tests in the five projects, 1,111 pass, Firefox on macOS
+  included, with no `test.fixme`, and 199 are skipped.
 
 ## Alternatives considered
 

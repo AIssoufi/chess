@@ -28,7 +28,7 @@ function restoreSession() {
 /**
  * The source of a local game, two players on one screen: the rules of `@chess/rules` alone,
  * without network. It finds the game in progress after a reload, keeps each move in
- * `localStorage`, under the key of the current page, and forgets it on a new game. While the game
+ * `localStorage`, under the key of the former page, and forgets it on a new game. While the game
  * goes on, the players may take back the last move, agree to a draw, which ends it, or let the
  * side to play resign, which ends it too.
  *

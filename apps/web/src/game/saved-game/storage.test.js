@@ -22,7 +22,7 @@ describe('saved game storage', () => {
     localStorage.clear();
   });
 
-  it('keeps the moves under the key of the current page and reads them back', () => {
+  it('keeps the moves under the key of the former page and reads them back', () => {
     saveGame({ moves: ['e2e4', 'e7e5'] });
 
     expect(localStorage.getItem(SAVED_GAME_KEY)).toBe('{"version":1,"moves":["e2e4","e7e5"]}');

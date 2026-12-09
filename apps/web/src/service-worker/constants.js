@@ -8,8 +8,7 @@ export const SERVICE_WORKER_FILE = 'sw.js';
 export const SERVICE_WORKER_URL = `/${SERVICE_WORKER_FILE}`;
 
 /**
- * The pages that the service worker controls: the whole site, once the app is the site. Until then
- * the Worker serves the current page and no `sw.js`, so nothing registers it on `chess.issoufi.fr`.
+ * The pages that the service worker controls: the whole site, which the app is since #389.
  */
 export const SERVICE_WORKER_SCOPE = '/';
 

@@ -32,10 +32,10 @@ function parseJson(text) {
  */
 
 /**
- * Writes a game as the text that `localStorage` keeps, in the format of the current page: JSON
+ * Writes a game as the text that `localStorage` keeps, in the format of the former page: JSON
  * that holds the version of the format and the moves in UCI, in the order they were played. A
  * draw that the players agreed to adds `"isDrawAgreed":true`, and the resignation of the side to
- * play `"isResigned":true`, which the current page leaves aside, so that the format keeps its
+ * play `"isResigned":true`, which the former page left aside, so that the format keeps its
  * version.
  *
  * @param {object} [params]
@@ -67,7 +67,7 @@ export function serializeSavedGame({ moves, isDrawAgreed, isResigned } = {}) {
  * @param {unknown} text The text kept in `localStorage`, `null` when nothing is kept there.
  * @returns {SavedGame | null} The game, or `null` for a value that is not a string, a text that
  *   is not JSON, a format of another version, and moves that are not a list of strings. A draw
- *   or a resignation flag that is not `true`, or none, as the current page writes, reads as a
+ *   or a resignation flag that is not `true`, or none, as the former page wrote, reads as a
  *   game going on.
  * @example
  * parseSavedGame('{"version":1,"moves":["e2e4"]}');
