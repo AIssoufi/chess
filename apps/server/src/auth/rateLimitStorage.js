@@ -23,6 +23,33 @@ RETURNING "count"`;
 const LAST_REQUEST_SQL = 'SELECT "lastRequest" FROM "rateLimit" WHERE "key" = ?1';
 
 /**
+ * Prepares the deletion of the counts whose last request is older than the longest window.
+ *
+ * @param {object} params
+ * @param {D1Database} params.db The database of the accounts.
+ * @param {number} params.now The current time, in ms.
+ * @returns {D1PreparedStatement} The statement, to run or to batch.
+ */
+function preparePrune({ db, now }) {
+  return db.prepare(PRUNE_SQL).bind(now - RATE_LIMIT_ROW_LIFETIME_MS);
+}
+
+/**
+ * Deletes the counts of the rate limit whose last request is older than the longest window, so
+ * that the hash of an IP address stays at most that window, 15 minutes, plus the interval of the
+ * Cron Trigger that calls it, 15 minutes: half an hour, as the privacy page says (#423).
+ *
+ * @param {object} params
+ * @param {D1Database} params.db The database of the accounts.
+ * @param {number} params.now The current time, in ms.
+ * @returns {Promise<number>} The number of counts deleted.
+ */
+export async function pruneRateLimits({ db, now }) {
+  const { meta } = await preparePrune({ db, now }).run();
+  return meta.changes;
+}
+
+/**
  * Hashes a key of the rate limit with HMAC-SHA-256, keyed with the secret of Better Auth: the same
  * key always gives the same hash, from which nobody without the secret finds the IP address.
  *
@@ -73,7 +100,7 @@ export function createRateLimitStorage({ db, secret }) {
       const windowMs = rule.window * MS_PER_S;
       const hashedKey = await hashRateLimitKey({ secret, key });
       const [, counted, last] = await db.batch([
-        db.prepare(PRUNE_SQL).bind(now - RATE_LIMIT_ROW_LIFETIME_MS),
+        preparePrune({ db, now }),
         db.prepare(CONSUME_SQL).bind(crypto.randomUUID(), hashedKey, now, windowMs, rule.max),
         db.prepare(LAST_REQUEST_SQL).bind(hashedKey),
       ]);

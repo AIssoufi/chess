@@ -1,5 +1,6 @@
 import { serveApi } from './api/serveApi.js';
 import { isApiPath } from './api/utils.js';
+import { pruneRateLimits } from './auth/rateLimitStorage.js';
 import { APP_PAGE_PATH } from './pages/constants.js';
 import { getPageStatus } from './pages/utils.js';
 
@@ -31,5 +32,19 @@ export default {
     if (!page.ok) return page;
 
     return new Response(page.body, { status: getPageStatus(pathname), headers: page.headers });
+  },
+
+  /**
+   * Runs the Cron Trigger of `wrangler.jsonc`, every 15 minutes: deletes the counts of the rate
+   * limit whose window has passed, which hold a hash of an IP address (#423). A Worker without its
+   * database, as in the tests of the pages, has nothing to delete.
+   *
+   * @param {{ scheduledTime: number }} controller The event of the Cron Trigger, with its time.
+   * @param {import('./auth/utils.js').WorkerEnv} env The bindings of the Worker.
+   * @returns {Promise<void>} Settles once the counts are deleted.
+   */
+  async scheduled(controller, env) {
+    const hasDatabase = env.DB !== undefined;
+    if (hasDatabase) await pruneRateLimits({ db: env.DB, now: controller.scheduledTime });
   },
 };

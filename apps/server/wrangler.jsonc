@@ -52,6 +52,10 @@
   // Each Worker Preview answers at `<branch>-chess.issoufi-adam1.workers.dev`: the branch
   // `accounts` is the fixed alias where the accounts are tested (README, « Worker settings »).
   "preview_urls": true,
+  // Every 15 minutes, the Worker deletes the counts of the rate limit whose window has passed, so
+  // that the hash of an IP address stays half an hour at most (#423). The Workers Free plan allows
+  // 5 Cron Triggers per account; the previews receive none, and delete them at each request.
+  "triggers": { "crons": ["*/15 * * * *"] },
   // The settings that `wrangler preview` gives the Worker Preview of each branch, over those above.
   // A preview gets a binding only when it is declared again here: the previews share the database
   // `chess-preview`, never the production one. Their secrets are set apart, with `wrangler preview

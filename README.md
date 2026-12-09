@@ -442,7 +442,8 @@ apps/                Applications of the pnpm workspace
     src/index.js     Worker entry: answers the API under /api/, and a request that matched no
                      static asset with the page of the app, from the assets binding, with a 200
                      on a route of the app and a 404 elsewhere; pages/ matches a path with the
-                     routes of ROUTE_PATHS
+                     routes of ROUTE_PATHS. Its Cron Trigger deletes the expired counts of the
+                     rate limit
     src/api/         The router of /api/: the accounts, or a JSON 404, or a 503 without secrets
     src/auth/        Better Auth: its options, its hooks (pseudo, passwords, privacy) and the
                      storage of its rate limit
@@ -829,8 +830,11 @@ reset link valid for 1 hour, a confirmation link for 24 hours. The session cooki
 The passwords are hashed with scrypt in the `PasswordHasher` Durable Object, whose requests may
 spend more CPU than the 10 ms that the Workers Free plan gives the Worker (#413). The database
 keeps neither the IP address nor the browser of a session nor a photo: `0001_better_auth.sql`
-forbids them and the hooks of `src/auth/hooks.js` clear them, and the rate limit keeps an HMAC of
-each IP address, deleted after 15 minutes (#416).
+forbids them and the hooks of `src/auth/hooks.js` clear them (#416). The rate limit keeps an HMAC
+of each IP address, keyed with `BETTER_AUTH_SECRET`, and deletes it once its window has passed:
+at the next request, and every 15 minutes through the Cron Trigger of `wrangler.jsonc`, so that
+it stays half an hour at most, as the privacy page says (#423). The Workers Free plan allows 5
+Cron Triggers per account; the Worker Previews get none and delete at each request only.
 
 The accounts use these resources of the owner's Cloudflare account; `wrangler.jsonc` binds them,
 its `previews` block for the Worker Previews:

@@ -1,7 +1,12 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RATE_LIMIT_ROW_LIFETIME_MS } from '../../src/auth/constants.js';
-import { createRateLimitStorage, hashRateLimitKey } from '../../src/auth/rateLimitStorage.js';
+import {
+  createRateLimitStorage,
+  hashRateLimitKey,
+  pruneRateLimits,
+} from '../../src/auth/rateLimitStorage.js';
+import worker from '../../src/index.js';
 import { CLIENT_IP, resetAccounts } from '../helpers/accounts.js';
 
 /** The secret that keys the hashes of the tests. */
@@ -147,5 +152,67 @@ describe('createRateLimitStorage', () => {
     expect(rows[0].key).toBe(
       await hashRateLimitKey({ secret: SECRET, key: 'recent|/sign-in/email' })
     );
+  });
+});
+
+/**
+ * Writes a count of the rate limit, as `consume` does.
+ *
+ * @param {object} params
+ * @param {string} params.key The hash of the key.
+ * @param {number} params.lastRequest The time of its last request, in ms.
+ * @returns {Promise<unknown>} Settles once the count is written.
+ */
+function insertCount({ key, lastRequest }) {
+  return env.DB.prepare(
+    'INSERT INTO "rateLimit" ("id", "key", "count", "lastRequest") VALUES (?1, ?1, 1, ?2)'
+  )
+    .bind(key, lastRequest)
+    .run();
+}
+
+/**
+ * Reads the keys of the counts left in the database.
+ *
+ * @returns {Promise<string[]>} The keys, oldest first.
+ */
+async function readKeys() {
+  return (await readRows()).map(({ key }) => key);
+}
+
+describe('pruneRateLimits', () => {
+  it('deletes the counts older than the longest window, and gives their number', async () => {
+    await insertCount({ key: 'old', lastRequest: START_MS - 1 });
+    await insertCount({ key: 'limit', lastRequest: START_MS });
+    await insertCount({ key: 'recent', lastRequest: START_MS + 60_000 });
+
+    const now = START_MS + RATE_LIMIT_ROW_LIFETIME_MS;
+    expect(await pruneRateLimits({ db: env.DB, now })).toBe(1);
+    expect(await readKeys()).toEqual(['limit', 'recent']);
+  });
+
+  it('deletes nothing from an empty table', async () => {
+    expect(await pruneRateLimits({ db: env.DB, now: START_MS })).toBe(0);
+  });
+});
+
+describe('the Cron Trigger of the Worker', () => {
+  it('deletes the expired counts at the time of the event', async () => {
+    await insertCount({ key: 'old', lastRequest: START_MS - 1 });
+    await insertCount({ key: 'recent', lastRequest: START_MS + 1 });
+
+    const scheduledTime = START_MS + RATE_LIMIT_ROW_LIFETIME_MS;
+    await worker.scheduled({ scheduledTime }, env);
+    expect(await readKeys()).toEqual(['recent']);
+  });
+
+  it('does nothing on a Worker without its database', async () => {
+    await insertCount({ key: 'old', lastRequest: START_MS - 1 });
+
+    const scheduledTime = START_MS + RATE_LIMIT_ROW_LIFETIME_MS;
+    await expect(worker.scheduled({ scheduledTime }, { ...env, DB: undefined })).resolves.toBe(
+      undefined
+    );
+    expect(await readKeys()).toEqual(['old']);
   });
 });
