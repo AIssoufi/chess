@@ -59,3 +59,13 @@
   right: 6%;
   bottom: 4%;
 }
+
+/*
+ * In forced colors mode, the picture keeps the colors of the theme, as the board of a game does:
+ * its squares are backgrounds, which the browser would paint in one system color (#389).
+ */
+@media (forced-colors: active) {
+  .board-picture {
+    forced-color-adjust: none;
+  }
+}

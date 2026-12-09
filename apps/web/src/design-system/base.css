@@ -43,3 +43,14 @@ body {
 .ec-icon-btn {
   box-sizing: border-box;
 }
+
+/*
+ * In forced colors mode, such as the high contrast of Windows, a chess piece keeps the colors of
+ * its side: both sides share one glyph per piece, which only the colors and the outline of
+ * bundle.css tell apart, and the browser would paint both in the system color of the text (#389).
+ */
+@media (forced-colors: active) {
+  .ec-piece {
+    forced-color-adjust: none;
+  }
+}

@@ -267,3 +267,15 @@
 :root[data-motion='reduced'] .board__taken {
   animation: board-fade-out 150ms linear forwards;
 }
+
+/*
+ * In forced colors mode, such as the high contrast of Windows, the board keeps the colors of the
+ * theme: the browser would otherwise paint every square in one system color, drop the marks of the
+ * selection, of the last move and of the check, and the focus ring of a square, which are
+ * backgrounds and shadows, and draw the pieces of both sides alike (#389).
+ */
+@media (forced-colors: active) {
+  .board {
+    forced-color-adjust: none;
+  }
+}
