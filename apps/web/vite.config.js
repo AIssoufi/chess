@@ -1,8 +1,11 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { MANIFEST_ICONS } from './scripts/app-icons/constants.js';
+import { appIcons } from './scripts/app-icons/icons.js';
 import { engineFiles } from './scripts/engine/copy.js';
 import { previewHeaders } from './scripts/preview-headers/plugin.js';
+import { THEME_COLORS, THEMES } from './src/design-system/theme/constants.js';
 import { SERVICE_WORKER_FILE } from './src/service-worker/constants.js';
 
 /**
@@ -15,25 +18,52 @@ const NON_REACT_FILES = Object.freeze([/\/node_modules\//, /\/packages\/rules\//
 
 /**
  * The files of a build that the service worker keeps for offline play: the app shell (the page,
- * its script and its stylesheet), the fonts under `/assets/`, and the engine of `/engine/`, its
- * script, its WebAssembly and its license, `COPYING`, which has no extension.
+ * its script and its stylesheet), the fonts under `/assets/`, the icons at the root of the site,
+ * and the engine of `/engine/`, its script, its WebAssembly and its license, `COPYING`, which has
+ * no extension. `vite-plugin-pwa` adds the web app manifest itself.
  */
-const PRECACHED_FILES = Object.freeze(['**/*.{html,js,css,woff2,wasm}', 'engine/COPYING']);
+const PRECACHED_FILES = Object.freeze(['**/*.{html,js,css,woff2,wasm,png,svg}', 'engine/COPYING']);
 
 /**
- * The options of the service worker of the app, which `vite-plugin-pwa` writes into the build with
- * Workbox (docs/architecture.md, The web app). It precaches `PRECACHED_FILES` and answers every
- * navigation with the page, so that the app loads without the network. A new deployment brings a
- * new worker, which takes over at once (`skipWaiting`, `clientsClaim`) without reloading the open
- * pages: a game in progress goes on with the code it loaded, and the next load of the page runs the
- * new version. `src/service-worker/` registers it, so the plugin injects nothing in the page, and
- * the app has no web app manifest. Not frozen: the plugin completes the options it receives.
+ * The web app manifest, which lets a browser install the app (docs/design/system/README.md, Logo
+ * and favicon): its name, the word « Jeu d'échecs » that the title of the home page and the uptime
+ * monitor share, the colors of the `ground` token of the dark theme, the default one, and the
+ * icons drawn from `app-icon.svg`. A manifest has a single color for each member: the page then
+ * sets its `theme-color` to the theme shown. Not frozen: the plugin completes the manifest.
+ */
+const WEB_APP_MANIFEST = {
+  name: "Jeu d'échecs",
+  short_name: 'Échecs',
+  // Left out, rather than the English description of package.json that the plugin would take.
+  description: undefined,
+  lang: 'fr',
+  // The identity of the installed app, the default one, kept if `start_url` ever changes.
+  id: '/',
+  start_url: '/',
+  scope: '/',
+  display: 'standalone',
+  theme_color: THEME_COLORS[THEMES.dark],
+  background_color: THEME_COLORS[THEMES.dark],
+  icons: MANIFEST_ICONS.map((icon) => ({ ...icon })),
+};
+
+/**
+ * The options of `vite-plugin-pwa`, which writes into the build the web app manifest, linked from
+ * the page, and the service worker of the app, with Workbox (docs/architecture.md, The web app).
+ * The worker precaches `PRECACHED_FILES` and the manifest, and answers every navigation with the
+ * page, so that the app loads without the network. A new deployment brings a new worker, which
+ * takes over at once (`skipWaiting`, `clientsClaim`) without reloading the open pages: a game in
+ * progress goes on with the code it loaded, and the next load of the page runs the new version.
+ * `src/service-worker/` registers it, so the plugin injects no script in the page. The icons of the
+ * manifest are files of the build that `PRECACHED_FILES` lists, so the plugin does not add them a
+ * second time. Not frozen: the plugin completes the options it receives.
  */
 const SERVICE_WORKER_PLUGIN_OPTIONS = {
   strategies: 'generateSW',
   filename: SERVICE_WORKER_FILE,
   injectRegister: false,
-  manifest: false,
+  manifest: WEB_APP_MANIFEST,
+  includeManifestIcons: false,
   workbox: {
     globPatterns: [...PRECACHED_FILES],
     navigateFallback: 'index.html',
@@ -48,14 +78,16 @@ const SERVICE_WORKER_PLUGIN_OPTIONS = {
 /**
  * Vite config of the React app: the dev server, the build into `dist/` and its preview. The React
  * plugin compiles the JSX and, in the dev server only, adds Fast Refresh; the engine plugin puts
- * the files of Stockfish in `public/engine/`, which the site serves at `/engine/`; the PWA plugin
- * writes the service worker of the build; and the preview sends the headers of `_headers`, as the
- * Worker does.
+ * the files of Stockfish in `public/engine/`, which the site serves at `/engine/`; the icons
+ * plugin draws the icons of the app in `public/`; the PWA plugin writes the web app manifest and
+ * the service worker of the build; and the preview sends the headers of `_headers`, as the Worker
+ * does.
  */
 export default defineConfig({
   plugins: [
     react({ exclude: [...NON_REACT_FILES] }),
     engineFiles(),
+    appIcons(),
     VitePWA(SERVICE_WORKER_PLUGIN_OPTIONS),
     previewHeaders(),
   ],

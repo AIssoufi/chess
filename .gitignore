@@ -87,3 +87,10 @@ playwright-report/
 
 # The engine of the React app, which its Vite plugin copies from the stockfish package
 apps/web/public/engine/
+
+# The icons of the React app, which its Vite plugin draws from docs/design/assets/
+apps/web/public/favicon.svg
+apps/web/public/favicon-32.png
+apps/web/public/apple-touch-icon.png
+apps/web/public/icon-192.png
+apps/web/public/icon-512.png

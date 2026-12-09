@@ -30,6 +30,7 @@
     "@testing-library/react": "^16.3.3",
     "@vitejs/plugin-react": "^6.3.1",
     "happy-dom": "catalog:",
+    "sharp": "0.35.5",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "2.0.0",
     "vitest": "catalog:"
