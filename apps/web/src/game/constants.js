@@ -9,6 +9,12 @@ export const GAME_OUTCOMES = Object.freeze({
   draw: 'draw',
 });
 
+/**
+ * The reason of a draw that the players agreed to, beside the `DRAW_REASONS` of `@chess/rules`,
+ * which the position alone decides.
+ */
+export const AGREED_DRAW_REASON = 'agreement';
+
 /** The value of each piece type in pawns, which the material advantage of a player adds up. */
 export const PIECE_VALUES = Object.freeze({
   pawn: 1,

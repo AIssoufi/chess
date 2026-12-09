@@ -323,7 +323,7 @@ test.describe('the board settings', () => {
     await turnOver({ page, key: 'autoQueen' });
     await page.evaluate(
       ([key, value]) => localStorage.setItem(key, value),
-      [SAVED_GAME_KEY, serializeSavedGame([...BEFORE_PROMOTION])]
+      [SAVED_GAME_KEY, serializeSavedGame({ moves: [...BEFORE_PROMOTION] })]
     );
 
     await page.goto(ROUTE_PATHS.localGame);

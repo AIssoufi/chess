@@ -106,7 +106,7 @@ async function openKeptGame({ page, moves }) {
   await page.goto(ROUTE_PATHS.localGame);
   await page.evaluate(
     ([key, value]) => localStorage.setItem(key, value),
-    [SAVED_GAME_KEY, serializeSavedGame([...moves])]
+    [SAVED_GAME_KEY, serializeSavedGame({ moves: [...moves] })]
   );
   await page.reload();
 }

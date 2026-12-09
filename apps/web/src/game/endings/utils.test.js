@@ -50,6 +50,7 @@ describe('getDrawEnding', () => {
   it.each([
     ['fifty-move-rule', 'Cinquante coups sans prise ni mouvement de pion.'],
     ['insufficient-material', 'Matériel insuffisant pour mater.'],
+    ['agreement', 'Partie nulle d’un commun accord.'],
   ])('explains a draw by %s', (drawReason, subtitle) => {
     expect(getDrawEnding(drawnView(drawReason))).toEqual({
       title: 'Nulle',

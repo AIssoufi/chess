@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame, playMove } from '../moves/utils.js';
 import { FOOLS_MATE, playGame } from '../test-utils.js';
-import { readGameView } from './utils.js';
+import { readAgreedDrawView, readGameView } from './utils.js';
 
 describe('readGameView', () => {
   it('reads the starting position, white to play, with the moves of every piece that can move', () => {
@@ -45,5 +45,47 @@ describe('readGameView', () => {
 
     expect(view.pieces.e2).toEqual({ type: 'pawn', color: 'white' });
     expect(view.moves).toEqual([]);
+  });
+});
+
+describe('readAgreedDrawView', () => {
+  it('ends a game going on in a draw by agreement, with no legal move', () => {
+    const { view } = playGame(['e2e4', 'e7e5']);
+
+    const drawn = readAgreedDrawView(view);
+
+    expect(drawn.isOver).toBe(true);
+    expect(drawn.legalMoves).toEqual({});
+    expect(drawn.outcome).toEqual({
+      outcome: 'draw',
+      color: 'white',
+      winner: null,
+      isCheck: false,
+      drawReason: 'agreement',
+    });
+    expect(drawn.pieces).toBe(view.pieces);
+    expect(drawn.moves).toBe(view.moves);
+    expect(view.isOver).toBe(false);
+  });
+
+  it('keeps the king in check of a game drawn in check', () => {
+    const { view } = playGame(['e2e4', 'f7f6', 'd1h5']);
+
+    const drawn = readAgreedDrawView(view);
+
+    expect(drawn.checkSquare).toBe('e8');
+    expect(drawn.outcome).toMatchObject({ outcome: 'draw', isCheck: true });
+  });
+
+  it('draws the starting position before any move', () => {
+    const view = readGameView({ game: createGame(), moves: [] });
+
+    expect(readAgreedDrawView(view)).toMatchObject({ isOver: true, lastMove: null });
+  });
+
+  it('keeps the result of a game already over', () => {
+    const { view } = playGame(FOOLS_MATE);
+
+    expect(readAgreedDrawView(view)).toBe(view);
   });
 });

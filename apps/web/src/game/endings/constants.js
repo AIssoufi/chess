@@ -1,4 +1,5 @@
 import { DRAW_REASONS } from '@chess/rules';
+import { AGREED_DRAW_REASON } from '../constants.js';
 
 /**
  * The texts of the end of game card of a draw, in French, the same in every mode: the stalemate
@@ -15,6 +16,7 @@ export const DRAW_REASON_TEXTS = Object.freeze({
   [DRAW_REASONS.insufficientMaterial]: 'Matériel insuffisant pour mater.',
   [DRAW_REASONS.fiftyMoveRule]: 'Cinquante coups sans prise ni mouvement de pion.',
   [DRAW_REASONS.threefoldRepetition]: 'Position répétée trois fois.',
+  [AGREED_DRAW_REASON]: 'Partie nulle d’un commun accord.',
 });
 
 /** The number of moves of a turn, one of each side, which the count of a checkmate counts as one. */

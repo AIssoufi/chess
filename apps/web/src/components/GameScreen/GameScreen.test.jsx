@@ -35,7 +35,7 @@ function ComputerGameScreen({ startEngine }) {
 
 /** Renders the local game, after the moves kept from an earlier visit. */
 function renderGame(moves = []) {
-  if (moves.length > 0) localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame(moves));
+  if (moves.length > 0) localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame({ moves }));
   return render(<LocalGameScreen />);
 }
 

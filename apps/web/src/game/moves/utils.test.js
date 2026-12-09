@@ -9,7 +9,14 @@ import {
   STALEMATE,
   playGame,
 } from '../test-utils.js';
-import { createGame, getGameOutcome, playMove, playUciMove, replayMoves } from './utils.js';
+import {
+  createGame,
+  getGameOutcome,
+  getUciMoves,
+  playMove,
+  playUciMove,
+  replayMoves,
+} from './utils.js';
 
 describe('getGameOutcome', () => {
   it('tells an ongoing game with white to play at the start', () => {
@@ -230,5 +237,17 @@ describe('replayMoves', () => {
     ['a promotion without its letter', [...BEFORE_PROMOTION, 'b7b8']],
   ])('returns null for %s', (_case, moves) => {
     expect(replayMoves(moves)).toBeNull();
+  });
+});
+
+describe('getUciMoves', () => {
+  it('lists the moves in UCI, a promotion with its letter', () => {
+    const { moves } = replayMoves([...BEFORE_PROMOTION, 'b7a8q']);
+
+    expect(getUciMoves(moves)).toEqual([...BEFORE_PROMOTION, 'b7a8q']);
+  });
+
+  it('lists nothing for a game without moves', () => {
+    expect(getUciMoves([])).toEqual([]);
   });
 });
