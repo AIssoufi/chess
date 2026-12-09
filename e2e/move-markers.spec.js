@@ -2,6 +2,7 @@ import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
 import { press } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
+import { waitForEndOfAnimations } from './helpers/web/utils.js';
 
 /** 1. e4 d5: the pawn of white on e4 may then move to the empty e5 or take the pawn on d5. */
 const CAPTURE_OPENING_MOVES = Object.freeze([
@@ -118,6 +119,8 @@ test('paints the piece to capture over its ring', async ({ page }) => {
   await press(getBoardSquare({ page, square: SELECTED_SQUARE }));
   const target = getBoardSquare({ page, square: CAPTURE_TARGET });
   await expect(target.locator('.board__hint--ring')).toHaveCount(1);
+  // The pawn of d5 may still slide from d7, away from the middle of its square.
+  await waitForEndOfAnimations(page);
 
   // The piece and the hint let the presses through to their square: let the probe find them.
   const topClassName = await target.evaluate((node) => {

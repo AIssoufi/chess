@@ -3,6 +3,7 @@ import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
 import { areOverlapping, press, toSides } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { getGameAction, playBoardMoves } from './helpers/game-screen/utils.js';
+import { waitForEndOfAnimations } from './helpers/web/utils.js';
 
 /** The windows of the checks, from the smallest phone to a laptop. */
 const RESULT_VIEWPORTS = Object.freeze([
@@ -59,23 +60,6 @@ function readBoardBoxes(page) {
       const { x, y, width, height } = node.getBoundingClientRect();
       return { x: x + window.scrollX, y: y + window.scrollY, width, height };
     })
-  );
-}
-
-/**
- * Waits for the animations of the page that end, such as the glow of the board and the fall of the
- * king, or their cancellation by the next state; a pulse that repeats for ever does not.
- *
- * @param {import('@playwright/test').Page} page The page.
- */
-function waitForEndOfAnimations(page) {
-  return page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
-        .map(({ finished }) => finished.catch(() => {}))
-    )
   );
 }
 

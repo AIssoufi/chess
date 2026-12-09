@@ -4,6 +4,7 @@ import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
 import { press } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
+import { waitForEndOfAnimations } from './helpers/web/utils.js';
 
 /** The variable that turns the capture on: the images change only when someone asks for it. */
 const CAPTURE_FLAG = 'CAPTURE_IMAGES';
@@ -94,15 +95,7 @@ async function showScene({ page, viewport }) {
   // The focus of the selected square may scroll the page: the image shows it from the top.
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.locator('.board__hint')).toHaveCount(KNIGHT_MOVE_COUNT);
-  // The animations of the move and of the selection end; a pulse that repeats for ever does not.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
-        .map(({ finished }) => finished.catch(() => {}))
-    )
-  );
+  await waitForEndOfAnimations(page);
 }
 
 test('captures the social preview and the README screenshot', async ({ page }, testInfo) => {
