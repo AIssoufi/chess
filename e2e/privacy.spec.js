@@ -27,6 +27,16 @@ const WIDE_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PRIVACY_TITLE = `${SCREEN_NAMES.privacy}${TITLE_SEPARATOR}${SITE_TITLE}`;
 
 /**
+ * The screens that link to the policy at their bottom, as the designer decided in deviation #415,
+ * with the landmark that holds the link: the settings, under their note, and the footer of the
+ * home. The screen « Connexion et inscription » will be the third one.
+ */
+const LINK_PLACES = Object.freeze([
+  { screen: 'settings', path: ROUTE_PATHS.settings, landmark: 'main' },
+  { screen: 'home', path: ROUTE_PATHS.home, landmark: 'contentinfo' },
+]);
+
+/**
  * Presses a link as the project would: a tap on a touch screen, a click elsewhere.
  *
  * @param {import('@playwright/test').Locator} locator The link.
@@ -47,19 +57,21 @@ function readScrollY(page) {
   return page.evaluate(() => window.scrollY);
 }
 
-test('opens at its top from the link at the bottom of the settings', async ({ page }) => {
-  await page.goto(ROUTE_PATHS.settings);
-  const link = page.getByRole('main').getByRole('link', { name: SCREEN_NAMES.privacy });
-  await link.scrollIntoViewIfNeeded();
-  expect(await readScrollY(page)).toBeGreaterThan(0);
+for (const { screen, path, landmark } of LINK_PLACES) {
+  test(`opens at its top from the link at the bottom of the ${screen}`, async ({ page }) => {
+    await page.goto(path);
+    const link = page.getByRole(landmark).getByRole('link', { name: SCREEN_NAMES.privacy });
+    await link.scrollIntoViewIfNeeded();
+    expect(await readScrollY(page)).toBeGreaterThan(0);
 
-  await press(link);
+    await press(link);
 
-  await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.privacy}$`));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCREEN_NAMES.privacy);
-  await expect(page).toHaveTitle(PRIVACY_TITLE);
-  await expect.poll(() => readScrollY(page)).toBe(0);
-});
+    await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.privacy}$`));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCREEN_NAMES.privacy);
+    await expect(page).toHaveTitle(PRIVACY_TITLE);
+    await expect.poll(() => readScrollY(page)).toBe(0);
+  });
+}
 
 test('loads directly, every section in order, and leads back to the settings', async ({ page }) => {
   await page.goto(ROUTE_PATHS.privacy);

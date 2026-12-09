@@ -610,6 +610,19 @@ In the pull request that closes #78:
   and the test lists the colors that never showed. With every confetto drawn in brass, it fails in
   Chromium and WebKit, missing three colors. `waitForServiceWorker` joins `e2e/helpers/web/`, for
   a test that leaves a page right after its load.
+- Update of 2026-12-09 (#415): the home ends with a footer of its own (deviation #415), and
+  `home.spec.js` checks it: its two links by the names that screen readers read, the one to the
+  code opening the repository in a new tab with `noopener noreferrer`, the one to the policy
+  opening `/confidentialite`; and, at each of its five windows, from 1440 to 320 px wide, each
+  link on one line, each line of links centered within 1 px, 88 px above the footer on a wide
+  screen and 32 px on a phone, and 56 px under it, at the end of the page. The keyboard test
+  counts the links of the footer among the stops of the home, after those of its main landmark,
+  and presses the key 32 times at most. `privacy.spec.js` opens the policy at its top from the
+  footer of the home, as from the settings. With the line of links laid out as plain text, the
+  check fails at 320 px in Chromium and WebKit, where the link to the code breaks in two; with
+  space-10 under the footer, it fails at the five windows. The 35 runs of the new tests in the
+  five projects pass, Firefox on macOS included, with no `test.fixme`; the keyboard test stays
+  skipped on the touch phones, as before.
 
 ## Alternatives considered
 

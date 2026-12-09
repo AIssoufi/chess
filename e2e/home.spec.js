@@ -1,5 +1,10 @@
+import {
+  NEW_TAB_HINT,
+  SOURCE_CODE_NAME,
+  SOURCE_CODE_URL,
+} from '../apps/web/src/constants/sourceCode.js';
 import { COMPUTER_SETTINGS_TEXTS } from '../apps/web/src/routes/ComputerSettings/constants.js';
-import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
+import { ROUTE_PATHS, SCREEN_NAMES } from '../apps/web/src/routes/constants.js';
 import { HERO_TITLE } from '../apps/web/src/routes/Home/HomeHero/constants.js';
 import { HERO_BOARD_LABEL } from '../apps/web/src/routes/Home/HomeHero/HeroBoard/constants.js';
 import { expect, test } from './helpers/fixtures.js';
@@ -69,11 +74,32 @@ const PIECE_SHADOW_TOKEN = '--shadow-piece';
 /** The style and the width of the focus ring of the design system. */
 const FOCUS_RING = Object.freeze({ style: 'solid', width: '2px' });
 
-/** The stops of the home in the tab order: its links, one per action of phase 2. */
-const HOME_TAB_STOPS = Object.freeze(PHASE_2_ACTIONS.map(({ name }) => name));
+/**
+ * The links of the footer of the home (deviation #415), as screen readers name them: the one to
+ * the code of the site says that it opens a new tab.
+ */
+const FOOTER_LINKS = Object.freeze([SCREEN_NAMES.privacy, `${SOURCE_CODE_NAME} ${NEW_TAB_HINT}`]);
 
-/** Presses of the key that moves the focus, enough to go past every stop of the page. */
-const MAX_TAB_PRESSES = 16;
+/**
+ * The stops of the home in the tab order, the header aside: its links, one per action of phase 2,
+ * then those of its footer.
+ */
+const HOME_TAB_STOPS = Object.freeze([...PHASE_2_ACTIONS.map(({ name }) => name), ...FOOTER_LINKS]);
+
+/** Presses of the key that moves the focus, enough to go twice past every stop of the page. */
+const MAX_TAB_PRESSES = 32;
+
+/** The space under the line of the footer, `space-9`, the end of the page, in CSS pixels. */
+const FOOTER_BOTTOM_SPACE_PX = 56;
+
+/**
+ * The space between the last section and the footer, that between two sections of the home:
+ * `space-10` on a wide screen, `space-7` on a phone, in CSS pixels.
+ */
+const FOOTER_TOP_SPACES_PX = Object.freeze({ wide: 88, narrow: 32 });
+
+/** The rounding that a browser may give a box, in CSS pixels. */
+const BOX_TOLERANCE_PX = 1;
 
 /**
  * The key that moves the focus to the next element of the page, links included: Safari, and so
@@ -148,10 +174,10 @@ function readPieceStyles(page) {
 
 /**
  * Reads the outline of the element that has the focus, its text, and whether it belongs to the
- * main landmark of the screen.
+ * home itself, its main landmark or its footer, rather than to the header.
  *
  * @param {import('@playwright/test').Page} page The page.
- * @returns {Promise<{ text: string, isInMain: boolean, outline: { style: string, width: string,
+ * @returns {Promise<{ text: string, isInHome: boolean, outline: { style: string, width: string,
  *   color: string } }>} The focused element.
  */
 function readFocusRing(page) {
@@ -160,8 +186,46 @@ function readFocusRing(page) {
     const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(element);
     return {
       text: element.textContent,
-      isInMain: element.closest('main') !== null,
+      isInHome: element.closest('main, footer') !== null,
       outline: { style: outlineStyle, width: outlineWidth, color: outlineColor },
+    };
+  });
+}
+
+/**
+ * Reads the layout of the footer of the home: the lines of its links, each with the left and the
+ * right of its items, the number of lines that the text of each link takes, the space between the
+ * last section and the line of the links, and the space under that line, at the end of the page.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<{ pageWidth: number, rows: { left: number, right: number }[],
+ *   linkLines: number[], spaceAbove: number, spaceUnder: number }>} The layout, in CSS pixels.
+ */
+function readFooterLayout(page) {
+  return page.getByRole('contentinfo').evaluate((footer) => {
+    const line = footer.querySelector('p');
+    const lineBox = line.getBoundingClientRect();
+    const lastSection = document.querySelector('main').lastElementChild.getBoundingClientRect();
+    const rows = new Map();
+    for (const item of line.children) {
+      const { top, left, right } = item.getBoundingClientRect();
+      const row = rows.get(Math.round(top)) ?? { left, right };
+      rows.set(Math.round(top), {
+        left: Math.min(row.left, left),
+        right: Math.max(row.right, right),
+      });
+    }
+    const countTextLines = (link) => {
+      const range = document.createRange();
+      range.selectNodeContents(link.firstChild);
+      return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+    };
+    return {
+      pageWidth: document.documentElement.clientWidth,
+      rows: [...rows.values()],
+      linkLines: [...footer.querySelectorAll('a')].map(countTextLines),
+      spaceAbove: lineBox.top - lastSection.bottom,
+      spaceUnder: document.documentElement.scrollHeight - (lineBox.bottom + window.scrollY),
     };
   });
 }
@@ -217,6 +281,23 @@ test('leaves out the actions and the sections that need an account or the server
   }
 });
 
+test('ends with its footer, which leads to the privacy policy and to the code', async ({
+  page,
+}) => {
+  const footer = page.getByRole('contentinfo');
+  const sourceCodeLink = footer.getByRole('link', { name: FOOTER_LINKS[1], exact: true });
+
+  await expect(footer.getByRole('link')).toHaveText(FOOTER_LINKS);
+  await expect(sourceCodeLink).toHaveAttribute('href', SOURCE_CODE_URL);
+  await expect(sourceCodeLink).toHaveAttribute('target', '_blank');
+  await expect(sourceCodeLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+  await footer.getByRole('link', { name: SCREEN_NAMES.privacy }).click();
+
+  await expect(page).toHaveURL(new URL(ROUTE_PATHS.privacy, SITE_URL).href);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCREEN_NAMES.privacy);
+});
+
 test('draws the 64 squares of the board at one eighth of its side each', async ({ page }) => {
   const { board, squares } = await readBoardBoxes(page);
 
@@ -265,6 +346,20 @@ for (const { width, height, isNarrow } of LAYOUT_VIEWPORTS) {
       });
     });
 
+    test('shows its footer under the last section, its links whole and centered', async ({
+      page,
+    }) => {
+      const { pageWidth, rows, linkLines, spaceAbove, spaceUnder } = await readFooterLayout(page);
+      const spaceAboveExpected = isNarrow ? FOOTER_TOP_SPACES_PX.narrow : FOOTER_TOP_SPACES_PX.wide;
+
+      expect(linkLines).toEqual([1, 1]);
+      for (const { left, right } of rows) {
+        expect(Math.abs((left + right) / 2 - pageWidth / 2)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);
+      }
+      expect(Math.abs(spaceAbove - spaceAboveExpected)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);
+      expect(Math.abs(spaceUnder - FOOTER_BOTTOM_SPACE_PX)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);
+    });
+
     test('keeps the square board inside the window', async ({ page }) => {
       const { board } = await readBoardBoxes(page);
 
@@ -294,7 +389,7 @@ test.describe('with a keyboard', () => {
       const stop = await readFocusRing(page);
       const isStopSeen = stops.some(({ text }) => text === stop.text);
       if (isStopSeen) break;
-      if (stop.isInMain) stops.push(stop);
+      if (stop.isInHome) stops.push(stop);
     }
 
     expect(stops.map(({ text }) => text)).toEqual(HOME_TAB_STOPS);
