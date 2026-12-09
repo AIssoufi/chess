@@ -126,12 +126,13 @@ they compile the JSX as the build does:
   `Privacy/`, its sections, the pieces of their paragraphs, plain text or links, bad values
   included, the routes of `App` (every path of phase 2 and the privacy policy, unknown paths,
   online and offline, the two links of the not-found screen, the way between the settings and the
-  policy, and the shell around every screen), the header of `App/AppShell/` (its logo, its
-  navigation, its theme control, a blocked or full storage included, its link to the settings and
-  its link to the code), the `useScrollToTop` of the shell, which opens the screen of a link or a
-  replace at its top, or on the section that its fragment targets, an address loaded with a
-  fragment on its section too, and leaves the back and forward buttons and a reload to the
-  browser, and `main.jsx`, which starts the settings, shows the theme and the motion, and
+  policy, and the shell around every screen, which a game screen held sideways shows without the
+  header), the header of `App/AppShell/` (its logo, its navigation, its theme control, a blocked
+  or full storage included, its link to the settings and its link to the code), the
+  `useScrollToTop` of the shell, which opens the screen of a link or a replace at its top, or on
+  the section that its fragment targets, an address loaded with a fragment on its section too,
+  and leaves the back and forward buttons and a reload to the browser, and `main.jsx`, which
+  starts the settings, shows the theme and the motion, and
   renders the header and the screen of the address of the page; and the registration of the
   service worker of `service-worker/`, in a production build alone, once the page has loaded;
   `vitest.setup.js` unmounts what each test rendered;
@@ -160,7 +161,10 @@ they compile the JSX as the build does:
   game: a move, a promotion played or cancelled, a move taken back, a promotion and a castling
   included, a draw declared or cancelled, the resignation of each side, cancelled or confirmed, the
   turned board, a checkmate, a stalemate, the review of past positions, read-only, from the list,
-  the sheet of a phone or « Revoir », and a new game, and the layout of a phone under 720 px;
+  the sheet of a phone or « Revoir », and a new game, the layout of a phone under 720 px, and that
+  of a phone held sideways, 500 px high at most: the board on the left, the column of the logo, the
+  strips, the status, the moves and the action bar on the right, and the promotion, the modals and
+  the end of game card in the windows of a desktop;
 - the game of `game/`, beside each module: the moves played and replayed, in French notation, bad
   moves and bad saved games included; the view of a game and of the position after any of its moves,
   its labels and the live region's sentences, a reviewed position included; the captured pieces and
@@ -357,11 +361,14 @@ turn number of three digits and the longest moves whole on one line, and the foc
 `promotion.spec.js`, the four pieces of the choice within the window, Tab and Shift+Tab kept on
 them, and the focus given back to the promoted piece; `layout.spec.js`, from 320x568 to 1280x800,
 the 64 squares in a grid, white at the bottom, and the whole board without scrolling, clear of the
-strips and of the panel; `game-result.spec.js`, the card of a checkmate and of a resignation clear
-of the board, which the end of the game does not move; `ios-button-color.spec.js`, with the blue
-that WebKit gives buttons on iOS under the rules of the page, that no text shows it and that each
-keeps 4.5:1. [ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they
-check. `scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars of a
+strips and of the panel, then, on a phone held sideways at 568x320 and 844x390, the local game and
+the game against the computer without the header, the whole board without scrolling, beside the
+strips and the action bar, and the promotion choice inside the screen; `game-result.spec.js`, the
+card of a checkmate and of a resignation clear of the board, which the end of the game does not
+move; `ios-button-color.spec.js`, with the blue that WebKit gives buttons on iOS under the
+rules of the page, that no text shows it and that each keeps 4.5:1.
+[ADR 0007](docs/decisions/0007-test-in-a-browser-with-playwright.md) lists what they check.
+`scrollbars.spec.js` runs in desktop Chromium only, launched with the classic scrollbars of a
 desktop window, which take room from the page where the overlay ones of a phone take none.
 `forced-colors.spec.js` runs in Chromium and Firefox: WebKit matches the media query under
 emulation, but paints the normal colors of the page. The `mobile-webkit` project runs the other
@@ -442,18 +449,22 @@ apps/                Applications of the pnpm workspace
       App/           The routes of the app, in React Router's declarative mode, inside the
                      layout route of AppShell/: the header of the mockup (AppHeader/: the logo,
                      the navigation, the theme control, the links to the settings and to the
-                     code), then the screen
+                     code), but over a game screen held sideways, then the screen
       components/    Components shared by the screens: GameScreen, the screen of every game
-                     mode, which plays through a game source, with its GamePanel; Board, its
+                     mode, which plays through a game source, with its GamePanel, and its
+                     PhoneGameLayout and LandscapeGameLayout for a phone held upright or
+                     sideways; Board, its
                      squares, the hooks that animate the move just played and usePieceDrag,
                      which drags a piece and shakes an illegal drop; ParticleLayer, the canvas
                      of the shards of a capture and the confetti of a win;
                      CaptureFlightLayer, which flies a piece taken to its reserve; PlayerStrip,
-                     MoveList, PromotionChooser, Sheet, Modal, GameEndCard and VisuallyHidden;
+                     MoveList, PromotionChooser, Sheet, Modal, GameEndCard, VisuallyHidden and
+                     LogoMark, the mark of the logo;
                      Toast and its useToast hook; BoardPicture, a board as a picture;
                      ChoiceGroup, a radio group of Choice tiles; and PlaceholderScreen, which
                      stands in for a screen until its ticket builds it
-      constants/     Values shared by the screens: pieces.js, the glyph of each piece type
+      constants/     Values shared by the screens: pieces.js, the glyph of each piece type,
+                     and layout.js, the media query of a phone held sideways
       game/          The game behind the screen, without React components: moves/ plays and
                      replays the moves with @chess/rules, view/ reads what the screen shows,
                      labels/ the French names of the squares and the live region's sentences,
