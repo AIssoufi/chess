@@ -579,6 +579,16 @@ In the pull request that closes #78:
   mark of the logo by its new class, `logo-mark`. With the layout of a phone held sideways turned
   off, the 30 new tests fail. The 70 tests of `layout.spec.js` in the five projects pass, Firefox
   on macOS included, with no `test.fixme` and none skipped.
+- Update of 2026-12-09 (#395): a dragged piece rises into the top layer of the page, a popover,
+  so that the edge of the board never cuts it, and `piece-drag.spec.js` gets a test that holds the
+  knight of b1 half a square above the board, over the strip of black. It checks that the piece
+  is an open popover, centered under the pointer within 8 px, the rise of a selected piece, once
+  the browser handled the last move, which a finger of Chromium sends on a frame; then, let go
+  there, that it slides back from that point, within the 1 px that Firefox and WebKit round a
+  pointer to, and goes back into the board, no longer a popover, still selected. To hold a piece,
+  `holdPieceAtPoint` joins `e2e/helpers/game-screen/`, and `dragPieceToPoint` now lets go of the
+  piece it holds. With a `liftPiece` that lifts nothing, the test fails in Chromium and WebKit.
+  Its 15 runs in the five projects pass, Firefox on macOS included.
 
 ## Alternatives considered
 
