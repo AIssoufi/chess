@@ -1,4 +1,28 @@
 /**
+ * @typedef {object} StripClassNameParams
+ * @property {unknown} [isActive] Whether it is the player's turn, which the brass border shows.
+ * @property {unknown} [isCompact] Whether the strip keeps less room above and below its content.
+ */
+
+/**
+ * Builds the classes of the strip of a player: the strip of the design system, with its brass
+ * border on the player's turn, and its compact padding when asked. Only `true` counts.
+ *
+ * @param {StripClassNameParams} [params]
+ * @returns {string} The classes, such as `ec-player ec-player--active player-strip`.
+ * @example
+ * getStripClassName({ isActive: true }); // 'ec-player ec-player--active player-strip'
+ * getStripClassName({ isCompact: true }); // 'ec-player player-strip player-strip--compact'
+ */
+export function getStripClassName({ isActive, isCompact } = {}) {
+  const classNames = ['ec-player'];
+  if (isActive === true) classNames.push('ec-player--active');
+  classNames.push('player-strip');
+  if (isCompact === true) classNames.push('player-strip--compact');
+  return classNames.join(' ');
+}
+
+/**
  * Gives each piece taken a key of its own, that it keeps while other pieces are taken: its type
  * and how many pieces of that type come before it. A piece taken later, which the strip sorts
  * among the others, then gets an element of its own rather than the element of another.

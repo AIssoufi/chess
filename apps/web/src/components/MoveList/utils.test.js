@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getKeyStep, getMoveTurns, getScrollTopToShow, getShownPly, getStepPly } from './utils.js';
+import {
+  getKeyStep,
+  getMovePlacement,
+  getMoveTurns,
+  getScrollTopToShow,
+  getShownPly,
+  getStepPly,
+} from './utils.js';
 
 const E4 = Object.freeze({ ply: 1, notation: 'e4' });
 const E5 = Object.freeze({ ply: 2, notation: 'e5' });
@@ -151,4 +158,28 @@ describe('getScrollTopToShow', () => {
       0
     );
   });
+});
+
+describe('getMovePlacement', () => {
+  it('places the list in its card without params', () => {
+    expect(getMovePlacement()).toBe('card');
+    expect(getMovePlacement({})).toBe('card');
+  });
+
+  it('places the list in the sheet, even when it is said to stand in the column too', () => {
+    expect(getMovePlacement({ isInSheet: true })).toBe('sheet');
+    expect(getMovePlacement({ isInSheet: true, isInColumn: true })).toBe('sheet');
+  });
+
+  it('places the list in the column of a phone held sideways', () => {
+    expect(getMovePlacement({ isInColumn: true })).toBe('column');
+    expect(getMovePlacement({ isInSheet: false, isInColumn: true })).toBe('column');
+  });
+
+  it.each([1, 'true', 'yes', {}, null, undefined, Number.NaN])(
+    'counts only true, not %j, as a placement asked for',
+    (value) => {
+      expect(getMovePlacement({ isInSheet: value, isInColumn: value })).toBe('card');
+    }
+  );
 });

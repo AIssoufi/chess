@@ -36,6 +36,21 @@
 }
 
 /*
+ * Held sideways, the end of game card stands in the middle of the board, inside its corners, as
+ * the windows of a desktop do (deviation #391); it scrolls there if the board is too small for it.
+ */
+.game-screen__end-card-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  overflow-y: auto;
+  border-radius: var(--radius-board);
+}
+
+/*
  * On a phone, the column keeps the height of its content in the column of the screen, and the
  * strips sit closer to the board, as the "Mobile partie" artboard draws them.
  */

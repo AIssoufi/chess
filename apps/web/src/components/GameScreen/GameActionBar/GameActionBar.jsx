@@ -5,7 +5,8 @@ import './GameActionBar.css';
 
 /**
  * @typedef {object} GameActionBarProps
- * @property {() => void} [onShowMoves] Called by « Coups », which opens every move in a sheet.
+ * @property {() => void} [onShowMoves] Called by « Coups », which opens every move in a sheet; no
+ *   « Coups » without it, for a screen that shows the moves beside the bar.
  * @property {() => void} [onFlip] Called by « Retourner », which turns the board around.
  * @property {boolean} [canUndo] Whether « Annuler » may take back a move now; disabled otherwise.
  * @property {() => void} [onUndo] Called by « Annuler », which takes back the last move; no
@@ -16,6 +17,9 @@ import './GameActionBar.css';
  * @property {boolean} [canResign] Whether « Abandon » may end the game now; disabled otherwise.
  * @property {() => void} [onResign] Called by « Abandon », which asks to confirm the resignation;
  *   no « Abandon » without it, for a mode that cannot resign.
+ * @property {boolean} [isInColumn] Whether the bar ends the column of a phone held sideways
+ *   (deviation #391): a box with rounded corners, as the strips of the players, rather than a bar
+ *   that sticks to the bottom of the window.
  */
 
 /**
@@ -67,9 +71,9 @@ function BarAction({
  * draws it: an icon over the name of each action. A game on one screen offers « Coups »,
  * « Retourner », « Annuler », which takes back the last move, « Nulle », which asks to confirm a
  * draw, and « Abandon », in coral, which asks to confirm the resignation, these three only when
- * the mode offers them; their full names, « Retourner le plateau », « Annuler le coup »,
+ * the mode offers them, and « Coups » only when the screen hides the moves; their full names, « Retourner le plateau », « Annuler le coup »,
  * « Déclarer nulle » and « Abandonner », are what screen readers read. It stays at the bottom of
- * the window while the page scrolls.
+ * the window while the page scrolls, but in the column of a phone held sideways, which it ends.
  *
  * @param {GameActionBarProps} props
  */
@@ -82,15 +86,19 @@ export function GameActionBar({
   onDeclareDraw,
   canResign = false,
   onResign,
+  isInColumn = false,
 }) {
+  const className = isInColumn ? 'game-action-bar game-action-bar--column' : 'game-action-bar';
   return (
-    <nav className="game-action-bar" aria-label={GAME_ACTION_BAR_TEXTS.label}>
-      <BarAction
-        icon="moves"
-        text={GAME_ACTION_BAR_TEXTS.moves}
-        opensDialog
-        onPress={onShowMoves}
-      />
+    <nav className={className} aria-label={GAME_ACTION_BAR_TEXTS.label}>
+      {onShowMoves && (
+        <BarAction
+          icon="moves"
+          text={GAME_ACTION_BAR_TEXTS.moves}
+          opensDialog
+          onPress={onShowMoves}
+        />
+      )}
       <BarAction
         icon="flip"
         text={GAME_ACTION_BAR_TEXTS.flip}

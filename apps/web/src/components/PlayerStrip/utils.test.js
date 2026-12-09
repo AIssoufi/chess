@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findCapturedPiece, getCapturedKeys } from './utils.js';
+import { findCapturedPiece, getCapturedKeys, getStripClassName } from './utils.js';
 
 /**
  * Builds the strips of both players, each with its pieces taken, as `PlayerStrip` lays them out.
@@ -19,6 +19,30 @@ function createStrips() {
     </div>`;
   return root;
 }
+
+describe('getStripClassName', () => {
+  it('builds the classes of an inactive strip without params', () => {
+    expect(getStripClassName()).toBe('ec-player player-strip');
+    expect(getStripClassName({})).toBe('ec-player player-strip');
+  });
+
+  it('adds the brass border on the turn of the player', () => {
+    expect(getStripClassName({ isActive: true })).toBe('ec-player ec-player--active player-strip');
+  });
+
+  it('adds the compact padding, alone or on the turn of the player', () => {
+    expect(getStripClassName({ isCompact: true })).toBe(
+      'ec-player player-strip player-strip--compact'
+    );
+    expect(getStripClassName({ isActive: true, isCompact: true })).toBe(
+      'ec-player ec-player--active player-strip player-strip--compact'
+    );
+  });
+
+  it.each([1, 'true', {}, null, undefined, Number.NaN])('counts only true, not %j', (value) => {
+    expect(getStripClassName({ isActive: value, isCompact: value })).toBe('ec-player player-strip');
+  });
+});
 
 describe('getCapturedKeys', () => {
   it('counts the pieces of each type before each piece', () => {

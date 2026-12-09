@@ -13,6 +13,12 @@ export const ROUTE_PATHS = Object.freeze({
   privacy: '/confidentialite',
 });
 
+/**
+ * The paths of the game screens, which a phone held sideways shows without the header
+ * (deviation #391).
+ */
+export const GAME_SCREEN_PATHS = Object.freeze([ROUTE_PATHS.localGame, ROUTE_PATHS.computerGame]);
+
 /** The path of the route that matches any path no other route matches. */
 export const UNKNOWN_PATH = '*';
 

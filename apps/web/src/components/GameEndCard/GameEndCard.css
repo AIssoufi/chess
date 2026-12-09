@@ -42,8 +42,11 @@
   flex: 1;
 }
 
-/* On a phone, the result takes the page title style, so that it fits the width of the card. */
-@media (max-width: 719px) {
+/*
+ * On a phone, held upright or sideways (deviation #391), the result takes the page title style,
+ * so that it fits the width of the card.
+ */
+@media (max-width: 719px), (orientation: landscape) and (max-height: 500px) {
   .game-end-card {
     padding: var(--space-5);
   }
@@ -51,6 +54,17 @@
   .game-end-card__title {
     font: var(--type-title-1);
     letter-spacing: var(--type-title-1-letter-spacing);
+  }
+}
+
+/*
+ * Held sideways, the card stands over a board of 304 px at 568x320: the result takes the title 2
+ * style, so that a result on two lines, such as « Les blancs gagnent », fits its height.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-end-card__title {
+    font: var(--type-title-2);
+    letter-spacing: var(--type-title-2-letter-spacing);
   }
 }
 

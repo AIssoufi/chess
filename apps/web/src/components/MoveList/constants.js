@@ -4,6 +4,23 @@ export const MOVE_LIST_TEXTS = Object.freeze({
   empty: 'Aucun coup joué',
 });
 
+/**
+ * Where the list stands: in its card, in the side panel of a desktop; in the sheet of a phone,
+ * which holds its title; or in the column of a phone held sideways (deviation #391).
+ */
+export const MOVE_PLACEMENTS = Object.freeze({
+  card: 'card',
+  sheet: 'sheet',
+  column: 'column',
+});
+
+/** The classes of the list in each of its placements. */
+export const MOVE_LIST_CLASS_NAMES = Object.freeze({
+  [MOVE_PLACEMENTS.card]: 'ec-moves move-list__moves',
+  [MOVE_PLACEMENTS.sheet]: 'ec-moves move-list__moves move-list__moves--sheet',
+  [MOVE_PLACEMENTS.column]: 'ec-moves move-list__moves move-list__moves--column',
+});
+
 /** The number of the first move of a game, the first that the list can show. */
 export const FIRST_PLY = 1;
 

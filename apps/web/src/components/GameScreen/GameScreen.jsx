@@ -1,5 +1,6 @@
 import { getOpponent } from '@chess/rules';
 import { useRef, useState } from 'react';
+import { LANDSCAPE_PHONE_QUERY } from '../../constants/layout.js';
 import { getAnnouncement, getReviewAnnouncement } from '../../game/labels/utils.js';
 import { getCapturedTypes, getMaterialAdvantage } from '../../game/pieces/utils.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery/useMediaQuery.js';
@@ -26,6 +27,7 @@ import { GamePanel } from './GamePanel/GamePanel.jsx';
 import { useGameActions } from './hooks/useGameActions/useGameActions.js';
 import { useReview } from './hooks/useReview/useReview.js';
 import { useWinConfetti } from './hooks/useWinConfetti/useWinConfetti.js';
+import { LandscapeGameLayout } from './LandscapeGameLayout/LandscapeGameLayout.jsx';
 import { PhoneGameLayout } from './PhoneGameLayout/PhoneGameLayout.jsx';
 import {
   getBottomColor,
@@ -71,7 +73,11 @@ import './GameScreen.css';
  * Under 720 px, `PhoneGameLayout` lays it out as the "Mobile partie" artboard does, and the
  * promotion choice and the modals of the actions open in a sheet rather than over the board. The
  * review happens in the sheet of the moves, which « Revoir » opens, and goes on under the board
- * once the sheet is closed.
+ * once the sheet is closed. On a phone held sideways, 500 px high at most, `LandscapeGameLayout`
+ * lays it out instead, the board beside a column of the strips, the status, the moves and the
+ * action bar (deviation #391): the promotion choice opens over the board, the modals in the middle
+ * of the screen, and the end of game card over the board, which « Revoir » or a move of the list
+ * puts away.
  *
  * A layer of particles covers the screen: a piece taken bursts into shards on its square, and the
  * game won drops confetti, unless the page reduces its motion. Above it, the piece taken flies
@@ -85,8 +91,13 @@ export function GameScreen({ source }) {
   const boardRef = useRef(null);
   const particlesRef = useRef(null);
   const flightsRef = useRef(null);
-  const boardColumnRef = useRef(null);
-  const isPhone = useMediaQuery(PHONE_LAYOUT_QUERY);
+  const stripsRootRef = useRef(null);
+  const isLandscapePhone = useMediaQuery(LANDSCAPE_PHONE_QUERY);
+  const isNarrow = useMediaQuery(PHONE_LAYOUT_QUERY);
+  // A phone held sideways opens the windows of a desktop, never a sheet, which would be too high.
+  const isPhone = isNarrow && !isLandscapePhone;
+  // Its board is too small for the window of a modal, which stands in the middle of the screen.
+  const isModalOverBoard = !isPhone && !isLandscapePhone;
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -180,7 +191,7 @@ export function GameScreen({ source }) {
   const handleCapture = ({ box, piece, pieceBox }) => {
     particlesRef.current?.burst(box);
     const landing = findCapturedPiece({
-      root: boardColumnRef.current,
+      root: stripsRootRef.current,
       color: getOpponent(piece.color),
       type: piece.type,
     });
@@ -219,6 +230,8 @@ export function GameScreen({ source }) {
   /** @param {number} ply */
   const handleShowMove = (ply) => {
     clearSelection();
+    // Held sideways, the moves stay beside the card over the board, which a move puts away.
+    if (isLandscapePhone) setIsEndCardHidden(true);
     review.showMove(ply);
   };
 
@@ -238,6 +251,7 @@ export function GameScreen({ source }) {
       capturedTypes={getCapturedTypes({ moves: shownView.moves, color })}
       advantage={getMaterialAdvantage({ pieces: shownView.pieces, color })}
       isActive={!view.isOver && view.turn === color}
+      isCompact={isLandscapePhone}
     />
   );
 
@@ -264,37 +278,12 @@ export function GameScreen({ source }) {
       confirmText={modalContent.confirm}
       isDestructive={modalContent.isDestructive}
       isSheet={isPhone}
-      isOverBoard={!isPhone}
+      isOverBoard={isModalOverBoard}
       onCancel={closeModal}
       onConfirm={confirmModal}
     >
       {modalContent.text}
     </Modal>
-  );
-  const boardColumn = (
-    <section className={boardColumnClassName} aria-label={BOARD_SECTION_LABEL} ref={boardColumnRef}>
-      {renderStrip(topColor)}
-      <Board
-        ref={boardRef}
-        pieces={shownView.pieces}
-        orientation={bottomColor}
-        selectedSquare={selectedSquare}
-        targets={shownTargets}
-        showsCoordinates={settings.showsCoordinates}
-        lastMove={shownView.lastMove}
-        checkSquare={shownView.checkSquare}
-        {...getEndingEffects({ view, ending: isReviewShown ? null : ending })}
-        onSquareClick={handleSquareClick}
-        draggableSquares={draggableSquares}
-        onPieceDragStart={handlePieceDragStart}
-        onPieceDrop={handlePieceDrop}
-        onCapture={handleCapture}
-      >
-        {!isPhone && promotionChooser}
-        {!isPhone && actionModal}
-      </Board>
-      {renderStrip(bottomColor)}
-    </section>
   );
   const endCard = showsEndCard ? (
     <GameEndCard
@@ -307,6 +296,39 @@ export function GameScreen({ source }) {
       onReview={handleReview}
     />
   ) : null;
+  // Held sideways, the column has no room for the card, which stands over the board instead.
+  const endCardOverBoard = isLandscapePhone && endCard && (
+    <div className="game-screen__end-card-layer">{endCard}</div>
+  );
+  const board = (
+    <Board
+      ref={boardRef}
+      pieces={shownView.pieces}
+      orientation={bottomColor}
+      selectedSquare={selectedSquare}
+      targets={shownTargets}
+      showsCoordinates={settings.showsCoordinates}
+      lastMove={shownView.lastMove}
+      checkSquare={shownView.checkSquare}
+      {...getEndingEffects({ view, ending: isReviewShown ? null : ending })}
+      onSquareClick={handleSquareClick}
+      draggableSquares={draggableSquares}
+      onPieceDragStart={handlePieceDragStart}
+      onPieceDrop={handlePieceDrop}
+      onCapture={handleCapture}
+    >
+      {!isPhone && promotionChooser}
+      {isModalOverBoard && actionModal}
+      {endCardOverBoard}
+    </Board>
+  );
+  const boardColumn = (
+    <section className={boardColumnClassName} aria-label={BOARD_SECTION_LABEL} ref={stripsRootRef}>
+      {renderStrip(topColor)}
+      {board}
+      {renderStrip(bottomColor)}
+    </section>
+  );
   const announcement = isReviewShown ? getReviewAnnouncement(shownView) : getAnnouncement(view);
   const liveRegion = <VisuallyHidden role="status">{announcement}</VisuallyHidden>;
   const effectLayers = (
@@ -327,6 +349,32 @@ export function GameScreen({ source }) {
     onShowMove: handleShowMove,
     onNewGame: handleNewGame,
   };
+
+  if (isLandscapePhone) {
+    return (
+      <LandscapeGameLayout
+        title={source.title}
+        board={board}
+        topStrip={renderStrip(topColor)}
+        bottomStrip={renderStrip(bottomColor)}
+        panel={{
+          status: panel.status,
+          isOver: panel.isOver,
+          moves: panel.moves,
+          shownPly: panel.shownPly,
+          onShowMove: panel.onShowMove,
+          focusesShownMove: isEndCardHidden,
+        }}
+        actions={actions}
+        onFlip={flip}
+        rootRef={stripsRootRef}
+      >
+        {actionModal}
+        {liveRegion}
+        {effectLayers}
+      </LandscapeGameLayout>
+    );
+  }
 
   if (isPhone) {
     return (
