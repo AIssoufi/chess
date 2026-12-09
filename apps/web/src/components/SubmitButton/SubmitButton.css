@@ -1,0 +1,38 @@
+/*
+ * « Bouton en cours » of "États sur place": a busy button keeps its brass and its text color, a
+ * little faded, rather than the grey of a disabled button, with a turning ring before its name.
+ */
+.submit-button {
+  width: 100%;
+}
+
+.submit-button[aria-busy='true'] {
+  background: var(--brass);
+  color: var(--on-brass);
+  /* The fade of the artboard: the button stays readable while it says it waits. */
+  opacity: 0.85;
+  cursor: progress;
+}
+
+/* A ring of the color of the text, a quarter of it solid, the size of the type of the button. */
+.submit-button__spinner {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: submit-button-spin 0.9s linear infinite;
+}
+
+@keyframes submit-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* With reduced motion, the ring stays still: the name of the button already says it waits. */
+:root[data-motion='reduced'] .submit-button__spinner {
+  animation: none;
+}
