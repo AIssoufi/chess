@@ -589,6 +589,18 @@ In the pull request that closes #78:
   `holdPieceAtPoint` joins `e2e/helpers/game-screen/`, and `dragPieceToPoint` now lets go of the
   piece it holds. With a `liftPiece` that lifts nothing, the test fails in Chromium and WebKit.
   Its 15 runs in the five projects pass, Firefox on macOS included.
+- Update of 2026-12-09 (#397): the board shows a hand only over what plays, so the new
+  `e2e/board-cursor.spec.js` takes the place of the `piece-cursor.spec.js` of the former page. It
+  reads the cursor that the browser computes for each of the 64 squares, which needs no hover, so
+  the touch phones run it too, and checks the whole board at once: the open hand on the pieces of
+  the side to move that have a move, at the start and after 1. e4; the pointer on the empty square
+  and on the piece that the selected pawn can reach, gone once it is unselected, and kept off them
+  when the settings hide the possible moves (deviation #437); the arrow on every square while the
+  promotion choice is open, while level 8 of the computer thinks, and after a checkmate or a draw
+  by repetition, until « Rejouer »; and the closed hand on every square while a knight is held.
+  With the pointer on every square, as before, the 8 tests fail; without the pointer of the
+  target squares, the second one fails. The 40 runs in the five projects pass, Firefox on macOS
+  included, with no `test.fixme` and none skipped.
 
 ## Alternatives considered
 
