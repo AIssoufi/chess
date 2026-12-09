@@ -121,6 +121,11 @@ describe('Privacy', () => {
       expect(text).toContain(kept);
     }
     expect(text).toContain('ni votre photo de profil, ni votre adresse IP');
+    expect(text).toContain(
+      'Pour bloquer les essais répétés de mot de passe, nous gardons une demi-heure au plus ' +
+        'une empreinte de votre adresse IP, calculée avec une clé secrète, qui ne permet pas de ' +
+        'la retrouver.'
+    );
   });
 
   it('names each service that sees a part of the data', () => {

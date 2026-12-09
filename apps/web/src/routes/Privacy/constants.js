@@ -65,7 +65,9 @@ export const PRIVACY_SECTIONS = Object.freeze([
         'Nous gardons votre adresse e-mail, votre pseudo, l’historique de vos parties locales et ' +
           'contre l’ordinateur, et vos réglages. Si vous choisissez un mot de passe, nous n’en ' +
           'gardons qu’une empreinte, qui ne permet pas de le retrouver. Nous ne gardons ni votre ' +
-          'photo de profil, ni votre adresse IP.',
+          'photo de profil, ni votre adresse IP. Pour bloquer les essais répétés de mot de ' +
+          'passe, nous gardons une demi-heure au plus une empreinte de votre adresse IP, ' +
+          'calculée avec une clé secrète, qui ne permet pas de la retrouver.',
       ]),
     ]),
   }),
