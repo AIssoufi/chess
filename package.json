@@ -49,9 +49,9 @@
     "globals": "^17.15.0",
     "happy-dom": "catalog:",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "catalog:"
   }
 }
