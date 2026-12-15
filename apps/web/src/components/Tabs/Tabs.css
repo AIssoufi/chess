@@ -1,0 +1,21 @@
+/*
+ * The segmented tabs of the design system, as « Se connecter / Créer un compte » of the
+ * "Connexion" artboard draws them: equal parts of 44 px, for a finger, in semibold body-sm, and a
+ * focus ring of brass ink inside the list, which clips nothing.
+ */
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.tabs__tab {
+  min-height: var(--icon-button);
+  font-weight: 600;
+  letter-spacing: var(--type-body-sm-letter-spacing);
+}
+
+.tabs__tab:focus-visible {
+  outline: 2px solid var(--brass-ink);
+  outline-offset: -2px;
+}

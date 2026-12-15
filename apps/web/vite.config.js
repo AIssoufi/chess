@@ -6,7 +6,7 @@ import { appIcons } from './scripts/app-icons/icons.js';
 import { engineFiles } from './scripts/engine/copy.js';
 import { previewHeaders } from './scripts/preview-headers/plugin.js';
 import { THEME_COLORS, THEMES } from './src/design-system/theme/constants.js';
-import { SERVICE_WORKER_FILE } from './src/service-worker/constants.js';
+import { NETWORK_ONLY_NAVIGATIONS, SERVICE_WORKER_FILE } from './src/service-worker/constants.js';
 
 /**
  * The files that the React plugin leaves alone: the packages, as its default does, and the sources
@@ -51,7 +51,8 @@ const WEB_APP_MANIFEST = {
  * The options of `vite-plugin-pwa`, which writes into the build the web app manifest, linked from
  * the page, and the service worker of the app, with Workbox (docs/architecture.md, The web app).
  * The worker precaches `PRECACHED_FILES` and the manifest, and answers every navigation with the
- * page, so that the app loads without the network. A new deployment brings a new worker, which
+ * page, so that the app loads without the network, but those of `NETWORK_ONLY_NAVIGATIONS`, the
+ * API, which reach the Worker (deviation #459). A new deployment brings a new worker, which
  * takes over at once (`skipWaiting`, `clientsClaim`) without reloading the open pages: a game in
  * progress goes on with the code it loaded, and the next load of the page runs the new version.
  * `src/service-worker/` registers it, so the plugin injects no script in the page. The icons of the
@@ -67,6 +68,7 @@ const SERVICE_WORKER_PLUGIN_OPTIONS = {
   workbox: {
     globPatterns: [...PRECACHED_FILES],
     navigateFallback: 'index.html',
+    navigateFallbackDenylist: [...NETWORK_ONLY_NAVIGATIONS],
     cleanupOutdatedCaches: true,
     skipWaiting: true,
     clientsClaim: true,

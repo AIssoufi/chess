@@ -1,0 +1,89 @@
+/*
+ * The card of the "Connexion" artboard, on ec-card: 32 px inside, the corners of a card (24 px in
+ * the artboard), its parts 20 px apart, and 16 px between the fields of its forms (14 px in the
+ * artboard), the closest tokens to each one.
+ */
+.ec-card.sign-in-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-7);
+}
+
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/*
+ * « Mot de passe oublié ? » on the line of the label: a ghost button of 44 px for a finger, whose
+ * height spills over the lines around it rather than pushing them away.
+ */
+.sign-in-form__link {
+  min-height: var(--icon-button);
+  margin-block: calc(var(--space-3) * -1);
+  padding: 0;
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+}
+
+.sign-in-form__link:hover {
+  text-decoration: underline;
+}
+
+/* The line of the privacy policy, under the button, in the muted text of a note. */
+.sign-in-form__privacy {
+  margin: 0;
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.sign-in-form__privacy-link,
+.sign-in-card__skip {
+  color: var(--ink-muted);
+  text-decoration: underline;
+}
+
+.sign-in-form__privacy-link:hover,
+.sign-in-card__skip:hover {
+  color: var(--ink);
+}
+
+/* « Continuer sans compte », a discreet link in the middle, of 44 px for a finger. */
+.sign-in-card__skip {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: var(--icon-button);
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+}
+
+.sign-in-form__privacy-link:focus-visible,
+.sign-in-card__skip:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--brass-ink);
+  outline-offset: 2px;
+}
+
+/*
+ * "Mobile connexion" draws the forms on the ground of the page, without a frame, and the tabs on
+ * surface-1 with a line around them.
+ */
+@media (width < 720px) {
+  .ec-card.sign-in-card {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .sign-in-card .ec-tabs {
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+  }
+}

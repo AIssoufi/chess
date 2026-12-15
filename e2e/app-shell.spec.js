@@ -1,3 +1,4 @@
+import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEME_TOGGLE_LABELS } from '../apps/web/src/App/AppShell/AppHeader/ThemeToggle/constants.js';
 import {
   THEME_ATTRIBUTE,
@@ -50,6 +51,12 @@ const SETTINGS_LINK_NAME = SCREEN_NAMES.settings;
 /** The label of the link to the code of the site. */
 const SOURCE_CODE_LINK_NAME = 'Code source sur GitHub (nouvel onglet)';
 
+/** The link of the header to the sign-in screen, for a visitor, on a wide screen and on a phone. */
+const SIGN_IN_LINK_NAMES = Object.freeze({
+  wide: ACCOUNT_ENTRY_TEXTS.signIn,
+  phone: ACCOUNT_ENTRY_TEXTS.signInShort,
+});
+
 /** The only entry of the navigation of phase 2. */
 const PLAY_LINK_NAME = 'Jouer';
 
@@ -68,11 +75,17 @@ const PHONE_VIEWPORT = Object.freeze({ width: 719, height: 600 });
 /** The narrowest phone of the suite, an iPhone SE. */
 const NARROWEST_VIEWPORT = Object.freeze({ width: 320, height: 568 });
 
+/** The phone of the mobile artboards of the mockup. */
+const ARTBOARD_PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
+
 /** The link of the home to the settings of a game against the computer, at its bottom. */
 const COMPUTER_LINK_NAME = 'Défier l’ordinateur';
 
 /** The section of the privacy policy that its address with a fragment opens on. */
 const COOKIES_SECTION = PRIVACY_SECTIONS.find(({ id }) => id === 'cookies');
+
+/** The files of the fonts of the site, which a test holds back to open a screen in the fallback. */
+const FONT_FILES = '**/*.woff2';
 
 /**
  * Reads how far the window is scrolled down.
@@ -105,6 +118,13 @@ const PHONE_HEADER_HEIGHT_PX = 56;
 
 /** The side of an icon button of the design system, `icon-button`, in CSS pixels. */
 const ICON_BUTTON_SIDE_PX = 44;
+
+/**
+ * The decimal digits to which a side of the header is compared: Firefox counts in sixtieths of a
+ * pixel, so a button that « Connexion », of a width in fractions of a pixel, moves by a fraction
+ * measures 44.00003 px there.
+ */
+const BOX_PRECISION_DIGITS = 2;
 
 /** The side of the mark of the logo, `space-7` on a wide screen and `space-6` on a phone. */
 const MARK_SIDES_PX = Object.freeze({ wide: 32, phone: 24 });
@@ -183,6 +203,7 @@ test.describe('with the keyboard', () => {
         THEME_TOGGLE_LABELS[theme],
         SETTINGS_LINK_NAME,
         SOURCE_CODE_LINK_NAME,
+        SIGN_IN_LINK_NAMES.wide,
         BACK_HOME_LINK_NAME,
         NEW_GAME_LINK_NAME,
       ];
@@ -255,24 +276,43 @@ test.describe('on a phone', () => {
       header.getByRole('link', { name: SETTINGS_LINK_NAME }),
       header.getByRole('link', { name: SOURCE_CODE_LINK_NAME }),
     ]) {
-      expect(await readBox(control)).toMatchObject({
-        width: ICON_BUTTON_SIDE_PX,
-        height: ICON_BUTTON_SIDE_PX,
-      });
+      const { width, height } = await readBox(control);
+      expect(width).toBeCloseTo(ICON_BUTTON_SIDE_PX, BOX_PRECISION_DIGITS);
+      expect(height).toBeCloseTo(ICON_BUTTON_SIDE_PX, BOX_PRECISION_DIGITS);
     }
   });
 
   test.describe('on the narrowest phone', () => {
     test.use({ viewport: NARROWEST_VIEWPORT });
 
-    test('keeps the header inside the screen', async ({ page }) => {
+    test('keeps the header inside the screen, with the mark of the logo alone', async ({
+      page,
+    }) => {
       await page.goto(UNKNOWN_PATH_SAMPLE);
 
       const header = page.getByRole('banner');
-      const source = await readBox(header.getByRole('link', { name: SOURCE_CODE_LINK_NAME }));
-      expect(source.x + source.width).toBeLessThanOrEqual(NARROWEST_VIEWPORT.width);
+      const signIn = await readBox(header.getByRole('link', { name: SIGN_IN_LINK_NAMES.phone }));
+      expect(signIn.x + signIn.width).toBeLessThanOrEqual(NARROWEST_VIEWPORT.width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
         NARROWEST_VIEWPORT.width
+      );
+      await expect(header.getByRole('link', { name: LOGO_LINK_NAME })).toBeVisible();
+      await expect(header.locator('.header-logo__word')).toBeHidden();
+    });
+  });
+
+  test.describe('on the phone of the mobile artboards', () => {
+    test.use({ viewport: ARTBOARD_PHONE_VIEWPORT });
+
+    test('shows the word of the logo beside the mark, and « Connexion »', async ({ page }) => {
+      await page.goto(UNKNOWN_PATH_SAMPLE);
+
+      const header = page.getByRole('banner');
+      await expect(header.locator('.header-logo__word')).toBeVisible();
+      const signIn = await readBox(header.getByRole('link', { name: SIGN_IN_LINK_NAMES.phone }));
+      expect(signIn.x + signIn.width).toBeLessThanOrEqual(ARTBOARD_PHONE_VIEWPORT.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+        ARTBOARD_PHONE_VIEWPORT.width
       );
     });
   });
@@ -313,6 +353,29 @@ test.describe('when the screen changes', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: COOKIES_SECTION.title })
     ).toBeInViewport();
+    await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport();
+  });
+
+  test('keeps that section in view once the fonts arrive after the screen', async ({ page }) => {
+    let releaseFonts = () => {};
+    const fontsHeld = new Promise((resolve) => {
+      releaseFonts = resolve;
+    });
+    await page.route(FONT_FILES, async (route) => {
+      await fontsHeld;
+      await route.continue();
+    });
+    const heading = page.getByRole('heading', { level: 2, name: COOKIES_SECTION.title });
+
+    // Firefox holds the load event until the fonts of the page arrive.
+    await page.goto(`${ROUTE_PATHS.privacy}#${COOKIES_SECTION.id}`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await expect(heading).toBeInViewport();
+    releaseFonts();
+    await page.evaluate(() => document.fonts.ready);
+
+    await expect(heading).toBeInViewport();
     await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport();
   });
 });

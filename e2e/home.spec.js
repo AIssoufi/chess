@@ -4,36 +4,40 @@ import {
   SOURCE_CODE_URL,
 } from '../apps/web/src/constants/sourceCode.js';
 import { COMPUTER_SETTINGS_TEXTS } from '../apps/web/src/routes/ComputerSettings/constants.js';
-import { ROUTE_PATHS, SCREEN_NAMES } from '../apps/web/src/routes/constants.js';
+import { ROUTE_PATHS, SCREEN_NAMES, SIGN_UP_PATH } from '../apps/web/src/routes/constants.js';
 import { HERO_TITLE } from '../apps/web/src/routes/Home/HomeHero/constants.js';
 import { HERO_BOARD_LABEL } from '../apps/web/src/routes/Home/HomeHero/HeroBoard/constants.js';
+import { SIGN_IN_TEXTS } from '../apps/web/src/routes/SignIn/constants.js';
 import { expect, test } from './helpers/fixtures.js';
 import { SITE_URL } from './helpers/server/constants.js';
 
-/** Each action of phase 2 of the home, with the path it opens and the heading of that screen. */
-const PHASE_2_ACTIONS = Object.freeze([
+/**
+ * Each action of the home of a visitor, in the order of the page, with the path it opens and the
+ * heading of that screen: the games, and the sign-up of the accounts (#301, #439).
+ */
+const HOME_ACTIONS = Object.freeze([
   { name: 'Jouer maintenant', path: ROUTE_PATHS.localGame, title: 'Partie locale' },
+  { name: 'Créer un compte', path: SIGN_UP_PATH, title: SIGN_IN_TEXTS.heading },
   { name: 'Lancer une partie locale', path: ROUTE_PATHS.localGame, title: 'Partie locale' },
   {
     name: 'Défier l’ordinateur',
     path: ROUTE_PATHS.computerSettings,
     title: COMPUTER_SETTINGS_TEXTS.heading,
   },
+  { name: 'Créer un compte gratuit', path: SIGN_UP_PATH, title: SIGN_IN_TEXTS.heading },
 ]);
 
 /**
- * The texts of the actions that need an account or the server, which the home leaves out until
- * phases 3 and 4, as the designer decided in #301, and the mention of the former disabled buttons.
+ * The texts of the actions that need the server of online play, which the home leaves out until
+ * phase 4, as the designer decided in #301, and the mention of the former disabled buttons.
  */
-const LATER_ACTION_TEXTS = Object.freeze([
-  'Créer un compte',
-  'Ouvrir le salon',
-  'Trouver un adversaire',
-  'bientôt',
-]);
+const LATER_ACTION_TEXTS = Object.freeze(['Ouvrir le salon', 'Trouver un adversaire', 'bientôt']);
 
-/** The only section of the home until phases 3 and 4: the ways to play that need no server. */
-const PHASE_2_SECTIONS = Object.freeze(['Choisissez votre façon de jouer']);
+/** The sections of the home of a visitor until phase 4: the ways to play, then the progress. */
+const HOME_SECTIONS = Object.freeze([
+  'Choisissez votre façon de jouer',
+  'Suivez votre progression',
+]);
 
 /**
  * The widths of the artboards, "Accueil" and "Mobile accueil", the narrowest phone, and the
@@ -81,10 +85,10 @@ const FOCUS_RING = Object.freeze({ style: 'solid', width: '2px' });
 const FOOTER_LINKS = Object.freeze([SCREEN_NAMES.privacy, `${SOURCE_CODE_NAME} ${NEW_TAB_HINT}`]);
 
 /**
- * The stops of the home in the tab order, the header aside: its links, one per action of phase 2,
- * then those of its footer.
+ * The stops of the home in the tab order, the header aside: its links, one per action, then those
+ * of its footer.
  */
-const HOME_TAB_STOPS = Object.freeze([...PHASE_2_ACTIONS.map(({ name }) => name), ...FOOTER_LINKS]);
+const HOME_TAB_STOPS = Object.freeze([...HOME_ACTIONS.map(({ name }) => name), ...FOOTER_LINKS]);
 
 /** Presses of the key that moves the focus, enough to go twice past every stop of the page. */
 const MAX_TAB_PRESSES = 32;
@@ -195,7 +199,8 @@ function readFocusRing(page) {
 /**
  * Reads the layout of the footer of the home: the lines of its links, each with the left and the
  * right of its items, the number of lines that the text of each link takes, the space between the
- * last section and the line of the links, and the space under that line, at the end of the page.
+ * last section in the flow of the page, the live region of the toasts being fixed, and the line of
+ * the links, and the space under that line, at the end of the page.
  *
  * @param {import('@playwright/test').Page} page The page.
  * @returns {Promise<{ pageWidth: number, rows: { left: number, right: number }[],
@@ -205,7 +210,10 @@ function readFooterLayout(page) {
   return page.getByRole('contentinfo').evaluate((footer) => {
     const line = footer.querySelector('p');
     const lineBox = line.getBoundingClientRect();
-    const lastSection = document.querySelector('main').lastElementChild.getBoundingClientRect();
+    const sectionsInFlow = [...document.querySelector('main').children].filter(
+      (child) => getComputedStyle(child).position !== 'fixed'
+    );
+    const lastSection = sectionsInFlow.at(-1).getBoundingClientRect();
     const rows = new Map();
     for (const item of line.children) {
       const { top, left, right } = item.getBoundingClientRect();
@@ -259,23 +267,23 @@ test('keeps "Jeu d\'échecs" in the title of the page, which the uptime monitor 
   await expect(page).toHaveTitle(/Jeu d'échecs/);
 });
 
-for (const { name, path, title } of PHASE_2_ACTIONS) {
+for (const { name, path, title } of HOME_ACTIONS) {
   test(`opens ${path} with "${name}"`, async ({ page }) => {
-    await page.getByRole('link', { name }).click();
+    await page.getByRole('main').getByRole('link', { name, exact: true }).click();
 
     await expect(page).toHaveURL(new URL(path, SITE_URL).href);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   });
 }
 
-test('leaves out the actions and the sections that need an account or the server', async ({
+test('shows a visitor the offers of an account, and leaves out what needs online play', async ({
   page,
 }) => {
   const main = page.getByRole('main');
 
-  await expect(main.getByRole('heading', { level: 2 })).toHaveText(PHASE_2_SECTIONS);
+  await expect(main.getByRole('heading', { level: 2 })).toHaveText(HOME_SECTIONS);
   await expect(main.getByRole('button')).toHaveCount(0);
-  await expect(main.getByRole('link')).toHaveText(PHASE_2_ACTIONS.map(({ name }) => name));
+  await expect(main.getByRole('link')).toHaveText(HOME_ACTIONS.map(({ name }) => name));
   for (const text of LATER_ACTION_TEXTS) {
     await expect(main.getByText(text)).toHaveCount(0);
   }

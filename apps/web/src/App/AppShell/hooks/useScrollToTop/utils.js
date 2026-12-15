@@ -1,4 +1,10 @@
-import { FRAGMENT_MARK, FRESH_LOAD_TYPE, NAVIGATION_ENTRY_TYPE } from './constants.js';
+import {
+  FRAGMENT_MARK,
+  FRESH_LOAD_TYPE,
+  NAVIGATION_ENTRY_TYPE,
+  READER_MOVE_EVENTS,
+  READER_MOVE_LISTENER_OPTIONS,
+} from './constants.js';
 
 /**
  * Tells whether the page was opened by a link or a typed address, rather than by a reload or the
@@ -37,4 +43,43 @@ export function readTargetId(hash) {
   } catch {
     return id;
   }
+}
+
+/**
+ * @typedef {object} WhenFontsLoadUnmovedParams
+ * @property {unknown} fonts The `document.fonts` of the page, whose `ready` promise settles once
+ *   the fonts that the page asked for have loaded, or failed to.
+ * @property {Pick<EventTarget, 'addEventListener' | 'removeEventListener'>} eventTarget Where the
+ *   events of the reader arrive: the window.
+ * @property {() => void} callback What to do once the fonts have loaded, if the reader has not
+ *   moved the page meanwhile.
+ */
+
+/**
+ * Calls back once the fonts of the page have loaded, unless the reader scrolls, touches, clicks
+ * or presses a key first. Until the fonts arrive, a fallback font lays the text out, taller or
+ * shorter, so a position set before then may no longer show what it aimed at.
+ *
+ * @param {WhenFontsLoadUnmovedParams} params
+ * @example
+ * whenFontsLoadUnmoved({ fonts: document.fonts, eventTarget: window, callback: showTarget });
+ */
+export function whenFontsLoadUnmoved({ fonts, eventTarget, callback }) {
+  const ready = fonts?.ready;
+  const canWaitForFonts = typeof ready?.then === 'function';
+  if (!canWaitForFonts) return;
+  let hasReaderMoved = false;
+  const markMoved = () => {
+    hasReaderMoved = true;
+  };
+  for (const type of READER_MOVE_EVENTS) {
+    eventTarget.addEventListener(type, markMoved, READER_MOVE_LISTENER_OPTIONS);
+  }
+  const settle = () => {
+    for (const type of READER_MOVE_EVENTS) {
+      eventTarget.removeEventListener(type, markMoved, READER_MOVE_LISTENER_OPTIONS);
+    }
+    if (!hasReaderMoved) callback();
+  };
+  ready.then(settle, settle);
 }
