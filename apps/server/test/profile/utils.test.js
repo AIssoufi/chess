@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPseudoTakenError, normalizePseudo } from '../../src/profile/utils.js';
+import { isPseudoTakenError, normalizePseudo, toPseudoKey } from '../../src/profile/utils.js';
 
 describe('normalizePseudo', () => {
   it.each([
@@ -38,17 +38,54 @@ describe('normalizePseudo', () => {
   );
 });
 
-describe('isPseudoTakenError', () => {
-  it('recognizes the error of a pseudo that another profile has', () => {
-    const error = new Error(
-      'D1_ERROR: UNIQUE constraint failed: profile.pseudo: SQLITE_CONSTRAINT'
-    );
+describe('toPseudoKey', () => {
+  it.each([
+    ['Élodie', 'élodie'],
+    ['ÉLODIE', 'élodie'],
+    ['élodie', 'élodie'],
+    ['ISSOUFI', 'issoufi'],
+    ['ÀÇÈÎÔÙŸŒÆ', 'àçèîôùÿœæ'],
+    ['ĞÜŞÖÇ', 'ğüşöç'],
+    ['STRAẞE', 'straße'],
+    ['Joueur_42', 'joueur_42'],
+    ['JEAN-LUC', 'jean-luc'],
+    ['007', '007'],
+  ])('gives %j the key %j', (pseudo, key) => {
+    expect(toPseudoKey(pseudo)).toBe(key);
+  });
 
-    expect(isPseudoTakenError(error)).toBe(true);
+  it('keeps the accents, so that a pseudo without them is another one', () => {
+    expect(toPseudoKey('Elodie')).not.toBe(toPseudoKey('Élodie'));
+    expect(toPseudoKey('ELODIE')).toBe('elodie');
+  });
+
+  it('gives the dotted capital I its own key, apart from the I without a dot', () => {
+    expect(toPseudoKey('İlker')).toBe('i\u0307lker');
+    expect(toPseudoKey('İlker')).not.toBe(toPseudoKey('Ilker'));
+  });
+
+  it('gives an empty pseudo an empty key', () => {
+    expect(toPseudoKey('')).toBe('');
+  });
+});
+
+describe('isPseudoTakenError', () => {
+  it.each([
+    ['its key', 'D1_ERROR: UNIQUE constraint failed: profile.pseudo_key: SQLITE_CONSTRAINT'],
+    ['its column', 'D1_ERROR: UNIQUE constraint failed: profile.pseudo: SQLITE_CONSTRAINT'],
+    ['its column, at the end of the message', 'UNIQUE constraint failed: profile.pseudo'],
+  ])('recognizes the error of a pseudo that another profile has, from %s', (_case, message) => {
+    expect(isPseudoTakenError(new Error(message))).toBe(true);
   });
 
   it.each([
     ['another unique column', new Error('UNIQUE constraint failed: profile.user_id')],
+    [
+      'a column whose name starts like the pseudo',
+      new Error('UNIQUE constraint failed: profile.pseudonym'),
+    ],
+    ['the pseudo of another table', new Error('UNIQUE constraint failed: player.pseudo')],
+    ['a missing pseudo', new Error('NOT NULL constraint failed: profile.pseudo')],
     ['another error', new Error('D1 is down')],
     ['a value that is not an error', 'UNIQUE constraint failed: profile.pseudo'],
     ['nothing', undefined],

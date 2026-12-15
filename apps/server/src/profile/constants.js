@@ -12,10 +12,12 @@ export const PSEUDO_PATTERN = /^[\p{Script=Latin}0-9_-]{3,20}$/u;
 export const PSEUDO_NORMALIZATION_FORM = 'NFKC';
 
 /**
- * The start of the message of SQLite when a write gives a profile a pseudo that another one has,
- * as D1 gives it: `UNIQUE constraint failed: profile.pseudo: SQLITE_CONSTRAINT`.
+ * The message of SQLite when a write gives a profile a pseudo that another one has, as D1 gives it:
+ * `UNIQUE constraint failed: profile.pseudo_key: SQLITE_CONSTRAINT` from the key, which ignores the
+ * case of every letter, or `profile.pseudo` from the column itself, which ignores the case of the
+ * ASCII letters only (`migrations/0003_pseudo_key.sql`).
  */
-export const PSEUDO_TAKEN_MESSAGE = 'UNIQUE constraint failed: profile.pseudo';
+export const PSEUDO_TAKEN_PATTERN = /UNIQUE constraint failed: profile\.pseudo(?:_key)?\b/;
 
 /** What a write of a pseudo gives: kept, or refused since another player has it. */
 export const PSEUDO_WRITE_RESULTS = Object.freeze({ saved: 'saved', taken: 'taken' });

@@ -61,6 +61,29 @@ describe('savePseudo', () => {
     expect(await findProfile({ db: env.DB, userId: 'ada' })).toBeNull();
   });
 
+  it.each([
+    ['Élodie', 'élodie'],
+    ['élodie', 'Élodie'],
+    ['Élodie', 'ÉLODIE'],
+    ['Zoé', 'ZOÉ'],
+    ['Straße', 'STRAẞE'],
+  ])(
+    'refuses %j to another player once %j is kept, the case of an accented letter aside',
+    async (kept, other) => {
+      await savePseudo({ db: env.DB, userId: 'magnus', pseudo: kept });
+
+      expect(await savePseudo({ db: env.DB, userId: 'ada', pseudo: other })).toBe('taken');
+      expect(await findProfile({ db: env.DB, userId: 'ada' })).toBeNull();
+    }
+  );
+
+  it('keeps a pseudo that differs from another one by an accent', async () => {
+    await savePseudo({ db: env.DB, userId: 'magnus', pseudo: 'Élodie' });
+
+    expect(await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'Elodie' })).toBe('saved');
+    expect(await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'élodié' })).toBe('saved');
+  });
+
   it('keeps the old pseudo of a profile when the new one is taken', async () => {
     await savePseudo({ db: env.DB, userId: 'magnus', pseudo: 'Magnus' });
     await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'Ada' });
@@ -74,6 +97,20 @@ describe('savePseudo', () => {
 
     expect(await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'ADA' })).toBe('saved');
     expect((await findProfile({ db: env.DB, userId: 'ada' })).pseudo).toBe('ADA');
+  });
+
+  it('lets a player change the case of the accented letters of its own pseudo', async () => {
+    await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'élodie' });
+
+    expect(await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'Élodie' })).toBe('saved');
+    expect((await findProfile({ db: env.DB, userId: 'ada' })).pseudo).toBe('Élodie');
+  });
+
+  it('frees the old pseudo of a player who changes it', async () => {
+    await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'Élodie' });
+    await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'Ada' });
+
+    expect(await savePseudo({ db: env.DB, userId: 'magnus', pseudo: 'élodie' })).toBe('saved');
   });
 
   it('throws any other error of the database, such as a user that does not exist', async () => {
@@ -90,6 +127,14 @@ describe('isPseudoTaken', () => {
     expect(await isPseudoTaken({ db: env.DB, pseudo: 'Magnus' })).toBe(true);
     expect(await isPseudoTaken({ db: env.DB, pseudo: 'MAGNUS' })).toBe(true);
     expect(await isPseudoTaken({ db: env.DB, pseudo: 'Magnus2' })).toBe(false);
+  });
+
+  it('finds a pseudo whatever the case of its accented letters, not without them', async () => {
+    await savePseudo({ db: env.DB, userId: 'magnus', pseudo: 'Élodie' });
+
+    expect(await isPseudoTaken({ db: env.DB, pseudo: 'élodie' })).toBe(true);
+    expect(await isPseudoTaken({ db: env.DB, pseudo: 'ÉLODIE' })).toBe(true);
+    expect(await isPseudoTaken({ db: env.DB, pseudo: 'Elodie' })).toBe(false);
   });
 
   it('finds nothing in an empty table', async () => {
@@ -110,6 +155,17 @@ describe('the table profile', () => {
     await env.DB.prepare(`DELETE FROM "user" WHERE "id" = 'ada'`).run();
 
     expect(await findProfile({ db: env.DB, userId: 'ada' })).toBeNull();
+  });
+
+  it('keeps the key of the pseudo, in lowercase, and changes it with the pseudo', async () => {
+    const readKey = async () =>
+      (await env.DB.prepare('SELECT pseudo_key AS pseudoKey FROM profile').first()).pseudoKey;
+
+    await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'Élodie' });
+    expect(await readKey()).toBe('élodie');
+
+    await savePseudo({ db: env.DB, userId: 'ada', pseudo: 'ZOÉ' });
+    expect(await readKey()).toBe('zoé');
   });
 
   it('starts the settings empty and refuses settings that are not JSON', async () => {

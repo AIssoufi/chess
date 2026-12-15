@@ -124,6 +124,15 @@ describe('PATCH /api/me', () => {
     expect((await me.json()).pseudo).toBe('Issoufi');
   });
 
+  it('refuses a pseudo of another player, whatever the case of its accented letters', async () => {
+    await signUp({ pseudo: 'Zoé', email: 'zoe@exemple.fr' });
+    const response = await patchMe({ cookies, body: { pseudo: 'ZOÉ' } });
+
+    await expectApiError({ response, status: 409, code: 'PSEUDO_TAKEN' });
+    const me = await callWorker({ route: '/api/me', cookies });
+    expect((await me.json()).pseudo).toBe('Issoufi');
+  });
+
   it.each([['ab'], ['a'.repeat(21)], ['Adam Issoufi'], [''], [null], [42], [['Adam']]])(
     'refuses the pseudo %j',
     async (pseudo) => {

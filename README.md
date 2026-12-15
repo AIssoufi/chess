@@ -864,7 +864,9 @@ branch (`git push origin --delete <branch>`, then push it again).
 
 `apps/server/migrations/` holds the numbered SQL migrations of the database: the tables of Better
 Auth, which its CLI generated (`pnpm dlx auth@1.7.30 generate`), then `profile`, the pseudo of each
-player. `deploy:production` applies the new ones to `chess` with `wrangler d1 migrations apply DB
+player, and `pseudo_key`, the pseudo in lowercase, unique so that `Élodie` and `élodie` are the
+same pseudo; the Worker computes that key, since SQLite lowers the ASCII letters only.
+`deploy:production` applies the new ones to `chess` with `wrangler d1 migrations apply DB
 --remote`, then deploys; `deploy:preview` applies them to `chess-preview` with `--preview`, then
 runs `wrangler preview`. Wrangler records each applied migration in the table `d1_migrations` and
 skips it at the next run, so the scripts can run again without change, and a migration that fails
