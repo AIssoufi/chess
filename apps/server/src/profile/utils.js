@@ -1,4 +1,4 @@
-import { PSEUDO_NORMALIZATION_FORM, PSEUDO_PATTERN, PSEUDO_TAKEN_MESSAGE } from './constants.js';
+import { PSEUDO_NORMALIZATION_FORM, PSEUDO_PATTERN, PSEUDO_TAKEN_PATTERN } from './constants.js';
 
 /**
  * Reads a pseudo sent by a player: its Unicode form made canonical and the spaces around it
@@ -21,6 +21,23 @@ export function normalizePseudo(value) {
 }
 
 /**
+ * Gives the key that makes a pseudo unique: the pseudo in Unicode lowercase, so that two pseudos
+ * that differ only by the case of a letter, accented or not, are the same (#425). Accents still
+ * count: `Elodie` and `Élodie` are two pseudos. SQLite lowers the ASCII letters only, so the Worker
+ * computes the key and writes it with the pseudo.
+ *
+ * @param {string} pseudo The pseudo, as `normalizePseudo` gives it.
+ * @returns {string} Its key, which the column `pseudo_key` of `profile` keeps unique.
+ * @example
+ * toPseudoKey('Élodie'); // 'élodie'
+ * toPseudoKey('ÉLODIE'); // 'élodie'
+ * toPseudoKey('Joueur_42'); // 'joueur_42'
+ */
+export function toPseudoKey(pseudo) {
+  return pseudo.toLowerCase();
+}
+
+/**
  * Tells whether an error of D1 comes from a write that gave a profile a pseudo that another player
  * has, even one taken between a check and the write.
  *
@@ -28,5 +45,5 @@ export function normalizePseudo(value) {
  * @returns {boolean} Whether the pseudo is taken.
  */
 export function isPseudoTakenError(error) {
-  return error instanceof Error && error.message.includes(PSEUDO_TAKEN_MESSAGE);
+  return error instanceof Error && PSEUDO_TAKEN_PATTERN.test(error.message);
 }

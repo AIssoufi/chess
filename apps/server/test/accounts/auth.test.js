@@ -170,6 +170,16 @@ describe('a sign-up with an e-mail', () => {
     expect(emails).toHaveLength(1);
   });
 
+  it('refuses a pseudo that differs from another by the case of an accented letter', async () => {
+    const emails = interceptEmails();
+    await signUp({ pseudo: 'Élodie' });
+    const { response } = await signUp({ pseudo: 'élodie', email: 'autre@exemple.fr' });
+
+    expect(response.status).toBe(409);
+    expect(await readCode(response)).toBe('PSEUDO_TAKEN');
+    expect(emails).toHaveLength(1);
+  });
+
   it.each([['not-an-e-mail'], ['adam@'], ['']])('refuses the e-mail address %j', async (email) => {
     interceptEmails();
     const { response } = await signUp({ email });

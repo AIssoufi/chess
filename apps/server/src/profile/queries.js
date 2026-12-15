@@ -1,5 +1,5 @@
 import { PSEUDO_WRITE_RESULTS } from './constants.js';
-import { isPseudoTakenError } from './utils.js';
+import { isPseudoTakenError, toPseudoKey } from './utils.js';
 
 /**
  * The profile of a player, as the table `profile` keeps it.
@@ -26,8 +26,8 @@ export function findProfile({ db, userId }) {
 }
 
 /**
- * Tells whether a player already has a pseudo, whatever the case of its ASCII letters, which the
- * column compares without.
+ * Tells whether a player already has a pseudo, whatever the case of its letters, accented ones
+ * included, which its key ignores (`toPseudoKey`).
  *
  * @param {object} params
  * @param {D1Database} params.db The database of the accounts.
@@ -35,14 +35,17 @@ export function findProfile({ db, userId }) {
  * @returns {Promise<boolean>} Whether a profile holds it.
  */
 export async function isPseudoTaken({ db, pseudo }) {
-  const row = await db.prepare('SELECT 1 FROM profile WHERE pseudo = ?').bind(pseudo).first();
+  const row = await db
+    .prepare('SELECT 1 FROM profile WHERE pseudo_key = ?')
+    .bind(toPseudoKey(pseudo))
+    .first();
   return row !== null;
 }
 
 /**
- * Gives a player a pseudo: changes the one of its profile, or writes its profile with it when it
- * has none. The column refuses a pseudo that another player has, even one taken between a check
- * and this write.
+ * Gives a player a pseudo, with its key (`toPseudoKey`): changes the one of its profile, or writes
+ * its profile with it when it has none. The unique key refuses a pseudo that another player has,
+ * whatever the case of its letters, even one taken between a check and this write.
  *
  * @param {object} params
  * @param {D1Database} params.db The database of the accounts.
@@ -53,16 +56,19 @@ export async function isPseudoTaken({ db, pseudo }) {
  *   another player has it.
  */
 export async function savePseudo({ db, userId, pseudo, now = new Date() }) {
+  const pseudoKey = toPseudoKey(pseudo);
   try {
     const update = await db
-      .prepare('UPDATE profile SET pseudo = ? WHERE user_id = ?')
-      .bind(pseudo, userId)
+      .prepare('UPDATE profile SET pseudo = ?, pseudo_key = ? WHERE user_id = ?')
+      .bind(pseudo, pseudoKey, userId)
       .run();
     const hasNoProfile = update.meta.changes === 0;
     if (hasNoProfile) {
       await db
-        .prepare('INSERT INTO profile (user_id, pseudo, created_at) VALUES (?, ?, ?)')
-        .bind(userId, pseudo, now.toISOString())
+        .prepare(
+          'INSERT INTO profile (user_id, pseudo, pseudo_key, created_at) VALUES (?, ?, ?, ?)'
+        )
+        .bind(userId, pseudo, pseudoKey, now.toISOString())
         .run();
     }
     return PSEUDO_WRITE_RESULTS.saved;
