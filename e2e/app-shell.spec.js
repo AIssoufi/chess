@@ -84,6 +84,9 @@ const COMPUTER_LINK_NAME = 'Défier l’ordinateur';
 /** The section of the privacy policy that its address with a fragment opens on. */
 const COOKIES_SECTION = PRIVACY_SECTIONS.find(({ id }) => id === 'cookies');
 
+/** The files of the fonts of the site, which a test holds back to open a screen in the fallback. */
+const FONT_FILES = '**/*.woff2';
+
 /**
  * Reads how far the window is scrolled down.
  *
@@ -350,6 +353,29 @@ test.describe('when the screen changes', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: COOKIES_SECTION.title })
     ).toBeInViewport();
+    await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport();
+  });
+
+  test('keeps that section in view once the fonts arrive after the screen', async ({ page }) => {
+    let releaseFonts = () => {};
+    const fontsHeld = new Promise((resolve) => {
+      releaseFonts = resolve;
+    });
+    await page.route(FONT_FILES, async (route) => {
+      await fontsHeld;
+      await route.continue();
+    });
+    const heading = page.getByRole('heading', { level: 2, name: COOKIES_SECTION.title });
+
+    // Firefox holds the load event until the fonts of the page arrive.
+    await page.goto(`${ROUTE_PATHS.privacy}#${COOKIES_SECTION.id}`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await expect(heading).toBeInViewport();
+    releaseFonts();
+    await page.evaluate(() => document.fonts.ready);
+
+    await expect(heading).toBeInViewport();
     await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport();
   });
 });

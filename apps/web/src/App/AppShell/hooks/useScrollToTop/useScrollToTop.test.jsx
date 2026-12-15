@@ -73,9 +73,32 @@ function go({ router, to, replace = false }) {
   return act(() => router.navigate(to, { replace }));
 }
 
+/**
+ * Gives the page of the test fonts that are still loading, as `document.fonts`, which jsdom
+ * lacks.
+ *
+ * @returns {() => void} Ends their load.
+ */
+function loadFontsLater() {
+  const { promise, resolve } = Promise.withResolvers();
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: promise } });
+  return resolve;
+}
+
+/** Waits until the hook has stopped listening to the reader, once the fonts have loaded. */
+function waitForFontsSettled(removeEventListener) {
+  return vi.waitFor(() => expect(removeEventListener).toHaveBeenCalledWith('wheel', ...anyArgs()));
+}
+
+/** Matches the handler and the options of a listener, whatever they are. */
+function anyArgs() {
+  return [expect.any(Function), expect.anything()];
+}
+
 describe('useScrollToTop', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    delete document.fonts;
   });
 
   it.each([
@@ -94,6 +117,73 @@ describe('useScrollToTop', () => {
 
     expect(scrollIntoView.mock.contexts).toEqual([document.getElementById(SECTION_ID)]);
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('brings that section back into view once the fonts have loaded', async () => {
+    const endFontLoad = loadFontsLater();
+    const { scrollIntoView } = openAt({ address: `/parametres#${SECTION_ID}` });
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+
+    endFontLoad();
+
+    await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(2));
+    const section = document.getElementById(SECTION_ID);
+    expect(scrollIntoView.mock.contexts).toEqual([section, section]);
+  });
+
+  it('leaves the window where the reader moved it before the fonts loaded', async () => {
+    const endFontLoad = loadFontsLater();
+    const removeEventListener = vi.spyOn(window, 'removeEventListener');
+    const { scrollIntoView } = openAt({ address: `/parametres#${SECTION_ID}` });
+
+    window.dispatchEvent(new Event('wheel'));
+    endFontLoad();
+    await waitForFontsSettled(removeEventListener);
+
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+  });
+
+  it('brings that section back once in strict mode, whose effects run twice', async () => {
+    const endFontLoad = loadFontsLater();
+    const removeEventListener = vi.spyOn(window, 'removeEventListener');
+    const { scrollIntoView } = openAt({ address: `/parametres#${SECTION_ID}`, isStrict: true });
+
+    endFontLoad();
+    await waitForFontsSettled(removeEventListener);
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['without a fragment', '/'],
+    ['whose screen has no element of the fragment', '/ordinateur#jeu'],
+  ])('does not wait for the fonts when the app opens at an address %s', (_case, address) => {
+    loadFontsLater();
+    const addEventListener = vi.spyOn(window, 'addEventListener');
+
+    openAt({ address });
+
+    expect(addEventListener).not.toHaveBeenCalledWith('wheel', ...anyArgs());
+  });
+
+  it('does not wait for the fonts after a reload, whose position the browser restores', () => {
+    loadFontsLater();
+    const addEventListener = vi.spyOn(window, 'addEventListener');
+
+    openAt({ address: `/parametres#${SECTION_ID}`, loadType: 'reload' });
+
+    expect(addEventListener).not.toHaveBeenCalledWith('wheel', ...anyArgs());
+  });
+
+  it('does not wait for the fonts after a link to a section', async () => {
+    loadFontsLater();
+    const addEventListener = vi.spyOn(window, 'addEventListener');
+    const { router, scrollIntoView } = openAt();
+
+    await go({ router, to: `/parametres#${SECTION_ID}` });
+
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(addEventListener).not.toHaveBeenCalledWith('wheel', ...anyArgs());
   });
 
   it('scrolls to that section once in strict mode, whose effects run twice', () => {

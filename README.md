@@ -141,7 +141,8 @@ they compile the JSX as the build does:
   or full storage included, its link to the settings and its link to the code), the
   `useScrollToTop` of the shell, which opens the screen of a link or a replace at its top, or on
   the section that its fragment targets, an address loaded with a fragment on its section too,
-  and leaves the back and forward buttons and a reload to the browser, and `main.jsx`, which
+  brought back into view once the fonts have loaded unless the reader moved first, and leaves the
+  back and forward buttons and a reload to the browser, and `main.jsx`, which
   starts the settings, shows the theme and the motion, and
   renders the header and the screen of the address of the page; and the registration of the
   service worker of `service-worker/`, in a production build alone, once the page has loaded;
@@ -311,8 +312,9 @@ reload, that the keyboard reaches each control of the header, then the two butto
 screen, with the `brass-ink` focus ring of the design system, the size of the header on each
 side of 720 px and on the narrowest phone, that a link from the bottom of the home opens its screen
 at its top while the back button returns to that bottom, and that an address with a fragment
-opens on its section. `home.spec.js` checks that each action of phase 2 of the
-home opens its route, its layouts on each side of 720 px with no sideways scroll, the squares of its
+opens on its section, and stays there when the fonts arrive after the screen. `home.spec.js`
+checks that each action of phase 2 of the home opens its route, its layouts on each side of 720 px
+with no sideways scroll, the squares of its
 board, its footer, whose links lead to the privacy policy and open the code in a new tab, stay
 whole and centered and keep their spaces down to 320 px, and its focus rings and time controls
 under a keyboard. `not-found.spec.js` checks the

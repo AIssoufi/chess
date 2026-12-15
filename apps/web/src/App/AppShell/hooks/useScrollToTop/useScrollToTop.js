@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { NavigationType, useLocation, useNavigationType } from 'react-router';
-import { isFreshPageLoad, readTargetId } from './utils.js';
+import { isFreshPageLoad, readTargetId, whenFontsLoadUnmoved } from './utils.js';
 
 /**
  * Scrolls the window to the element that the fragment of an address targets, if the screen has
@@ -24,8 +24,11 @@ function scrollToTarget(hash) {
  * or to the top when the screen has none. The back and forward buttons of the browser move
  * nothing, so that the browser puts the window back where it was. When the app opens, only a
  * fresh load of an address with a fragment scrolls, to its target, which the browser looks for
- * before the screen renders; a reload keeps the position the browser restores. Mounted once, in
- * `AppShell`; it needs a router around it.
+ * before the screen renders; a reload keeps the position the browser restores. That target comes
+ * back into view once the fonts of the site have loaded, unless the reader has moved the page
+ * first: the app may render before them, in the fallback font, which sets the text above it
+ * taller, and Safari, without scroll anchoring, would leave the window where the target was.
+ * Mounted once, in `AppShell`; it needs a router around it.
  */
 export function useScrollToTop() {
   const { key, hash } = useLocation();
@@ -36,7 +39,14 @@ export function useScrollToTop() {
     const isOpening = isOpeningRef.current;
     isOpeningRef.current = false;
     if (isOpening) {
-      if (isFreshPageLoad(window.performance)) scrollToTarget(hash);
+      const hasOpenedOnTarget = isFreshPageLoad(window.performance) && scrollToTarget(hash);
+      if (hasOpenedOnTarget) {
+        whenFontsLoadUnmoved({
+          fonts: document.fonts,
+          eventTarget: window,
+          callback: () => scrollToTarget(hash),
+        });
+      }
       return;
     }
     const isHistoryTraversal = navigationType === NavigationType.Pop;
