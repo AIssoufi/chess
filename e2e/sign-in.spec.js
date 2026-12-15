@@ -89,6 +89,18 @@ const LAYOUT_VIEWPORTS = Object.freeze([
 /** A wide window, for the tests of the keyboard. */
 const WIDE_VIEWPORT = Object.freeze({ width: 1280, height: 900 });
 
+/**
+ * The "Mobile connexion" artboard, where the word of the logo, the controls and « Connexion » of a
+ * visitor fill the header with the fonts of the site, and overflow it with the fallback font.
+ */
+const FULL_HEADER_VIEWPORT = Object.freeze({ width: 390, height: 844 });
+
+/** The files of the fonts of the site, which the test holds back to measure the fallback font. */
+const FONT_FILES = '**/*.woff2';
+
+/** The status of `document.fonts` while a face of the page downloads. */
+const FONTS_LOADING = 'loading';
+
 /** The service worker serves the app from its cache: it would hide the requests from `route`. */
 test.use({ serviceWorkers: 'block' });
 
@@ -377,6 +389,36 @@ for (const { width, height, isSideBySide, isNarrow } of LAYOUT_VIEWPORTS) {
     });
   });
 }
+
+test.describe('while the fonts of the site download', () => {
+  test.use({ viewport: FULL_HEADER_VIEWPORT });
+
+  test('keeps the header of a visitor in the screen, the word of the logo cut instead', async ({
+    page,
+  }) => {
+    let releaseFonts = () => {};
+    const fontsHeld = new Promise((resolve) => {
+      releaseFonts = resolve;
+    });
+    await page.route(FONT_FILES, async (route) => {
+      await fontsHeld;
+      await route.continue();
+    });
+    const readScrollWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+
+    // Firefox holds the load event until the fonts of the page arrive.
+    await page.goto(ROUTE_PATHS.settings, { waitUntil: 'domcontentloaded' });
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: HEADER_SIGN_IN_NAME })
+    ).toBeVisible();
+
+    expect(await page.evaluate(() => document.fonts.status)).toBe(FONTS_LOADING);
+    expect(await readScrollWidth()).toBe(FULL_HEADER_VIEWPORT.width);
+    releaseFonts();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await readScrollWidth()).toBe(FULL_HEADER_VIEWPORT.width);
+  });
+});
 
 test.describe('with the keyboard', () => {
   test.skip(({ hasTouch }) => hasTouch, 'a touch screen has no keyboard to move the focus with');
