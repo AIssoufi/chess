@@ -131,6 +131,10 @@ workerd of its own: the root config and that of each app and package take the `m
 refuses to run together projects whose `maxWorkers` differ, so a new app or package sets it too. In
 the CI, where GitHub Actions sets `CI`, Vitest keeps its default, one worker per core but one.
 
+Locally, run the tests of what you change, and leave the whole suite to the CI, which runs it on
+every push: `pnpm vitest related --run <changed files>` runs the tests that import those files, and
+`pnpm test --project <project>` the tests of one project, `web`, `server`, `rules` or `tooling`.
+
 The `web` project runs the tests of the React app, `apps/web`, on top of its Vite config, so that
 they compile the JSX as the build does:
 
@@ -291,6 +295,8 @@ The `tooling` project runs the tests of `test/` in Node.js:
 summary in the terminal and an HTML report in `coverage/`, which Git and Prettier ignore. It fails
 when the app or a package, on its own files, drops under the thresholds of `vitest.config.js` (100%
 of lines and functions, 99% of statements, 98% of branches), and the CI runs it in the `check` job.
+The full coverage belongs to the CI: locally, a change comes with the tests of its new code, and
+the CI measures them.
 
 ### Browser tests
 
@@ -426,18 +432,21 @@ visible change of the game screen, in Chromium only, and update the alt texts of
 CAPTURE_IMAGES=1 pnpm test:e2e e2e/capture-images.spec.js --project=chromium
 ```
 
-Install the three browsers once, and again after an upgrade of `@playwright/test`:
+Three browsers serve the five projects of `playwright.config.js`: `chromium`, `firefox` and
+`webkit` on a desktop, `mobile-webkit` on an iPhone SE and `mobile-chromium` on a Pixel 7. The CI
+runs each project in a job of its own (see [CI and deployment](#ci-and-deployment)). Locally, run
+only the specs you add or change, on desktop Chromium, never the five projects, so that Chromium is
+the only browser to install, once and again after an upgrade of `@playwright/test`:
 
 ```bash
-pnpm exec playwright install chromium firefox webkit
-pnpm test:e2e
+pnpm exec playwright install chromium
+pnpm test:e2e e2e/local-game.spec.js --project=chromium
 ```
 
-The three browsers serve the five projects of `playwright.config.js`: `chromium`, `firefox` and
-`webkit` on a desktop, `mobile-webkit` on an iPhone SE and `mobile-chromium` on a Pixel 7.
-`--project=<project>` runs one of them alone, such as `pnpm test:e2e --project=firefox`. Outside
-the CI, Playwright runs one test at a time (`workers` of `playwright.config.js`); in the CI it keeps
-its default, one worker per two cores.
+To reproduce a failure that the CI shows on another project, install that browser alone and run the
+failing spec on it, such as `pnpm test:e2e e2e/layout.spec.js --project=firefox`. Outside the CI,
+Playwright runs one test at a time (`workers` of `playwright.config.js`); in the CI it keeps its
+default, one worker per two cores.
 
 A test that fails on an open layout issue is marked `test.fixme`, with the issue number in its
 title, and shows as skipped until that issue is fixed; none is, Firefox on macOS included, whose

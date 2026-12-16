@@ -28,6 +28,22 @@ the deployment and more conventions: read its "Conventions" section too.
   settings, outside the repository, as long as the Pages project exists: say so in the pull request,
   so that the owner changes it. Workers Builds reads `packageManager` itself.
 
+## Local checks
+
+- Run locally only what the change touches; the CI runs the full suites on every push. That is
+  ESLint and Prettier on the changed files, their tests (`pnpm vitest related --run <files>`) or
+  those of the project you touch (`pnpm test --project <web|server|rules|tooling>`), the specs you
+  add or change, alone, on desktop Chromium (`pnpm test:e2e <specs> --project=chromium`), and a
+  build only when the change can break it (`pnpm --filter @chess/server build`).
+- Never run the five Playwright projects, `pnpm test:e2e` without a spec, `pnpm test:coverage` nor
+  the whole CI locally: the coverage, the other browsers and every build belong to the CI, so
+  Firefox and WebKit need no install (`pnpm exec playwright install chromium`).
+- On the shared server, a build or a browser test run goes through
+  `~/.claude/skills/verify-and-merge/scripts/heavy.sh`, in the background. Outside the CI, Vitest
+  runs two workers at most and Playwright one (`vitest.workers.js`, `playwright.config.js`).
+- Wait for the CI with `gh pr checks <pr> --watch` as a background task, never with a loop or a
+  watch in the foreground.
+
 ## Conventions
 
 - `packages/rules/src/Chessboard.js` is the model and holds every rule; it never touches the DOM.

@@ -18,12 +18,14 @@ issue -> priority -> worktree -> commits -> browser check -> pull request -> CI 
    `Refs: CHESS-<n>` trailer that the `prepare-commit-msg` hook adds on a ticket branch.
 5. **Browser check and tests.** The session runs the app of its worktree, goes through each
    acceptance criterion in a headless browser with `playwright-cli`, then turns what it checked
-   into tests. See [Reviews](reviews.md).
+   into tests, and runs locally only the checks its change touches: the CI runs the full suites.
+   See [Reviews](reviews.md#tests).
 6. **Pull request.** Against `master`, with a Conventional Commit title, a summary, a test plan, the
    deviation issues of the ticket and `Closes #<n>`.
-7. **CI.** The CI and the commit message check run on the pull request, and Workers Builds
-   deploys the branch as a Worker Preview. Until its removal, Cloudflare Pages, the fallback host,
-   builds the branch too and posts a preview URL. See [Tooling](tooling.md).
+7. **CI.** The CI and the commit message check run on the pull request, and the session waits
+   for them in the background, never in the foreground; Workers Builds deploys the branch as a
+   Worker Preview. Until its removal, Cloudflare Pages, the fallback host, builds the branch too
+   and posts a preview URL. See [Tooling](tooling.md).
 8. **Merge.** The session merges with a merge commit once every check is green and no deviation
    of the ticket labelled `blocks-merge` waits for its answer, on a branch rebased on the latest
    `master` (`Merge pull request #45 from AIssoufi/CHESS-26`), and the issue
