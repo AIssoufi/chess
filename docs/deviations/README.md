@@ -84,10 +84,15 @@ Un nouveau paquet de design (brief, `TICKETS.md`, captures, maquettes) ne répon
 mais suit la même règle : vous ne l'écrivez pas dans le dépôt. Le circuit est le même dans tous
 les dépôts :
 
-1. Écrivez le paquet hors des dépôts, dans `~/Design/<dépôt>/<AAAA-MM-JJ>-<nom>/`.
+1. Écrivez le paquet hors des dépôts, dans `~/Design/<dépôt>/<AAAA-MM-JJ>-<nom>/`, avec un
+   `TICKETS.md` : une section par ticket à ouvrir, avec son titre, sa priorité (P0 à P3), ce qu'il
+   faut construire et ses critères d'acceptation, et les fichiers du paquet qu'il utilise. Ces
+   tickets seront ouverts tels quels.
 2. Ouvrez dans le dépôt une issue `Paquet de design : <nom>`, avec le label `design-package`,
    qui donne ce dossier, la liste de ses fichiers et ce qu'ils remplacent. C'est la seule issue
    que vous ouvrez vous-même.
 3. Le maître du dépôt lance une session qui copie le paquet dans le dossier de design du dépôt
    (`docs/design/`, ou ceux que nomme son `CLAUDE.md`), sans changer les fichiers, par une pull
-   request qui ferme l'issue. Les tickets que le paquet annonce sont ouverts ensuite.
+   request qui ferme l'issue. Une fois cette pull request fusionnée, la même session ouvre une
+   issue par ticket du `TICKETS.md`. Vous décidez de ce qu'il faut construire ; le maître décide
+   de l'ordre, selon les priorités et les autres tickets du dépôt.
