@@ -664,6 +664,26 @@ In the pull request that closes #78:
   Of the 165 runs of `sign-in.spec.js` in the five projects, 157 pass, Firefox included, with no
   `test.fixme`, and the 8 of the keyboard stay skipped on the touch phones, as in the other specs;
   the whole suite passes, 1561 runs, 219 skipped.
+- Update of 2026-12-16 (#479): three WebKit tests still failed now and then on the CI after #436
+  (deviation #478). The test of the colors of the confetti missed all five: a measure on the Linux
+  WebKit of the CI caught it once in 300 runs, the page rendering no frame for the 3.1 s after the
+  mate, longer than the rain, so that no frame ever drew a confetto and no poll could see one. It
+  now installs the clock of Playwright, pauses it before the mating capture, and plays the rain in
+  steps of 200 ms with `page.clock.runFor`, reading the canvas after each until every color has
+  shown or the 3 s are over; with every particle drawn in brass, it fails in Chromium and WebKit,
+  missing four colors. The test of a capture under reduced motion observed the layer of the flights
+  before React rendered it, after the load event: `openKeptGame` now waits for the 64 squares of
+  the board, and `holdFlights` for its layer; with the scheduler of React held back 500 ms after
+  the load, the former helpers throw the error of the CI in WebKit, the new ones pass. The offline
+  game against the computer pushed the g pawn only once a black queen or bishop could reach h4,
+  which the engine had no reason to allow, so some games went on for twenty moves into the
+  fallback of `letComputerMate`, where a promotion covered the board with the choice of its piece
+  until the timeout of the test, and a press on a piece left selected let it go. The player now
+  pushes f3 and g4 first, so that the engine mates as soon as a queen or a bishop reaches h4, in 9
+  to 46 s over 20 runs; the fallback selects a piece only when it is not selected, and promotes.
+  On the CI, with a CPU loop keeping the runner busy, each of the three tests passes 20 runs in a
+  row in WebKit and in mobile WebKit, 160 runs in all, the colors of the confetti 50 more in
+  WebKit. No retry is configured, and no test is skipped.
 
 ## Alternatives considered
 
