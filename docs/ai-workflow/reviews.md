@@ -5,19 +5,32 @@ the CI checks it again on the pull request.
 
 ## Browser check
 
-The session runs the app of its worktree on a port of its own and opens it in a browser split of
-its cmux workspace, beside its terminal. For each acceptance criterion, and for the behavior the
-change touches, it acts like a player, reads the result, looks at a screenshot and reads the
-console, which must hold no new error. It fixes what it finds and checks again until the whole
-list passes. A change with nothing to see in the page, such as the CI or the docs, runs the real
-thing instead: the command, the build or the workflow.
+The session runs the app of its worktree on a port of its own and opens it in a headless browser
+with `playwright-cli`, since the owner's server, where the sessions run, has no screen. For each
+acceptance criterion, and for the behavior the change touches, it acts like a player on the elements
+of the page, reads the result, looks at a screenshot and reads the console, which must hold no new
+error. What only iOS shows, such as the safe areas or the home screen icon, becomes a deviation for
+the owner, with the steps to check it in the iOS Simulator of the owner's Mac. It fixes what it
+finds and checks again until the whole list passes. A change with nothing to see in the page, such
+as the CI or the docs, runs the real thing instead: the command, the build or the workflow.
 
 ## Tests
 
 What the session checked by hand becomes tests: unit tests of the logic, edge cases included, a
 browser test of a flow the ticket adds or changes, and for a bug a test that fails without the
-fix. It then runs every check of the CI locally, and never skips, disables or loosens a test, a
-lint rule or a coverage threshold to get green.
+fix. It then runs locally only what its change touches: the lint and the format of the changed
+files, the unit tests related to them (`pnpm vitest related --run --maxWorkers=2 <files>`), the
+browser tests it adds or changes, alone, on Chromium with one worker
+(`pnpm playwright test <specs> --project=chromium --workers=1`), and a build only when the change
+can break it. Each heavy command, a build or a browser test run, goes through the `heavy.sh` script
+of the agents' instructions (`~/.claude/skills/verify-and-merge/scripts/heavy.sh`), which lets
+only two of them run at once on the whole server. The CI runs everything again: the full suites,
+the coverage, the other browsers and the builds. The session never skips, disables or loosens a
+test, a lint rule or a coverage threshold to get green.
+
+Until 2026-12-16 the session ran every check of the CI locally. On the owner's server, 4 threads
+shared by a dozen sessions, that put 3 to 5 full runs at once, each one slowing the others, for
+checks the CI runs again on every push.
 
 ## Before 2026-12-07
 
@@ -48,7 +61,8 @@ for a horizontal scroll.
 
 ## What blocks a merge
 
-- A red check: the CI, the commit message check or the Cloudflare Pages build.
+- A red check: the CI, the commit message check, the Workers Builds build of the branch or, until
+  the Pages project is removed, its Cloudflare Pages build.
 - An acceptance criterion that fails in the browser and is not the subject of a deviation.
 - A branch that lacks the latest `master`, until the session rebases it and the CI passes again.
 - A deviation of the ticket labelled `blocks-merge` that still waits for its answer, under

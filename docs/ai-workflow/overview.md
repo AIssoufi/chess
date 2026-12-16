@@ -17,8 +17,12 @@ requests from then on were written by an agent.
 - Each **ticket session** takes one ticket from the issue to the merge, in its own Git worktree:
   it implements, checks the change in a browser, writes the tests, opens the pull request and
   merges it once every check is green.
+- Every session runs on the owner's server, in its own window of the tmux session `fleet`, and the
+  sessions write to each other with Claude Code's SendMessage tool, addressed by that window's
+  name. See [Tooling](tooling.md#the-fleet).
 - Every change goes through an issue, a branch named after it, a pull request and the CI before it
-  reaches `master`, which Cloudflare Pages deploys.
+  reaches `master`, which Workers Builds deploys to the Worker that serves
+  https://chess.issoufi.fr.
 
 This is the workflow since 2026-12-07. Before, the master merged every pull request and the
 workers had their changes reviewed by sub-agents: the pull requests linked below date from then.

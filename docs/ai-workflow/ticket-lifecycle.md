@@ -12,22 +12,25 @@ issue -> priority -> worktree -> commits -> browser check -> pull request -> CI 
    project's own workflows set its Status field as an issue is added, linked to a pull request and
    closed.
 3. **Worktree.** The master starts a ticket session in a new worktree on a branch named after the
-   ticket, `CHESS-<n>`, from `master`.
+   ticket, `CHESS-<n>`, from `master`, and in a new window of the tmux session `fleet` of the same
+   name. See [Tooling](tooling.md#the-fleet).
 4. **Commits.** Conventional Commits, one per part of the change, each ending with a
    `Refs: CHESS-<n>` trailer that the `prepare-commit-msg` hook adds on a ticket branch.
 5. **Browser check and tests.** The session runs the app of its worktree, goes through each
-   acceptance criterion in a browser, then turns what it checked into tests. See
-   [Reviews](reviews.md).
+   acceptance criterion in a headless browser with `playwright-cli`, then turns what it checked
+   into tests. See [Reviews](reviews.md).
 6. **Pull request.** Against `master`, with a Conventional Commit title, a summary, a test plan, the
    deviation issues of the ticket and `Closes #<n>`.
-7. **CI.** The CI and the commit message check run on the pull request, and Cloudflare Pages posts
-   a preview URL of the branch. See [Tooling](tooling.md).
+7. **CI.** The CI and the commit message check run on the pull request, and Workers Builds
+   deploys the branch as a Worker Preview. Until its removal, Cloudflare Pages, the fallback host,
+   builds the branch too and posts a preview URL. See [Tooling](tooling.md).
 8. **Merge.** The session merges with a merge commit once every check is green and no deviation
    of the ticket labelled `blocks-merge` waits for its answer, on a branch rebased on the latest
    `master` (`Merge pull request #45 from AIssoufi/CHESS-26`), and the issue
    closes. Branches never get merge commits.
-9. **Deployment.** Cloudflare Pages deploys `master` to https://chess.issoufi.fr. The master then
-   removes the worktree and starts the next ticket.
+9. **Deployment.** Workers Builds deploys `master` to the Worker that serves
+   https://chess.issoufi.fr. The session reports the merge to the master in a one-line message,
+   and the master removes the worktree, closes the window and starts the next ticket.
 
 Until 2026-12-07, sub-agents reviewed the change before the pull request opened, and the master
 merged it, as in [#39](https://github.com/AIssoufi/chess/pull/39).
