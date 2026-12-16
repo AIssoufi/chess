@@ -1,11 +1,11 @@
 # Roles
 
-| Role           | Works in                            | Decides                                                  | Never does                                                         |
-| -------------- | ----------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
-| Owner          | GitHub and the master's session     | Scope, priorities, the deviations labelled `needs-owner` |                                                                    |
-| Designer       | Claude Cowork and the GitHub issues | The deviations labelled `needs-designer`                 | Write the code of a ticket, or edit a file of the repository       |
-| Master agent   | The main checkout, on `master`      | Which ticket starts next                                 | Write, review or merge the code of a ticket, or answer a deviation |
-| Ticket session | One worktree, on branch `CHESS-<n>` | How to do its ticket, and when it merges                 | Change another ticket, or wait for answers                         |
+| Role           | Works in                                 | Decides                                                                    | Never does                                                         |
+| -------------- | ---------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Owner          | GitHub and the master's session          | Scope, priorities, the deviations labelled `needs-owner`                   |                                                                    |
+| Designer       | The owner's server and the GitHub issues | The deviations labelled `needs-designer`, and what a design package builds | Write the code of a ticket, or edit a file of the repository       |
+| Master agent   | The main checkout, on `master`           | Which ticket starts next                                                   | Write, review or merge the code of a ticket, or answer a deviation |
+| Ticket session | One worktree, on branch `CHESS-<n>`      | How to do its ticket, and when it merges                                   | Change another ticket, or wait for answers                         |
 
 ## Owner
 
@@ -17,19 +17,24 @@ owner's.
 
 ## Designer
 
-A Claude session in Claude Cowork, which reads the repository and answers on GitHub the deviations
-labelled `needs-designer`: the questions a ticket session had to settle alone with a provisional
-choice, each an issue labelled `deviation`. It answers with exactly one comment, whose first line
-starts with `Décision :` and whose last line is the signature `_Décision du designer._`
+A long-running Claude session on the owner's server, the designer of all the owner's repositories,
+which reads the repository and answers on GitHub the deviations labelled `needs-designer`: the
+questions a ticket session had to settle alone with a provisional choice, each an issue labelled
+`deviation`. It answers with exactly one comment, whose first line starts with `Décision :` and
+whose last line is the signature `_Décision du designer._`
 (`_Décision du designer, transmise par le propriétaire._` when the owner posts it), then closes the
 issue when the provisional choice stays, or removes `needs-designer` when a change is wanted, and
 answers first those labelled `blocks-merge`, which hold the merge of their ticket. It never writes
 the code and never edits a file of the repository: when a decision changes a mockup, a screenshot,
-the tokens or a design document, the comment says exactly what changes, and the ticket session
-that applies the decision updates that source in its pull request. The only issue it opens is for a
-new design package, written outside the repository: `Paquet de design : <nom>`, labelled
-`design-package`, with the folder of the package and what its files replace. Its guide is
-[`docs/deviations/README.md`](../deviations/README.md), in French.
+the tokens or a design document, the comment says exactly what changes, and the ticket session that
+applies the decision updates that source in its pull request. The only issue it opens is for a new
+design package, which a design job, a Claude session of its own, writes outside the repository with
+a `TICKETS.md`: one section per ticket to open, with its title, its priority, what to build, its
+acceptance criteria and the files of the package it uses. The issue is titled
+`Paquet de design : <nom>`, labelled `design-package`, and gives the folder of the package and what
+its files replace. The designer decides what to build; the master decides in which order. Until
+2026-12-16 the designer was a Claude Cowork session on the owner's Mac, which the owner may still
+use for visual work. Its guide is [`docs/deviations/README.md`](../deviations/README.md), in French.
 
 ## Master agent
 
@@ -39,8 +44,11 @@ instruction "Traite le ticket CHESS-<n>." It removes the worktree of a merged ti
 next one, and routes the answers to the deviation issues: to the session of the ticket while it
 runs; once the ticket has closed, a deviation released for a change is a ticket of its own, which
 the master gives a session. An issue labelled `design-package` gets a session too, which copies the
-package into `docs/design/` unchanged, in a pull request that closes the issue. It never writes,
-reviews or merges code, and never answers a deviation.
+package into `docs/design/` unchanged, in a pull request that closes the issue, then, once that
+pull request is merged, opens one issue per ticket of the package's `TICKETS.md`, as written, with
+its priority and a line `Paquet de design : #<n>` that links the package's issue. The master starts
+those tickets like any other, by priority. It never writes, reviews or merges code, and never
+answers a deviation.
 
 ## Ticket sessions
 

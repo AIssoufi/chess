@@ -123,6 +123,7 @@ builds the closest safe option, and goes on. The designer or the owner answers e
 GitHub ([the designer's guide](../deviations/README.md), in French), and a decision that changes
 the design is carried into these sources by the pull request that applies it: the designer edits
 no file here. A new design package arrives as an issue `Paquet de design : <nom>`, labelled
-`design-package`, and a ticket session copies its files here unchanged.
+`design-package`: a ticket session copies its files here unchanged, then, once that pull request is
+merged, opens one issue per ticket of the package's `TICKETS.md`, which the master schedules.
 [`deviations.md`](deviations.md) keeps the gaps written until 2026-12-08, with the decision taken
 on each one.
