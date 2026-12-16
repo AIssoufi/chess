@@ -17,7 +17,7 @@ page of the agentic architecture docs.
 | Husky and commitlint | Commit format and ticket reference, locally and in CI                      |
 | GitHub Actions       | The checks of each PR, the hourly live check and the GitHub Pages redirect |
 | Workers Builds       | Builds the Worker of `apps/server`, deploys `master` and previews branches |
-| Cloudflare Pages     | The former host, a fallback behind the Worker until its removal            |
+| Cloudflare Pages     | The former host, a fallback off the domain until its removal               |
 
 ## The fleet
 
@@ -76,11 +76,12 @@ Node.js job and the browser tests. The CI also runs on each push to `master`; th
 
 ## Deployment
 
-The Worker of `apps/server` serves https://chess.issoufi.fr. Workers Builds, the Git integration of
+The Worker of `apps/server` serves https://chess.issoufi.fr, its Custom Domain since 2026-12-16
+([#283](https://github.com/AIssoufi/chess/issues/283)). Workers Builds, the Git integration of
 Cloudflare Workers, builds it, deploys `master` to production and every other branch as a Worker
 Preview with its own URL ([#282](https://github.com/AIssoufi/chess/issues/282)). Cloudflare Pages,
-the host from [#28](https://github.com/AIssoufi/chess/pull/28) to 2026-12-08, stays behind the
-Worker as a fallback until its removal ([#284](https://github.com/AIssoufi/chess/issues/284)): it
-still builds each branch, but visitors reach it only when the Worker cannot take a request. The
+the host from [#28](https://github.com/AIssoufi/chess/pull/28) to 2026-12-08, stays as a fallback
+until its removal ([#284](https://github.com/AIssoufi/chess/issues/284)): it still builds each
+branch, but the domain no longer reaches it unless it is rolled back to Pages. The
 `deploy.yml` workflow only publishes the page that redirects the old GitHub Pages URL. The
 [README](../../README.md#ci-and-deployment) lists the settings.
