@@ -49,6 +49,10 @@
     // The sender of the e-mails of the accounts, on a domain verified at Resend.
     "EMAIL_FROM": "Jeu d'échecs <noreply@mail.issoufi.fr>",
   },
+  // No `routes`, on purpose: `chess.issoufi.fr` is a Custom Domain set in the dashboard (README,
+  // « Domain »), which a deployment without `routes` leaves in place. Declaring `routes` would also
+  // turn off the `workers.dev` URL, unless `workers_dev` is set to `true`.
+
   // Each Worker Preview answers at `<branch>-chess.issoufi-adam1.workers.dev`: the branch
   // `accounts` is the fixed alias where the accounts are tested (README, « Worker settings »).
   "preview_urls": true,

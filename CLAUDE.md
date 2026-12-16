@@ -8,10 +8,11 @@ the deployment and more conventions: read its "Conventions" section too.
 - The Worker of `apps/server` serves the site: Workers Builds, set up in the Cloudflare dashboard,
   builds it with `pnpm --filter @chess/server build` and runs its `deploy` script on `master` (see
   "Worker settings" in the README). No workflow deploys it: `.github/workflows/deploy.yml` only
-  publishes the page that redirects the old GitHub Pages URL. A route of the zone sends every
-  request of `chess.issoufi.fr` to the Worker (see "Domain" in the README); Cloudflare Pages, the
-  former host, still builds the root `pnpm build`, the app of `apps/web`, and stays behind that
-  route as a fallback until its removal (#284).
+  publishes the page that redirects the old GitHub Pages URL. `chess.issoufi.fr` is a Custom
+  Domain of the Worker, set in the dashboard and not in `wrangler.jsonc`, whose lack of `routes`
+  keeps it and the `workers.dev` URL at each deployment (see "Domain" in the README). Cloudflare
+  Pages, the former host, still builds the root `pnpm build`, the app of `apps/web`, and stays as
+  a fallback that the domain no longer reaches until its removal (#284).
 - The Worker builds the React app of `apps/web` itself, with the plugins of
   `apps/web/vite.config.js` and the Cloudflare Vite plugin of `apps/server/vite.config.js`, serves
   its page on every route of the app and a 404 elsewhere, and the browser tests run against that

@@ -37,7 +37,7 @@ works offline once loaded, and installs as an app.
 | Better Auth 1.7                | Accounts of the Worker: e-mail and password, sessions       |
 | Cloudflare D1, Durable Objects | Database of the accounts; hashing of their passwords        |
 | Resend                         | E-mails of the accounts, through its HTTP API               |
-| Cloudflare Pages               | Former host, a fallback behind the Worker until its removal |
+| Cloudflare Pages               | Former host, a fallback off the domain until its removal    |
 
 ## Getting started
 
@@ -768,13 +768,14 @@ The PGN reader reads a stored game back, for the review screen to replay it move
   A visitor of the page that the site served before the app gets the app at the next load: that
   page registered no service worker and its HTML is served with `max-age=0, must-revalidate`, so
   no cache keeps it.
-- **Cloudflare Pages**, the former host, stays behind the Worker as a fallback until its
-  retirement, planned 14 days after the move, around 2026-12-22 (#284). It still builds the root
-  `pnpm build` of `master` and of every other branch, the React app, and links a preview URL from
-  each pull request (see [Cloudflare Pages settings](#cloudflare-pages-settings)), but visitors of
-  https://chess.issoufi.fr reach it only when the Worker cannot take a request. Both hosts read
-  the same `_headers`, so the site keeps its headers on either. Pages serves its own 404 page on a
-  route of the app, which only a load from the home reaches there.
+- **Cloudflare Pages**, the former host, stays as a fallback until its retirement, planned 14 days
+  after the move of the domain, around 2026-12-30 (#284). It still builds the root `pnpm build` of
+  `master` and of every other branch, the React app, and links a preview URL from each pull
+  request (see [Cloudflare Pages settings](#cloudflare-pages-settings)), but
+  https://chess.issoufi.fr no longer reaches it: it answers only on its own `.pages.dev` URLs,
+  until the domain is rolled back to it (see [Domain](#domain)). Both hosts read the same
+  `_headers`, so the site keeps its headers on either. Pages serves its own 404 page on a route of
+  the app, which only a load from the home reaches there.
 - **GitHub Pages redirect** (`deploy.yml`): on a push to `master` that changes `redirect/` or the
   workflow, or when run by hand, publishes `redirect/` to the old URL,
   https://aissoufi.github.io/chess/, with a copy of its `index.html` as `404.html`. The page sends
@@ -810,21 +811,21 @@ and its static assets, which the Cloudflare Vite plugin points at the app it bui
 Builds and the domain are set up by hand in the Cloudflare dashboard, on the owner's account, not
 in this repository. Workers Builds was set up on 2026-12-08 (#282), with these settings:
 
-| Setting                       | Value                                                          |
-| ----------------------------- | -------------------------------------------------------------- |
-| Worker name                   | `chess`, the `name` of `wrangler.jsonc`, which builds require  |
-| Git repository                | `AIssoufi/chess`                                               |
-| Production branch             | `master`                                                       |
-| Root directory                | Empty, the repository root, for the pnpm workspace             |
-| Build command                 | `pnpm --filter @chess/server build`                            |
-| Deploy command                | `pnpm --filter @chess/server run deploy:production`            |
-| Builds for other branches     | Enabled                                                        |
-| Non-production deploy command | `pnpm --filter @chess/server run deploy:preview`               |
-| Node.js and pnpm versions     | Read from `.nvmrc` (26) and `packageManager` (12.16.1)         |
-| Build variables               | None                                                           |
-| API token                     | The account's existing build token, `calculator build token`   |
-| `workers.dev` URL             | https://chess.issoufi-adam1.workers.dev                        |
-| Custom domain                 | `chess.issoufi.fr`, by a route for now (see [Domain](#domain)) |
+| Setting                       | Value                                                         |
+| ----------------------------- | ------------------------------------------------------------- |
+| Worker name                   | `chess`, the `name` of `wrangler.jsonc`, which builds require |
+| Git repository                | `AIssoufi/chess`                                              |
+| Production branch             | `master`                                                      |
+| Root directory                | Empty, the repository root, for the pnpm workspace            |
+| Build command                 | `pnpm --filter @chess/server build`                           |
+| Deploy command                | `pnpm --filter @chess/server run deploy:production`           |
+| Builds for other branches     | Enabled                                                       |
+| Non-production deploy command | `pnpm --filter @chess/server run deploy:preview`              |
+| Node.js and pnpm versions     | Read from `.nvmrc` (26) and `packageManager` (12.16.1)        |
+| Build variables               | None                                                          |
+| API token                     | The account's existing build token, `calculator build token`  |
+| `workers.dev` URL             | https://chess.issoufi-adam1.workers.dev                       |
+| Custom domain                 | `chess.issoufi.fr` (see [Domain](#domain))                    |
 
 Both deploy commands were `run deploy` and `run upload` until the accounts (#405); the package keeps
 those two scripts as aliases of the new ones until the dashboard runs the new names, so either
@@ -838,7 +839,7 @@ To roll the site back to an earlier deployment, such as the page that the site s
 React app (#389), open Workers & Pages › `chess` › Deployments in the Cloudflare dashboard and
 choose « Rollback » on that version, or run `pnpm --filter @chess/server exec wrangler rollback
 <version-id>` with an API token of the account (`wrangler deployments list` gives the ids). The
-rollback takes effect at once, on the route and on the `workers.dev` URL; the next push to
+rollback takes effect at once, on the domain and on the `workers.dev` URL; the next push to
 `master` deploys again, so revert the faulty commit too. A visitor whose app already installed its
 service worker keeps the app until that worker finds no `sw.js` to update from: the page before
 the app serves none, so the browser keeps the last one it fetched. Deploy a `sw.js` that
@@ -941,47 +942,54 @@ RESEND_API_KEY=<a key of Resend, or any text: the e-mails then fail, and the log
 
 ### Domain
 
-`chess.issoufi.fr` moves from Pages to the Worker in two steps, done by hand in the Cloudflare
-dashboard (#283), so that the site never goes down: a Custom Domain of a Worker cannot be added
-on a name that still has a CNAME, such as the one of the Pages custom domain, and deleting that
-CNAME first would leave the name unanswered for a few seconds.
+`chess.issoufi.fr` is a Custom Domain of the Worker `chess` since 2026-12-16 (#283), added by hand
+in the Cloudflare dashboard, under Workers & Pages › `chess` › Settings › Domains & Routes.
+Cloudflare manages its DNS record itself: a proxied `AAAA 100::`, read-only in the zone
+`issoufi.fr`. No Workers Route and no CNAME are left on the name. The check:
+`curl -sI https://chess.issoufi.fr/` answers `HTTP/2 200` without the
+`access-control-allow-origin: *` that Pages sends, and `live-check.yml` passes on
+https://chess.issoufi.fr.
 
-1. **In place since 2026-12-08.** In the zone `issoufi.fr`, under Workers Routes, the route
-   `chess.issoufi.fr/*` sends every request to the Worker `chess`, with the failure mode "Fail
-   open (proceed)". The CNAME of the Pages custom domain stays: it keeps the name proxied by
-   Cloudflare, which a route needs, and Pages stays the origin behind the route. When the Worker
-   passes the 100,000 requests a day of the free plan, the requests fail open to Pages, as long
-   as the Pages project exists. The check: `curl -sI https://chess.issoufi.fr/` no longer shows
-   the `access-control-allow-origin: *` that Pages sends, and `live-check.yml` passes on
-   https://chess.issoufi.fr. To roll back, delete the route: Pages serves the site again at once.
-2. **To come, with the owner's agreement for the deletion of the CNAME.** Remove
-   `chess.issoufi.fr` from the domains of the Pages project, delete its CNAME, add
-   `chess.issoufi.fr` as a Custom Domain of the Worker, then delete the route. The few seconds
-   between the deletion and the addition are the only possible outage; the uptime monitor polls
-   every 3 minutes. This section then describes the Custom Domain alone.
+`wrangler.jsonc` declares no `routes`, on purpose: a `wrangler deploy` without them makes no call
+on the routes or the Custom Domains of the Worker, so every deployment keeps the domain of the
+dashboard. Declaring it there, as a route with `custom_domain: true`, would also turn off the
+`workers.dev` URL, which Wrangler keeps by default only for a Worker without `routes`, unless
+`workers_dev` is set to `true`.
 
-The Pages project is kept 14 days after step 1 as the quickest rollback, then deleted with the
-owner's agreement (#284); a ticket then removes from this repository what only serves Pages: the
-next section, the `PNPM_VERSION` line of `CLAUDE.md` and the pages of `docs/ai-workflow/` that
-describe its previews.
+A Custom Domain has no failure mode, unlike the route that served the domain from 2026-12-08 to
+2026-12-16 and failed open to Pages: when the Worker passes the 100,000 requests a day of the free
+plan, Cloudflare answers its error 1027 until midnight UTC.
+
+To roll the domain back to Pages while the Pages project exists, in this order: delete the Custom
+Domain `chess.issoufi.fr` of the Worker, create again the proxied CNAME `chess` to
+`chess-89t.pages.dev`, then add `chess.issoufi.fr` to the domains of the Pages project. The few
+seconds between the deletion of the Custom Domain and the creation of the CNAME are the only
+outage; the uptime monitor polls every 3 minutes. To roll back the code of the site instead, see
+[Worker settings](#worker-settings).
+
+The Pages project is kept 14 days after the move, until around 2026-12-30, as the quickest
+rollback, then deleted with the owner's agreement (#284); a ticket then removes from this repository
+what only serves Pages: the next section, the `PNPM_VERSION` line of `CLAUDE.md` and the pages of
+`docs/ai-workflow/` that describe its previews.
 
 ### Cloudflare Pages settings
 
-The Pages project, the former host, and its custom domain stay in the Cloudflare dashboard, not
-in this repository, until its retirement (see [Domain](#domain)):
+The Pages project, the former host, stays in the Cloudflare dashboard, not in this repository,
+until its retirement (see [Domain](#domain)):
 
-| Setting                | Value                                                     |
-| ---------------------- | --------------------------------------------------------- |
-| Production branch      | `master`                                                  |
-| Preview branches       | All non-production branches                               |
-| Framework preset       | None                                                      |
-| Build command          | `pnpm build`                                              |
-| Build output directory | `dist`                                                    |
-| Root directory         | Empty, the repository root                                |
-| Build system version   | 3                                                         |
-| Node.js version        | Read from `.nvmrc` (26)                                   |
-| Environment variables  | `PNPM_VERSION=12.16.1`, the version of `packageManager`   |
-| Custom domain          | `chess.issoufi.fr`, a CNAME to the project's `.pages.dev` |
+| Setting                | Value                                                   |
+| ---------------------- | ------------------------------------------------------- |
+| Production branch      | `master`                                                |
+| Preview branches       | All non-production branches                             |
+| Framework preset       | None                                                    |
+| Build command          | `pnpm build`                                            |
+| Build output directory | `dist`                                                  |
+| Root directory         | Empty, the repository root                              |
+| Build system version   | 3                                                       |
+| Node.js version        | Read from `.nvmrc` (26)                                 |
+| Environment variables  | `PNPM_VERSION=12.16.1`, the version of `packageManager` |
+| Custom domain          | None since 2026-12-16, when the Worker took it          |
+| Production URL         | https://chess-89t.pages.dev                             |
 
 `PNPM_VERSION` lives in the Pages settings, outside the repository: update it by hand whenever
 `packageManager` changes.
