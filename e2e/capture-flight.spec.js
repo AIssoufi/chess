@@ -59,15 +59,21 @@ const KEYFRAME_TIMING_KEYS = Object.freeze(['offset', 'computedOffset', 'easing'
 /** How far a measured box may lie from where it should be, in CSS pixels. */
 const POSITION_TOLERANCE_PX = 1;
 
+/** The layer of the game screen where the pieces taken fly. */
+const FLIGHT_LAYER_SELECTOR = '.capture-flight-layer';
+
 /**
  * Holds each piece that starts to fly, and the glyph of the reserve where it lands, at the start
  * of their animations, so that the test reads the whole flight whatever the speed of the browser.
+ * It waits for the layer of the flights first, which React may render after the load of the page:
+ * observing it before threw on WebKit (#479).
  *
  * @param {import('@playwright/test').Page} page The page of the game.
  * @returns {Promise<void>} Resolves once the page holds them.
  */
-function holdFlights(page) {
-  return page.evaluate(() => {
+async function holdFlights(page) {
+  await expect(page.locator(FLIGHT_LAYER_SELECTOR)).toBeAttached();
+  await page.evaluate((layerSelector) => {
     window.heldFlights = [];
     window.heldLandings = [];
     new MutationObserver((records) => {
@@ -82,8 +88,8 @@ function holdFlights(page) {
         animation.pause();
         window.heldLandings.push(animation);
       }
-    }).observe(document.querySelector('.capture-flight-layer'), { childList: true });
-  });
+    }).observe(document.querySelector(layerSelector), { childList: true });
+  }, FLIGHT_LAYER_SELECTOR);
 }
 
 /**

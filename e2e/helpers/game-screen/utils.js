@@ -3,6 +3,7 @@ import { PHONE_LAYOUT_QUERY } from '../../../apps/web/src/constants/layout.js';
 import { SAVED_GAME_KEY } from '../../../apps/web/src/game/saved-game/constants.js';
 import { serializeSavedGame } from '../../../apps/web/src/game/saved-game/utils.js';
 import { ROUTE_PATHS } from '../../../apps/web/src/routes/constants.js';
+import { SQUARE_COUNT } from '../board/constants.js';
 import { press } from '../board/utils.js';
 
 /**
@@ -85,7 +86,8 @@ export async function getGameAction({ page, name }) {
 
 /**
  * Opens the local game after the moves of an earlier visit, which `localStorage` keeps as the
- * former page kept them.
+ * former page kept them, and waits for its screen: `page.reload` waits for `load`, and React may
+ * render the screen just after it, its board and its layers with it (#479).
  *
  * @param {object} params
  * @param {import('@playwright/test').Page} params.page The page.
@@ -98,6 +100,7 @@ export async function openKeptGame({ page, moves }) {
     [SAVED_GAME_KEY, serializeSavedGame({ moves: [...moves] })]
   );
   await page.reload();
+  await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
 }
 
 /**
