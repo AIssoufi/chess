@@ -5,12 +5,14 @@ the CI checks it again on the pull request.
 
 ## Browser check
 
-The session runs the app of its worktree on a port of its own and opens it in a browser split of
-its cmux workspace, beside its terminal. For each acceptance criterion, and for the behavior the
-change touches, it acts like a player, reads the result, looks at a screenshot and reads the
-console, which must hold no new error. It fixes what it finds and checks again until the whole
-list passes. A change with nothing to see in the page, such as the CI or the docs, runs the real
-thing instead: the command, the build or the workflow.
+The session runs the app of its worktree on a port of its own and opens it in a headless browser
+with `playwright-cli`, since the owner's server, where the sessions run, has no screen. For each
+acceptance criterion, and for the behavior the change touches, it acts like a player on the elements
+of the page, reads the result, looks at a screenshot and reads the console, which must hold no new
+error. What only iOS shows, such as the safe areas or the home screen icon, becomes a deviation for
+the owner, with the steps to check it in the iOS Simulator of the owner's Mac. It fixes what it
+finds and checks again until the whole list passes. A change with nothing to see in the page, such
+as the CI or the docs, runs the real thing instead: the command, the build or the workflow.
 
 ## Tests
 
@@ -48,7 +50,8 @@ for a horizontal scroll.
 
 ## What blocks a merge
 
-- A red check: the CI, the commit message check or the Cloudflare Pages build.
+- A red check: the CI, the commit message check, the Workers Builds build of the branch or, until
+  the Pages project is removed, its Cloudflare Pages build.
 - An acceptance criterion that fails in the browser and is not the subject of a deviation.
 - A branch that lacks the latest `master`, until the session rebases it and the CI passes again.
 - A deviation of the ticket labelled `blocks-merge` that still waits for its answer, under
