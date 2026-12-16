@@ -28,8 +28,9 @@ const SERVICE_WORKER_TIMEOUT_MS = 30_000;
 const ENGINE_REPLY_TIMEOUT_MS = 20_000;
 
 /**
- * How long a whole game against the strongest level may take: it mates in 2 moves when it opens
- * the way to h4 at once, else in about 15, at 3 s each, which a busy runner may double.
+ * How long a whole game against the strongest level may take: it mates in a few moves once f3 and
+ * g4 open the king of the player, at 3 s each, in 9 to 46 s over 20 runs, which a busy runner may
+ * double.
  */
 const COMPUTER_GAME_TIMEOUT_MS = 240_000;
 

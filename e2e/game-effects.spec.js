@@ -29,6 +29,12 @@ const POLL_INTERVAL_MS = 100;
 /** How long the effects may take to show, then to go, in milliseconds. */
 const EFFECT_TIMEOUT_MS = CONFETTI_RAIN.durationMs + CAPTURE_SHARDS.durationMs;
 
+/** How far the test moves the clock of the page between two readings of the rain: a few frames. */
+const RAIN_STEP_MS = 200;
+
+/** How far ahead of its time the clock of the page pauses, in milliseconds: past the next click. */
+const CLOCK_PAUSE_LEAD_MS = 1000;
+
 /**
  * @typedef {object} CanvasReading
  * @property {number} drawn How many pixels of the canvas are not transparent.
@@ -112,54 +118,30 @@ function watchParticles(page) {
 }
 
 /**
- * Starts watching the layer of particles at each frame of the screen, on the clock of the page,
- * for colors drawn opaque: until every one of them has shown, in any frame, or until the canvas,
- * once drawn, is empty again, its effects over. Its colors are read across frames rather than in
- * one, and its end is the one of the page, not a time of the test: WebKit on the CI may handle a
- * click a few seconds after Playwright sends it, then draw its large canvas a few times a second
- * (#436).
+ * Plays the confetti of a win on the clock of the test, a few frames at a time, and reads the
+ * colors drawn opaque after each step, until every color has shown or the rain is over. The clock
+ * of the page must be paused from before the win, so that the canvas shows each step of the fall,
+ * however slowly the browser renders: WebKit on the CI rendered no frame for the 3 s after the
+ * mate, the whole rain, so that no confetto ever showed (#479).
  *
  * @param {object} params
- * @param {import('@playwright/test').Page} params.page The page of the game.
- * @param {readonly string[]} params.colors Colors to watch for, as `getComputedStyle` writes
- *   them, such as `rgb(227, 180, 72)`.
- * @returns {Promise<import('@playwright/test').JSHandle<{ missing: Promise<string[]> }>>} The
- *   watch, whose `missing` gives the colors that never showed once it is over, none when every
- *   color showed.
+ * @param {import('@playwright/test').Page} params.page The page of the game, its clock paused.
+ * @param {readonly string[]} params.colors Colors to look for, as `getComputedStyle` writes them,
+ *   such as `rgb(227, 180, 72)`.
+ * @returns {Promise<string[]>} The colors that never showed, none when every one did.
  */
-function watchParticleColors({ page, colors }) {
-  return page.evaluateHandle((targets) => {
-    const canvas = document.querySelector('.particle-layer');
-    const targetValues = targets.map((color) => color.match(/\d+/g).map(Number));
-    const isSeen = targets.map(() => false);
-    let hasDrawn = false;
-    const missing = new Promise((resolve) => {
-      const read = () => {
-        let drawn = 0;
-        if (canvas.width && canvas.height) {
-          const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
-          for (let index = 0; index < data.length; index += 4) {
-            const alpha = data[index + 3];
-            if (alpha === 0) continue;
-            drawn += 1;
-            if (alpha !== 255) continue;
-            targetValues.forEach(([red, green, blue], target) => {
-              const isTarget =
-                data[index] === red && data[index + 1] === green && data[index + 2] === blue;
-              if (isTarget) isSeen[target] = true;
-            });
-          }
-        }
-        const isOver = hasDrawn && drawn === 0;
-        hasDrawn = hasDrawn || drawn > 0;
-        const isDone = isSeen.every(Boolean) || isOver;
-        if (isDone) resolve(targets.filter((_, target) => !isSeen[target]));
-        else requestAnimationFrame(read);
-      };
-      requestAnimationFrame(read);
-    });
-    return { missing };
-  }, colors);
+async function readMissingRainColors({ page, colors }) {
+  let missing = [...colors];
+  for (
+    let elapsedMs = 0;
+    elapsedMs < CONFETTI_RAIN.durationMs && missing.length > 0;
+    elapsedMs += RAIN_STEP_MS
+  ) {
+    await page.clock.runFor(RAIN_STEP_MS);
+    const reading = await readParticles({ page, colors: missing });
+    missing = missing.filter((_, index) => reading.colors[index] === 0);
+  }
+  return missing;
 }
 
 /**
@@ -241,17 +223,20 @@ for (const theme of Object.values(THEMES)) {
     test.use({ colorScheme: theme });
 
     test('draws the shards and the confetti in the colors of the theme', async ({ page }) => {
+      await page.clock.install();
       await openKeptGame({ page, moves: BEFORE_SCHOLARS_MATE });
       const colors = await Promise.all(
         CONFETTI_RAIN.colorTokens.map((token) => readTokenColor({ page, token }))
       );
-      const watch = await watchParticleColors({ page, colors });
+      // From the mating capture on, the page draws its effects only as the test moves its clock.
+      const pageNowMs = await page.evaluate(() => Date.now());
+      await page.clock.pauseAt(pageNowMs + CLOCK_PAUSE_LEAD_MS);
 
       await playBoardMoves({ page, moves: [MATING_CAPTURE] });
 
       // Every color of the confetti shows while they fall.
       await expect(page.getByRole('region', { name: 'Les blancs gagnent' })).toBeVisible();
-      expect(await watch.evaluate(({ missing }) => missing)).toEqual([]);
+      expect(await readMissingRainColors({ page, colors })).toEqual([]);
     });
   });
 }
