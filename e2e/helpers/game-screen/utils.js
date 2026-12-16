@@ -86,20 +86,29 @@ export async function getGameAction({ page, name }) {
 
 /**
  * Opens the local game after the moves of an earlier visit, which `localStorage` keeps as the
- * former page kept them, and waits for its screen: `page.reload` waits for `load`, and React may
+ * former page kept them, and waits for its screen: `page.goto` waits for `load`, and React may
  * render the screen just after it, its board and its layers with it (#479).
+ *
+ * A script of the page writes the game before the app reads it, so that the page opens once. A
+ * page left right after its load cuts what it still loads, the font of the pieces that React
+ * preloads as it renders or the icons of the page: Firefox logs a file that the service worker was
+ * still serving it as an error of the page, « A ServiceWorker intercepted the request and
+ * encountered an unexpected error » (#482).
  *
  * @param {object} params
  * @param {import('@playwright/test').Page} params.page The page.
  * @param {readonly string[]} params.moves The moves in UCI.
  */
 export async function openKeptGame({ page, moves }) {
-  await page.goto(ROUTE_PATHS.localGame);
-  await page.evaluate(
+  const savedGameScript = await page.addInitScript(
     ([key, value]) => localStorage.setItem(key, value),
     [SAVED_GAME_KEY, serializeSavedGame({ moves: [...moves] })]
   );
-  await page.reload();
+  try {
+    await page.goto(ROUTE_PATHS.localGame);
+  } finally {
+    await savedGameScript.dispose();
+  }
   await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
 }
 

@@ -684,6 +684,23 @@ In the pull request that closes #78:
   On the CI, with a CPU loop keeping the runner busy, each of the three tests passes 20 runs in a
   row in WebKit and in mobile WebKit, 160 runs in all, the colors of the confetti 50 more in
   WebKit. No retry is configured, and no test is skipped.
+- Update of 2026-12-16 (#482): the test of castling and en passant failed once in Firefox on the
+  CI, on « A ServiceWorker intercepted the request and encountered an unexpected error » for the
+  font of the pieces (deviation #481). `openKeptGame` opened the local game, wrote the saved game,
+  then reloaded the page at once. The page still loads files after its load event: React renders
+  the screen then and preloads the font of the pieces, and Firefox fetches the icons of the page.
+  Once the service worker controls the page, by the second game of the test, the reload could cut
+  one of them while the worker was still serving it from its cache. Firefox logs such a cut as an
+  error of the page that leaves, which the fixtures refuse; Chromium logs nothing. On the CI, the
+  former helper failed 15 runs of the test in 2000 in Firefox, half of them on a runner kept busy
+  by CPU loops, each on that error: for the font of the pieces 9 times, `favicon.svg` 6 times and
+  `apple-touch-icon.png` twice. In a throwaway test, a page that reloads while the worker serves it
+  the engine, 1.8 MB, logs that error in Firefox 20 times in 20, with the same text and the same
+  line of `sw.js`, and the next page loads the font of the pieces: a player meets nothing of it.
+  `openKeptGame` now writes the game with an init script, before the app reads it, and opens the
+  page once. The test then passes 1200 runs in Firefox on the CI, in four jobs of 300 in a row, two
+  of them on a busy runner. No console error joins those that the fixtures accept, and no retry is
+  configured.
 
 ## Alternatives considered
 
