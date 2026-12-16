@@ -76,6 +76,9 @@ the deployment and more conventions: read its "Conventions" section too.
   returns `null` until `promote` resolves it.
 - `pnpm test:coverage`, which the CI runs, fails under 100% of lines and functions of the `src/`
   of each app and package (thresholds in `vitest.config.js`): new code comes with its tests.
+- The `vitest.config.js` of a new app or package sets `maxWorkers: getMaxWorkers(process.env)`
+  of `vitest.workers.js`, as the others do: a file-based project does not inherit it from the root
+  config, and Vitest refuses to run together projects whose `maxWorkers` differ.
 - The Content Security Policy of `apps/web/public/_headers` forbids inline code: a page holds no
   `<style>`, `style` attribute, inline script nor event handler attribute. The browser tests apply
   that policy and fail on any console error, a blocked style or script included.

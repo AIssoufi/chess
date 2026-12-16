@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { getMaxWorkers } from './vitest.workers.js';
 
 /**
  * The least coverage of each package, just under the measured figures, so that a change that
@@ -15,10 +16,12 @@ const COVERAGE_THRESHOLDS = Object.freeze({
  * One Vitest run for the whole workspace: the project of each app and package, which its own
  * `vitest.config.js` describes, and the tests of the tooling of the repository, in `test/`. The
  * coverage is measured once for all of them, and each app and package must reach the thresholds on
- * its own files.
+ * its own files. Outside the CI, two workers at most run them (`vitest.workers.js`), which the
+ * tooling project inherits and each file-based project sets again.
  */
 export default defineConfig({
   test: {
+    maxWorkers: getMaxWorkers(process.env),
     projects: [
       'apps/*',
       'packages/*',
