@@ -124,6 +124,17 @@ tooling of the repository in `test/`, and one project per folder of `apps/` and 
 which its own `vitest.config.js` describes. The tests are named `*.test.js`, or `*.test.jsx` for
 those of React components.
 
+Outside the CI, Vitest runs two test files at once at most, so that a run never takes every thread
+of the server that the agents' sessions share, where each worker of the `server` project starts a
+workerd of its own: the root config and that of each app and package take the `maxWorkers` of
+`vitest.workers.js`. A file-based project does not inherit it from the root config, and Vitest
+refuses to run together projects whose `maxWorkers` differ, so a new app or package sets it too. In
+the CI, where GitHub Actions sets `CI`, Vitest keeps its default, one worker per core but one.
+
+Locally, run the tests of what you change, and leave the whole suite to the CI, which runs it on
+every push: `pnpm vitest related --run <changed files>` runs the tests that import those files, and
+`pnpm test --project <project>` the tests of one project, `web`, `server`, `rules` or `tooling`.
+
 The `web` project runs the tests of the React app, `apps/web`, on top of its Vite config, so that
 they compile the JSX as the build does:
 
@@ -276,12 +287,16 @@ The `tooling` project runs the tests of `test/` in Node.js:
 - `e2e-helpers.test.js`: the helpers of the browser tests, the contrast ratios of WCAG, the reading
   of `_headers` and the console errors of a 404 page included;
 - `prepare-commit-msg.test.js` runs Git in temporary repositories to test the hook that adds the
-  ticket trailer.
+  ticket trailer;
+- `workers.test.js`: the workers of each Vitest config and of the Playwright config, outside the CI
+  and in it.
 
 `pnpm test:coverage` adds a V8 coverage report of the `src/` folder of every app and package: a
 summary in the terminal and an HTML report in `coverage/`, which Git and Prettier ignore. It fails
 when the app or a package, on its own files, drops under the thresholds of `vitest.config.js` (100%
 of lines and functions, 99% of statements, 98% of branches), and the CI runs it in the `check` job.
+The full coverage belongs to the CI: locally, a change comes with the tests of its new code, and
+the CI measures them.
 
 ### Browser tests
 
@@ -417,16 +432,21 @@ visible change of the game screen, in Chromium only, and update the alt texts of
 CAPTURE_IMAGES=1 pnpm test:e2e e2e/capture-images.spec.js --project=chromium
 ```
 
-Install the three browsers once, and again after an upgrade of `@playwright/test`:
+Three browsers serve the five projects of `playwright.config.js`: `chromium`, `firefox` and
+`webkit` on a desktop, `mobile-webkit` on an iPhone SE and `mobile-chromium` on a Pixel 7. The CI
+runs each project in a job of its own (see [CI and deployment](#ci-and-deployment)). Locally, run
+only the specs you add or change, on desktop Chromium, never the five projects, so that Chromium is
+the only browser to install, once and again after an upgrade of `@playwright/test`:
 
 ```bash
-pnpm exec playwright install chromium firefox webkit
-pnpm test:e2e
+pnpm exec playwright install chromium
+pnpm test:e2e e2e/local-game.spec.js --project=chromium
 ```
 
-The three browsers serve the five projects of `playwright.config.js`: `chromium`, `firefox` and
-`webkit` on a desktop, `mobile-webkit` on an iPhone SE and `mobile-chromium` on a Pixel 7.
-`--project=<project>` runs one of them alone, such as `pnpm test:e2e --project=firefox`.
+To reproduce a failure that the CI shows on another project, install that browser alone and run the
+failing spec on it, such as `pnpm test:e2e e2e/layout.spec.js --project=firefox`. Outside the CI,
+Playwright runs one test at a time (`workers` of `playwright.config.js`); in the CI it keeps its
+default, one worker per two cores.
 
 A test that fails on an open layout issue is marked `test.fixme`, with the issue number in its
 title, and shows as skipped until that issue is fixed; none is, Firefox on macOS included, whose
@@ -603,12 +623,14 @@ packages/            Packages of the pnpm workspace
     test/            Tests of the rules, perft included; helpers/ holds the perft positions
                      and the reference games of the PGN tests
     vitest.config.js The Vitest project of the rules
-playwright.config.js Playwright config: the browsers, and the preview server on a free port
+playwright.config.js Playwright config: the browsers, the preview server on a free port, and one
+                     worker outside the CI
 redirect/            Page that redirects the old GitHub Pages URL to the new domain
-test/                Unit tests of the tooling: the redirect page, commitlint, the Git hook and
-                     the helpers of the browser tests
+test/                Unit tests of the tooling: the redirect page, commitlint, the Git hook, the
+                     helpers of the browser tests and the workers of the test configs
 vitest.config.js     Vitest config: the projects of the workspace and the coverage thresholds of
                      each app and package
+vitest.workers.js    The most workers of every Vitest config outside the CI
 ```
 
 ## The rules API

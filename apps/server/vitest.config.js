@@ -5,6 +5,7 @@ import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineProject } from 'vitest/config';
 import { EVERY_PAGE_PATTERN, HEADERS_FILE } from '../../e2e/helpers/server/constants.js';
 import { parseHeaderRules, splitHeaderLine } from '../../e2e/helpers/server/utils.js';
+import { getMaxWorkers } from '../../vitest.workers.js';
 
 /** The folder of the React app, whose page and public files the Worker serves. */
 const APP_DIRECTORY = fileURLToPath(new URL('../web/', import.meta.url));
@@ -60,7 +61,8 @@ const EVERY_PAGE_HEADERS = parseHeaderRules(readFileSync(HEADERS_FILE, 'utf8'))
  * The Vitest project of the Worker: its tests run in workerd, with the bindings of `wrangler.jsonc`,
  * a local D1 with the migrations, the secrets of `TEST_SECRETS`, and the files of `SITE_FILES` as
  * the static assets. The root config runs it with the other projects and measures its coverage,
- * which V8 reads from workerd too.
+ * which V8 reads from workerd too. Each worker starts a workerd of its own, so that outside the CI
+ * two of them at most run at once (`vitest.workers.js`).
  */
 export default defineProject({
   plugins: [
@@ -77,5 +79,6 @@ export default defineProject({
     include: ['test/**/*.test.js'],
     setupFiles: ['./test/setup.js'],
     provide: { everyPageHeaders: EVERY_PAGE_HEADERS },
+    maxWorkers: getMaxWorkers(process.env),
   },
 });

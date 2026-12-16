@@ -12,6 +12,15 @@ if (process.env.E2E_PORT === undefined) {
 const PORT = process.env.E2E_PORT;
 const BASE_URL = `http://${PREVIEW_HOST}:${PORT}/`;
 
+/** Whether the suite runs in the CI, where GitHub Actions sets `CI`. */
+const IS_CI = Boolean(process.env.CI);
+
+/**
+ * The browsers that run at once outside the CI: the agents' sessions share a server of 4 threads.
+ * The CI keeps the default of Playwright, one worker per two cores.
+ */
+const LOCAL_WORKERS = 1;
+
 /**
  * End-to-end tests of the built site in Chromium, Firefox and WebKit on desktop, and on a WebKit
  * and a Chromium touch phone: the suite builds the Worker of `apps/server` and the React app it
@@ -20,7 +29,8 @@ const BASE_URL = `http://${PREVIEW_HOST}:${PORT}/`;
  */
 export default defineConfig({
   testDir: 'e2e',
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: IS_CI,
+  workers: IS_CI ? undefined : LOCAL_WORKERS,
   // One line per test with its duration, also on CI, where the default `dot` reporter shows none.
   reporter: 'list',
   use: { baseURL: BASE_URL },

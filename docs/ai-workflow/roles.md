@@ -55,12 +55,13 @@ and never answers a deviation.
 
 One per ticket, in the fleet window named after it, `CHESS-<n>`, which is also its address for
 messages. A session reads its issue, implements only what it asks, checks the change in a headless
-browser, writes the tests, opens the pull request, waits for the CI and merges it when every check
-is green, then reports to the master in a one-line message. A question nobody has answered, or a
-problem outside the ticket, becomes a deviation with a provisional choice, an issue labelled
-`deviation` and a sub-issue of the ticket: the session never stops to ask, and only a deviation
-labelled `blocks-merge` holds its merge until it is answered. It reads the deviations of its ticket
-when it starts, and applies those released for a change.
+browser, writes the tests, runs locally only the checks its change touches, opens the pull
+request, waits in the background for the CI, which runs the full suites, and merges it when every
+check is green, then reports to the master in a one-line message. A question nobody has
+answered, or a problem outside the ticket, becomes a deviation with a provisional choice, an issue
+labelled `deviation` and a sub-issue of the ticket: the session never stops to ask, and only a
+deviation labelled `blocks-merge` holds its merge until it is answered. It reads the deviations of
+its ticket when it starts, and applies those released for a change.
 
 ## Before 2026-12-07
 

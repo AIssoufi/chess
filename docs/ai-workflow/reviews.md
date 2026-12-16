@@ -19,14 +19,16 @@ as the CI or the docs, runs the real thing instead: the command, the build or th
 What the session checked by hand becomes tests: unit tests of the logic, edge cases included, a
 browser test of a flow the ticket adds or changes, and for a bug a test that fails without the
 fix. It then runs locally only what its change touches: the lint and the format of the changed
-files, the unit tests related to them (`pnpm vitest related --run --maxWorkers=2 <files>`), the
-browser tests it adds or changes, alone, on Chromium with one worker
-(`pnpm playwright test <specs> --project=chromium --workers=1`), and a build only when the change
-can break it. Each heavy command, a build or a browser test run, goes through the `heavy.sh` script
-of the agents' instructions (`~/.claude/skills/verify-and-merge/scripts/heavy.sh`), which lets
-only two of them run at once on the whole server. The CI runs everything again: the full suites,
-the coverage, the other browsers and the builds. The session never skips, disables or loosens a
-test, a lint rule or a coverage threshold to get green.
+files, the unit tests related to them (`pnpm vitest related --run <files>`) or those of the project
+it touches (`pnpm test --project <project>`), the browser tests it adds or changes, alone, on
+desktop Chromium (`pnpm test:e2e <specs> --project=chromium`), and a build only when the change can
+break it. Outside the CI, the configs of the repository cap Vitest at two workers and Playwright at
+one. Each heavy command, a build or a browser test run, goes through the `heavy.sh` script of the
+agents' instructions (`~/.claude/skills/verify-and-merge/scripts/heavy.sh`), in the background,
+which lets only two of them run at once on the whole server. The CI runs everything again: the full
+suites, the coverage, the other browsers and the builds, and the session waits for it in the
+background (`gh pr checks <pr> --watch`), never in a loop in the foreground. The session never
+skips, disables or loosens a test, a lint rule or a coverage threshold to get green.
 
 Until 2026-12-16 the session ran every check of the CI locally. On the owner's server, 4 threads
 shared by a dozen sessions, that put 3 to 5 full runs at once, each one slowing the others, for
