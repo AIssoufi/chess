@@ -62,7 +62,6 @@ Three Husky hooks run on each commit:
 | Check                 | Workflow              | Checks                                                               |
 | --------------------- | --------------------- | -------------------------------------------------------------------- |
 | `check`               | `ci.yml`              | Audit, formatting, lint, tests with coverage and build on `.nvmrc`   |
-| `test (node 24)`      | `ci.yml`              | Tests on Node.js 24                                                  |
 | `playwright-version`  | `ci.yml`              | Reads the Playwright version of the lockfile for `e2e`               |
 | `e2e`                 | `ci.yml`              | Browser tests in the Playwright image of that version                |
 | `commitlint`          | `commit-messages.yml` | Each commit the base lacks, and the title                            |
@@ -70,8 +69,8 @@ Three Husky hooks run on each commit:
 | Workers Builds: chess | Git integration       | Builds the Worker of the branch and deploys it as a Worker Preview   |
 | Cloudflare Pages      | Git integration       | Builds the branch for the fallback host and comments its preview URL |
 
-[#45](https://github.com/AIssoufi/chess/pull/45) shows the checks of that time, before the second
-Node.js job and the browser tests. The CI also runs on each push to `master`; the
+[#45](https://github.com/AIssoufi/chess/pull/45) shows the checks of that time, before the
+browser tests. The CI also runs on each push to `master`; the
 [README](../../README.md#ci-and-deployment) lists the steps of each workflow.
 
 ## Deployment

@@ -32,7 +32,8 @@ Later pull requests extended it:
   that change them (#73, `a5ebf2e`).
 - **More checks in `ci.yml`**: ESLint (#41, [0006](0006-lint-with-eslint.md)), `pnpm audit` at
   high severity (#92, `df1ad63`), coverage thresholds (#125, `59c4e54`), and a second test job on
-  another Node.js version (#70, `fd99e1a`, now `test (node 24)`, [0008](0008-move-to-node-26.md)).
+  another Node.js version (#70, `fd99e1a`), removed on 2026-12-22 when Node.js 26 became the only
+  supported version (#486, [0008](0008-move-to-node-26.md)).
 - **Browser tests** (#111, `94bcec7`): the `e2e` job runs in the official
   `mcr.microsoft.com/playwright` image, whose tag a `playwright-version` job reads from the exact
   `@playwright/test` version of the lockfile, so a bump of the package moves the image with it
@@ -57,7 +58,7 @@ time.
   message checks before its merge, and `master` is checked again after it.
 - Dependabot keeps the actions and the packages current, and the SHA pins keep a moved tag from
   changing the code that runs; it bumps neither the actionlint binary of `actionlint.yml` nor
-  the Node.js versions of `.nvmrc` and the `test (node 24)` job.
+  the Node.js version of `.nvmrc`.
 - The uptime monitor reports a broken home page within minutes, without waiting for a visitor,
   and the live check, whenever GitHub's scheduler runs it, also reports broken assets, headers
   or redirect.

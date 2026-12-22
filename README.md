@@ -30,7 +30,7 @@ works offline once loaded, and installs as an app.
 | Prettier 3                     | Code formatting                                             |
 | ESLint 10                      | Linting, with the recommended rules and those of React      |
 | Husky, lint-staged, commitlint | Git hooks: formatting, linting, commit format               |
-| pnpm 12, Node.js 26 and 24     | Package manager, with a workspace, and runtime              |
+| pnpm 12, Node.js 26            | Package manager, with a workspace, and runtime              |
 | Cloudflare Workers, Wrangler 4 | Hosting: the Worker of `apps/server` serves the site        |
 | Cloudflare Vite plugin         | Builds the Worker and the app, runs them in workerd         |
 | Cloudflare Vitest plugin       | Tests of the Worker, in workerd                             |
@@ -43,7 +43,7 @@ works offline once loaded, and installs as an app.
 
 Prerequisites:
 
-- Node.js 26 (`.nvmrc`) and newer, or 24: Vitest 5 does not support Node.js 25;
+- Node.js 26 (`.nvmrc`) or newer: `pnpm install` warns on an older one;
 - pnpm 12.16.1, pinned by the `packageManager` field of `package.json`.
 
 ```bash
@@ -732,16 +732,14 @@ The PGN reader reads a stored game back, for the review screen to replay it move
 
 ## CI and deployment
 
-- **CI** (`ci.yml`): on every pull request and push to `master`, runs four jobs, the last one once
-  per Playwright project; `check`, `test (node 24)` and `e2e` install with the frozen lockfile
-  first:
+- **CI** (`ci.yml`): on every pull request and push to `master`, runs three jobs, the last one once
+  per Playwright project; `check` and `e2e` install with the frozen lockfile first:
   - `check`: compares the projects of `playwright.config.js` with the matrix of `e2e`, then runs
     `pnpm audit --audit-level high` (which fails on an advisory of high or critical severity),
     `pnpm format:check`, `pnpm lint`, `pnpm test:coverage` (which fails under the coverage
     thresholds), `pnpm build`, the build of the React app that Pages makes, and
     `pnpm --filter @chess/server build`, the build of the Worker and of the app it serves, on the
     Node.js version of `.nvmrc` (26);
-  - `test (node 24)`: `pnpm test` again on Node.js 24;
   - `playwright-version`: reads the exact `@playwright/test` version of the lockfile;
   - `e2e (chromium)`, `e2e (firefox)`, `e2e (webkit)`, `e2e (mobile-webkit)` and
     `e2e (mobile-chromium)`: `pnpm test:e2e --project=<project>` in parallel, in the official

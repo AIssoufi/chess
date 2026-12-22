@@ -10,7 +10,7 @@ shell of an agent forgets it between two calls. Logs and screenshots go in `logs
 
 ## 1. Before the first start
 
-- Node.js 26 (`.nvmrc`), or 24. Not 25: Vitest 5 does not support it.
+- Node.js 26 (`.nvmrc`) or newer: `pnpm install` warns on an older one.
 - pnpm, in the version of `packageManager` of `package.json`. Without pnpm:
   `npm install --global "$(node -p 'require("./package.json").packageManager')"`.
 
@@ -113,7 +113,7 @@ pnpm --filter @chess/server build                # only when the change can brea
 ```
 
 - The browser tests need no server: they build the site and serve it themselves, on a free port.
-- The CI runs the full suites on every push: the coverage, the five Playwright projects, Node.js 24
+- The CI runs the full suites on every push: the coverage, the five Playwright projects
   and every build belong to it. Never run locally `pnpm test:coverage`, `pnpm test:e2e` without a
   spec, the five Playwright projects nor the whole CI, so Firefox and WebKit need no install.
 - On the shared server, a build or a browser test run goes through

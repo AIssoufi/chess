@@ -21,13 +21,20 @@ In the pull request that closes #94:
 - The second CI job becomes `test (node 24)`, which runs `pnpm test` on Node.js 24, as long as
   `engines` keeps supporting it.
 - The README and `docs/ai-workflow/tooling.md` name the new versions.
+- Update of 2026-12-22 (#486): Node.js 24 is no longer supported. The owner decided that every one
+  of their repositories runs on Node.js 26 only, so that one machine runs them all and the CI
+  spends no job on another version. `engines` is `>=26` and the `test (node 24)` job is gone.
+  pnpm 12.16.1 says nothing when the root package asks for another version in `engines`, so
+  `devEngines.runtime` gives the same range: `pnpm install` on Node.js 24 then warns that the
+  project requires Node.js `>=26`.
 
 ## Alternatives considered
 
 - **Stay on Node.js 24 until its end of life (2028-04-30)**: maintenance releases only fix
   security issues and critical bugs, and the project already passed its tests on 26.
 - **Drop Node.js 24 from `engines` and the CI**: a contributor still on 24 would have to switch
-  for no gain, while one extra job of the CI keeps it supported.
+  for no gain, while one extra job of the CI kept it supported. Chosen on 2026-12-22 (#486), see
+  the update above.
 
 ## Consequences
 
