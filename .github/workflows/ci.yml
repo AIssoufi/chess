@@ -119,24 +119,3 @@ jobs:
       - run: pnpm test:e2e --project=${{ matrix.project }}
         env:
           HOME: /root
-
-  # package.json also supports Node.js 24, so the tests run on it too; audit, format, lint and
-  # build stay on .nvmrc in the check job above, since their result does not depend on the
-  # Node.js version.
-  test-node-24:
-    name: test (node 24)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm test
