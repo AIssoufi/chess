@@ -12,7 +12,7 @@ import { SignIn } from './SignIn/SignIn.jsx';
  * takes its words out of this pattern, and brings its texts back.
  */
 const ACCOUNT_PROMISES =
-  /historique|classement|classée|\belo\b|progression|statistique|victoires|\bamis?\b|défis?\b|défiez|commentaire|partage|salon/i;
+  /historique|classement|classée|\belo\b|progression|statistique|victoires|\bamis?\b|défis?\b|défiez|commentaire|partage|salon|partie compte/i;
 
 /** The words of the privacy policy on functions that do not exist yet (#492). */
 const PRIVACY_PROMISES = /historique|google|github|paramètres/i;
@@ -62,6 +62,7 @@ describe('the promises of the screens', () => {
     'grimper au classement',
     'Ajoutez des amis',
     'partagez-la',
+    'Chaque partie compte.',
   ])('recognizes the former promise « %s »', (text) => {
     expect(text).toMatch(ACCOUNT_PROMISES);
   });

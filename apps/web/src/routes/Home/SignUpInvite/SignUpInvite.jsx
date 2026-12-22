@@ -16,10 +16,12 @@ export function SignUpInvite() {
 
   return (
     <section className="ec-card home-sign-up" aria-labelledby={titleId}>
-      <h2 id={titleId} className="home-sign-up__title">
-        Choisissez votre pseudo
-      </h2>
-      <p className="home-sign-up__lead">Un compte gratuit vous réserve un pseudo.</p>
+      <div className="home-sign-up__texts">
+        <h2 id={titleId} className="home-sign-up__title">
+          Choisissez votre pseudo
+        </h2>
+        <p className="home-sign-up__lead">Un compte gratuit vous réserve un pseudo.</p>
+      </div>
       <HomeAction
         label="Créer un compte gratuit"
         to={SIGN_UP_PATH}

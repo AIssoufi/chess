@@ -5,11 +5,11 @@ import { SCREEN_NAMES } from '../constants.js';
  * account dialogs of "Compte modales" write them. The help of the pseudo is the one the designer
  * chose (#425). The texts that the mockup does not write wait for the designer (deviations of
  * #439): the placeholder of a new password, the line on the privacy policy, and the confirmation
- * of a new password. The lead of the artboard, and its list of advantages, promise a history, a
- * ranking and friends, which come back with them (#492).
+ * of a new password. The heading and the lead say what an account gives today; « Chaque partie
+ * compte. », its lead and the list of advantages come back with the history and the ranking (#516).
  */
 export const SIGN_IN_TEXTS = Object.freeze({
-  heading: 'Chaque partie compte.',
+  heading: 'Votre pseudo vous attend.',
   lead: 'Un compte gratuit vous réserve un pseudo.',
   tabsLabel: 'Connexion ou inscription',
   signInTab: 'Se connecter',

@@ -1,10 +1,18 @@
-/* The invitation to create an account: a large card, its texts and its button one under the other. */
+/* The invitation to create an account: a large card, its texts on the left and its button on the
+   right (#516). */
 .ec-card.home-sign-up {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
   padding: var(--space-8);
+}
+
+.home-sign-up__texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .home-sign-up__title {
@@ -20,12 +28,18 @@
   color: var(--ink-muted);
 }
 
-/* "Mobile accueil": a denser card, its title a card title, and its button across the width. */
+/* "Mobile accueil": a denser card in one column, its title a card title, and its button across the
+   width. */
 @media (width < 720px) {
   .ec-card.home-sign-up {
+    flex-flow: column nowrap;
     align-items: stretch;
     gap: var(--space-3);
     padding: var(--space-5);
+  }
+
+  .home-sign-up__texts {
+    gap: var(--space-3);
   }
 
   .home-sign-up__title {
