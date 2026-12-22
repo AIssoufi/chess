@@ -8,8 +8,8 @@ import './Privacy.css';
  * The privacy policy, at `/confidentialite`, which Google asks for before a site offers its sign-in
  * (#406): its heading, a sentence and the date of its last update, then its sections, one column
  * of reading width. The mockup draws no such screen, so it is built from the tokens of the design
- * system (deviation #414). It names its document after itself. It needs a router around it, for
- * the link to the settings.
+ * system (deviation #414). It names its document after itself. It needs a router around it when a
+ * section links to a screen of the app.
  */
 export function Privacy() {
   useDocumentTitle(SCREEN_NAMES.privacy);

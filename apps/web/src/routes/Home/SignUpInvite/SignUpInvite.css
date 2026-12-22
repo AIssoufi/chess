@@ -1,0 +1,35 @@
+/* The invitation to create an account: a large card, its texts and its button one under the other. */
+.ec-card.home-sign-up {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding: var(--space-8);
+}
+
+.home-sign-up__title {
+  margin: 0;
+  font: var(--type-title-2);
+  letter-spacing: var(--type-title-2-letter-spacing);
+}
+
+.home-sign-up__lead {
+  margin: 0;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* "Mobile accueil": a denser card, its title a card title, and its button across the width. */
+@media (width < 720px) {
+  .ec-card.home-sign-up {
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-5);
+  }
+
+  .home-sign-up__title {
+    font: var(--type-title-3);
+    letter-spacing: var(--type-title-3-letter-spacing);
+  }
+}

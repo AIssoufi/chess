@@ -109,6 +109,7 @@ To run the site:
 | [ci.md](docs/ci.md)                             | You change a workflow, or a check of a pull request fails         |
 | [deployment.md](docs/deployment.md)             | You change the Worker settings or the deployment, or roll it back |
 | [accounts-setup.md](docs/accounts-setup.md)     | You need the database, the secrets or a migration of the accounts |
+| [account-deletion.md](docs/account-deletion.md) | A player asks to have an account deleted                          |
 | [domain.md](docs/domain.md)                     | You touch the domain `chess.issoufi.fr`                           |
 | [cloudflare-pages.md](docs/cloudflare-pages.md) | You touch the former host, until its removal                      |
 | [monitoring.md](docs/monitoring.md)             | The site is down, an alert came, or the page title changes        |

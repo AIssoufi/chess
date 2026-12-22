@@ -36,11 +36,8 @@ const HOME_ACTIONS = Object.freeze([
  */
 const LATER_ACTION_TEXTS = Object.freeze(['Ouvrir le salon', 'Trouver un adversaire', 'bientôt']);
 
-/** The sections of the home of a visitor until phase 4: the ways to play, then the progress. */
-const HOME_SECTIONS = Object.freeze([
-  'Choisissez votre façon de jouer',
-  'Suivez votre progression',
-]);
+/** The sections of the home of a visitor until phase 4: the ways to play, then the sign-up. */
+const HOME_SECTIONS = Object.freeze(['Choisissez votre façon de jouer', 'Choisissez votre pseudo']);
 
 /**
  * The widths of the artboards, "Accueil" and "Mobile accueil", the narrowest phone, and the

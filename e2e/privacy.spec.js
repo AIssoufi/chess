@@ -74,7 +74,7 @@ for (const { screen, path, landmark } of LINK_PLACES) {
   });
 }
 
-test('loads directly, every section in order, and leads back to the settings', async ({ page }) => {
+test('loads directly, every section in order, with the address to write to', async ({ page }) => {
   await page.goto(ROUTE_PATHS.privacy);
 
   await expect(page).toHaveTitle(PRIVACY_TITLE);
@@ -86,11 +86,6 @@ test('loads directly, every section in order, and leads back to the settings', a
     'href',
     `mailto:${CONTACT_EMAIL}`
   );
-
-  await press(main.getByRole('link', { name: SCREEN_NAMES.settings }));
-
-  await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.settings}$`));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCREEN_NAMES.settings);
 });
 
 for (const viewport of LAYOUT_VIEWPORTS) {
@@ -127,26 +122,20 @@ test.describe('with the keyboard', () => {
   test.use({ viewport: WIDE_VIEWPORT });
 
   for (const theme of Object.values(THEMES)) {
-    test(`rings each link of the policy in the ${theme} theme`, async ({ page, browserName }) => {
+    test(`rings the link of the policy in the ${theme} theme`, async ({ page, browserName }) => {
       await page.emulateMedia({ colorScheme: theme });
       await page.goto(ROUTE_PATHS.privacy);
       await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, theme);
-      const main = page.getByRole('main');
-      const focusOrder = [
-        main.getByRole('link', { name: SCREEN_NAMES.settings }),
-        main.getByRole('link', { name: CONTACT_EMAIL }),
-      ];
+      const link = page.getByRole('main').getByRole('link', { name: CONTACT_EMAIL });
       await page
         .getByRole('banner')
         .getByRole('link', { name: ACCOUNT_ENTRY_TEXTS.signIn })
         .focus();
 
-      for (const link of focusOrder) {
-        await page.keyboard.press(getNextElementKey(browserName));
+      await page.keyboard.press(getNextElementKey(browserName));
 
-        await expect(link).toBeFocused();
-        await expectBrassFocusRing(page);
-      }
+      await expect(link).toBeFocused();
+      await expectBrassFocusRing(page);
     });
   }
 });

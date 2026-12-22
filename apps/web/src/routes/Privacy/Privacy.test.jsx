@@ -11,7 +11,6 @@ const NO_BREAK_SPACE = String.fromCodePoint(0xa0);
 const SECTION_TITLES = Object.freeze([
   'Sans compte',
   'Avec un compte',
-  'Connexion avec Google ou GitHub',
   'E-mails',
   'Cookies',
   'Hébergement et durée',
@@ -60,10 +59,10 @@ describe('Privacy', () => {
     expect(screen.getByText(/^Ce que le site garde/).textContent).toBe(
       'Ce que le site garde, et ce qu’il ne garde pas, avec et sans compte.'
     );
-    const date = screen.getByText('9 décembre 2026');
+    const date = screen.getByText('22 décembre 2026');
     expect(date.tagName).toBe('TIME');
-    expect(date.getAttribute('datetime')).toBe('2026-12-09');
-    expect(date.parentElement.textContent).toBe(`Mise à jour${NO_BREAK_SPACE}: 9 décembre 2026`);
+    expect(date.getAttribute('datetime')).toBe('2026-12-22');
+    expect(date.parentElement.textContent).toBe(`Mise à jour${NO_BREAK_SPACE}: 22 décembre 2026`);
   });
 
   it('writes the date of the update as players read the date that `<time>` reads', () => {
@@ -89,7 +88,6 @@ describe('Privacy', () => {
     expect(screen.getAllByRole('region').map((section) => section.getAttribute('id'))).toEqual([
       'sans-compte',
       'avec-un-compte',
-      'google-et-github',
       'e-mails',
       'cookies',
       'hebergement',
@@ -104,7 +102,7 @@ describe('Privacy', () => {
     for (const kept of ['partie locale en cours', 'thème', 'réglages', 'localStorage']) {
       expect(text).toContain(kept);
     }
-    expect(text).toContain('Rien ne quitte votre appareil.');
+    expect(text).toContain('Vos parties et vos réglages ne quittent pas votre appareil.');
   });
 
   it('names each kind of data that an account keeps, and what it never keeps', () => {
@@ -114,32 +112,31 @@ describe('Privacy', () => {
     for (const kept of [
       'adresse e-mail',
       'pseudo',
-      'historique de vos parties',
-      'réglages',
       'mot de passe',
+      'identifiant de session',
+      'code du lien, valable une heure',
     ]) {
       expect(text).toContain(kept);
     }
-    expect(text).toContain('ni votre photo de profil, ni votre adresse IP');
+    expect(text).toContain('Vos parties et vos réglages restent sur votre appareil');
+    expect(text).toContain('ni votre photo de profil, ni votre navigateur, ni votre adresse IP');
     expect(text).toContain(
-      'Pour bloquer les essais répétés de mot de passe, nous gardons une demi-heure au plus ' +
-        'une empreinte de votre adresse IP, calculée avec une clé secrète, qui ne permet pas de ' +
-        'la retrouver.'
+      'Cette empreinte est effacée une demi-heure au plus après votre dernière demande.'
     );
   });
 
   it('names each service that sees a part of the data', () => {
     openPrivacy();
 
-    expect(readSection('Connexion avec Google ou GitHub')).toMatch(/Google LLC.*GitHub, Inc\./);
     expect(readSection('E-mails')).toContain('Resend');
     expect(readSection('Hébergement et durée')).toMatch(/Cloudflare, Inc\..*base de données D1/);
   });
 
-  it('keeps only the cookies of the sign-in, and neither advertising nor tracking', () => {
+  it('keeps only the cookie of the sign-in, and neither advertising nor tracking', () => {
     openPrivacy();
 
     const text = readSection('Cookies');
+    expect(text).toContain('Un seul cookie');
     expect(text).toContain('le cookie de session');
     expect(text).toContain('Sans compte, aucun cookie.');
     expect(text).toContain('Aucune publicité, aucune mesure d’audience.');
@@ -149,25 +146,25 @@ describe('Privacy', () => {
     openPrivacy();
 
     expect(readSection('Hébergement et durée')).toContain(
-      `effacés de nos serveurs sous 30${NO_BREAK_SPACE}jours`
+      `disparaissent de ses sauvegardes au bout de 7${NO_BREAK_SPACE}jours`
     );
     const rights = screen.getByRole('region', { name: 'Vos droits' });
-    expect(within(rights).getByRole('link', { name: 'Paramètres' }).getAttribute('href')).toBe(
-      '/parametres'
-    );
     expect(
       within(rights).getByRole('link', { name: 'contact@issoufi.fr' }).getAttribute('href')
     ).toBe('mailto:contact@issoufi.fr');
-    expect(readSection('Vos droits')).toContain('supprimer votre compte');
+    expect(readSection('Vos droits')).toContain(
+      'Pour supprimer votre compte et vos données, écrivez à contact@issoufi.fr'
+    );
   });
 
   it('names the data controller and the address that reaches it, before the questions', () => {
     openPrivacy();
 
     expect(readSection('Vos droits')).toContain(
-      'depuis les Paramètres. Le responsable du traitement est Issoufi Adam, joignable à ' +
-        'contact@issoufi.fr. Pour toute question,'
+      'contact@issoufi.fr. Le responsable du traitement est Issoufi Adam, joignable à la même ' +
+        'adresse pour toute question,'
     );
+    expect(readSection('Vos droits')).toContain('une réclamation à la CNIL.');
     const rights = screen.getByRole('region', { name: 'Vos droits' });
     expect(within(rights).getAllByRole('link', { name: 'contact@issoufi.fr' })).toHaveLength(1);
   });

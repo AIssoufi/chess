@@ -12,14 +12,14 @@ import { useConfirmationLink } from './hooks/useConfirmationLink/useConfirmation
 import { HomeFooter } from './HomeFooter/HomeFooter.jsx';
 import { HomeHero } from './HomeHero/HomeHero.jsx';
 import { PlayModes } from './PlayModes/PlayModes.jsx';
-import { Progress } from './Progress/Progress.jsx';
+import { SignUpInvite } from './SignUpInvite/SignUpInvite.jsx';
 import './Home.css';
 
 /**
  * The "Accueil" screen, at `/`, after the "Accueil" and "Mobile accueil" artboards: the hero with
- * its board, the ways to play, then the progress, one under the other. Its actions lead where
+ * its board, the ways to play, then the invitation to sign up, one under the other. Its actions lead where
  * "Carte des actions" says: the local game, the settings against the computer and the sign-up. A
- * visitor sees « Créer un compte » and the progress, which a player signed in never sees (#301);
+ * visitor sees « Créer un compte » and that invitation, which a player signed in never sees (#301);
  * a player whose address waits for its confirmation sees the banner « Confirmez votre adresse
  * e-mail » first. The link of the confirmation e-mail leads here: it welcomes the player in a
  * toast, or says above the page that it has expired. Until online play, it shows only what works
@@ -51,7 +51,7 @@ export function Home() {
         {isEmailUnconfirmed && <EmailConfirmation email={account.email} />}
         <HomeHero showsSignUp={isVisitor} />
         <PlayModes />
-        {isVisitor && <Progress />}
+        {isVisitor && <SignUpInvite />}
         <Toast toast={toast} />
       </main>
       <HomeFooter />

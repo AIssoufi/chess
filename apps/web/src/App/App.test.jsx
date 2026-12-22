@@ -169,7 +169,7 @@ describe('App', () => {
     expect(document.title).toBe(title);
   });
 
-  it('opens the privacy policy from the settings, and goes back to them from its text', () => {
+  it('opens the privacy policy from the settings, which it does not link back to', () => {
     renderAt('/parametres', { showsPath: true });
 
     fireEvent.click(screen.getByRole('link', { name: 'Politique de confidentialité' }));
@@ -178,10 +178,7 @@ describe('App', () => {
     expect(getScreenTitle()).toBe('Politique de confidentialité');
     expect(screen.getByRole('link', { name: 'Jouer' }).hasAttribute('aria-current')).toBe(false);
 
-    fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Paramètres' }));
-
-    expect(readPath()).toBe('/parametres');
-    expect(getScreenTitle()).toBe('Paramètres');
+    expect(within(screen.getByRole('main')).queryByRole('link', { name: 'Paramètres' })).toBeNull();
   });
 
   it('gives the document the title of the next screen after a move', () => {

@@ -33,7 +33,7 @@ export const SIGNATURE = 'Jeu d’échecs · chess.issoufi.fr';
 /** The e-mail that confirms the address of a new account, sent at sign-up. */
 export const VERIFICATION_EMAIL_TEXTS = Object.freeze({
   subject: 'Confirmez votre adresse e-mail',
-  lead: `Bienvenue sur Jeu d’échecs${NBSP}! Confirmez votre adresse e-mail pour ouvrir les parties classées.`,
+  lead: `Bienvenue sur Jeu d’échecs${NBSP}! Confirmez votre adresse e-mail avec ce lien.`,
   action: 'Confirmer mon adresse',
   lifetime: 'Le lien est valable 24 heures.',
   ignore: 'Si vous n’avez pas créé de compte, ignorez cet e-mail.',

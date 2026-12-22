@@ -80,11 +80,11 @@ function startsWith(text) {
  * widest phone, the "Mobile connexion" artboard and the narrowest phone.
  */
 const LAYOUT_VIEWPORTS = Object.freeze([
-  { width: 1440, height: 900, isSideBySide: true, isNarrow: false },
-  { width: 720, height: 900, isSideBySide: false, isNarrow: false },
-  { width: 719, height: 900, isSideBySide: false, isNarrow: true },
-  { width: 390, height: 844, isSideBySide: false, isNarrow: true },
-  { width: 320, height: 568, isSideBySide: false, isNarrow: true },
+  { width: 1440, height: 900, isSideBySide: true },
+  { width: 720, height: 900, isSideBySide: false },
+  { width: 719, height: 900, isSideBySide: false },
+  { width: 390, height: 844, isSideBySide: false },
+  { width: 320, height: 568, isSideBySide: false },
 ]);
 
 /** A wide window, for the tests of the keyboard and of the header of a player. */
@@ -386,12 +386,12 @@ test.describe('a player signed in', () => {
     ).toBeVisible();
     const main = page.getByRole('main');
     await expect(main.getByRole('link', { name: /^Créer un compte/ })).toHaveCount(0);
-    await expect(main.getByRole('heading', { name: 'Suivez votre progression' })).toHaveCount(0);
+    await expect(main.getByRole('heading', { name: 'Choisissez votre pseudo' })).toHaveCount(0);
     await expect(page).toHaveTitle(/Jeu d'échecs/);
   });
 });
 
-for (const { width, height, isSideBySide, isNarrow } of LAYOUT_VIEWPORTS) {
+for (const { width, height, isSideBySide } of LAYOUT_VIEWPORTS) {
   test.describe(`at ${width}x${height}`, () => {
     test.use({ viewport: { width, height } });
 
@@ -412,8 +412,6 @@ for (const { width, height, isSideBySide, isNarrow } of LAYOUT_VIEWPORTS) {
       } else {
         expect(card.y).toBeGreaterThanOrEqual(pitch.y + pitch.height);
       }
-      const perks = page.getByRole('list', { name: SIGN_IN_TEXTS.perksLabel });
-      await (isNarrow ? expect(perks).toBeHidden() : expect(perks).toBeVisible());
     });
   });
 }

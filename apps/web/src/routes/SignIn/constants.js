@@ -5,14 +5,12 @@ import { SCREEN_NAMES } from '../constants.js';
  * account dialogs of "Compte modales" write them. The help of the pseudo is the one the designer
  * chose (#425). The texts that the mockup does not write wait for the designer (deviations of
  * #439): the placeholder of a new password, the line on the privacy policy, and the confirmation
- * of a new password.
+ * of a new password. The lead of the artboard, and its list of advantages, promise a history, a
+ * ranking and friends, which come back with them (#492).
  */
 export const SIGN_IN_TEXTS = Object.freeze({
   heading: 'Chaque partie compte.',
-  lead:
-    'Un compte gratuit pour garder votre historique, gagner des points Elo et grimper au ' +
-    'classement.',
-  perksLabel: 'Ce que garde un compte',
+  lead: 'Un compte gratuit vous réserve un pseudo.',
   tabsLabel: 'Connexion ou inscription',
   signInTab: 'Se connecter',
   signUpTab: 'Créer un compte',
@@ -34,35 +32,6 @@ export const SIGN_IN_TEXTS = Object.freeze({
   privacyAfter: '.',
   passwordSaved: 'Mot de passe enregistré. Connectez-vous avec le nouveau.',
 });
-
-/**
- * The advantages of an account beside the card, as the "Connexion" artboard lists them, each with
- * the path of its stroke icon on a grid of 24.
- */
-export const SIGN_IN_PERKS = Object.freeze([
-  Object.freeze({
-    title: 'Historique complet',
-    text: 'Revoyez chaque partie coup par coup et partagez-la.',
-    iconPath: 'M3 3v18h18M7 14l4-4 3 3 5-6',
-  }),
-  Object.freeze({
-    title: 'Classement Elo',
-    text: 'Un classement par cadence\u00a0: bullet, blitz, rapide, classique.',
-    iconPath:
-      'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3',
-  }),
-  Object.freeze({
-    title: 'Amis et défis',
-    text: 'Ajoutez des amis, défiez-les depuis le salon.',
-    iconPath:
-      'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
-  }),
-  Object.freeze({
-    title: 'Pseudo réservé',
-    text: 'Votre nom apparaît dans les commentaires et le classement.',
-    iconPath: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
-  }),
-]);
 
 /**
  * The rules of a pseudo and of a password, the same as those of the Worker
