@@ -64,6 +64,9 @@ PGN come later in phase 1.
 - As #226 reads "move with `packages/rules`", the CLAUDE.md conventions on the model now point at
   `packages/rules/src/`. They stay in the root CLAUDE.md, since the colors and the squares are
   also the values of the page.
+- Update of 2026-12-22 (#487): they leave the root CLAUDE.md, which every session loads whole. The
+  values that the page shares are in `.claude/rules/chess-model.md`, loaded with a file of the app,
+  of the packages or of `e2e/`, and the pitfall of the Map snapshot in `packages/rules/CLAUDE.md`.
 - Vitest runs one project per package plus `app`, the tests of the page, and its coverage
   thresholds hold for each package on its own. Measured alone, the rules covered 97.67% of their
   branches, under the 98% threshold, which the app had made up for while both were measured

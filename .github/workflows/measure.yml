@@ -1,6 +1,6 @@
 # Measures the layout on the Linux WebKit of the CI, which the development Mac cannot run: a
 # throwaway e2e/zz-measure.spec.js pushed to a `*-measure` ref, read from the artifact of this run.
-# The CLAUDE.md pitfall on Linux WebKit gives the steps.
+# The pitfall on Linux WebKit of .claude/rules/browser-tests.md gives the steps.
 name: Measure
 
 on:
