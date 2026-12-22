@@ -456,6 +456,8 @@ failure writes its error context to `test-results/`, which Git and Prettier igno
 ## Project structure
 
 ```text
+.claude/             Instructions of the Claude Code agents, beside CLAUDE.md
+  skills/run-chess/  The commands to install, start, sign in to, check and stop the app
 .github/
   ISSUE_TEMPLATE/    Bug report and feature request forms
   dependabot.yml     Weekly updates of the GitHub Actions and the npm packages
@@ -1135,7 +1137,8 @@ the monitor in Better Stack, under Monitors › Échecs accueil.
 ## Documentation
 
 [docs/ai-workflow/](docs/ai-workflow/overview.md) explains how Claude Code agents maintain this
-repository, from an issue to a deployment.
+repository, from an issue to a deployment. The skill
+[run-chess](.claude/skills/run-chess/SKILL.md) gives them the commands to start and check the app.
 
 The redesign of the game is specified in [docs/design/](docs/design/README.md), its mockup and
 design system, and in [docs/architecture.md](docs/architecture.md), with the decision records 0011
