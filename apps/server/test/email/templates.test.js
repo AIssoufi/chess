@@ -29,6 +29,10 @@ describe('buildVerificationEmail', () => {
     expect(email.subject).toBe('Confirmez votre adresse e-mail');
   });
 
+  it('promises no function that the site does not have, such as ranked games', () => {
+    expect(email.text).not.toMatch(/classée|classement|historique|\belo\b|\bamis?\b|défi/i);
+  });
+
   it('gives the link in the text, after the text of the button', () => {
     expect(email.text).toContain(`Confirmer mon adresse${NBSP}: ${URL_WITH_QUERY}`);
     expect(email.text).toContain('Le lien est valable 24 heures.');

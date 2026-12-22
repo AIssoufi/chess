@@ -376,7 +376,9 @@ test.describe('a player signed in', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(SCREEN_NAMES.settings);
   });
 
-  test('finds on the home neither the sign-up nor the progress of a visitor', async ({ page }) => {
+  test('finds on the home neither the sign-up nor the invitation of a visitor', async ({
+    page,
+  }) => {
     await answerAccountApi({ page, isSignedIn: true });
 
     await page.goto(ROUTE_PATHS.home);

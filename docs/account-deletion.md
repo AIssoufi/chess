@@ -82,8 +82,8 @@ It can run again without harm.
 The player is signed out of every device, can no longer sign in, and their pseudo is free again.
 
 The previews have their own database, `chess-preview`, for tests. When the player may have used a
-preview, do sections 3 to 5 there too, with `chess-preview` in place of `chess` and `--preview`
-after `--remote`.
+preview, do sections 3 to 5 there too: the same commands, still with `chess`, with `--preview` after
+`--remote`.
 
 ### What remains elsewhere
 
