@@ -27,8 +27,8 @@ one. Each heavy command, a build or a browser test run, goes through the `heavy.
 agents' instructions (`~/.claude/skills/verify-and-merge/scripts/heavy.sh`), in the background,
 which lets only two of them run at once on the whole server. The CI runs everything again: the full
 suites, the coverage, the other browsers and the builds, and the session waits for it in the
-background (`gh pr checks <pr> --watch`), never in a loop in the foreground. The session never
-skips, disables or loosens a test, a lint rule or a coverage threshold to get green.
+foreground, with the script of the skill `verify-and-merge` that every repository shares. The
+session never skips, disables or loosens a test, a lint rule or a coverage threshold to get green.
 
 Until 2026-12-16 the session ran every check of the CI locally. On the owner's server, 4 threads
 shared by a dozen sessions, that put 3 to 5 full runs at once, each one slowing the others, for

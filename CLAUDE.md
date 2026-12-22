@@ -22,8 +22,6 @@ pnpm workspace.
   `deviation`, a sub-issue of the ticket, opened through the `ticket-deviations` skill. Build its
   provisional choice, the closest to the design that is safe, and name the issue in the pull
   request.
-- Wait for the CI with `gh pr checks <pr> --watch` as a background task, never with a loop or a
-  watch in the foreground.
 - A merge into `master` deploys the site: Cloudflare builds the Worker, no workflow does.
 
 ## Read before
