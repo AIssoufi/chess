@@ -456,6 +456,9 @@ failure writes its error context to `test-results/`, which Git and Prettier igno
 ## Project structure
 
 ```text
+.claude/             Instructions of the Claude Code agents, beside CLAUDE.md
+  rules/             Conventions and pitfalls, each loaded with the files that its `paths` name
+  skills/run-chess/  The commands to install, start, sign in to, check and stop the app
 .github/
   ISSUE_TEMPLATE/    Bug report and feature request forms
   dependabot.yml     Weekly updates of the GitHub Actions and the npm packages
@@ -754,7 +757,7 @@ The PGN reader reads a stored game back, for the review screen to replay it move
 - **Measure** (`measure.yml`): on a push to a `*-measure` ref and nothing else, runs the throwaway
   `e2e/zz-measure.spec.js` on `webkit` and `chromium` in the Playwright image of the lockfile, and
   uploads `test-results` as an artifact. It measures a layout on Linux WebKit, which macOS does not
-  reproduce; `CLAUDE.md` gives the steps.
+  reproduce; `.claude/rules/browser-tests.md` gives the steps.
 - **The Worker** (`apps/server`) serves the game on https://chess.issoufi.fr and on
   https://chess.issoufi-adam1.workers.dev: Workers Builds, the Git integration of Cloudflare
   Workers, builds it and deploys `master`, and every other branch as a Worker Preview with its own
@@ -969,8 +972,8 @@ outage; the uptime monitor polls every 3 minutes. To roll back the code of the s
 
 The Pages project is kept 14 days after the move, until around 2026-12-30, as the quickest
 rollback, then deleted with the owner's agreement (#284); a ticket then removes from this repository
-what only serves Pages: the next section, the `PNPM_VERSION` line of `CLAUDE.md` and the pages of
-`docs/ai-workflow/` that describe its previews.
+what only serves Pages: the next section, the `PNPM_VERSION` line of
+`.claude/rules/dependencies.md` and the pages of `docs/ai-workflow/` that describe its previews.
 
 ### Cloudflare Pages settings
 
@@ -1135,7 +1138,10 @@ the monitor in Better Stack, under Monitors › Échecs accueil.
 ## Documentation
 
 [docs/ai-workflow/](docs/ai-workflow/overview.md) explains how Claude Code agents maintain this
-repository, from an issue to a deployment.
+repository, from an issue to a deployment. [CLAUDE.md](CLAUDE.md) holds the few rules that each of
+their sessions loads, `.claude/rules/` and `packages/rules/CLAUDE.md` those that load with the files
+they are about, and the skill [run-chess](.claude/skills/run-chess/SKILL.md) the commands to start
+and check the app.
 
 The redesign of the game is specified in [docs/design/](docs/design/README.md), its mockup and
 design system, and in [docs/architecture.md](docs/architecture.md), with the decision records 0011

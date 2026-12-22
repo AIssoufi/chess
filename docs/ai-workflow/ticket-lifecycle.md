@@ -23,7 +23,7 @@ issue -> priority -> worktree -> commits -> browser check -> pull request -> CI 
 6. **Pull request.** Against `master`, with a Conventional Commit title, a summary, a test plan, the
    deviation issues of the ticket and `Closes #<n>`.
 7. **CI.** The CI and the commit message check run on the pull request, and the session waits
-   for them in the background, never in the foreground; Workers Builds deploys the branch as a
+   for them in the foreground ([Reviews](reviews.md#tests)); Workers Builds deploys the branch as a
    Worker Preview. Until its removal, Cloudflare Pages, the fallback host, builds the branch too
    and posts a preview URL. See [Tooling](tooling.md).
 8. **Merge.** The session merges with a merge commit once every check is green and no deviation
