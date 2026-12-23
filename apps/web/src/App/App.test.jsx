@@ -111,7 +111,7 @@ describe('App', () => {
   it('goes back to the home screen from the not-found screen', () => {
     renderAt('/salon');
 
-    fireEvent.click(screen.getByRole('link', { name: "Retour à l'accueil" }));
+    fireEvent.click(screen.getByRole('link', { name: 'Retour à l’accueil' }));
 
     expect(getScreenTitle()).toBe(HERO_TITLE);
   });

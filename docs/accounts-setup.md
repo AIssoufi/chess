@@ -9,7 +9,7 @@ the Worker Previews:
 | ----------------------------------------- | ---------------------------------------- | ----------------------------------------- |
 | D1 database, binding `DB`                 | `chess`                                  | `chess-preview`, shared by every preview  |
 | Durable Object, binding `PASSWORD_HASHER` | Class `PasswordHasher`, migration `v1`   | The same class, in each preview           |
-| Variable `EMAIL_FROM`                     | `Jeu d'échecs <noreply@mail.issoufi.fr>` | The same                                  |
+| Variable `EMAIL_FROM`                     | `Jeu d’échecs <noreply@mail.issoufi.fr>` | The same                                  |
 | Secret `BETTER_AUTH_SECRET`               | `wrangler secret put`                    | `wrangler preview base-config secret put` |
 | Secret `RESEND_API_KEY`                   | `wrangler secret put`                    | `wrangler preview base-config secret put` |
 
