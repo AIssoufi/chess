@@ -16,7 +16,7 @@ Ticket : #136
 
 - Date : 2026-12-08 01:39
 - Bloquant : non
-- Constat : le ticket ne dit pas ce que montre une partie finie (mat, pat, nulle) rechargée avant « Rejouer » ou « Nouvelle partie ». `docs/architecture.md` (section « Routes ») dit seulement que les modales ne survivent pas à un rechargement : « Modals, sheets, menus and toasts are states of these routes, not routes, except where a modal must survive a reload (none in the mockup) ».
+- Constat : le ticket ne dit pas ce que montre une partie finie (mat, pat, nulle) rechargée avant « Rejouer » ou « Nouvelle partie ». `docs/architecture/web-app.md` (section « Routes ») dit seulement que les modales ne survivent pas à un rechargement : « Modals, sheets, menus and toasts are states of these routes, not routes, except where a modal must survive a reload (none in the mockup) ».
 - Choix provisoire : la page montre la position finale avec la ligne de résultat (« Échec et mat, les noirs gagnent. »), comme après « Voir la position », sans rouvrir la fenêtre de fin de partie ; l'échiquier ignore les clics et « Nouvelle partie » relance une partie. « Rejouer » et Échap oublient la partie, « Voir la position » la garde.
 - Question : garder la position finale sans la fenêtre, ou rouvrir la fenêtre de fin de partie après le rechargement ?
 - Réponse :

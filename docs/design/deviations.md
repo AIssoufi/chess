@@ -82,8 +82,8 @@ decision taken on each one, as the record of why the code differs from the mocku
 
 - Found in: CHESS-230, 2026-12-08
 - Where: "Tests" of the [architecture](../architecture.md#tests), "Data" of the
-  [architecture](../architecture.md#data), [#230](https://github.com/AIssoufi/chess/issues/230);
-  `packages/rules/src/pgn/`
+  [architecture](../architecture/data.md#data),
+  [#230](https://github.com/AIssoufi/chess/issues/230); `packages/rules/src/pgn/`
 - Kind: unclear
 - The design says: the tests of `@chess/rules` hold "FEN, PGN and UCI round trips". The rest of
   the design only writes PGN: "the PGN, in standard English SAN, is built at the end of the

@@ -19,7 +19,7 @@ async function loadAccount() {
 
 /**
  * Tells who plays: a visitor, or the signed-in player with the account that `GET /api/me` gives,
- * which TanStack Query keeps for every screen (docs/architecture.md, The web app). The app asks
+ * which TanStack Query keeps for every screen (docs/architecture/web-app.md). The app asks
  * the API only while this browser remembers a session, so a visitor sends no request. It renders
  * again on a sign-in or a sign-out, in this tab or another one. It needs a `QueryClientProvider`
  * around it, as `App` gives.

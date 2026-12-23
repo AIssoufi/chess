@@ -1,4 +1,6 @@
-/** The path of the account of the signed-in player (docs/architecture.md, « REST endpoints »). */
+/**
+ * The path of the account of the signed-in player (docs/architecture/server.md, « REST endpoints »).
+ */
 export const ME_PATH = '/api/me';
 
 /** The methods that `ME_PATH` answers: read the account, change its pseudo. */

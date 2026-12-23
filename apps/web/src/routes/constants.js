@@ -1,8 +1,8 @@
 /**
  * The paths of the routes of phase 2, and of those of the accounts of phase 3: the privacy policy
  * (#406) and the sign-in and sign-up screen (#439), in French since players see them in the
- * address bar (docs/architecture.md, Routes). Every route and link of the app reads its path from
- * here, and so does the Worker. The settings need no account (deviation #335).
+ * address bar (docs/architecture/web-app.md, « Routes »). Every route and link of the app reads its
+ * path from here, and so does the Worker. The settings need no account (deviation #335).
  */
 export const ROUTE_PATHS = Object.freeze({
   home: '/',

@@ -34,7 +34,7 @@ board model. Tests that need a DOM later opted into happy-dom with a
 
 Measured on 59bf255 (Mocha, the last commit before the change) and c65212a (Vitest 2.1.9, the same
 day as the change), with the method of
-[the evolution page](../evolution.md#how-the-figures-were-measured):
+[the page of the measurements](../evolution/measurements.md):
 
 | Figure                 | Before: 59bf255, Mocha 5 | After: c65212a, Vitest 2.1.9 |
 | ---------------------- | ------------------------ | ---------------------------- |

@@ -34,7 +34,7 @@ field of `package.json`, which pnpm 12 no longer reads, to `allowBuilds` in
 
 Measured on 59bf255 (npm 12.2.0, the last commit before the change) and c65212a (pnpm 12.14.0, the
 same day as the change), with the method of
-[the evolution page](../evolution.md#how-the-figures-were-measured):
+[the page of the measurements](../evolution/measurements.md):
 
 | Figure                         | Before: 59bf255, npm | After: c65212a, pnpm |
 | ------------------------------ | -------------------- | -------------------- |

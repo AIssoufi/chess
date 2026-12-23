@@ -29,7 +29,8 @@ pnpm workspace.
 - Running, building, testing or taking a screenshot of the app: the skill `run-chess`.
 - Any change: `docs/conventions.md`. The README lists the other pages of `docs/`, with when to read
   each one.
-- A new screen or a change of one: `docs/design/README.md` and `docs/architecture.md`.
+- A new screen or a change of one: `docs/design/README.md` and `docs/architecture/web-app.md`.
+- The API, the data or online play: the page that `docs/architecture.md` names for it.
 - A technical decision: the ADRs of `docs/decisions/`, the reasons of the present choices.
 
 ## Rules that load by themselves
@@ -43,7 +44,7 @@ command, such as `pnpm add`:
 | `chess-model.md`    | The model, `@chess/rules`, colors, squares, promotion, French labels          |
 | `app-and-worker.md` | How the Worker serves the app, a new route, `_headers`, no inline code        |
 | `redesign.md`       | What specifies a screen, and what to do when the design is wrong or silent    |
-| `browser-tests.md`  | The entry of ADR 0007 for a change of a spec, thresholds in pixels on Linux   |
+| `browser-tests.md`  | Where a change of a spec is described, thresholds in pixels on Linux          |
 | `vitest-config.md`  | The `vitest.config.js` of a new app or package                                |
 | `dependencies.md`   | The pinned pnpm, build scripts of a dependency, `PNPM_VERSION`                |
 | `hosting.md`        | Workers Builds, the domain, the former host, what the workflows do not deploy |

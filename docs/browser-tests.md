@@ -76,8 +76,9 @@ that answers 404 on purpose is let through.
 Texts keep a contrast of 4.5:1 (WCAG AA) in both themes, those of disabled controls and of hidden
 decorations aside, and each control its `brass-ink` focus ring.
 
-[ADR 0007](decisions/0007-test-in-a-browser-with-playwright.md) gives the details and the history of
-each spec: a change of what a spec checks adds its entry there.
+A change of what a spec checks updates its line above, in place.
+[ADR 0007](decisions/0007-test-in-a-browser-with-playwright.md) gives the limits of each engine and
+the traps of a test that fails now and then: read it before you write a spec or fix a flaky one.
 
 Choices that explain a surprising spec:
 

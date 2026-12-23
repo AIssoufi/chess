@@ -32,7 +32,7 @@ Vite root and `../dist` as the output, `pnpm start` runs the dev server with hot
 
 Measured on 59bf255 (gulp, the last commit before the change) and c65212a (Vite 5.4.21, the same
 day as the change), with the method of
-[the evolution page](../evolution.md#how-the-figures-were-measured):
+[the page of the measurements](../evolution/measurements.md):
 
 | Figure                         | Before: 59bf255, gulp 3                    | After: c65212a, Vite 5.4.21 |
 | ------------------------------ | ------------------------------------------ | --------------------------- |
