@@ -40,6 +40,9 @@ isolation needed. It runs in a Web Worker and talks UCI through `postMessage`:
 - Stockfish is GPL-3.0, the project MIT. The engine ships as separate files with its license and
   a link to its source, and the app talks to it only through UCI messages. This is how other
   open-source sites use it; check the terms before release, as this record is not legal advice.
+  Update of 2026-12-23 (#513): the project is no longer under MIT nor open source, but under the
+  PolyForm Strict License 1.0.0 ([0019](0019-license-the-code-under-polyform-strict.md)).
+  Stockfish stays a separate program under the GPL.
 - The CSP must allow WebAssembly compilation with `'wasm-unsafe-eval'`
   ([0018](0018-self-host-the-fonts-and-extend-the-csp.md)).
 - The rules model needs a FEN export to hand the position to the engine

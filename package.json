@@ -33,7 +33,7 @@
     "react"
   ],
   "author": "ADAM Issoufi",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "lint-staged": {
     "*.{js,jsx}": [
       "eslint --fix",
