@@ -148,7 +148,7 @@ describe('SignInForm', () => {
     expect(await screen.findByRole('button', { name: 'Se connecter' })).not.toBeNull();
   });
 
-  it('marks both fields after a wrong password, with the limit of the tries', async () => {
+  it('marks both fields after a wrong password, without a message under them', async () => {
     stubAccountApi({
       [SIGN_IN_PATH]: { status: 401, body: { code: 'INVALID_EMAIL_OR_PASSWORD' } },
     });
@@ -165,8 +165,7 @@ describe('SignInForm', () => {
       'true',
       'true',
     ]);
-    expect(readNote(email)).toBeNull();
-    expect(readNote(password)).toBe('Après 5 essais, la connexion est bloquée 15 minutes.');
+    expect([readNote(email), readNote(password)]).toEqual([null, null]);
   });
 
   it('forgets the answer of the API when the next try has a mistake', async () => {

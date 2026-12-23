@@ -3,7 +3,7 @@ import { RESEND_API_URL } from '../../src/email/constants.js';
 import { createResendSender } from '../../src/email/resend.js';
 
 /** The sender of the tests. */
-const FROM = "Jeu d'échecs <noreply@mail.issoufi.fr>";
+const FROM = 'Jeu d’échecs <noreply@mail.issoufi.fr>';
 
 /** An e-mail of the tests. */
 const EMAIL = Object.freeze({

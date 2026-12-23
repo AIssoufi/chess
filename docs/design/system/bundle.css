@@ -126,7 +126,8 @@
 .ec-input--ok {
   border-color: var(--sage);
 }
-.ec-input--error {
+.ec-input--error,
+.ec-input--error:focus {
   border-color: var(--coral);
 }
 .ec-help {
@@ -137,7 +138,17 @@
   color: var(--sage);
 }
 .ec-help--error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   color: var(--coral);
+}
+/* As high as one line of the message, so that the icon is centred on the first one. */
+.ec-help__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 18px;
 }
 
 /* Tabs and pickers */

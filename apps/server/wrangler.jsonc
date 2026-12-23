@@ -47,7 +47,7 @@
   // Without either, `/api/auth/*` and `/api/me` answer 503.
   "vars": {
     // The sender of the e-mails of the accounts, on a domain verified at Resend.
-    "EMAIL_FROM": "Jeu d'échecs <noreply@mail.issoufi.fr>",
+    "EMAIL_FROM": "Jeu d’échecs <noreply@mail.issoufi.fr>",
   },
   // No `routes`, on purpose: `chess.issoufi.fr` is a Custom Domain set in the dashboard
   // (`docs/domain.md`), which a deployment without `routes` leaves in place. Declaring `routes` would
@@ -78,7 +78,7 @@
       },
     ],
     "vars": {
-      "EMAIL_FROM": "Jeu d'échecs <noreply@mail.issoufi.fr>",
+      "EMAIL_FROM": "Jeu d’échecs <noreply@mail.issoufi.fr>",
     },
   },
 }

@@ -61,7 +61,7 @@ const SIGN_IN_LINK_NAMES = Object.freeze({
 const PLAY_LINK_NAME = 'Jouer';
 
 /** The link back home of the not-found screen, a primary button of the design system. */
-const BACK_HOME_LINK_NAME = "Retour à l'accueil";
+const BACK_HOME_LINK_NAME = 'Retour à l’accueil';
 
 /** The link to a new game of the not-found screen, a secondary button of the design system. */
 const NEW_GAME_LINK_NAME = 'Nouvelle partie';

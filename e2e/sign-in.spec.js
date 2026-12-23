@@ -1,4 +1,4 @@
-import { ACCOUNT_API_PATHS } from '../apps/web/src/account/constants.js';
+import { ACCOUNT_API_PATHS, ACCOUNT_MESSAGES } from '../apps/web/src/account/constants.js';
 import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEMES } from '../apps/web/src/design-system/theme/constants.js';
 import { SITE_TITLE, TITLE_SEPARATOR } from '../apps/web/src/hooks/useDocumentTitle/constants.js';
@@ -99,6 +99,18 @@ const WIDE_HEADER_HEIGHTS_PX = Object.freeze({ header: 69, menuButton: 44 });
 /** The decimal digits of a height that count: Firefox measures in sixtieths of a pixel. */
 const BOX_PRECISION_DIGITS = 2;
 
+/** The "Mobile connexion" artboard, where the longest rule of a field takes two lines. */
+const TWO_LINE_RULE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
+
+/** A pseudo that the sign-up refuses, for its spaces, with the longest rule of the fields. */
+const REFUSED_PSEUDO = 'un deux trois';
+
+/** The warning sign of the message of an error, in CSS pixels, and its gap before the text. */
+const ERROR_ICON_PX = Object.freeze({ side: 14, gap: 6 });
+
+/** How far the centre of the warning sign may be from that of the first line, in CSS pixels. */
+const ERROR_ICON_CENTRE_TOLERANCE_PX = 1;
+
 /**
  * The "Mobile connexion" artboard, where the word of the logo, the controls and « Connexion » of a
  * visitor fill the header with the fonts of the site, and overflow it with the fallback font.
@@ -150,6 +162,37 @@ function readFocusedBorder(page) {
     const brassInk = getComputedStyle(probe).color;
     probe.remove();
     return { borderColor: getComputedStyle(document.activeElement).borderTopColor, brassInk };
+  });
+}
+
+/**
+ * Measures the message of an error under a field: its warning sign and each line of its text.
+ *
+ * @param {import('@playwright/test').Locator} note The message, icon included.
+ * @returns {Promise<{ icon: { width: number, height: number, right: number, centre: number,
+ *   color: string }, lines: { left: number, centre: number }[] }>} The sign and the lines, from
+ *   the first one down, in CSS pixels of the window.
+ */
+function readErrorLayout(note) {
+  return note.evaluate((element) => {
+    const getCentre = ({ top, height }) => top + height / 2;
+    const svg = element.querySelector('svg');
+    const iconBox = svg.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(element.lastElementChild);
+    return {
+      icon: {
+        width: iconBox.width,
+        height: iconBox.height,
+        right: iconBox.right,
+        centre: getCentre(iconBox),
+        color: getComputedStyle(svg).stroke,
+      },
+      lines: [...text.getClientRects()].map((line) => ({
+        left: line.left,
+        centre: getCentre(line),
+      })),
+    };
   });
 }
 
@@ -552,6 +595,54 @@ for (const theme of Object.values(THEMES)) {
         await expect(link).toHaveCSS('color', await readTokenColor({ page, token }));
         await expect(link).toHaveCSS('text-decoration-line', 'underline');
       }
+    });
+
+    test('keeps the border of a focused field in coral while it has an error, inside the ring', async ({
+      page,
+    }) => {
+      await page.goto(ROUTE_PATHS.signIn);
+      const panel = getPanel(page);
+      const email = panel.getByRole('textbox', { name: SIGN_IN_TEXTS.emailLabel });
+      await email.focus();
+      await expect(email).toHaveCSS(
+        'border-top-color',
+        await readTokenColor({ page, token: '--brass-ink' })
+      );
+
+      await panel.getByRole('button', { name: SIGN_IN_TEXTS.signIn }).click();
+
+      await expect(email).toBeFocused();
+      await expect(email).toHaveCSS(
+        'border-top-color',
+        await readTokenColor({ page, token: '--coral' })
+      );
+      await expect(email).toHaveCSS('outline-offset', '2px');
+      await expectBrassFocusRing(page);
+    });
+
+    test('starts an error with a coral warning sign, its text wrapped beside it', async ({
+      page,
+    }) => {
+      await page.setViewportSize(TWO_LINE_RULE_VIEWPORT);
+      await page.goto(SIGN_UP_PATH);
+      const panel = getPanel(page);
+      const pseudo = panel.getByRole('textbox', { name: SIGN_IN_TEXTS.pseudoLabel });
+
+      await pseudo.fill(REFUSED_PSEUDO);
+      await panel.getByRole('button', { name: SIGN_IN_TEXTS.signUp }).click();
+
+      await expect(pseudo).toHaveAccessibleDescription(ACCOUNT_MESSAGES.pseudoRule);
+      const { icon, lines } = await readErrorLayout(panel.locator('.ec-help--error').first());
+      const [firstLine] = lines;
+      expect(icon.color).toBe(await readTokenColor({ page, token: '--coral' }));
+      expect(icon.width).toBeCloseTo(ERROR_ICON_PX.side, BOX_PRECISION_DIGITS);
+      expect(icon.height).toBeCloseTo(ERROR_ICON_PX.side, BOX_PRECISION_DIGITS);
+      expect(firstLine.left - icon.right).toBeCloseTo(ERROR_ICON_PX.gap, 1);
+      expect(Math.abs(icon.centre - firstLine.centre)).toBeLessThanOrEqual(
+        ERROR_ICON_CENTRE_TOLERANCE_PX
+      );
+      expect(lines).toHaveLength(2);
+      expect(lines[1].left).toBeCloseTo(firstLine.left, 1);
     });
 
     test('keeps the sign-up and its errors at WCAG AA', async ({ page }) => {

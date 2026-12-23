@@ -31,7 +31,7 @@ describe('NotFound', () => {
 
     expect(readMessage()).toHaveLength(3);
     expect(readMessage()[2]).toBe(
-      "Cette case n'existe pas sur l'échiquier\u00a0: l'adresse est peut-être mal écrite, ou la " +
+      'Cette case n’existe pas sur l’échiquier\u00a0: l’adresse est peut-être mal écrite, ou la ' +
         'page a été déplacée.'
     );
   });
@@ -51,7 +51,7 @@ describe('NotFound', () => {
       .getAllByRole('link')
       .map((link) => [link.textContent, link.getAttribute('href')]);
     expect(links).toEqual([
-      ["Retour à l'accueil", '/'],
+      ['Retour à l’accueil', '/'],
       ['Nouvelle partie', '/partie/locale'],
     ]);
   });
@@ -59,7 +59,7 @@ describe('NotFound', () => {
   it('shows the links as the large primary and secondary buttons of the design system', () => {
     render(<NotFound />, { wrapper: MemoryRouter });
 
-    const backHome = screen.getByRole('link', { name: "Retour à l'accueil" });
+    const backHome = screen.getByRole('link', { name: 'Retour à l’accueil' });
     const newGame = screen.getByRole('link', { name: 'Nouvelle partie' });
     expect([...backHome.classList]).toEqual(['ec-btn', 'ec-btn--primary', 'ec-btn--lg']);
     expect([...newGame.classList]).toEqual(['ec-btn', 'ec-btn--secondary', 'ec-btn--lg']);

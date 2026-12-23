@@ -1,4 +1,7 @@
 import { useId } from 'react';
+import { BANNER_ICON_PATHS } from '../FormBanner/constants.js';
+import { StrokeIcon } from '../StrokeIcon/StrokeIcon.jsx';
+import { ERROR_ICON_SIZE_PX } from './constants.js';
 import { getInputClassName } from './utils.js';
 import './TextField.css';
 
@@ -26,7 +29,8 @@ import './TextField.css';
  * The Field of the design system: a visible label, the input, then its help or its error, as the
  * "Connexion" and "Compte modales" artboards draw them. The input reads its help or its error as
  * its description, and says it is invalid while it has an error, so that a screen reader reads the
- * message as it reaches the field.
+ * message as it reaches the field. The warning sign of the banners starts an error, never a help, and
+ * stays out of that description.
  *
  * @param {TextFieldProps} props
  */
@@ -79,7 +83,12 @@ export function TextField({
             hasError ? 'ec-help ec-help--error text-field__note' : 'ec-help text-field__note'
           }
         >
-          {note}
+          {hasError && (
+            <span className="ec-help__icon">
+              <StrokeIcon path={BANNER_ICON_PATHS.error} size={ERROR_ICON_SIZE_PX} />
+            </span>
+          )}
+          <span>{note}</span>
         </span>
       )}
     </div>

@@ -16,7 +16,7 @@ import {
 const EMAIL = 'adam@exemple.fr';
 
 /** The sender of the e-mails, the variable `EMAIL_FROM` of `wrangler.jsonc`. */
-const EMAIL_FROM = "Jeu d'échecs <noreply@mail.issoufi.fr>";
+const EMAIL_FROM = 'Jeu d’échecs <noreply@mail.issoufi.fr>';
 
 /** The name of the session cookie on HTTPS, which the `__Secure-` prefix keeps off plain HTTP. */
 const SESSION_COOKIE = '__Secure-better-auth.session_token';

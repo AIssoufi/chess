@@ -26,7 +26,7 @@ import { REPLY_TO_ADDRESS, RESEND_API_URL } from './constants.js';
  * @param {object} params
  * @param {string} params.apiKey The key of the API of Resend, the secret `RESEND_API_KEY`.
  * @param {string} params.from The sender, on a domain verified at Resend, such as
- *   `Jeu d'échecs <noreply@mail.issoufi.fr>`.
+ *   `Jeu d’échecs <noreply@mail.issoufi.fr>`.
  * @returns {SendEmail} The function that sends an e-mail; it rejects with the status of Resend
  *   when Resend refuses it, and never with the address or the content of the e-mail.
  */
