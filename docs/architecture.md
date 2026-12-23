@@ -38,9 +38,8 @@ Browser                                          Cloudflare, one Worker (chess.i
   session cookie needs no CORS and the Content Security Policy stays close to `'self'`
   ([0013](decisions/0013-serve-the-site-and-the-api-from-one-worker.md),
   [0018](decisions/0018-self-host-the-fonts-and-extend-the-csp.md)).
-- **One rules model, run on both sides.** `Chessboard.js` moves into the `@chess/rules` package.
-  The browser uses it to show the legal moves at once; the `GameRoom` uses the same code to
-  accept or refuse each move of an online game
+- **One rules model, run on both sides**, `@chess/rules`. The browser uses it to show the legal
+  moves at once; the `GameRoom` uses the same code to accept or refuse each move of an online game
   ([0012](decisions/0012-split-the-repository-into-a-pnpm-workspace.md)).
 - **The server holds the truth of an online game**: the position, the clocks, the result. The
   browser shows it and predicts it, never decides it
@@ -51,22 +50,13 @@ Browser                                          Cloudflare, one Worker (chess.i
 
 ## Repository layout
 
-```
-packages/rules/        @chess/rules: Chessboard.js, pieces, FEN, SAN (French and English), PGN,
-                       UCI. No DOM, no network. Its current tests and the perft test move with it.
-apps/web/              The React app: routes, screens, components of the design system.
-  src/routes/          One folder per screen of the mockup.
-  src/design-system/   tokens.css (from tokens.json), bundle.css (ec- classes), fonts.
-  src/engine/          Stockfish worker wrapper and level settings.
-  public/engine/       stockfish-*.js, stockfish-*.wasm, COPYING (GPL-3.0).
-apps/server/           The Worker: entry, REST handlers, Durable Objects, D1 migrations.
-  src/lobby/           Lobby Durable Object.
-  src/game-room/       GameRoom Durable Object: moves, clocks, disconnection, spectators.
-  src/ratings/         Elo, pure functions, tested in Node.js.
-  migrations/          D1 SQL migrations, numbered.
-e2e/                   Playwright, kept at the root: it tests the built site.
-docs/                  This page, the decisions, the design README and its captures.
-```
+[Project structure](project-structure.md) describes the folders. Two rules decide where new code
+goes:
+
+- `packages/rules/` holds the rules and nothing else. No DOM, no network.
+- The parts of online play, not built yet, get a folder each in `apps/server/src/`: `lobby/` and
+  `game-room/` for the two Durable Objects, and `ratings/` for the Elo, as pure functions tested in
+  Node.js.
 
 ## Pages
 
@@ -80,15 +70,12 @@ docs/                  This page, the decisions, the design README and its captu
 
 ## Tests
 
-- `@chess/rules`: the current Vitest suite, perft included, plus FEN, PGN and UCI round trips.
+[Unit tests](unit-tests.md), FEN, PGN and UCI round trips included, and
+[Browser tests](browser-tests.md) say how each part is tested. What online play adds to them:
+
 - Ratings, pairing and clocks: pure functions, Vitest in Node.js.
-- Durable Objects and REST handlers: Vitest with `@cloudflare/vitest-plugin` (the former
-  `@cloudflare/vitest-pool-workers`, renamed and no longer updated), against a local D1.
-- Components: Vitest with happy-dom and Testing Library.
-- Playwright on the build, as today, in Chromium, Firefox and WebKit, with the phone projects. An
-  online game is played with two browser contexts; a third one spectates and comments, and the
-  test checks that the players never receive the comments. The contrast, focus and layout checks
-  of `e2e/` are ported to the new screens, in both themes.
+- An online game is played with two browser contexts; a third one spectates and comments, and the
+  test checks that the players never receive the comments.
 
 ## Build order
 
@@ -126,8 +113,3 @@ Each phase ships on its own, behind nothing.
    the section « Partie rapide en ligne » with « Trouver un adversaire », « Ouvrir le salon », and
    the texts of the mockup for its title, its lead and the lead of its ways to play (#301).
 5. **Spectators.** Public games, spectator view, comments and reactions, live games in the lobby.
-
-## Open questions
-
-- **Language of the design README.** It is written in French, while the docs of the repository
-  are in English (CLAUDE.md). Translate it before it lands in `docs/`.

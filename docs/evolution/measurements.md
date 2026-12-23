@@ -2,14 +2,16 @@
 
 - Each commit was checked out in a detached worktree outside the repository, then removed.
 - Machine: macOS on Apple silicon, Node.js 24.22.0, npm 12.2.0 for the npm commits, pnpm 12.14.0
-  for the pnpm commits. The Node.js 26 section ran the branch on Node.js 26.13.0. The machine was
-  shared with other jobs, so the times vary between runs.
+  for the pnpm commits. The section of [Node.js 26](lint-browser-tests-and-node-26.md) ran the
+  branch on Node.js 26.13.0. The machine was shared with other jobs, so the times vary between
+  runs.
 - The Node.js 26 section comes from `measure-migration.mjs` instead of the method of the other
   bullets: it runs the base in a detached worktree and the branch in its own, in turn, three times
   each, and gives the median time of the runs (`performance.now()`) and the sizes of the builds
   (`zlib.gzipSync`).
-- The workspace section uses the same method, on Node.js 26.14.0 and pnpm 12.16.1: base `34df4a5`
-  against the final state of #226. Each install also deletes the `node_modules` of the packages.
+- The page of the [workspace](workspace.md) uses the same method, on Node.js 26.14.0 and pnpm
+  12.16.1: base `34df4a5` against the final state of #226. Each install also deletes the
+  `node_modules` of the packages.
   The coverage figures come from the `json-summary` reporter of Vitest, summed over the files of
   each package; the base has no package, so its figure for the rules sums the files that moved.
 - Times are the median of three runs of `/usr/bin/time -p`, with a warm cache: the npm cache and
@@ -28,7 +30,8 @@
   `devDependencies` of `package.json`.
 - The headers come from `curl -sI` on 2026-10-20 (see
   [0005](../decisions/0005-host-on-cloudflare-pages.md)).
-- The figures of the ESLint section come from #41 and its decision record.
+- The figures of the section of [ESLint](lint-browser-tests-and-node-26.md) come from #41 and its
+  decision record.
 - The CI durations come from the `startedAt` and `completedAt` of the jobs in the GitHub API
   (`gh run view <id> --json jobs`), on runs that were never rerun.
 - The `check` job before Playwright is the median over three runs of one tree, pushed as separate

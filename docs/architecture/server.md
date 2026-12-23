@@ -12,15 +12,20 @@ plan of Resend verifies 3 domains at most (#411).
 
 ## Worker entry
 
-The Worker serves the built assets first, with `not_found_handling: "single-page-application"`
-so that a reload of `/salon` returns the app, and `run_worker_first: ["/api/*", "/ws/*"]` so
-that these paths always reach the code. Requests to `/api/auth/*` go to Better Auth
+Cloudflare serves a request that matches a built file without running the Worker. Any other request
+reaches its code (`not_found_handling: "none"`), which answers a navigation with the page of the
+app: 200 on a route of the app, 404 elsewhere. `run_worker_first: ["/api/*"]` makes the API always
+reach the code, and online play adds `/ws/*` to it.
+
+Requests to `/api/auth/*` go to Better Auth
 ([0016](../decisions/0016-authenticate-with-better-auth.md)), the rest of `/api/*` to small REST
-handlers, and `/ws/lobby` and `/ws/game/:id` are upgraded to WebSockets and handed to the
-Durable Object that owns them. The Worker checks the session cookie before the hand-over and
+handlers. `/ws/lobby` and `/ws/game/:id`, not built yet, are upgraded to WebSockets and handed to
+the Durable Object that owns them. The Worker checks the session cookie before the hand-over and
 passes the user (or the guest pseudo) to the object.
 
 ## REST endpoints
+
+The endpoints that the design needs. `apps/server/src/api/serveApi.js` says which ones answer today.
 
 | Method and path                                         | Use                                              |
 | ------------------------------------------------------- | ------------------------------------------------ |

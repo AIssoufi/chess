@@ -11,8 +11,9 @@ Actions and decisions are recorded in three places, from the most public to the 
   issues of the ticket. Until 2026-12-07 they also gave the verdict of the review sub-agents, as
   in [#41](https://github.com/AIssoufi/chess/pull/41).
 - **Decisions**: a change of tool or architecture writes an ADR in
-  [`docs/decisions/`](../decisions/) and a step of [`docs/evolution.md`](../evolution.md) in the
-  same pull request, as ESLint did in [#41](https://github.com/AIssoufi/chess/pull/41).
+  [`docs/decisions/`](../decisions/) and a section in a page of `docs/evolution/`, which
+  [`docs/evolution.md`](../evolution.md) lists, in the same pull request, as ESLint did in
+  [#41](https://github.com/AIssoufi/chess/pull/41).
 - **Deviations of the redesign until 2026-12-08**: each gap between the redesign and what is
   built, with the decision taken on it, in [`docs/design/deviations.md`](../design/deviations.md),
   kept as an archive. The later gaps are deviation issues, as below.

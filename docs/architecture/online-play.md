@@ -1,5 +1,7 @@
 # Online play
 
+The plan of phases 4 and 5: nothing of it is built yet.
+
 ## Lobby (one Durable Object)
 
 One object named `lobby` holds what changes every second and needs no history:
@@ -25,9 +27,10 @@ comments. Its rules:
   move it subtracts the time spent, adds the increment, and sends both clocks; the browsers count
   down between messages. An alarm is set at the instant the side to move runs out of time.
 - **Presence.** A closed socket is not always reported at once when a phone loses its network.
-  The browser sends a ping every 5 seconds during a game and every 15 seconds in the lobby, answered by `setWebSocketAutoResponse` without
-  waking the object; the alarm reads the last ping of each player
-  (`getWebSocketAutoResponseTimestamp`) and treats a player silent for 20 seconds as gone.
+  The browser sends a ping every 5 seconds during a game and every 15 seconds in the lobby,
+  answered by `setWebSocketAutoResponse` without waking the object; the alarm reads the last ping
+  of each player (`getWebSocketAutoResponseTimestamp`) and treats a player silent for 20 seconds as
+  gone.
 - **Alarms.** An object has one alarm: it is always set to the earliest of the pending
   deadlines (flag of the side to move, end of a grace, next presence check).
 - **Disconnection.** When a player's socket drops, their clock pauses and a 60 second grace
