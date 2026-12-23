@@ -34,5 +34,6 @@ export const BOT_SIGN_OFF = /^Signed-off-by: \S+\[bot\] /m;
  */
 export const DEPENDABOT_TITLE = /^(build|ci)\(deps(-dev)?\): Bump \S/;
 
-/** Section of the README that explains the commit conventions, linked from commitlint errors. */
-export const COMMIT_CONVENTIONS_URL = 'https://github.com/AIssoufi/chess#conventions';
+/** The page that explains the commit conventions, linked from commitlint errors. */
+export const COMMIT_CONVENTIONS_URL =
+  'https://github.com/AIssoufi/chess/blob/master/docs/conventions.md';

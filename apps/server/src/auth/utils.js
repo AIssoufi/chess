@@ -35,8 +35,8 @@ function isFilledText(value) {
 
 /**
  * Reads what the accounts need from the bindings of the Worker: the database, the secret of Better
- * Auth, the key and the sender of Resend, and the Durable Objects that hash the passwords (README,
- * « Worker settings »).
+ * Auth, the key and the sender of Resend, and the Durable Objects that hash the passwords
+ * (`docs/accounts-setup.md`).
  *
  * @param {Partial<WorkerEnv> | undefined} env The bindings of the Worker.
  * @returns {AccountSettings | null} The settings, or `null` when one of them is missing, as on a

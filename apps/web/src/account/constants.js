@@ -1,8 +1,8 @@
 import { ROUTE_PATHS } from '../routes/constants.js';
 
 /**
- * The routes of the API of the accounts that the app calls, which the Worker answers (README,
- * Accounts): Better Auth under `/api/auth`, the account of the player at `/api/me`.
+ * The routes of the API of the accounts that the app calls, which the Worker answers
+ * (`docs/accounts.md`): Better Auth under `/api/auth`, the account of the player at `/api/me`.
  */
 export const ACCOUNT_API_PATHS = Object.freeze({
   me: '/api/me',

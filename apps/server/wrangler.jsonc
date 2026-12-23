@@ -19,10 +19,10 @@
     // The API always reaches the code of the Worker, even if a file of the app ever matched it.
     "run_worker_first": ["/api/*"],
   },
-  // The database of the accounts (ADR 0015 and 0016), created by the owner (README, « Worker
-  // settings »). `wrangler d1 migrations apply DB` applies the files of `migrations/` to it, and,
-  // with `--preview`, to the database of the previews, which `preview_database_id` names for that
-  // command only: the `previews` block binds it to each Worker Preview.
+  // The database of the accounts (ADR 0015 and 0016), created by the owner
+  // (`docs/accounts-setup.md`). `wrangler d1 migrations apply DB` applies the files of `migrations/`
+  // to it, and, with `--preview`, to the database of the previews, which `preview_database_id` names
+  // for that command only: the `previews` block binds it to each Worker Preview.
   "d1_databases": [
     {
       "binding": "DB",
@@ -49,12 +49,12 @@
     // The sender of the e-mails of the accounts, on a domain verified at Resend.
     "EMAIL_FROM": "Jeu d'échecs <noreply@mail.issoufi.fr>",
   },
-  // No `routes`, on purpose: `chess.issoufi.fr` is a Custom Domain set in the dashboard (README,
-  // « Domain »), which a deployment without `routes` leaves in place. Declaring `routes` would also
-  // turn off the `workers.dev` URL, unless `workers_dev` is set to `true`.
+  // No `routes`, on purpose: `chess.issoufi.fr` is a Custom Domain set in the dashboard
+  // (`docs/domain.md`), which a deployment without `routes` leaves in place. Declaring `routes` would
+  // also turn off the `workers.dev` URL, unless `workers_dev` is set to `true`.
 
   // Each Worker Preview answers at `<branch>-chess.issoufi-adam1.workers.dev`: the branch
-  // `accounts` is the fixed alias where the accounts are tested (README, « Worker settings »).
+  // `accounts` is the fixed alias where the accounts are tested (`docs/accounts-setup.md`).
   "preview_urls": true,
   // Every 15 minutes, the Worker deletes the counts of the rate limit whose window has passed, so
   // that the hash of an IP address stays half an hour at most (#423). The Workers Free plan allows
