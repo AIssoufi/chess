@@ -17,7 +17,7 @@
   },
   "license": "SEE LICENSE IN ../../LICENSE",
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.72.1",
+    "@cloudflare/vite-plugin": "2.2.0",
     "@cloudflare/vitest-plugin": "1.10.4",
     "vite": "^8.4.1",
     "vitest": "catalog:",
