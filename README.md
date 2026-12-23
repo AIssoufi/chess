@@ -116,13 +116,12 @@ To run the site:
 
 To understand the choices:
 
-| Page                                              | Read it when                                            |
-| ------------------------------------------------- | ------------------------------------------------------- |
-| [architecture.md](docs/architecture.md)           | You add a screen or a feature of the redesign           |
-| [decisions/](docs/decisions/)                     | You make a technical decision, or ask why one was made  |
-| [design/README.md](docs/design/README.md)         | You build or change a screen: its mockup and its tokens |
-| [design/deviations.md](docs/design/deviations.md) | You meet a gap of the redesign written until 2026-12-08 |
-| [evolution.md](docs/evolution.md)                 | You want the history of the tools since 2018            |
+| Page                                      | Read it when                                            |
+| ----------------------------------------- | ------------------------------------------------------- |
+| [architecture.md](docs/architecture.md)   | You add a screen or a feature of the redesign           |
+| [decisions/](docs/decisions/)             | You make a technical decision, or ask why one was made  |
+| [design/README.md](docs/design/README.md) | You build or change a screen: its mockup and its tokens |
+| [evolution.md](docs/evolution.md)         | You want the history of the tools since 2018            |
 
 How Claude Code agents maintain the repository:
 

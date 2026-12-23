@@ -17,9 +17,9 @@ export const ICON_SOURCES = Object.freeze({
 });
 
 /**
- * Each icon of the app (docs/design/system/README.md, Logo and favicon, and D-002 of
- * docs/design/deviations.md): its file at the root of the site, the logo file it comes from, and
- * its width and height in pixels, or `null` for a copy of the SVG as it is.
+ * Each icon of the app (docs/design/system/README.md, Logo and favicon, and deviation #374): its
+ * file at the root of the site, the logo file it comes from, and its width and height in pixels, or
+ * `null` for a copy of the SVG as it is.
  */
 export const APP_ICONS = Object.freeze([
   Object.freeze({ file: 'favicon.svg', source: ICON_SOURCES.favicon, size: null }),

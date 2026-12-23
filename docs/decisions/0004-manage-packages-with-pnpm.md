@@ -48,3 +48,11 @@ same day as the change), with the method of
 - pnpm refuses the build scripts of dependencies unless they are allowed, and pnpm 12 makes an
   ignored one an error: c65212a installs with pnpm 12.14.0 only with the `allowBuilds` file of
   #18 added.
+
+Update of 2026-12-08 (#234): the override that lifted the `minimatch` of ESLint is gone, with no
+version floor in its place. ESLint 10.16.0 asks for `^11.0.5` itself, a range that still admits
+11.0.5 to 11.0.9, which have a moderate and a low advisory
+([GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4),
+[GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w)). The lockfile holds
+11.0.10, past both, and pnpm does not go back to an older version by itself, so the removal was
+accepted. The audit of the CI would not report such a return: it fails from high severity only.

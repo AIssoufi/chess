@@ -24,7 +24,7 @@ name « Échecs », in French, opened at `/` as a standalone app, with the `grou
 as its colors (deviation #382).
 
 A Vite plugin of `apps/web/scripts/app-icons/` draws the icons from `docs/design/assets/` with sharp
-each time Vite starts (D-002):
+each time Vite starts (deviation #374):
 
 | Source         | Icons                                                                               |
 | -------------- | ----------------------------------------------------------------------------------- |
