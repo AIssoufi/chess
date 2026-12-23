@@ -39,9 +39,11 @@
   font-size: var(--player-strip-king-size);
 }
 
+/* The outline goes under the fill, so that a glyph this small keeps its full shape. */
 .player-strip__glyph--white {
   color: var(--piece-white);
   -webkit-text-stroke: 1px var(--piece-black);
+  paint-order: stroke fill;
 }
 
 .player-strip__glyph--black {

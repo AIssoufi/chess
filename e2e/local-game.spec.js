@@ -8,7 +8,8 @@ import {
   STALEMATE,
 } from '../apps/web/src/game/test-utils.js';
 import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
-import { press } from './helpers/board/utils.js';
+import { OUTLINE_PAINT_ORDERS, SMALL_PIECE_MAX_SIZE_PX } from './helpers/board/constants.js';
+import { expectOutlineOfWhitePiece, press } from './helpers/board/utils.js';
 import { AA_TEXT_CONTRAST_RATIO } from './helpers/contrast/constants.js';
 import { getWorstContrast } from './helpers/contrast/utils.js';
 import { expect, test } from './helpers/fixtures.js';
@@ -24,6 +25,9 @@ import {
   readPageTexts,
   readTokenColor,
 } from './helpers/web/utils.js';
+
+/** A game where black has just taken the white pawn of e4. */
+const AFTER_WHITE_PAWN_TAKEN = Object.freeze(['e2e4', 'd7d5', 'a2a3', 'd5e4']);
 
 /** The scholar's mate, white mates on its fourth move: each move as its two squares. */
 const SCHOLARS_MATE = Object.freeze([
@@ -377,6 +381,23 @@ test('turns the board around, and to the side to play when asked to', async ({ p
   await expect(firstSquare).toHaveAttribute('data-square', 'h1');
 });
 
+test('draws the outline of a small white piece under its fill, on the board and once taken', async ({
+  page,
+}) => {
+  await openKeptGame({ page, moves: AFTER_WHITE_PAWN_TAKEN });
+  const taken = page.locator('.player-strip__captured .player-strip__glyph--white');
+  const king = getSquare({ page, square: 'e1' }).locator('.ec-piece--white');
+
+  await expect(taken).toHaveCount(1);
+  expect(await expectOutlineOfWhitePiece(taken)).toBeLessThanOrEqual(SMALL_PIECE_MAX_SIZE_PX);
+  const kingSize = await expectOutlineOfWhitePiece(king);
+  expect(kingSize <= SMALL_PIECE_MAX_SIZE_PX).toBe(await isPhoneLayout(page));
+  await expect(getSquare({ page, square: 'e8' }).locator('.ec-piece--black')).toHaveCSS(
+    'paint-order',
+    OUTLINE_PAINT_ORDERS.overFill
+  );
+});
+
 test('fits the board in the width of the screen, with square squares', async ({ page }) => {
   await page.goto(ROUTE_PATHS.localGame);
   await expect(getSquare({ page, square: 'e2' })).toBeVisible();
@@ -644,6 +665,19 @@ for (const theme of Object.values(THEMES)) {
 
 test.describe('with a keyboard', () => {
   test.skip(({ hasTouch }) => hasTouch, 'a touch screen has no keyboard to move the focus with');
+
+  for (const theme of Object.values(THEMES)) {
+    test(`rings the switch that turns the board each turn in brass ink, in the ${theme} theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(ROUTE_PATHS.localGame);
+
+      await page.getByRole('switch', { name: 'Retourner le plateau à chaque tour' }).focus();
+
+      await expectBrassFocusRing(page);
+    });
+  }
 
   test('moves the focus with the arrows and plays with Enter', async ({ page }) => {
     await page.goto(ROUTE_PATHS.localGame);

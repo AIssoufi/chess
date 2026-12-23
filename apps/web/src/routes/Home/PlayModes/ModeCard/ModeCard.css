@@ -16,7 +16,10 @@
   gap: var(--space-3);
 }
 
-/* The glyph of the piece fills about 55 % of its square, outlined in the color of the page. */
+/*
+ * The glyph of the piece fills about 55 % of its square, outlined in the color of the page. The
+ * outline goes under the fill, so that a glyph this small keeps its full shape.
+ */
 .home-mode__glyph {
   display: grid;
   place-items: center;
@@ -27,6 +30,7 @@
   font: calc(var(--space-9) * 0.55) / 1 var(--font-pieces);
   color: var(--ink);
   -webkit-text-stroke: 1px var(--ground);
+  paint-order: stroke fill;
 }
 
 .home-mode__tag {

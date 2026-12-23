@@ -1,6 +1,6 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { BOARD_FILES, BOARD_SIZE, SQUARE_PATTERN } from '@chess/rules';
-import { GRID_TOLERANCE_PX } from './constants.js';
+import { GRID_TOLERANCE_PX, OUTLINE_PAINT_ORDERS, SMALL_PIECE_MAX_SIZE_PX } from './constants.js';
 
 /**
  * Presses an element as a player of the running project would: a tap on a touch screen project,
@@ -62,4 +62,24 @@ export function toSides(box) {
 
   const { x, y, width, height } = box;
   return { left: x, top: y, right: x + width, bottom: y + height };
+}
+
+/**
+ * Checks that the outline of a white piece goes under its fill at 40 px or less, so that it keeps
+ * its full shape, and stays over it above.
+ *
+ * @param {import('@playwright/test').Locator} piece The glyph of the piece.
+ * @returns {Promise<number>} The size of the piece, in CSS pixels, for a test that expects a small
+ *   one or a large one.
+ */
+export async function expectOutlineOfWhitePiece(piece) {
+  const size = await piece.evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).fontSize)
+  );
+  const { underFill, overFill } = OUTLINE_PAINT_ORDERS;
+  await expect(piece).toHaveCSS(
+    'paint-order',
+    size <= SMALL_PIECE_MAX_SIZE_PX ? underFill : overFill
+  );
+  return size;
 }

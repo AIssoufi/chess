@@ -52,18 +52,18 @@ that answers 404 on purpose is let through.
 | `headers`                        | Status and headers of every route, unknown path and public file, offline copies included |
 | `design-system`                  | Theme of a first visit, contrast, line height and font of every text, in both themes     |
 | `app-shell`                      | Header, titles, theme control, focus order, scroll position between screens              |
-| `home`                           | Links and layout of the home                                                             |
+| `home`                           | Links and layout of the home; outline of the small white pieces                          |
 | `not-found`                      | Not-found screen                                                                         |
-| `sign-in`                        | Sign-up, sign-in, menu of the account, links of the e-mails                              |
+| `sign-in`                        | Sign-up, sign-in, menu of the account, links of the e-mails; height of the header        |
 | `settings`                       | Each setting applies at once and survives a reload                                       |
 | `privacy`                        | Privacy policy: its links, its sections, its column                                      |
-| `local-game`                     | Whole games by mouse, touch and keyboard: special moves, draw, resignation, reload       |
-| `computer-game`                  | Games against the real engine, at levels 1 and 8, and moves taken back                   |
+| `local-game`                     | Whole games by mouse, touch, keyboard: special moves, draw, resign, reload; outlines     |
+| `computer-game`                  | Games against the real engine, levels 1 and 8; moves taken back; kings of the settings   |
 | `saved-game`                     | A game kept by the former page goes on; a bad one shows the starting position            |
 | `move-review`, `move-list`       | Past positions, read-only; layout and focus of the list                                  |
 | `move-markers`                   | Marks of the targets, of the last move and of the selection                              |
 | `piece-drag`, `board-cursor`     | Drag of a piece, by mouse and finger; cursor of each square                              |
-| `promotion`                      | Choice of the piece: inside the window, focus kept and given back                        |
+| `promotion`                      | Choice of the piece: inside the window, size of the pieces, focus kept and given back    |
 | `game-effects`, `capture-flight` | Particles, confetti and the flight of a piece taken; none under reduced motion           |
 | `game-result`                    | End of game card, clear of the board                                                     |
 | `layout`                         | Whole board without scrolling, from 320x568 to 1280x800, and sideways                    |

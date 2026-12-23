@@ -8,8 +8,11 @@ import { ROUTE_PATHS, SCREEN_NAMES, SIGN_UP_PATH } from '../apps/web/src/routes/
 import { HERO_TITLE } from '../apps/web/src/routes/Home/HomeHero/constants.js';
 import { HERO_BOARD_LABEL } from '../apps/web/src/routes/Home/HomeHero/HeroBoard/constants.js';
 import { SIGN_IN_TEXTS } from '../apps/web/src/routes/SignIn/constants.js';
+import { OUTLINE_PAINT_ORDERS, SMALL_PIECE_MAX_SIZE_PX } from './helpers/board/constants.js';
+import { expectOutlineOfWhitePiece } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { SITE_URL } from './helpers/server/constants.js';
+import { readBox } from './helpers/web/utils.js';
 
 /**
  * Each action of the home of a visitor, in the order of the page, with the path it opens and the
@@ -62,6 +65,9 @@ const BOARD_SIZE = 8;
 
 /** The rounding that a browser may give the side of a square, in CSS pixels. */
 const SQUARE_TOLERANCE_PX = 0.5;
+
+/** The widest board whose white pieces measure 40 px or less, a tenth of it, in CSS pixels. */
+const SMALL_BOARD_MAX_WIDTH_PX = 400;
 
 /** The number of pieces of each side in the position of the board of the hero. */
 const PIECES_PER_SIDE = 16;
@@ -366,6 +372,25 @@ for (const { width, height, isNarrow } of LAYOUT_VIEWPORTS) {
       }
       expect(Math.abs(spaceAbove - spaceAboveExpected)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);
       expect(Math.abs(spaceUnder - FOOTER_BOTTOM_SPACE_PX)).toBeLessThanOrEqual(BOX_TOLERANCE_PX);
+    });
+
+    test('draws the outline of a small piece under its fill, on the cards and the board', async ({
+      page,
+    }) => {
+      const cards = page.locator('.home-mode__glyph');
+      await expect(cards).not.toHaveCount(0);
+      for (const glyph of await cards.all()) {
+        await expect(glyph).toHaveCSS('paint-order', OUTLINE_PAINT_ORDERS.underFill);
+      }
+
+      const board = getHeroBoard(page);
+      const { width: boardWidth } = await readBox(board);
+      const size = await expectOutlineOfWhitePiece(board.locator('.ec-piece--white').first());
+      expect(size <= SMALL_PIECE_MAX_SIZE_PX).toBe(boardWidth <= SMALL_BOARD_MAX_WIDTH_PX);
+      await expect(board.locator('.ec-piece--black').first()).toHaveCSS(
+        'paint-order',
+        OUTLINE_PAINT_ORDERS.overFill
+      );
     });
 
     test('keeps the square board inside the window', async ({ page }) => {

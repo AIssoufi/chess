@@ -2,8 +2,12 @@ import { SAVED_GAME_KEY } from '../apps/web/src/game/saved-game/constants.js';
 import { serializeSavedGame } from '../apps/web/src/game/saved-game/utils.js';
 import { BEFORE_PROMOTION } from '../apps/web/src/game/test-utils.js';
 import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
+import { SMALL_PIECE_MAX_SIZE_PX } from './helpers/board/constants.js';
+import { expectOutlineOfWhitePiece } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
-import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
+import { getBoardSquare, isPhoneLayout, playBoardMoves } from './helpers/game-screen/utils.js';
+import { DEVICE_THEMES } from './helpers/web/constants.js';
+import { expectBrassFocusRing } from './helpers/web/utils.js';
 
 /** The move of the pawn of b7 to its last rank, after `BEFORE_PROMOTION`: it takes on a8. */
 const PROMOTING_MOVE = Object.freeze({ from: 'b7', to: 'a8' });
@@ -59,6 +63,19 @@ test('shows the whole promotion choice within the window', async ({ page }) => {
   }
 });
 
+test('draws the outline of the pieces under their fill in the window, over it in the sheet', async ({
+  page,
+}) => {
+  const isPhone = await isPhoneLayout(page);
+  const choice = page.getByRole('dialog', { name: 'Promouvoir le pion en' });
+
+  for (const name of PIECE_NAMES) {
+    const button = choice.getByRole('button', { name, exact: true });
+    const size = await expectOutlineOfWhitePiece(button.locator('.promotion-pieces__glyph--white'));
+    expect(size > SMALL_PIECE_MAX_SIZE_PX, name).toBe(isPhone);
+  }
+});
+
 test.describe('with a keyboard', () => {
   test.skip(({ hasTouch }) => hasTouch, 'a touch screen has no keyboard to move the focus with');
 
@@ -73,6 +90,21 @@ test.describe('with a keyboard', () => {
 
     expect(order).toEqual(SHIFT_TAB_ORDER);
   });
+
+  for (const { colorScheme, theme } of DEVICE_THEMES) {
+    test.describe(`in the ${theme} theme`, () => {
+      test.use({ colorScheme });
+
+      test('rings each piece of the promotion choice in brass ink', async ({ page }) => {
+        for (const name of TAB_ORDER) {
+          await page.keyboard.press('Tab');
+
+          await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+          await expectBrassFocusRing(page);
+        }
+      });
+    });
+  }
 
   test('brings the focus back to the board after a choice made with the keyboard', async ({
     page,

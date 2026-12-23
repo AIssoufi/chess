@@ -34,7 +34,7 @@
 
 .promotion-pieces__piece:focus-visible,
 .promotion-pieces__piece:focus {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--brass-ink);
   outline-offset: 2px;
   border-color: var(--brass);
 }
@@ -45,9 +45,11 @@
   line-height: 1;
 }
 
+/* At 40 px, the outline goes under the fill, so that the glyph keeps its full shape. */
 .promotion-pieces__glyph--white {
   color: var(--piece-white);
   -webkit-text-stroke: 1.4px var(--piece-black);
+  paint-order: stroke fill;
 }
 
 .promotion-pieces__glyph--black {
@@ -65,6 +67,8 @@
   height: var(--promotion-wide-piece-height);
 }
 
+/* Above 40 px, a glyph is large enough for its outline over its fill, as on a large board. */
 .promotion-pieces--wide .promotion-pieces__glyph {
   font-size: var(--promotion-wide-glyph-size);
+  paint-order: normal;
 }

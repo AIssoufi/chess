@@ -46,6 +46,31 @@
   font: 40px/1 var(--font-pieces);
 }
 
+/* The outline goes under the fill, so that a white king this small keeps its full shape. */
+.color-field__king.ec-piece--white {
+  paint-order: stroke fill;
+}
+
+/*
+ * The black king is almost as dark as the tile of the dark theme: it takes the outline of the black
+ * pieces taken, in the strip of a player. The light theme keeps the outline of the pieces of a
+ * board.
+ */
+.color-field__king.ec-piece--black {
+  -webkit-text-stroke: 1px var(--ink-muted);
+}
+
+[data-theme='light'] .color-field__king.ec-piece--black {
+  -webkit-text-stroke: var(--piece-black-outline);
+}
+
+/* A light device gets the light theme before the app sets data-theme, as tokens.css does. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .color-field__king.ec-piece--black {
+    -webkit-text-stroke: var(--piece-black-outline);
+  }
+}
+
 .color-field__random {
   font: var(--type-title-2);
   letter-spacing: var(--type-title-2-letter-spacing);

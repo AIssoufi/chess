@@ -7,7 +7,8 @@ import { COMPUTER_TEXTS } from '../apps/web/src/game/sources/computer/constants.
 import { COMPUTER_SETTINGS_TEXTS } from '../apps/web/src/routes/ComputerSettings/constants.js';
 import { describeLevel } from '../apps/web/src/routes/ComputerSettings/LevelField/utils.js';
 import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
-import { press } from './helpers/board/utils.js';
+import { SMALL_PIECE_MAX_SIZE_PX } from './helpers/board/constants.js';
+import { expectOutlineOfWhitePiece, press } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { expectMoveList, getGameAction, isPhoneLayout } from './helpers/game-screen/utils.js';
 import {
@@ -24,6 +25,24 @@ const ENGINE_REPLY_TIMEOUT_MS = 20_000;
 
 /** The narrowest width where the settings show the board beside the form, as their CSS sets it. */
 const WIDE_LAYOUT_MIN_WIDTH_PX = 720;
+
+/** The outline of the black pieces of a board, the same in both themes. */
+const BOARD_BLACK_OUTLINE = 'var(--piece-black-outline)';
+
+/**
+ * The outline of the black king of « Vous jouez » in each theme: the tile of the dark theme is
+ * almost as dark as the king, which takes a lighter outline there (#524).
+ */
+const KING_OUTLINES = Object.freeze([
+  { theme: THEMES.dark, blackKingOutline: '1px var(--ink-muted)' },
+  { theme: THEMES.light, blackKingOutline: BOARD_BLACK_OUTLINE },
+]);
+
+/** A computer and a phone, where the kings measure 40 px and 30 px. */
+const KING_VIEWPORTS = Object.freeze([
+  { width: 1280, height: 900 },
+  { width: 390, height: 844 },
+]);
 
 /** The first bytes of every WebAssembly module: `\0asm`. */
 const WASM_MAGIC = Object.freeze([0x00, 0x61, 0x73, 0x6d]);
@@ -230,6 +249,86 @@ test('puts « Annuler le coup » before « Abandonner » on one row, as the artb
   if (await isPhoneLayout(page)) {
     expect(Math.min(undo.width, undo.height)).toBeGreaterThanOrEqual(TOUCH_TARGET_MIN_PX);
   }
+});
+
+/**
+ * Reads the outline of a piece as `getComputedStyle` writes it.
+ *
+ * @param {import('@playwright/test').Locator | import('@playwright/test').JSHandle} piece The
+ *   glyph of the piece, or any element with an outline.
+ * @returns {Promise<{ width: string, color: string }>} Its width and its color.
+ */
+function readOutline(piece) {
+  return piece.evaluate((element) => {
+    const { webkitTextStrokeWidth, webkitTextStrokeColor } = getComputedStyle(element);
+    return { width: webkitTextStrokeWidth, color: webkitTextStrokeColor };
+  });
+}
+
+/**
+ * Reads the outline that a value of `-webkit-text-stroke` gives in the current theme.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {string} params.value The value, such as `1px var(--ink-muted)`.
+ * @returns {Promise<{ width: string, color: string }>} Its width and its color.
+ */
+async function resolveOutline({ page, value }) {
+  const probe = await page.evaluateHandle((stroke) => {
+    const element = document.createElement('span');
+    element.style.webkitTextStroke = stroke;
+    document.body.append(element);
+    return element;
+  }, value);
+  const outline = await readOutline(probe);
+  await probe.evaluate((element) => element.remove());
+  return outline;
+}
+
+for (const { theme, blackKingOutline } of KING_OUTLINES) {
+  for (const viewport of KING_VIEWPORTS) {
+    test.describe(`the kings of « Vous jouez » in the ${theme} theme, ${viewport.width} px wide`, () => {
+      test.use({ colorScheme: theme, viewport });
+
+      test('keep their shape, and an outline that shows on their tile, chosen or not', async ({
+        page,
+      }) => {
+        await page.goto(ROUTE_PATHS.computerSettings);
+        const whiteKing = page.locator('.color-field__king.ec-piece--white');
+        const blackKing = page.locator('.color-field__king.ec-piece--black');
+        const white = await resolveOutline({ page, value: 'var(--piece-white-outline)' });
+        const black = await resolveOutline({ page, value: blackKingOutline });
+        expect(black.width).not.toBe('0px');
+
+        for (const color of ['Blancs', 'Noirs']) {
+          await press(page.getByRole('radio', { name: color }));
+
+          await expect(page.getByRole('radio', { name: color })).toBeChecked();
+          expect(await readOutline(whiteKing)).toEqual(white);
+          expect(await expectOutlineOfWhitePiece(whiteKing)).toBeLessThanOrEqual(
+            SMALL_PIECE_MAX_SIZE_PX
+          );
+          expect(await readOutline(blackKing)).toEqual(black);
+        }
+      });
+    });
+  }
+}
+
+test.describe('on a light device, before the app sets its theme', () => {
+  test.use({ colorScheme: THEMES.light });
+
+  test('keeps the outline of the board on the black king of « Vous jouez »', async ({ page }) => {
+    await page.goto(ROUTE_PATHS.computerSettings);
+    const blackKing = page.locator('.color-field__king.ec-piece--black');
+    await expect(blackKing).toBeVisible();
+
+    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+
+    expect(await readOutline(blackKing)).toEqual(
+      await resolveOutline({ page, value: BOARD_BLACK_OUTLINE })
+    );
+  });
 });
 
 for (const theme of Object.values(THEMES)) {

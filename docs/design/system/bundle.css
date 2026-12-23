@@ -496,6 +496,15 @@
   color: var(--piece-white);
   -webkit-text-stroke: var(--piece-white-outline);
 }
+/*
+ * A white piece of 40 px or less keeps its full shape: its outline goes under its fill. The pieces
+ * of a board measure a tenth of its width, and a board is a size container.
+ */
+@container (width <= 400px) {
+  .ec-piece--white {
+    paint-order: stroke fill;
+  }
+}
 .ec-piece--black {
   color: var(--piece-black);
   -webkit-text-stroke: var(--piece-black-outline);
