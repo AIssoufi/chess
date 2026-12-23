@@ -13,7 +13,7 @@
     "engine-strength": "node scripts/engine/strength/measure.js",
     "test": "vitest run"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../../LICENSE",
   "dependencies": {
     "@chess/rules": "workspace:*",
     "@fontsource-variable/inter": "^5.3.1",

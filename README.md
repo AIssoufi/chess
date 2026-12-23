@@ -1156,5 +1156,15 @@ until 2026-12-08, and the decision taken on each one.
 
 ## License
 
-[MIT](LICENSE). The engine of the computer, Stockfish, served from `/engine/`, is under the GNU
-GPL version 3, whose text the site serves beside it as `/engine/COPYING`.
+The code is under the [PolyForm Strict License 1.0.0](LICENSE). You may read it, download it and run
+it for a noncommercial purpose. You may not change it, publish it again or sell it.
+[ADR 0019](docs/decisions/0019-license-the-code-under-polyform-strict.md) says why, and what stays
+under the former license, MIT.
+
+This license does not cover what comes from others:
+
+- Stockfish, the engine of the computer, stays under the GNU GPL version 3, whose text the site
+  serves beside it as `/engine/COPYING`;
+- the font of the chess pieces, Noto Sans Symbols 2, is under the
+  [SIL Open Font License 1.1](apps/web/src/design-system/fonts/noto-sans-symbols-2-OFL.txt);
+- the dependencies keep their own licenses.

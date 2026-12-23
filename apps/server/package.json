@@ -15,7 +15,7 @@
     "deploy:preview": "wrangler d1 migrations apply DB --remote --preview && wrangler preview --config dist/chess/wrangler.json",
     "test": "vitest run"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../../LICENSE",
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.72.1",
     "@cloudflare/vitest-plugin": "1.10.4",
