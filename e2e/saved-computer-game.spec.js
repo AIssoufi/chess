@@ -12,10 +12,10 @@ import { expect, test } from './helpers/fixtures.js';
 import {
   expectMoveList,
   getBoardSquare,
-  isPhoneLayout,
   openPageWithKeptTexts,
   playBoardMoves,
 } from './helpers/game-screen/utils.js';
+import { waitForServiceWorker } from './helpers/web/utils.js';
 
 /** How long the real engine may take to answer on a slow runner, level 8 thinking 3 s. */
 const ENGINE_REPLY_TIMEOUT_MS = 20_000;
@@ -55,7 +55,9 @@ function endsWith(path) {
 }
 
 /**
- * Opens the game against the computer that an earlier visit left, the player with white.
+ * Opens the game against the computer that an earlier visit left, the player with white, and
+ * waits for the service worker, which has the engine by then: WebKit reports the load of the
+ * engine that a reload or a navigation cuts as an error of the page, « Load failed ».
  *
  * @param {object} params
  * @param {import('@playwright/test').Page} params.page The page.
@@ -70,6 +72,7 @@ async function openKeptComputerGame({ page, moves, level = 1 }) {
     texts: { [SAVED_COMPUTER_GAME_KEY]: text },
   });
   await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
+  await waitForServiceWorker(page);
 }
 
 /**
@@ -124,6 +127,7 @@ test('finds the game after a reload, in a new tab and from the home', async ({ p
   await expectPlayerTurn(tab);
   expect(await readShownGame(tab)).toEqual(shownGame);
 
+  await waitForServiceWorker(tab);
   await tab.goto(ROUTE_PATHS.home);
   await press(tab.getByRole('link', { name: 'Défier l’ordinateur' }));
   await expect(tab).toHaveURL(endsWith(ROUTE_PATHS.computerGame));
@@ -133,6 +137,7 @@ test('finds the game after a reload, in a new tab and from the home', async ({ p
 
 test('has the computer play its move once after a reload while it thinks', async ({ page }) => {
   await page.goto(ROUTE_PATHS.computerSettings);
+  await waitForServiceWorker(page);
   await startFromSettings({ page, level: 'Niveau 8, Grand maître', color: 'Blancs' });
   await playBoardMoves({ page, moves: [FIRST_MOVE] });
   await expect(page.getByText(COMPUTER_TEXTS.thinking, { exact: true })).toBeVisible();
@@ -150,16 +155,18 @@ test('replaces the kept game with the one that the settings start', async ({ pag
   await openKeptComputerGame({ page, moves: ['e2e4', 'e7e5'] });
   await expectMoveList({ page, text: '1.e4e5' });
 
-  // « Changer » stands beside the title of a desktop; a phone opens the same address.
-  if (await isPhoneLayout(page)) await page.goto(ROUTE_PATHS.computerSettings);
-  else await press(page.getByRole('link', { name: 'Changer' }));
+  await press(page.getByRole('link', { name: 'Changer' }));
   await expect(page).toHaveURL(endsWith(ROUTE_PATHS.computerSettings));
   await startFromSettings({ page, level: 'Niveau 3', color: 'Blancs' });
 
+  await expect(getBoardSquare({ page, square: 'e2' })).toHaveAccessibleName('e2, pion blanc');
+  await playBoardMoves({ page, moves: [{ from: 'd2', to: 'd4' }] });
+  // The engine has answered: it is loaded, and the reload cuts nothing.
+  await expectPlayerTurn(page);
   const newGame = await readShownGame(page);
   expect(newGame.players.join()).toContain('niveau 3');
-  await expect(getBoardSquare({ page, square: 'e2' })).toHaveAccessibleName('e2, pion blanc');
   await page.reload();
+  await expectPlayerTurn(page);
   expect(await readShownGame(page)).toEqual(newGame);
 });
 
@@ -210,10 +217,12 @@ test('keeps the local game and the game against the computer apart', async ({ pa
   await expectMoveList({ page, text: '1.d4' });
   await playBoardMoves({ page, moves: [{ from: 'd7', to: 'd5' }] });
   await expectMoveList({ page, text: '1.d4d5' });
+  await waitForServiceWorker(page);
 
   await page.goto(ROUTE_PATHS.computerGame);
   await expectMoveList({ page, text: '1.e4e5' });
 
+  await waitForServiceWorker(page);
   await page.goto(ROUTE_PATHS.localGame);
   await expectMoveList({ page, text: '1.d4d5' });
 });
