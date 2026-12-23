@@ -54,11 +54,11 @@ describe('HeroBoard', () => {
     expect(files.join('')).toBe('abcdefgh');
   });
 
-  it('floats the last move and the side to move over the board', () => {
+  it('floats the last move and the side to move over the board, without a time', () => {
     const { container } = render(<HeroBoard />);
 
     const [lastMove, turn] = container.querySelectorAll('.hero-board__card');
     expect(lastMove.textContent).toBe('Dernier coup2. Cf3');
-    expect(turn.textContent).toBe('Aux noirs de jouer04:52');
+    expect(turn.textContent).toBe('Aux noirs de jouer');
   });
 });

@@ -15,7 +15,8 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--icon-button);
-  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  /* 3 px around the avatar of 36 px and the line of 1 px: 44 px, as the other buttons beside it. */
+  padding: 3px var(--space-4) 3px 3px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: transparent;

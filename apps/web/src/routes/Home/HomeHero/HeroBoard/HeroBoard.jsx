@@ -20,7 +20,6 @@ export function HeroBoard() {
       <p className="hero-board__card hero-board__card--turn">
         <span className="ec-dot ec-dot--busy hero-board__turn-dot" aria-hidden="true" />
         <span className="hero-board__turn">Aux noirs de jouer</span>
-        <span className="hero-board__clock">04:52</span>
       </p>
     </div>
   );

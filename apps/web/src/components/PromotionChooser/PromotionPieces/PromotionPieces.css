@@ -3,9 +3,9 @@
  * and, in the sheet of the "Mobile promotion" artboard, buttons of 72 px high that share the width.
  */
 .promotion-pieces {
-  /* Sizes of the artboards: squares of 76 px with glyphs of 40 px, or 72 px high with 46 px. */
+  /* Sizes of the artboards: squares of 76 px with glyphs of 52 px, or 72 px high with 46 px. */
   --promotion-piece-size: 76px;
-  --promotion-glyph-size: 40px;
+  --promotion-glyph-size: 52px;
   --promotion-wide-piece-height: 72px;
   --promotion-wide-glyph-size: 46px;
 
@@ -34,7 +34,7 @@
 
 .promotion-pieces__piece:focus-visible,
 .promotion-pieces__piece:focus {
-  outline: 2px solid var(--brass);
+  outline: 2px solid var(--brass-ink);
   outline-offset: 2px;
   border-color: var(--brass);
 }
@@ -53,6 +53,21 @@
 .promotion-pieces__glyph--black {
   color: var(--piece-black);
   -webkit-text-stroke: 1px var(--ink-muted);
+}
+
+/*
+ * The choice sits in the board, a size container. A board of 400 px or less, as on a phone held
+ * sideways, leaves less room (deviation #528): the glyphs shrink to 40 px, and the outline of the
+ * white ones goes under their fill, so that they keep their full shape.
+ */
+@container (width <= 400px) {
+  .promotion-pieces {
+    --promotion-glyph-size: 40px;
+  }
+
+  .promotion-pieces__glyph--white {
+    paint-order: stroke fill;
+  }
 }
 
 .promotion-pieces--wide {

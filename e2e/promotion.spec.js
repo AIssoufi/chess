@@ -2,8 +2,11 @@ import { SAVED_GAME_KEY } from '../apps/web/src/game/saved-game/constants.js';
 import { serializeSavedGame } from '../apps/web/src/game/saved-game/utils.js';
 import { BEFORE_PROMOTION } from '../apps/web/src/game/test-utils.js';
 import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
+import { expectOutlineOfWhitePiece } from './helpers/board/utils.js';
 import { expect, test } from './helpers/fixtures.js';
-import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
+import { getBoardSquare, isPhoneLayout, playBoardMoves } from './helpers/game-screen/utils.js';
+import { DEVICE_THEMES } from './helpers/web/constants.js';
+import { expectBrassFocusRing } from './helpers/web/utils.js';
 
 /** The move of the pawn of b7 to its last rank, after `BEFORE_PROMOTION`: it takes on a8. */
 const PROMOTING_MOVE = Object.freeze({ from: 'b7', to: 'a8' });
@@ -16,6 +19,15 @@ const TAB_ORDER = Object.freeze([...PIECE_NAMES.slice(1), PIECE_NAMES[0]]);
 
 /** Shift+Tab goes through the four pieces backward, from the first to the last. */
 const SHIFT_TAB_ORDER = Object.freeze([...PIECE_NAMES].reverse());
+
+/**
+ * The size of the pieces of the choice, in CSS pixels, by where it shows (#528): in a window over
+ * the board, over a board of 400 px or less, or in the sheet of a phone held upright.
+ */
+const GLYPH_SIZES_PX = Object.freeze({ window: 52, smallBoardWindow: 40, sheet: 46 });
+
+/** A phone held sideways, whose board is 400 px wide at most and takes the window, not the sheet. */
+const SIDEWAYS_PHONE_VIEWPORT = Object.freeze({ width: 844, height: 390 });
 
 /**
  * Presses a key a few times and reads the name of the element that has the focus after each press.
@@ -40,6 +52,23 @@ async function readFocusOrder({ page, key, count }) {
   return names;
 }
 
+/**
+ * Checks the size of the four white pieces of the choice, and that their outline goes under their
+ * fill or over it as that size asks.
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page of the game.
+ * @param {number} params.size The expected size of each piece, in CSS pixels.
+ */
+async function expectWhitePieces({ page, size }) {
+  const choice = page.getByRole('dialog', { name: 'Promouvoir le pion en' });
+  for (const name of PIECE_NAMES) {
+    const button = choice.getByRole('button', { name, exact: true });
+    const glyph = button.locator('.promotion-pieces__glyph--white');
+    expect(await expectOutlineOfWhitePiece(glyph), name).toBe(size);
+  }
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto(ROUTE_PATHS.localGame);
   await page.evaluate(
@@ -59,6 +88,20 @@ test('shows the whole promotion choice within the window', async ({ page }) => {
   }
 });
 
+test('draws large pieces, with their outline over their fill (#528)', async ({ page }) => {
+  const isPhone = await isPhoneLayout(page);
+
+  await expectWhitePieces({ page, size: isPhone ? GLYPH_SIZES_PX.sheet : GLYPH_SIZES_PX.window });
+});
+
+test.describe('on a phone held sideways', () => {
+  test.use({ viewport: SIDEWAYS_PHONE_VIEWPORT });
+
+  test('draws small pieces, with their outline under their fill (#528)', async ({ page }) => {
+    await expectWhitePieces({ page, size: GLYPH_SIZES_PX.smallBoardWindow });
+  });
+});
+
 test.describe('with a keyboard', () => {
   test.skip(({ hasTouch }) => hasTouch, 'a touch screen has no keyboard to move the focus with');
 
@@ -73,6 +116,21 @@ test.describe('with a keyboard', () => {
 
     expect(order).toEqual(SHIFT_TAB_ORDER);
   });
+
+  for (const { colorScheme, theme } of DEVICE_THEMES) {
+    test.describe(`in the ${theme} theme`, () => {
+      test.use({ colorScheme });
+
+      test('rings each piece of the promotion choice in brass ink', async ({ page }) => {
+        for (const name of TAB_ORDER) {
+          await page.keyboard.press('Tab');
+
+          await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+          await expectBrassFocusRing(page);
+        }
+      });
+    });
+  }
 
   test('brings the focus back to the board after a choice made with the keyboard', async ({
     page,

@@ -43,15 +43,16 @@
   text-align: center;
 }
 
-.sign-in-form__privacy-link,
-.sign-in-card__skip {
-  color: var(--ink-muted);
+/* The name of the page, a link in a sentence as those of the settings (decision of #452). */
+.sign-in-form__privacy-link {
+  font-weight: 500;
+  color: var(--brass-ink);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.sign-in-form__privacy-link:hover,
-.sign-in-card__skip:hover {
-  color: var(--ink);
+.sign-in-form__privacy-link:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* « Continuer sans compte », a discreet link in the middle, of 44 px for a finger. */
@@ -62,6 +63,12 @@
   min-height: var(--icon-button);
   font: var(--type-body-sm);
   letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-muted);
+  text-decoration: underline;
+}
+
+.sign-in-card__skip:hover {
+  color: var(--ink);
 }
 
 .sign-in-form__privacy-link:focus-visible,

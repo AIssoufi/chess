@@ -17,6 +17,7 @@ import {
   getNextElementKey,
   readBox,
   readPageTexts,
+  readTokenColor,
 } from './helpers/web/utils.js';
 
 /** The address, the pseudo and the password that a player types. */
@@ -86,8 +87,17 @@ const LAYOUT_VIEWPORTS = Object.freeze([
   { width: 320, height: 568, isSideBySide: false, isNarrow: true },
 ]);
 
-/** A wide window, for the tests of the keyboard. */
+/** A wide window, for the tests of the keyboard and of the header of a player. */
 const WIDE_VIEWPORT = Object.freeze({ width: 1280, height: 900 });
+
+/**
+ * The heights of the header of a player on a wide screen, in CSS pixels: the button of the account
+ * is as high as the icon buttons, so that the header keeps the height that a visitor sees (#524).
+ */
+const WIDE_HEADER_HEIGHTS_PX = Object.freeze({ header: 69, menuButton: 44 });
+
+/** The decimal digits of a height that count: Firefox measures in sixtieths of a pixel. */
+const BOX_PRECISION_DIGITS = 2;
 
 /**
  * The "Mobile connexion" artboard, where the word of the logo, the controls and « Connexion » of a
@@ -333,6 +343,24 @@ test.describe('a player signed in', () => {
     ).toBeVisible();
   });
 
+  test.describe('on a wide screen', () => {
+    test.use({ viewport: WIDE_VIEWPORT });
+
+    test('finds a header as high as that of a visitor, around the button of the account', async ({
+      page,
+    }) => {
+      await answerAccountApi({ page, isSignedIn: true });
+
+      await page.goto(ROUTE_PATHS.home);
+
+      const header = page.getByRole('banner');
+      const button = await readBox(header.getByRole('button', { name: MENU_BUTTON_NAME }));
+      expect(button.height).toBeCloseTo(WIDE_HEADER_HEIGHTS_PX.menuButton, BOX_PRECISION_DIGITS);
+      const { height } = await readBox(header);
+      expect(height).toBeCloseTo(WIDE_HEADER_HEIGHTS_PX.header, BOX_PRECISION_DIGITS);
+    });
+  });
+
   test('opens the settings from the menu of the account, which the header no longer links', async ({
     page,
   }) => {
@@ -503,6 +531,27 @@ for (const theme of Object.values(THEMES)) {
   test.describe(`in the ${theme} theme`, () => {
     test.beforeEach(async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme });
+    });
+
+    test('draws the link of the sign-up to the privacy policy in brass ink, unlike the next one', async ({
+      page,
+    }) => {
+      await page.goto(SIGN_UP_PATH);
+      const links = [
+        {
+          link: getPanel(page).getByRole('link', { name: SIGN_IN_TEXTS.privacyLink }),
+          token: '--brass-ink',
+        },
+        {
+          link: page.getByRole('link', { name: SIGN_IN_TEXTS.withoutAccount }),
+          token: '--ink-muted',
+        },
+      ];
+
+      for (const { link, token } of links) {
+        await expect(link).toHaveCSS('color', await readTokenColor({ page, token }));
+        await expect(link).toHaveCSS('text-decoration-line', 'underline');
+      }
     });
 
     test('keeps the sign-up and its errors at WCAG AA', async ({ page }) => {
