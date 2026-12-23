@@ -214,7 +214,9 @@ describe('commit messages', () => {
   });
 
   it('links the commit conventions from its errors', () => {
-    expect(config.helpUrl).toBe('https://github.com/AIssoufi/chess#conventions');
+    expect(config.helpUrl).toBe(
+      'https://github.com/AIssoufi/chess/blob/master/docs/conventions.md'
+    );
   });
 });
 

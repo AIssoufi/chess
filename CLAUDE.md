@@ -27,8 +27,8 @@ pnpm workspace.
 ## Read before
 
 - Running, building, testing or taking a screenshot of the app: the skill `run-chess`.
-- Any change: the README, which describes the stack, the scripts, the structure, the deployment and
-  more conventions. Read its "Conventions" section too.
+- Any change: `docs/conventions.md`. The README lists the other pages of `docs/`, with when to read
+  each one.
 - A new screen or a change of one: `docs/design/README.md` and `docs/architecture.md`.
 - A technical decision: the ADRs of `docs/decisions/`, the reasons of the present choices.
 

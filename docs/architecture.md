@@ -316,7 +316,7 @@ Each phase ships on its own, behind nothing.
    - **Page title** ([#260](https://github.com/AIssoufi/chess/issues/260)): the served home page
      keeps `Jeu d'échecs` in its title, which the Better Stack keyword monitor "Échecs accueil"
      checks. A ticket that changes that title also updates the
-     [Uptime monitor settings](../README.md#uptime-monitor-settings) section of the README and
+     [Uptime monitor settings](monitoring.md#uptime-monitor-settings) section of its page and
      `live-check.yml`, which checks the title too, and asks the owner's super master session to
      change the keyword in Better Stack, with a question sent through `ask-super.sh` of the
      `repo-master` skill, not the designer.

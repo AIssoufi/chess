@@ -31,8 +31,8 @@ async function serveAccounts({ request, settings }) {
 /**
  * Answers a request of the API, under `/api/`: the accounts of phase 3 (ADR 0016) at `/api/auth/*`
  * and `/api/me`, a 404 for any other path. The accounts answer 503 while a binding they need is
- * missing (README, « Worker settings »), and when the database fails. Every answer is JSON, but
- * the redirects of the links of the e-mails, and is never cached.
+ * missing (`docs/accounts-setup.md`), and when the database fails. Every answer is JSON, but the
+ * redirects of the links of the e-mails, and is never cached.
  *
  * @param {object} params
  * @param {Request} params.request The request.

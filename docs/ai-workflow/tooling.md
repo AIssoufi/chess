@@ -70,8 +70,8 @@ Three Husky hooks run on each commit:
 | Cloudflare Pages      | Git integration       | Builds the branch for the fallback host and comments its preview URL |
 
 [#45](https://github.com/AIssoufi/chess/pull/45) shows the checks of that time, before the
-browser tests. The CI also runs on each push to `master`; the
-[README](../../README.md#ci-and-deployment) lists the steps of each workflow.
+browser tests. The CI also runs on each push to `master`;
+[Continuous integration](../ci.md) lists the steps of each workflow.
 
 ## Deployment
 
@@ -82,5 +82,5 @@ Preview with its own URL ([#282](https://github.com/AIssoufi/chess/issues/282)).
 the host from [#28](https://github.com/AIssoufi/chess/pull/28) to 2026-12-08, stays as a fallback
 until its removal ([#284](https://github.com/AIssoufi/chess/issues/284)): it still builds each
 branch, but the domain no longer reaches it unless it is rolled back to Pages. The
-`deploy.yml` workflow only publishes the page that redirects the old GitHub Pages URL. The
-[README](../../README.md#ci-and-deployment) lists the settings.
+`deploy.yml` workflow only publishes the page that redirects the old GitHub Pages URL.
+[Deployment](../deployment.md) and [Cloudflare Pages](../cloudflare-pages.md) list the settings.
