@@ -44,7 +44,7 @@ command, such as `pnpm add`:
 | `chess-model.md`    | The model, `@chess/rules`, colors, squares, promotion, French labels          |
 | `app-and-worker.md` | How the Worker serves the app, a new route, `_headers`, no inline code        |
 | `redesign.md`       | What specifies a screen, and what to do when the design is wrong or silent    |
-| `browser-tests.md`  | The entry of ADR 0007 for a change of a spec, thresholds in pixels on Linux   |
+| `browser-tests.md`  | Where a change of a spec is described, thresholds in pixels on Linux          |
 | `vitest-config.md`  | The `vitest.config.js` of a new app or package                                |
 | `dependencies.md`   | The pinned pnpm, build scripts of a dependency, `PNPM_VERSION`                |
 | `hosting.md`        | Workers Builds, the domain, the former host, what the workflows do not deploy |
