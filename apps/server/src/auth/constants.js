@@ -41,9 +41,9 @@ const HOUR_S = 60 * MINUTE_S;
 
 /**
  * The rate limits of the routes that the mockup bounds, per IP address, kept in the database under
- * a hash of the address (`RATE_LIMIT_KEY_HASH`):
- * « Après 5 essais, la connexion est bloquée 15 minutes », and one e-mail a minute, as « renvoyez le
- * lien (possible dans 60 s) » says.
+ * a hash of the address (`RATE_LIMIT_KEY_HASH`): 5 tries of the sign-in in 15 minutes, which the
+ * page only tells once they are spent (« Trop d’essais. Réessayez dans 2 minutes. »), and one e-mail
+ * a minute, as « renvoyez le lien (possible dans 60 s) » says.
  */
 export const RATE_LIMIT_RULES = Object.freeze({
   [SIGN_IN_PATH]: Object.freeze({ window: 15 * MINUTE_S, max: 5 }),

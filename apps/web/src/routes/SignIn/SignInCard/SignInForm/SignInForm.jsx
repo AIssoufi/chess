@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { signIn } from '../../../../account/api.js';
-import { ACCOUNT_ERROR_CODES, ACCOUNT_MESSAGES } from '../../../../account/constants.js';
+import { ACCOUNT_ERROR_CODES } from '../../../../account/constants.js';
 import { hasErrorCode } from '../../../../account/utils.js';
 import { FormBanner } from '../../../../components/FormBanner/FormBanner.jsx';
 import { SubmitButton } from '../../../../components/SubmitButton/SubmitButton.jsx';
@@ -26,9 +26,9 @@ import { hasErrors, validateCurrentPassword, validateEmail } from '../../utils/v
  * The form of the « Se connecter » tab: the e-mail address, the password with « Mot de passe
  * oublié ? » on the line of its label, and « Se connecter », as the "Connexion" artboard draws it.
  * It checks the fields before it sends them, under each field, then shows the answer of the API:
- * « Adresse e-mail ou mot de passe incorrect. » above both fields marked as wrong, with the limit
- * of the tries under the password, as « Erreur de connexion » of "Compte modales", or the rate
- * limit, the network and the server above the form. It needs a `QueryClientProvider` around it.
+ * « Adresse e-mail ou mot de passe incorrect. » above both fields marked as wrong, without a message
+ * under them, or the rate limit, the network and the server above the form. It needs a
+ * `QueryClientProvider` around it.
  *
  * @param {SignInFormProps} props
  */
@@ -85,7 +85,8 @@ export function SignInForm({ onSignedIn, onForgotPassword, notice = null, initia
         autoComplete={AUTOCOMPLETE.currentPassword}
         value={password}
         onChange={setPassword}
-        error={fieldErrors.password ?? (isWrongCredentials ? ACCOUNT_MESSAGES.triesLimit : null)}
+        error={fieldErrors.password}
+        isInvalid={isWrongCredentials}
         inputRef={passwordRef}
         labelAction={
           <button

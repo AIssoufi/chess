@@ -101,13 +101,12 @@ export const ACCOUNT_STATUSES = Object.freeze({
 
 /**
  * The messages of the errors of the accounts, in French. The mockup words the wrong password and
- * the limit of the tries (« Erreur de connexion » of "Compte modales"), the network and the server
- * after the banners of "Réseau états", and the designer words the pseudo ones (#425); the others
- * wait for the designer (deviation of #439).
+ * the rate limit (the states of "Connexion"), the network and the server after the banners of
+ * "Réseau états", and the designer words the pseudo ones (#425); the others wait for the designer
+ * (deviation of #439).
  */
 export const ACCOUNT_MESSAGES = Object.freeze({
   invalidCredentials: 'Adresse e-mail ou mot de passe incorrect.',
-  triesLimit: 'Après 5 essais, la connexion est bloquée 15 minutes.',
   emailMissing: 'Indiquez votre adresse e-mail.',
   emailInvalid: 'Cette adresse e-mail n’est pas valide.',
   emailTaken: 'Un compte existe déjà avec cette adresse. Connectez-vous plutôt.',
