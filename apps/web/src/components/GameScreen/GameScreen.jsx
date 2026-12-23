@@ -67,7 +67,9 @@ import './GameScreen.css';
  * A move of the move list shows the position after it, read-only: the board, the pieces taken and
  * the live region follow it, the board takes no move, and « Dernier coup » shows the current
  * position again, as does any action of the game. « Revoir » of the end of game card opens that
- * review, on the last move, which takes the focus. The game goes on behind a review.
+ * review, on the last move, which takes the focus. The game goes on behind a review. A game that
+ * the source found already over, such as after a reload, shows its final position and its result
+ * without the card (#262).
  *
  * Under 720 px, `PhoneGameLayout` lays it out as the "Mobile partie" artboard does, and the
  * promotion choice and the modals of the actions open in a sheet rather than over the board. The
@@ -100,7 +102,8 @@ export function GameScreen({ source }) {
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [isEndCardHidden, setIsEndCardHidden] = useState(false);
+  const [isEndCardHidden, setIsEndCardHidden] = useState(source.wasOverAtOpening === true);
+  const [focusesShownMove, setFocusesShownMove] = useState(false);
   const [isMoveSheetOpen, setIsMoveSheetOpen] = useState(false);
   const { settings } = useSettings();
   const review = useReview(view);
@@ -216,13 +219,20 @@ export function GameScreen({ source }) {
     reset();
     review.stopReview();
     setIsEndCardHidden(false);
+    setFocusesShownMove(false);
     source.startNewGame();
+  };
+
+  // The moves take the focus that the card gives up, unlike in a game found over, without a card.
+  const putEndCardAway = () => {
+    setIsEndCardHidden(true);
+    setFocusesShownMove(true);
   };
 
   // The panel, or the sheet of a phone, takes the place of the card with the last move focused.
   const handleReview = () => {
     review.stopReview();
-    setIsEndCardHidden(true);
+    putEndCardAway();
     if (isPhone) setIsMoveSheetOpen(true);
   };
 
@@ -230,7 +240,7 @@ export function GameScreen({ source }) {
   const handleShowMove = (ply) => {
     clearSelection();
     // Held sideways, the moves stay beside the card over the board, which a move puts away.
-    if (isLandscapePhone) setIsEndCardHidden(true);
+    if (isLandscapePhone) putEndCardAway();
     review.showMove(ply);
   };
 
@@ -362,7 +372,7 @@ export function GameScreen({ source }) {
           moves: panel.moves,
           shownPly: panel.shownPly,
           onShowMove: panel.onShowMove,
-          focusesShownMove: isEndCardHidden,
+          focusesShownMove,
         }}
         actions={actions}
         onFlip={flip}
@@ -411,7 +421,7 @@ export function GameScreen({ source }) {
             isOfflineCapable={source.isOfflineCapable}
             {...panel}
             {...actions}
-            focusesShownMove={isEndCardHidden}
+            focusesShownMove={focusesShownMove}
             onFlip={flip}
           />
         )}

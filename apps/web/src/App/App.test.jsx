@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HERO_TITLE } from '../routes/Home/HomeHero/constants.js';
 import { App } from './App.jsx';
 
@@ -57,6 +57,10 @@ function getScreenTitle() {
 }
 
 describe('App', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
   it.each([
     ['/', HERO_TITLE],
     ['/ordinateur', 'Contre l’ordinateur'],

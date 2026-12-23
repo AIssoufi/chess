@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { fillText } from '../../game/labels/utils.js';
 import { DEFAULT_COMPUTER_LEVEL } from '../../game/levels/constants.js';
+import { clearSavedComputerGame } from '../../game/saved-computer-game/storage.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle/useDocumentTitle.js';
 import { ROUTE_PATHS, SCREEN_NAMES } from '../constants.js';
 import { ColorField } from './ColorField/ColorField.jsx';
@@ -15,7 +16,7 @@ import './ComputerSettings.css';
  * The settings of a game against the computer, at `/ordinateur`, after the "Ordinateur" and
  * "Mobile ordinateur" artboards without their « Aides »: the level, from 1 to 8, and the color of
  * the player, then « Commencer la partie », which opens `/partie/ordinateur` with the level and the
- * color in the state of the history, chance drawn here. Beside the form, the starting position and
+ * color in the state of the history, chance drawn here, and forgets the game kept before. Beside the form, the starting position and
  * the card of the opponent; a phone shows the form alone, its button kept at the bottom of the
  * screen. It names its document « Réglages contre l'ordinateur », and needs a router around it.
  */
@@ -29,6 +30,8 @@ export function ComputerSettings() {
   function handleSubmit(event) {
     event.preventDefault();
     const playerColor = resolvePlayerColor({ choice: colorChoice });
+    // The new game takes the place of the kept one, which the screen of the game would open.
+    clearSavedComputerGame();
     navigate(ROUTE_PATHS.computerGame, { state: { level, playerColor } });
   }
 

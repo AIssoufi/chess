@@ -1,9 +1,11 @@
 import { parseUci } from '@chess/rules';
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createFakeEngine } from '../../../engine/test-utils.js';
 import { NBSP } from '../../labels/constants.js';
+import { readSavedComputerGame } from '../../saved-computer-game/storage.js';
 import { BEFORE_CASTLING, BEFORE_PROMOTION } from '../../test-utils.js';
+import { replaySession } from '../utils.js';
 import { useComputerGame } from './useComputerGame.js';
 
 /**
@@ -12,12 +14,18 @@ import { useComputerGame } from './useComputerGame.js';
  * @param {object} [params]
  * @param {number} [params.level] The level of the computer.
  * @param {'white' | 'black'} [params.playerColor] The side of the player.
+ * @param {readonly string[]} [params.keptMoves] The moves of a game to go on with, in UCI.
  * @returns The rendered hook, with the fake engine and its searches.
  */
-function renderComputerGame({ level = 4, playerColor = 'white' } = {}) {
+function renderComputerGame({ level = 4, playerColor = 'white', keptMoves } = {}) {
   const kit = createFakeEngine();
   const rendered = renderHook((props) => useComputerGame(props), {
-    initialProps: { level, playerColor, startEngine: kit.startEngine },
+    initialProps: {
+      level,
+      playerColor,
+      initialSession: keptMoves && replaySession(keptMoves),
+      startEngine: kit.startEngine,
+    },
   });
   return { ...rendered, ...kit };
 }
@@ -99,6 +107,57 @@ function readUcis(result) {
 }
 
 describe('useComputerGame', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  describe('keeping the game', () => {
+    it('keeps the new game, each move, a move taken back and the resignation', async () => {
+      const { result, searches } = renderComputerGame();
+      const kept = { level: 4, playerColor: 'white', moves: [], isResigned: false };
+      expect(readSavedComputerGame()).toEqual(kept);
+
+      playerMoves({ result, from: 'e2', to: 'e4' });
+      expect(readSavedComputerGame()).toEqual({ ...kept, moves: ['e2e4'] });
+
+      await answer({ searches, uci: 'e7e5' });
+      expect(readSavedComputerGame()).toEqual({ ...kept, moves: ['e2e4', 'e7e5'] });
+
+      undo(result);
+      expect(readSavedComputerGame()).toEqual(kept);
+
+      act(() => {
+        result.current.resign();
+      });
+      expect(readSavedComputerGame()).toEqual({ ...kept, isResigned: true });
+
+      act(() => {
+        result.current.startNewGame();
+      });
+      expect(readSavedComputerGame()).toEqual(kept);
+    });
+
+    it('goes on with a kept game, whose moves may be taken back', () => {
+      const { result } = renderComputerGame({ keptMoves: ['e2e4', 'e7e5'] });
+
+      expect(readUcis(result)).toEqual(['e2e4', 'e7e5']);
+      expect(result.current.wasOverAtOpening).toBe(false);
+      expect(undo(result)).toBe(true);
+      expect(readUcis(result)).toEqual([]);
+    });
+
+    it('tells a game found over from one that ends on the screen', async () => {
+      const found = renderComputerGame({ keptMoves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'] });
+      expect(found.result.current.wasOverAtOpening).toBe(true);
+      expect(found.searches).toHaveLength(0);
+
+      const ended = renderComputerGame({ keptMoves: ['f2f3', 'e7e5', 'g2g4'] });
+      await answer({ searches: ended.searches, uci: 'd8h4' });
+      expect(ended.result.current.ending.title).toBe('Défaite');
+      expect(ended.result.current.wasOverAtOpening).toBe(false);
+    });
+  });
+
   it('starts a game where the player, with white, moves first', () => {
     const { result, searches, startEngine } = renderComputerGame();
 

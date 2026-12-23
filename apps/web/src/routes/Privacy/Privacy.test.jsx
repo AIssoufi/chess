@@ -59,10 +59,10 @@ describe('Privacy', () => {
     expect(screen.getByText(/^Ce que le site garde/).textContent).toBe(
       'Ce que le site garde, et ce qu’il ne garde pas, avec et sans compte.'
     );
-    const date = screen.getByText('22 décembre 2026');
+    const date = screen.getByText('23 décembre 2026');
     expect(date.tagName).toBe('TIME');
-    expect(date.getAttribute('datetime')).toBe('2026-12-22');
-    expect(date.parentElement.textContent).toBe(`Mise à jour${NO_BREAK_SPACE}: 22 décembre 2026`);
+    expect(date.getAttribute('datetime')).toBe('2026-12-23');
+    expect(date.parentElement.textContent).toBe(`Mise à jour${NO_BREAK_SPACE}: 23 décembre 2026`);
   });
 
   it('writes the date of the update as players read the date that `<time>` reads', () => {
@@ -99,9 +99,12 @@ describe('Privacy', () => {
     openPrivacy();
 
     const text = readSection('Sans compte');
-    for (const kept of ['partie locale en cours', 'thème', 'réglages', 'localStorage']) {
-      expect(text).toContain(kept);
-    }
+    // Word for word, as the owner approved it (deviation #512).
+    expect(text).toContain(
+      'La dernière partie locale, la dernière partie contre l’ordinateur, le thème et les ' +
+        'réglages sont enregistrés dans le stockage local du navigateur (localStorage) et ' +
+        'disparaissent si vous effacez ses données.'
+    );
     expect(text).toContain('Vos parties et vos réglages ne quittent pas votre appareil.');
   });
 

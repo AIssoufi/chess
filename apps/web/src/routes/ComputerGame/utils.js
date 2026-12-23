@@ -9,7 +9,7 @@ import { isComputerLevel } from '../../game/levels/utils.js';
 
 /**
  * Reads the settings of a game against the computer from the state of the history, which the
- * settings screen fills and a reload keeps.
+ * settings screen fills.
  *
  * @param {unknown} state The state of the location.
  * @returns {ComputerGameSettings | null} The level and the side of the player, or `null` when the
