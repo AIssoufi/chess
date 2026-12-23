@@ -9,6 +9,7 @@ import { describeLevel } from '../apps/web/src/routes/ComputerSettings/LevelFiel
 import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
 import { SMALL_PIECE_MAX_SIZE_PX } from './helpers/board/constants.js';
 import { expectOutlineOfWhitePiece, press } from './helpers/board/utils.js';
+import { waitForEngine } from './helpers/engine/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { expectMoveList, getGameAction, isPhoneLayout } from './helpers/game-screen/utils.js';
 import {
@@ -407,6 +408,7 @@ test('stops the engine when the player goes back to the settings', async ({ page
   const workerEnd = new Promise((resolve) => {
     worker.once('close', resolve);
   });
+  await waitForEngine(page);
 
   await press(page.getByRole('link', { name: 'Changer' }));
 

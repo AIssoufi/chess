@@ -8,6 +8,7 @@ import { BEFORE_PROMOTION, FOOLS_MATE } from '../apps/web/src/game/test-utils.js
 import { ROUTE_PATHS } from '../apps/web/src/routes/constants.js';
 import { SQUARE_COUNT } from './helpers/board/constants.js';
 import { press } from './helpers/board/utils.js';
+import { waitForEngine } from './helpers/engine/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import {
   expectMoveList,
@@ -56,8 +57,7 @@ function endsWith(path) {
 
 /**
  * Opens the game against the computer that an earlier visit left, the player with white, and
- * waits for the service worker, which has the engine by then: WebKit reports the load of the
- * engine that a reload or a navigation cuts as an error of the page, « Load failed ».
+ * waits for the service worker and the engine, whose loads a reload or a navigation would cut.
  *
  * @param {object} params
  * @param {import('@playwright/test').Page} params.page The page.
@@ -73,6 +73,7 @@ async function openKeptComputerGame({ page, moves, level = 1 }) {
   });
   await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
   await waitForServiceWorker(page);
+  await waitForEngine(page);
 }
 
 /**
@@ -121,6 +122,7 @@ test('finds the game after a reload, in a new tab and from the home', async ({ p
   await expectPlayerTurn(page);
   expect(await readShownGame(page)).toEqual(shownGame);
 
+  await waitForEngine(page);
   const tab = await context.newPage();
   await page.close();
   await tab.goto(ROUTE_PATHS.computerGame);
@@ -128,6 +130,7 @@ test('finds the game after a reload, in a new tab and from the home', async ({ p
   expect(await readShownGame(tab)).toEqual(shownGame);
 
   await waitForServiceWorker(tab);
+  await waitForEngine(tab);
   await tab.goto(ROUTE_PATHS.home);
   await press(tab.getByRole('link', { name: 'Défier l’ordinateur' }));
   await expect(tab).toHaveURL(endsWith(ROUTE_PATHS.computerGame));
@@ -139,6 +142,8 @@ test('has the computer play its move once after a reload while it thinks', async
   await page.goto(ROUTE_PATHS.computerSettings);
   await waitForServiceWorker(page);
   await startFromSettings({ page, level: 'Niveau 8, Grand maître', color: 'Blancs' });
+  // Before the move: the reload then cuts the search of the engine, not its load.
+  await waitForEngine(page);
   await playBoardMoves({ page, moves: [FIRST_MOVE] });
   await expect(page.getByText(COMPUTER_TEXTS.thinking, { exact: true })).toBeVisible();
 
@@ -223,6 +228,7 @@ test('keeps the local game and the game against the computer apart', async ({ pa
   await expectMoveList({ page, text: '1.e4e5' });
 
   await waitForServiceWorker(page);
+  await waitForEngine(page);
   await page.goto(ROUTE_PATHS.localGame);
   await expectMoveList({ page, text: '1.d4d5' });
 });
