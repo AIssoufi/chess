@@ -54,7 +54,7 @@ that answers 404 on purpose is let through.
 | `app-shell`                      | Header, titles, theme control, focus order, scroll position between screens              |
 | `home`                           | Links and layout of the home; outline of the small white pieces                          |
 | `not-found`                      | Not-found screen                                                                         |
-| `sign-in`                        | Sign-up, sign-in, menu of the account, links of the e-mails; height of the header        |
+| `sign-in`                        | Sign-up, sign-in, field errors, account menu, links of the e-mails; height of the header |
 | `settings`                       | Each setting applies at once and survives a reload                                       |
 | `privacy`                        | Privacy policy: its links, its sections, its column                                      |
 | `local-game`                     | Whole games by mouse, touch, keyboard: special moves, draw, resign, reload; outlines     |

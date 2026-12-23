@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { BANNER_ICON_PATHS } from '../FormBanner/constants.js';
 import { TextField } from './TextField.jsx';
 
 describe('TextField', () => {
@@ -65,6 +66,30 @@ describe('TextField', () => {
       '3 à 20 lettres.'
     );
     expect(input.className).toBe('ec-input text-field__input');
+  });
+
+  it('starts an error with the warning sign of the banners, hidden from screen readers', () => {
+    render(<TextField label="Pseudo" error="Ce pseudo est déjà pris." />);
+
+    const input = screen.getByRole('textbox', { name: 'Pseudo' });
+    const note = document.getElementById(input.getAttribute('aria-describedby'));
+    const icon = note.firstElementChild.querySelector('svg');
+    expect(note.firstElementChild.className).toBe('ec-help__icon');
+    expect(note.lastElementChild.textContent).toBe('Ce pseudo est déjà pris.');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect([icon.getAttribute('width'), icon.getAttribute('height')]).toEqual(['14', '14']);
+    expect(icon.querySelector('path').getAttribute('d')).toBe(BANNER_ICON_PATHS.error);
+  });
+
+  it.each([
+    ['a help', { help: '3 à 20 lettres.' }],
+    ['a help of an invalid input', { help: '3 à 20 lettres.', isInvalid: true }],
+    ['a help in place of an empty error', { help: '3 à 20 lettres.', error: '' }],
+  ])('draws no icon beside %s', (_case, props) => {
+    const { container } = render(<TextField label="Pseudo" {...props} />);
+
+    expect(container.querySelector('.text-field__note').textContent).toBe('3 à 20 lettres.');
+    expect(container.querySelector('svg')).toBeNull();
   });
 
   it('shows an error in place of the help, and marks the input as invalid', () => {
