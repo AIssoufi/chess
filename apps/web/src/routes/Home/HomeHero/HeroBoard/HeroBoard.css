@@ -48,12 +48,6 @@
   font-weight: 600;
 }
 
-.hero-board__clock {
-  font: var(--type-mono-sm);
-  letter-spacing: var(--type-mono-sm-letter-spacing);
-  color: var(--ink-muted);
-}
-
 /* "Mobile accueil": the board leaves a margin on each side, and only the turn floats over it. */
 @media (width < 720px) {
   .hero-board {
@@ -61,8 +55,7 @@
     margin-top: var(--space-2);
   }
 
-  .hero-board__card--last-move,
-  .hero-board__clock {
+  .hero-board__card--last-move {
     display: none;
   }
 
