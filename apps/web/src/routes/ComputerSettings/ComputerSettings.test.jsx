@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { hasSavedComputerGame, saveComputerGame } from '../../game/saved-computer-game/storage.js';
 import { ComputerSettings } from './ComputerSettings.jsx';
 
 /** Shows the state that the game against the computer receives, in place of the game. */
@@ -29,6 +30,19 @@ function readGameState() {
 describe('ComputerSettings', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('forgets the kept game once a new one starts, not before', () => {
+    saveComputerGame({ level: 2, playerColor: 'black', moves: ['e2e4'] });
+    renderSettings();
+    fireEvent.click(screen.getByRole('radio', { name: 'Blancs' }));
+    expect(hasSavedComputerGame()).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Commencer/ }));
+
+    expect(hasSavedComputerGame()).toBe(false);
+    expect(readGameState()).toEqual({ level: 4, playerColor: 'white' });
   });
 
   it('heads the screen, and names the document after it', () => {

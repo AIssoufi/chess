@@ -85,11 +85,9 @@ export async function getGameAction({ page, name }) {
 }
 
 /**
- * Opens the local game after the moves of an earlier visit, which `localStorage` keeps as the
- * former page kept them, and waits for its screen: `page.goto` waits for `load`, and React may
- * render the screen just after it, its board and its layers with it (#479).
+ * Opens a page of the site with the texts that an earlier visit left in `localStorage`.
  *
- * A script of the page writes the game before the app reads it, so that the page opens once. A
+ * A script of the page writes them before the app reads them, so that the page opens once. A
  * page left right after its load cuts what it still loads, the font of the pieces that React
  * preloads as it renders or the icons of the page: Firefox logs a file that the service worker was
  * still serving it as an error of the page, « A ServiceWorker intercepted the request and
@@ -97,18 +95,35 @@ export async function getGameAction({ page, name }) {
  *
  * @param {object} params
  * @param {import('@playwright/test').Page} params.page The page.
+ * @param {string} params.path The address to open.
+ * @param {Readonly<Record<string, string>>} params.texts The text of each key.
+ */
+export async function openPageWithKeptTexts({ page, path, texts }) {
+  const storageScript = await page.addInitScript((entries) => {
+    for (const [key, value] of entries) localStorage.setItem(key, value);
+  }, Object.entries(texts));
+  try {
+    await page.goto(path);
+  } finally {
+    await storageScript.dispose();
+  }
+}
+
+/**
+ * Opens the local game after the moves of an earlier visit, which `localStorage` keeps as the
+ * former page kept them, and waits for its screen: `page.goto` waits for `load`, and React may
+ * render the screen just after it, its board and its layers with it (#479).
+ *
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
  * @param {readonly string[]} params.moves The moves in UCI.
  */
 export async function openKeptGame({ page, moves }) {
-  const savedGameScript = await page.addInitScript(
-    ([key, value]) => localStorage.setItem(key, value),
-    [SAVED_GAME_KEY, serializeSavedGame({ moves: [...moves] })]
-  );
-  try {
-    await page.goto(ROUTE_PATHS.localGame);
-  } finally {
-    await savedGameScript.dispose();
-  }
+  await openPageWithKeptTexts({
+    page,
+    path: ROUTE_PATHS.localGame,
+    texts: { [SAVED_GAME_KEY]: serializeSavedGame({ moves: [...moves] }) },
+  });
   await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
 }
 

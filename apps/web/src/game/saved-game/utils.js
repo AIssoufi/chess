@@ -6,7 +6,7 @@ import { SAVED_GAME_VERSION } from './constants.js';
  * @param {unknown} value The value to check.
  * @returns {boolean} `true` for an array whose entries are all strings, an empty one included.
  */
-function isStringList(value) {
+export function isStringList(value) {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 }
 
@@ -16,7 +16,7 @@ function isStringList(value) {
  * @param {string} text The text to read.
  * @returns {unknown} The value of the text, or `undefined` when it is not JSON.
  */
-function parseJson(text) {
+export function parseJson(text) {
   try {
     return JSON.parse(text);
   } catch {

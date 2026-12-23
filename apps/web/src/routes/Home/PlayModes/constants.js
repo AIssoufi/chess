@@ -1,6 +1,9 @@
 import { ROUTE_PATHS } from '../../constants.js';
 import { ACTION_VARIANTS } from '../constants.js';
 
+/** The `id` of the game against the computer among the ways to play. */
+export const COMPUTER_MODE_ID = 'computer';
+
 /**
  * @typedef {object} PlayMode
  * @property {string} id A key of the mode, unique in the list.
@@ -44,7 +47,7 @@ export const PLAY_MODES = Object.freeze([
     }),
   },
   {
-    id: 'computer',
+    id: COMPUTER_MODE_ID,
     pieceType: 'queen',
     tag: '8 niveaux',
     title: 'Contre l’ordinateur',

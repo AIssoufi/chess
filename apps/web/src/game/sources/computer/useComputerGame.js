@@ -1,9 +1,11 @@
 import { getOpponent } from '@chess/rules';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createEngine } from '../../../engine/engine.js';
+import { GAME_OUTCOMES } from '../../constants.js';
 import { ROUTE_PATHS } from '../../../routes/constants.js';
 import { formatLevel } from '../../levels/utils.js';
 import { getUciMoves, playMove, playUciMove } from '../../moves/utils.js';
+import { saveComputerGame } from '../../saved-computer-game/storage.js';
 import { readGameView, readResignationView } from '../../view/utils.js';
 import { createSession, replaySession } from '../utils.js';
 import { COMPUTER_TEXTS } from './constants.js';
@@ -18,6 +20,8 @@ import {
  * @typedef {object} ComputerGameParams
  * @property {number} level The level of the computer, from 1 to 8.
  * @property {'white' | 'black'} playerColor The side of the player; the computer plays the other.
+ * @property {import('../utils.js').GameSession} [initialSession] The game to go on with, such as
+ *   the one kept before a reload; a new game by default.
  * @property {(params: { level: number }) => import('../../../engine/engine.js').Engine}
  *   [startEngine] Starts the engine of the computer: Stockfish in a Web Worker by default.
  */
@@ -30,13 +34,22 @@ import {
  * since the game is not rated (deviation #364): on their turn, the last reply of the computer with
  * their move before it; while the computer thinks, their move alone. They may resign at any time.
  * An undo, a new game and a resignation give up the search under way, whose late reply is
- * dropped, and leaving the screen stops the engine. The game is not kept over a reload.
+ * dropped, and leaving the screen stops the engine.
+ *
+ * `localStorage` keeps the game at each change of it, its level and its side included, so that a
+ * later visit goes on with it: found on the turn of the computer, it has the computer think again.
  *
  * @param {ComputerGameParams} params
  * @returns {import('../../types.js').GameSource} The source, for the game screen.
  */
-export function useComputerGame({ level, playerColor, startEngine = createEngine }) {
-  const [{ game, view }, setSession] = useState(createSession);
+export function useComputerGame({
+  level,
+  playerColor,
+  initialSession,
+  startEngine = createEngine,
+}) {
+  const [{ game, view }, setSession] = useState(() => initialSession ?? createSession());
+  const [wasOverAtOpening] = useState(view.isOver);
   const [replyTimeMs, setReplyTimeMs] = useState(null);
   const [hasFailed, setHasFailed] = useState(false);
   /** @type {import('react').RefObject<import('../../../engine/engine.js').Engine | null>} */
@@ -50,6 +63,11 @@ export function useComputerGame({ level, playerColor, startEngine = createEngine
       engineRef.current = null;
     };
   }, [level, startEngine]);
+
+  useEffect(() => {
+    const isResigned = view.outcome.outcome === GAME_OUTCOMES.resignation;
+    saveComputerGame({ level, playerColor, moves: getUciMoves(view.moves), isResigned });
+  }, [level, playerColor, view]);
 
   const computerColor = getOpponent(playerColor);
   const isComputerTurn = !view.isOver && view.turn === computerColor;
@@ -136,6 +154,7 @@ export function useComputerGame({ level, playerColor, startEngine = createEngine
       playableColor: isPlayerTurn ? playerColor : null,
       status: getComputerStatus({ view, ending, playerColor, replyTimeMs, hasFailed }),
       ending,
+      wasOverAtOpening,
       canFlipEachTurn: false,
       canUndo,
       canResign: !view.isOver,
@@ -152,6 +171,7 @@ export function useComputerGame({ level, playerColor, startEngine = createEngine
     isPlayerTurn,
     replyTimeMs,
     hasFailed,
+    wasOverAtOpening,
     canUndo,
     play,
     undo,

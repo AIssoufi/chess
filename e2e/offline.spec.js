@@ -7,7 +7,7 @@ import { NOT_FOUND_TEXTS } from '../apps/web/src/routes/NotFound/constants.js';
 import { press } from './helpers/board/utils.js';
 import { letComputerMate } from './helpers/computer-mate/utils.js';
 import { expect, test } from './helpers/fixtures.js';
-import { playBoardMoves } from './helpers/game-screen/utils.js';
+import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
 import { DEFAULT_LINE_HEIGHT, FOCUS_RING, UNKNOWN_PATH_SAMPLE } from './helpers/web/constants.js';
 import {
   expectReadableTexts,
@@ -182,6 +182,24 @@ test.describe('after one visit, without a network', () => {
     });
 
     await expect(endCard).toContainText(/L’ordinateur gagne en \d+ coups\./);
+  });
+
+  test('finds the game against the computer after a reload', async ({ page }) => {
+    await visitOnce({ page });
+    await reloadOffline(page);
+    await page.goto(ROUTE_PATHS.computerSettings);
+    await press(page.getByRole('radio', { name: 'Niveau 1, Débutant' }));
+    await press(page.getByRole('radio', { name: 'Blancs' }));
+    await press(page.getByRole('button', { name: /^Commencer/ }));
+    await playBoardMoves({ page, moves: [{ from: 'e2', to: 'e4' }] });
+
+    await page.reload();
+
+    await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.computerGame}$`));
+    await expect(getBoardSquare({ page, square: 'e4' })).toHaveAccessibleName(/^e4, pion blanc/);
+    await expect(page.getByText(COMPUTER_TEXTS.playerTurn, { exact: true })).toBeVisible({
+      timeout: ENGINE_REPLY_TIMEOUT_MS,
+    });
   });
 
   test('shows the « Hors ligne » state for an address that needs the server', async ({

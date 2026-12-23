@@ -25,9 +25,9 @@ export const PRIVACY_TEXTS = Object.freeze({
   /** The words before the date of the last update. */
   updatedLabel: 'Mise à jour\u00a0:',
   /** The date of the last update, as `<time>` reads it: change it with each change of the texts. */
-  updatedOn: '2026-12-22',
+  updatedOn: '2026-12-23',
   /** That date, as players read it. */
-  updatedOnLabel: '22 décembre 2026',
+  updatedOnLabel: '23 décembre 2026',
 });
 
 /**
@@ -48,9 +48,10 @@ export const PRIVACY_SECTIONS = Object.freeze([
     paragraphs: Object.freeze([
       Object.freeze([
         'Vos parties et vos réglages ne quittent pas votre appareil. Les parties se jouent dans ' +
-          'votre navigateur, contre l’ordinateur aussi. La partie locale en cours, le thème et ' +
-          'les réglages sont enregistrés dans le stockage local du navigateur (localStorage) et ' +
-          'disparaissent si vous effacez ses données.',
+          'votre navigateur, contre l’ordinateur aussi. La dernière partie locale, la ' +
+          'dernière partie contre l’ordinateur, le thème et les réglages sont enregistrés dans ' +
+          'le stockage local du navigateur (localStorage) et disparaissent si vous effacez ses ' +
+          'données.',
       ]),
       Object.freeze([
         'Pour que le jeu marche hors ligne, le navigateur garde aussi une copie des fichiers du ' +

@@ -47,31 +47,32 @@ that answers 404 on purpose is let through.
 
 ## What each spec checks
 
-| Spec                             | What it checks                                                                           |
-| -------------------------------- | ---------------------------------------------------------------------------------------- |
-| `headers`                        | Status and headers of every route, unknown path and public file, offline copies included |
-| `design-system`                  | Theme of a first visit, contrast, line height and font of every text, in both themes     |
-| `app-shell`                      | Header, titles, theme control, focus order, scroll position between screens              |
-| `home`                           | Links and layout of the home; outline of the small white pieces                          |
-| `not-found`                      | Not-found screen                                                                         |
-| `sign-in`                        | Sign-up, sign-in, field errors, account menu, links of the e-mails; height of the header |
-| `settings`                       | Each setting applies at once and survives a reload                                       |
-| `privacy`                        | Privacy policy: its links, its sections, its column                                      |
-| `local-game`                     | Whole games by mouse, touch, keyboard: special moves, draw, resign, reload; outlines     |
-| `computer-game`                  | Games against the real engine, levels 1 and 8; moves taken back; kings of the settings   |
-| `saved-game`                     | A game kept by the former page goes on; a bad one shows the starting position            |
-| `move-review`, `move-list`       | Past positions, read-only; layout and focus of the list                                  |
-| `move-markers`                   | Marks of the targets, of the last move and of the selection                              |
-| `piece-drag`, `board-cursor`     | Drag of a piece, by mouse and finger; cursor of each square                              |
-| `promotion`                      | Choice of the piece: inside the window, size of the pieces, focus kept and given back    |
-| `game-effects`, `capture-flight` | Particles, confetti and the flight of a piece taken; none under reduced motion           |
-| `game-result`                    | End of game card, clear of the board                                                     |
-| `layout`                         | Whole board without scrolling, from 320x568 to 1280x800, and sideways                    |
-| `scrollbars`                     | No sideways scroll with classic scrollbars                                               |
-| `forced-colors`                  | The board under forced colors                                                            |
-| `ios-button-color`               | No text takes the blue that WebKit gives buttons on iOS                                  |
-| `offline`                        | Reload, whole games and the « Hors ligne » state without a network                       |
-| `install`                        | Manifest, icons and `theme-color`                                                        |
+| Spec                             | What it checks                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `headers`                        | Status and headers of every route, unknown path and public file, offline copies included  |
+| `design-system`                  | Theme of a first visit, contrast, line height and font of every text, in both themes      |
+| `app-shell`                      | Header, titles, theme control, focus order, scroll position between screens               |
+| `home`                           | Links and layout of the home; outline of the small white pieces                           |
+| `not-found`                      | Not-found screen                                                                          |
+| `sign-in`                        | Sign-up, sign-in, field errors, account menu, links of the e-mails; height of the header  |
+| `settings`                       | Each setting applies at once and survives a reload                                        |
+| `privacy`                        | Privacy policy: its links, its sections, its column                                       |
+| `local-game`                     | Whole games by mouse, touch, keyboard: special moves, draw, resign, reload; outlines      |
+| `computer-game`                  | Games against the real engine, levels 1 and 8; moves taken back; kings of the settings    |
+| `saved-game`                     | A game kept by the former page goes on; a bad one shows the starting position             |
+| `saved-computer-game`            | The game against the computer found again: reload, new tab, home; a bad one, the settings |
+| `move-review`, `move-list`       | Past positions, read-only; layout and focus of the list                                   |
+| `move-markers`                   | Marks of the targets, of the last move and of the selection                               |
+| `piece-drag`, `board-cursor`     | Drag of a piece, by mouse and finger; cursor of each square                               |
+| `promotion`                      | Choice of the piece: inside the window, size of the pieces, focus kept and given back     |
+| `game-effects`, `capture-flight` | Particles, confetti and the flight of a piece taken; none under reduced motion            |
+| `game-result`                    | End of game card, clear of the board                                                      |
+| `layout`                         | Whole board without scrolling, from 320x568 to 1280x800, and sideways                     |
+| `scrollbars`                     | No sideways scroll with classic scrollbars                                                |
+| `forced-colors`                  | The board under forced colors                                                             |
+| `ios-button-color`               | No text takes the blue that WebKit gives buttons on iOS                                   |
+| `offline`                        | Reload, whole games, a game found again and the « Hors ligne » state without a network    |
+| `install`                        | Manifest, icons and `theme-color`                                                         |
 
 Texts keep a contrast of 4.5:1 (WCAG AA) in both themes, those of disabled controls and of hidden
 decorations aside, and each control its `brass-ink` focus ring.

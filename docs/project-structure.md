@@ -49,7 +49,8 @@ components/          Components shared by the screens
 game/                The game behind the screen, without React components
   moves/             Plays and replays the moves with @chess/rules
   view/  labels/  pieces/    What the screen shows, its French texts, the pieces taken
-  saved-game/        The game kept in localStorage (ec-game)
+  saved-game/        The local game kept in localStorage (ec-game)
+  saved-computer-game/  The game against the computer kept there (ec-computer-game)
   endings/  levels/  Draws and resignations; the 8 levels of the computer
   sources/           The game sources: local/ (useLocalGame) and computer/ (useComputerGame)
   types.js           The game source and its view

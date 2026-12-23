@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { parseSavedGame, serializeSavedGame } from './utils.js';
+import { isStringList, parseJson, parseSavedGame, serializeSavedGame } from './utils.js';
+
+describe('isStringList', () => {
+  it.each([
+    [[], true],
+    [['e2e4', ''], true],
+    [['e2e4', null], false],
+    ['e2e4', false],
+    [null, false],
+    [undefined, false],
+  ])('tells whether %o is a list of strings: %s', (value, expected) => {
+    expect(isStringList(value)).toBe(expected);
+  });
+});
+
+describe('parseJson', () => {
+  it('reads a JSON text, and nothing from any other', () => {
+    expect(parseJson('{"version":1}')).toEqual({ version: 1 });
+    expect(parseJson('null')).toBeNull();
+    expect(parseJson('{"version":')).toBeUndefined();
+    expect(parseJson('')).toBeUndefined();
+  });
+});
 
 describe('serializeSavedGame', () => {
   it('writes the version and the moves, as the former page did', () => {

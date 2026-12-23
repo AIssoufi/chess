@@ -4,8 +4,8 @@ A chess game in the browser, in React, for two players on one screen or against 
 Stockfish engine that runs in the page, at eight levels. It plays every rule: castling, en passant,
 promotion, check, checkmate, stalemate and the draw rules (insufficient material, fifty moves,
 threefold repetition). The moves show in a list, in French algebraic notation; the players may take
-back a move, agree to a draw or resign, and find the local game they left after a reload. The app
-works offline once loaded, and installs as an app.
+back a move, agree to a draw or resign, and find the game they left after a reload, the local one
+and the one against the computer. The app works offline once loaded, and installs as an app.
 
 **Live demo:** https://chess.issoufi.fr
 

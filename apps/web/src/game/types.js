@@ -101,6 +101,9 @@
  *   now, `null` while it may move none.
  * @property {GameStatus} status What the side panel says about the game.
  * @property {GameEnding | null} ending The result, once the game is over.
+ * @property {boolean} [wasOverAtOpening] Whether the game was already over when the screen opened,
+ *   such as after a reload: the screen then shows its final position without the end of game card,
+ *   which only a game that ends there opens (#262).
  * @property {boolean} canFlipEachTurn Whether the board may turn to the side to play at each move.
  * @property {boolean} [canUndo] Whether `undo` may take back a move now: once the person at this
  *   screen has played a move and while the game goes on.
