@@ -20,8 +20,8 @@ import { REPLY_TO_ADDRESS, RESEND_API_URL } from './constants.js';
 
 /**
  * Builds the function that sends the e-mails of the accounts through the HTTP API of Resend, with
- * `fetch`, so that no SDK is bundled (docs/architecture.md, « E-mails »). An answer of the player
- * goes to `REPLY_TO_ADDRESS`.
+ * `fetch`, so that no SDK is bundled (docs/architecture/server.md, « E-mails »). An answer of the
+ * player goes to `REPLY_TO_ADDRESS`.
  *
  * @param {object} params
  * @param {string} params.apiKey The key of the API of Resend, the secret `RESEND_API_KEY`.

@@ -125,7 +125,7 @@ knock, short alert, final chord, low note.
 Every screen that loads data has a skeleton (after 200 ms), an empty state and an error state with
 « Réessayer ». The online game screens also have: slow connection, reconnecting, connection lost,
 opponent gone, move waiting to be sent. Network rules, as
-[the architecture](../../architecture.md#websocket-messages) implements them:
+[the architecture](../../architecture/online-play.md#websocket-messages) implements them:
 
 - Slow connection: a round trip above 300 ms for 5 seconds.
 - Automatic reconnection after 1, 2, 4, 8 then 16 s.

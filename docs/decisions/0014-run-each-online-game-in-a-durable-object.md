@@ -35,7 +35,7 @@ One `GameRoom` Durable Object per game, with SQLite storage and the Hibernation 
 One `Lobby` Durable Object holds the players online, the open challenges, the pairing queue and
 the live games.
 
-The message protocol is in [the architecture page](../architecture.md#websocket-messages).
+The message protocol is in [the architecture page](../architecture/online-play.md#websocket-messages).
 
 ## Alternatives considered
 

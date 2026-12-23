@@ -16,7 +16,7 @@ and a rating chart over 30 days.
 Store them in one D1 database, bound to the Worker, with numbered SQL migrations in
 `apps/server/migrations/`. Better Auth owns its tables; the game adds `profile`, `rating`,
 `rating_history`, `game`, `game_comment` and `friendship`
-([the architecture page](../architecture.md#data) lists their columns).
+([the architecture page](../architecture/data.md#data) lists their columns).
 
 Ratings are Elo, one per time control (bullet, blitz, rapide, classique): K = 40 for the first 30
 rated games of a time control, then 20; the first rating is 800, 1,200 or 1,500 from the level

@@ -35,8 +35,8 @@ export const PRIVACY_TEXTS = Object.freeze({
  * one, the services that see a part of it (Google and GitHub, Resend, Cloudflare), the cookies,
  * where the data are and for how long, and the rights of the player. The texts follow the policy
  * of calculator (AIssoufi/calculator#264), said of the game and of the accounts of phase 3
- * (docs/architecture.md, Data and E-mails); the owner validated them, and the naming of the data
- * controller in the rights of the player (#416).
+ * (docs/architecture/data.md, and « E-mails » of docs/architecture/server.md); the owner validated
+ * them, and the naming of the data controller in the rights of the player (#416).
  *
  * @type {readonly import('./types.js').PrivacySectionEntry[]}
  */

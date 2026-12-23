@@ -3,6 +3,7 @@ paths:
   - 'apps/**'
   - 'docs/design/**'
   - 'docs/architecture.md'
+  - 'docs/architecture/**'
 ---
 
 # Redesign

@@ -37,7 +37,7 @@ after each move.
 ## Consequences
 
 Measured on 59bf255 (DOM state) and c65212a (model), with the method of
-[the evolution page](../evolution.md#how-the-figures-were-measured):
+[the page of the measurements](../evolution/measurements.md):
 
 | Figure                 | Before: 59bf255, DOM state    | After: c65212a, model           |
 | ---------------------- | ----------------------------- | ------------------------------- |

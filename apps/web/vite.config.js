@@ -49,7 +49,7 @@ const WEB_APP_MANIFEST = {
 
 /**
  * The options of `vite-plugin-pwa`, which writes into the build the web app manifest, linked from
- * the page, and the service worker of the app, with Workbox (docs/architecture.md, The web app).
+ * the page, and the service worker of the app, with Workbox (docs/architecture/web-app.md).
  * The worker precaches `PRECACHED_FILES` and the manifest, and answers every navigation with the
  * page, so that the app loads without the network, but those of `NETWORK_ONLY_NAVIGATIONS`, the
  * API, which reach the Worker (deviation #459). A new deployment brings a new worker, which

@@ -29,7 +29,8 @@ pnpm workspace.
 - Running, building, testing or taking a screenshot of the app: the skill `run-chess`.
 - Any change: `docs/conventions.md`. The README lists the other pages of `docs/`, with when to read
   each one.
-- A new screen or a change of one: `docs/design/README.md` and `docs/architecture.md`.
+- A new screen or a change of one: `docs/design/README.md` and `docs/architecture/web-app.md`.
+- The API, the data or online play: the page that `docs/architecture.md` names for it.
 - A technical decision: the ADRs of `docs/decisions/`, the reasons of the present choices.
 
 ## Rules that load by themselves

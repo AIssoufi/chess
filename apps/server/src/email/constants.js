@@ -1,4 +1,4 @@
-/** The route of the API of Resend that sends one e-mail (docs/architecture.md, « E-mails »). */
+/** The route of Resend that sends one e-mail (« E-mails » of docs/architecture/server.md). */
 export const RESEND_API_URL = 'https://api.resend.com/emails';
 
 /**
