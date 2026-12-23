@@ -6,6 +6,7 @@ import { HERO_TITLE } from '../apps/web/src/routes/Home/HomeHero/constants.js';
 import { NOT_FOUND_TEXTS } from '../apps/web/src/routes/NotFound/constants.js';
 import { press } from './helpers/board/utils.js';
 import { letComputerMate } from './helpers/computer-mate/utils.js';
+import { waitForEngine } from './helpers/engine/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { getBoardSquare, playBoardMoves } from './helpers/game-screen/utils.js';
 import { DEFAULT_LINE_HEIGHT, FOCUS_RING, UNKNOWN_PATH_SAMPLE } from './helpers/web/constants.js';
@@ -191,6 +192,8 @@ test.describe('after one visit, without a network', () => {
     await press(page.getByRole('radio', { name: 'Niveau 1, Débutant' }));
     await press(page.getByRole('radio', { name: 'Blancs' }));
     await press(page.getByRole('button', { name: /^Commencer/ }));
+    // Before the move, while the engine does not think: the reload must not cut its load.
+    await waitForEngine(page);
     await playBoardMoves({ page, moves: [{ from: 'e2', to: 'e4' }] });
 
     await page.reload();

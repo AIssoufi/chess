@@ -3,6 +3,7 @@ import { GAME_TITLE_TEXTS } from '../../../apps/web/src/components/GameScreen/Ga
 import { ROUTE_PATHS } from '../../../apps/web/src/routes/constants.js';
 import { AA_NON_TEXT_CONTRAST_RATIO, AA_TEXT_CONTRAST_RATIO } from '../contrast/constants.js';
 import { getWorstContrast } from '../contrast/utils.js';
+import { waitForEngine } from '../engine/utils.js';
 import {
   CONTRAST_CHECKED_SELECTOR,
   CONTRAST_EXEMPT_SELECTOR,
@@ -180,7 +181,8 @@ export function expectReadableTexts({ texts, state }) {
  * @param {import('@playwright/test').Page} params.page The page.
  * @param {string} params.path The path of the screen, such as `/partie/ordinateur`.
  * @returns {Promise<void>} Resolves once the address is the one of the screen, and the game is on
- *   it in place of the settings, which React may still show for a moment after the address.
+ *   it in place of the settings, which React may still show for a moment after the address, with
+ *   its engine loaded, so that the test may leave the screen.
  */
 export async function openScreen({ page, path }) {
   if (path !== ROUTE_PATHS.computerGame) {
@@ -192,6 +194,7 @@ export async function openScreen({ page, path }) {
   await page.getByRole('button', { name: /^Commencer/ }).click();
   await expect(page).toHaveURL(new RegExp(`${ROUTE_PATHS.computerGame}$`));
   await expect(page.getByRole('link', { name: GAME_TITLE_TEXTS.settings })).toBeVisible();
+  await waitForEngine(page);
 }
 
 /**

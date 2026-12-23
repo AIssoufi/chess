@@ -81,7 +81,8 @@ that computes the layout, and the CI runs them on every push.
 - **A page left right after its load.** React still renders and loads files after the load event. A
   reload then cuts a file that the service worker was serving, which Firefox logs as an error of the
   page (#482). `openKeptGame` writes the saved game with an init script, opens the page once, and
-  waits for the 64 squares (#479); `waitForServiceWorker` is for a test that must leave (#436).
+  waits for the 64 squares (#479); `waitForServiceWorker` is for a test that must leave (#436), and
+  `waitForEngine` for one that leaves the game against the computer (#538).
 - **A request that the service worker answers.** Playwright cannot route it (#363). A spec that
   answers the API itself, with `e2e/helpers/account/`, blocks the service worker. It answers
   successes only, since a browser logs a console error for a 4xx or a 5xx: the component tests cover

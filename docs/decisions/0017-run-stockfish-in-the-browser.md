@@ -47,6 +47,10 @@ isolation needed. It runs in a Web Worker and talks UCI through `postMessage`:
   ([0018](0018-self-host-the-fonts-and-extend-the-csp.md)).
 - The rules model needs a FEN export to hand the position to the engine
   ([0012](0012-split-the-repository-into-a-pnpm-workspace.md)).
+- Leaving the page while the engine loads may leave an error in the console of WebKit, without
+  effect for the player. It comes from the official script, and the three fixes tried cost more
+  than they bring ([#539](https://github.com/AIssoufi/chess/issues/539)): look at it again at the
+  next update of the `stockfish` package.
 
 Update of 2026-12-09 (#355): levels 1 to 4 are measured, and the settings show their rating
 again. `pnpm --filter @chess/web engine-strength`, in `apps/web/scripts/engine/strength/`, plays
