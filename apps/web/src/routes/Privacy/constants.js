@@ -1,4 +1,4 @@
-import { ROUTE_PATHS, SCREEN_NAMES } from '../constants.js';
+import { SCREEN_NAMES } from '../constants.js';
 
 /**
  * The address that the policy gives for any question about personal data, and to reach the data
@@ -25,18 +25,19 @@ export const PRIVACY_TEXTS = Object.freeze({
   /** The words before the date of the last update. */
   updatedLabel: 'Mise à jour\u00a0:',
   /** The date of the last update, as `<time>` reads it: change it with each change of the texts. */
-  updatedOn: '2026-12-09',
+  updatedOn: '2026-12-22',
   /** That date, as players read it. */
-  updatedOnLabel: '9 décembre 2026',
+  updatedOnLabel: '22 décembre 2026',
 });
 
 /**
  * The sections of the privacy policy, in order: what the site keeps without an account and with
- * one, the services that see a part of it (Google and GitHub, Resend, Cloudflare), the cookies,
- * where the data are and for how long, and the rights of the player. The texts follow the policy
- * of calculator (AIssoufi/calculator#264), said of the game and of the accounts of phase 3
- * (docs/architecture/data.md, and « E-mails » of docs/architecture/server.md); the owner validated
- * them, and the naming of the data controller in the rights of the player (#416).
+ * one, the e-mails (Resend), the cookies, where the data are and for how long (Cloudflare), and
+ * the rights of the player. Each sentence says only what the code does today (#492): a function to
+ * come, such as the history of the games, the settings of the account, the sign-in with Google or
+ * GitHub or the deletion from the settings, brings its sentences with it. The owner settles this
+ * legal text (#416, #492). The durations come from `apps/server/src/auth/constants.js` and from
+ * the retention of Cloudflare and of Resend (docs/account-deletion.md).
  *
  * @type {readonly import('./types.js').PrivacySectionEntry[]}
  */
@@ -46,10 +47,10 @@ export const PRIVACY_SECTIONS = Object.freeze([
     title: 'Sans compte',
     paragraphs: Object.freeze([
       Object.freeze([
-        'Rien ne quitte votre appareil. Les parties se jouent dans votre navigateur, contre ' +
-          'l’ordinateur aussi. La partie locale en cours, le thème et les réglages sont ' +
-          'enregistrés dans le stockage local du navigateur (localStorage) et disparaissent si ' +
-          'vous effacez ses données.',
+        'Vos parties et vos réglages ne quittent pas votre appareil. Les parties se jouent dans ' +
+          'votre navigateur, contre l’ordinateur aussi. La partie locale en cours, le thème et ' +
+          'les réglages sont enregistrés dans le stockage local du navigateur (localStorage) et ' +
+          'disparaissent si vous effacez ses données.',
       ]),
       Object.freeze([
         'Pour que le jeu marche hors ligne, le navigateur garde aussi une copie des fichiers du ' +
@@ -62,24 +63,19 @@ export const PRIVACY_SECTIONS = Object.freeze([
     title: 'Avec un compte',
     paragraphs: Object.freeze([
       Object.freeze([
-        'Nous gardons votre adresse e-mail, votre pseudo, l’historique de vos parties locales et ' +
-          'contre l’ordinateur, et vos réglages. Si vous choisissez un mot de passe, nous n’en ' +
-          'gardons qu’une empreinte, qui ne permet pas de le retrouver. Nous ne gardons ni votre ' +
-          'photo de profil, ni votre adresse IP. Pour bloquer les essais répétés de mot de ' +
-          'passe, nous gardons une demi-heure au plus une empreinte de votre adresse IP, ' +
-          'calculée avec une clé secrète, qui ne permet pas de la retrouver.',
+        'Nous gardons votre adresse e-mail et sa confirmation, votre pseudo, et les dates de ' +
+          'création et de modification de votre compte. De votre mot de passe, nous ne gardons ' +
+          'qu’une empreinte, qui ne permet pas de le retrouver. Pour chaque connexion, nous ' +
+          'gardons un identifiant de session et ses dates. Si vous demandez un nouveau mot de ' +
+          'passe, nous gardons aussi le code du lien, valable une heure.',
       ]),
-    ]),
-  }),
-  Object.freeze({
-    id: 'google-et-github',
-    title: 'Connexion avec Google ou GitHub',
-    paragraphs: Object.freeze([
       Object.freeze([
-        'Si vous vous connectez avec Google (Google LLC, États-Unis) ou GitHub (GitHub, Inc., ' +
-          'États-Unis), ce service vérifie votre identité et ne nous transmet que votre nom et ' +
-          'votre adresse e-mail. Ce qu’il garde de son côté relève de sa propre politique de ' +
-          'confidentialité.',
+        'Vos parties et vos réglages restent sur votre appareil, même avec un compte. Nous ne ' +
+          'gardons ni votre photo de profil, ni votre navigateur, ni votre adresse IP. Pour ' +
+          'limiter les demandes répétées (connexion, création de compte, e-mails), nous gardons ' +
+          'une empreinte de votre adresse IP, calculée avec une clé secrète, sans laquelle elle ' +
+          'ne permet pas de la retrouver. Cette empreinte est effacée une demi-heure au plus ' +
+          'après votre dernière demande.',
       ]),
     ]),
   }),
@@ -90,7 +86,8 @@ export const PRIVACY_SECTIONS = Object.freeze([
       Object.freeze([
         'Les e-mails qui confirment votre adresse ou réinitialisent votre mot de passe sont ' +
           'envoyés par Resend (États-Unis), qui ne reçoit que votre adresse e-mail et le ' +
-          'message. Aucune lettre d’information, aucun e-mail publicitaire.',
+          'message. Resend les garde 30\u00a0jours, et 7\u00a0jours de plus dans ses ' +
+          'sauvegardes. Aucune lettre d’information, aucun e-mail publicitaire.',
       ]),
     ]),
   }),
@@ -99,10 +96,10 @@ export const PRIVACY_SECTIONS = Object.freeze([
     title: 'Cookies',
     paragraphs: Object.freeze([
       Object.freeze([
-        'Seulement les cookies nécessaires à votre connexion, posés quand vous vous ' +
-          'connectez\u00a0: le cookie de session, qui vous garde connecté, et ceux de quelques ' +
-          'minutes de la connexion avec Google ou GitHub. Sans compte, aucun cookie. Aucune ' +
-          'publicité, aucune mesure d’audience.',
+        'Un seul cookie, nécessaire à votre connexion et posé quand vous vous connectez\u00a0: ' +
+          'le cookie de session, qui vous garde connecté 7\u00a0jours au plus. Le stockage ' +
+          'local du navigateur retient aussi que vous êtes connecté, jusqu’à votre ' +
+          'déconnexion. Sans compte, aucun cookie. Aucune publicité, aucune mesure d’audience.',
       ]),
     ]),
   }),
@@ -111,10 +108,11 @@ export const PRIVACY_SECTIONS = Object.freeze([
     title: 'Hébergement et durée',
     paragraphs: Object.freeze([
       Object.freeze([
-        'Le site et vos données sont hébergés par Cloudflare, Inc. (États-Unis), sur son réseau ' +
-          'mondial\u00a0: les comptes, les parties et les réglages sont enregistrés dans sa ' +
-          'base de données D1. Ils sont gardés tant que votre compte existe. À la suppression ' +
-          'de votre compte, ils sont effacés de nos serveurs sous 30\u00a0jours.',
+        'Le site et les comptes sont hébergés par Cloudflare, Inc. (États-Unis), sur son réseau ' +
+          'mondial\u00a0: les données de votre compte sont enregistrées dans sa base de données ' +
+          'D1. Elles sont gardées tant que votre compte existe. À la suppression de votre ' +
+          'compte, elles sont effacées de cette base, puis disparaissent de ses sauvegardes au ' +
+          'bout de 7\u00a0jours.',
       ]),
     ]),
   }),
@@ -123,13 +121,11 @@ export const PRIVACY_SECTIONS = Object.freeze([
     title: 'Vos droits',
     paragraphs: Object.freeze([
       Object.freeze([
-        'Vous pouvez supprimer votre compte, et avec lui vos données, depuis les ',
-        Object.freeze({ text: SCREEN_NAMES.settings, to: ROUTE_PATHS.settings }),
-        `. Le responsable du traitement est ${DATA_CONTROLLER}, joignable à ${CONTACT_EMAIL}. ` +
-          'Pour toute question, pour obtenir une copie de vos données ou pour les faire ' +
-          'corriger\u00a0: ',
+        'Pour supprimer votre compte et vos données, écrivez à ',
         Object.freeze({ text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` }),
-        '. Vous pouvez aussi adresser une réclamation à la CNIL.',
+        `. Le responsable du traitement est ${DATA_CONTROLLER}, joignable à la même adresse pour ` +
+          'toute question, pour obtenir une copie de vos données ou pour les faire corriger. ' +
+          'Vous pouvez aussi adresser une réclamation à la CNIL.',
       ]),
     ]),
   }),

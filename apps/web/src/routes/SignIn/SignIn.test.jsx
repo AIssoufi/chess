@@ -82,7 +82,7 @@ describe('SignIn', () => {
     renderSignIn();
 
     const heading = screen.getByRole('heading', { level: 1 });
-    expect(heading.textContent).toBe('Chaque partie compte.');
+    expect(heading.textContent).toBe('Votre pseudo vous attend.');
     expect(screen.getByRole('main').contains(heading)).toBe(true);
     expect(document.title).toBe("Connexion et inscription · Jeu d'échecs");
   });
@@ -129,7 +129,7 @@ describe('SignIn', () => {
 
     renderSignIn('/connexion?onglet=inscription');
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chaque partie compte.');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Votre pseudo vous attend.');
     await vi.waitFor(() => expect(readLocation()).toBe('/'));
   });
 
@@ -240,6 +240,6 @@ describe('SignIn', () => {
 
     onLine.mockReturnValue(true);
     act(() => window.dispatchEvent(new Event('online')));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chaque partie compte.');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Votre pseudo vous attend.');
   });
 });

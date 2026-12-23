@@ -107,7 +107,9 @@ Each phase ships on its own, behind nothing.
      sections is in the history of the repository, at `61a7d65`.
 3. **Accounts.** Better Auth, D1, profile, history of local and computer games, settings in the
    account. The home gets back « Créer un compte », « Créer un compte gratuit » and its section
-   « Suivez votre progression », left out until then (#301).
+   « Suivez votre progression », left out until then (#301). Until the history and the ratings
+   exist, « Choisissez votre pseudo » stands in place of that section, and the sign-in screen
+   leaves out the advantages that the mockup lists (#492).
 4. **Online play.** `GameRoom`, lobby, quick pairing, challenges, invitations, ratings,
    leaderboard, the network states of the mockup. The home gets back the card of online play,
    the section « Partie rapide en ligne » with « Trouver un adversaire », « Ouvrir le salon », and

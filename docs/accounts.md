@@ -44,6 +44,9 @@ They come from the mockup:
   `wrangler.jsonc`: it stays half an hour at most, as the privacy page says (#423).
 - The Workers Free plan allows 5 Cron Triggers per account. The Worker Previews get none, and delete
   at each request only.
+- A player asks by e-mail to have an account deleted, as the privacy page says: follow
+  [Delete an account](account-deletion.md). A migration that adds a table or a column about a player
+  also updates that page and the privacy policy.
 
 ## In the app
 

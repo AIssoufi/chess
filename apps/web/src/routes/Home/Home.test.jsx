@@ -87,12 +87,12 @@ describe('Home', () => {
   });
 
   describe('for a visitor', () => {
-    it('shows the ways to play, then the progress that an account keeps', () => {
+    it('shows the ways to play, then the invitation to sign up', () => {
       renderHome();
 
       expect(
         screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)
-      ).toEqual(['Choisissez votre façon de jouer', 'Suivez votre progression']);
+      ).toEqual(['Choisissez votre façon de jouer', 'Choisissez votre pseudo']);
       expect(screen.queryByRole('heading', { name: 'Partie rapide en ligne' })).toBeNull();
     });
 
@@ -135,7 +135,7 @@ describe('Home', () => {
   });
 
   describe('for a player signed in', () => {
-    it('leaves out « Créer un compte » and the progress once the API names the player', async () => {
+    it('leaves out « Créer un compte » and the invitation once the API names the player', async () => {
       stubAccountApi({ [ACCOUNT_API_PATHS.me]: { body: CONFIRMED_ACCOUNT } });
       markSignedIn();
 
@@ -144,7 +144,7 @@ describe('Home', () => {
       expect(screen.queryByRole('link', { name: 'Créer un compte' })).toBeNull();
       await act(async () => {});
       expect(screen.queryByRole('link', { name: /Créer un compte/ })).toBeNull();
-      expect(screen.queryByRole('heading', { name: 'Suivez votre progression' })).toBeNull();
+      expect(screen.queryByRole('heading', { name: 'Choisissez votre pseudo' })).toBeNull();
       expect(screen.queryByRole('heading', { name: 'Confirmez votre adresse e-mail' })).toBeNull();
     });
 

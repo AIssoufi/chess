@@ -36,11 +36,8 @@ const HOME_ACTIONS = Object.freeze([
  */
 const LATER_ACTION_TEXTS = Object.freeze(['Ouvrir le salon', 'Trouver un adversaire', 'bientôt']);
 
-/** The sections of the home of a visitor until phase 4: the ways to play, then the progress. */
-const HOME_SECTIONS = Object.freeze([
-  'Choisissez votre façon de jouer',
-  'Suivez votre progression',
-]);
+/** The sections of the home of a visitor until phase 4: the ways to play, then the sign-up. */
+const HOME_SECTIONS = Object.freeze(['Choisissez votre façon de jouer', 'Choisissez votre pseudo']);
 
 /**
  * The widths of the artboards, "Accueil" and "Mobile accueil", the narrowest phone, and the
@@ -294,6 +291,25 @@ test('shows a visitor the offers of an account, and leaves out what needs online
     await expect(main.getByText(text)).toHaveCount(0);
   }
 });
+
+for (const { width, height, isNarrow } of LAYOUT_VIEWPORTS) {
+  const layout = isNarrow ? 'under its texts, as wide as them' : 'on the right of its texts';
+
+  test(`draws the button of the sign-up card ${layout} at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const card = page.getByRole('region', { name: HOME_SECTIONS[1] });
+    const lead = await card.getByText(SIGN_IN_TEXTS.lead).boundingBox();
+    const button = await card.getByRole('link').boundingBox();
+
+    if (isNarrow) {
+      expect(button.y).toBeGreaterThanOrEqual(lead.y + lead.height);
+      expect(button.width).toBeCloseTo(lead.width, 0);
+      return;
+    }
+    expect(button.x).toBeGreaterThan(lead.x + lead.width);
+    expect(button.y).toBeLessThan(lead.y + lead.height);
+  });
+}
 
 test('ends with its footer, which leads to the privacy policy and to the code', async ({
   page,
