@@ -8,7 +8,7 @@ JSDoc.
 ```text
 index.html           The page that Vite builds, with the tags of its head
 public/              Files copied as they are to the build: _headers, og-image.jpg, robots.txt, the
-                     sitemap. Not tracked: engine/ (Stockfish and its license) and the icons,
+                     sitemap, engine-worker/ (the script of the worker of the engine). Not tracked: engine/ (Stockfish and its license) and the icons,
                      written there each time Vite starts
 scripts/             What writes or measures files of the app
   app-icons/         Vite plugin: draws the icons from docs/design/assets/, with sharp

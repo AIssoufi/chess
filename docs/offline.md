@@ -7,7 +7,7 @@ page has loaded, in a production build alone.
 
 The worker precaches every file of the build, about 2.4 MB: `index.html`, the scripts, stylesheet
 and fonts of `/assets/`, the icons, the web app manifest, and the engine of `/engine/` with its
-license. After one visit:
+license and the script of its worker, in `/engine-worker/`. After one visit:
 
 - it answers every address of the app with the precached `index.html`, and the local game and the
   game against the computer play to their end;

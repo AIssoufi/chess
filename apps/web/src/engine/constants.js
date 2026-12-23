@@ -6,8 +6,8 @@ export const ENGINE_FOLDER = 'engine';
 
 /**
  * The files of the engine, by role: the single-threaded lite build of Stockfish, which needs no
- * cross-origin isolation, its WebAssembly, which the script finds beside itself, and its license,
- * the GPL-3.0, served with it.
+ * cross-origin isolation, its WebAssembly, which `public/engine-worker/load.js` loads for the
+ * script, and its license, the GPL-3.0, served with it.
  */
 export const ENGINE_FILES = Object.freeze({
   script: 'stockfish-19-lite-single.js',
@@ -15,8 +15,14 @@ export const ENGINE_FILES = Object.freeze({
   license: 'COPYING',
 });
 
-/** The address of the script of the engine, which a Web Worker runs. */
-export const ENGINE_SCRIPT_URL = `/${ENGINE_FOLDER}/${ENGINE_FILES.script}`;
+/**
+ * The script that the Web Worker of the engine runs, of `public/engine-worker/`: it runs Stockfish,
+ * and handles a load of its WebAssembly that the player cuts by leaving the page (#538).
+ */
+export const ENGINE_WORKER_URL = '/engine-worker/worker.js';
+
+/** The options of that worker, a module: it imports Stockfish. */
+export const ENGINE_WORKER_OPTIONS = Object.freeze({ type: 'module' });
 
 /** The commands of the Universal Chess Interface that the engine receives. */
 export const UCI_COMMANDS = Object.freeze({

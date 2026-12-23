@@ -9,7 +9,7 @@ import { build } from 'vite';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { APP_ICONS } from '../scripts/app-icons/constants.js';
 import { THEME_COLORS } from '../src/design-system/theme/constants.js';
-import { ENGINE_FILES, ENGINE_FOLDER } from '../src/engine/constants.js';
+import { ENGINE_FILES, ENGINE_FOLDER, ENGINE_WORKER_URL } from '../src/engine/constants.js';
 import { SERVICE_WORKER_FILE } from '../src/service-worker/constants.js';
 
 /** The folder of the app, which holds its Vite config and its index.html. */
@@ -465,6 +465,7 @@ describe('the build of the app', () => {
         `${ENGINE_FOLDER}/${ENGINE_FILES.script}`,
         `${ENGINE_FOLDER}/${ENGINE_FILES.wasm}`,
         `${ENGINE_FOLDER}/${ENGINE_FILES.license}`,
+        ENGINE_WORKER_URL.slice(1),
         MANIFEST_FILE,
         ...APP_ICONS.map(({ file }) => file),
       ])

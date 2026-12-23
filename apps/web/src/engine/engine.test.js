@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ENGINE_FAILURE_MESSAGE, ENGINE_SCRIPT_URL } from './constants.js';
+import { ENGINE_FAILURE_MESSAGE, ENGINE_WORKER_OPTIONS, ENGINE_WORKER_URL } from './constants.js';
 import { createEngine } from './engine.js';
 
 /** The think time of level 1, in milliseconds. */
@@ -124,20 +124,20 @@ describe('createEngine', () => {
   });
 
   it('runs Stockfish from the files of the site by default', () => {
-    const urls = [];
+    const starts = [];
     vi.stubGlobal(
       'Worker',
       class extends FakeWorker {
-        constructor(url) {
-          super(url);
-          urls.push(url);
+        constructor(...args) {
+          super(...args);
+          starts.push(args);
         }
       }
     );
 
     createEngine({ level: 4 }).terminate();
 
-    expect(urls).toEqual([ENGINE_SCRIPT_URL]);
+    expect(starts).toEqual([[ENGINE_WORKER_URL, ENGINE_WORKER_OPTIONS]]);
   });
 
   it.each([

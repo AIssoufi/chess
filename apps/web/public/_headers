@@ -10,9 +10,9 @@
 # The Content Security Policy only lets the site load what it serves itself, with no inline script
 # or style, so an injected tag runs nothing:
 # - default-src 'self' covers every kind of resource that no other directive names (fonts, media);
-# - script-src 'self' runs the module script of /assets/ and the engine of /engine/ only, never an
-#   inline script or eval; 'wasm-unsafe-eval' lets the engine compile its WebAssembly, and nothing
-#   else (#331);
+# - script-src 'self' runs the module script of /assets/ and the engine of /engine/, which its
+#   worker of /engine-worker/ imports, only, never an inline script or eval; 'wasm-unsafe-eval' lets
+#   the engine compile its WebAssembly, and nothing else (#331);
 # - worker-src 'self' runs the worker of the engine and the service worker of the app (#363) from
 #   the site only, the line that ADR 0018 opens with the service worker;
 # - style-src 'self' applies the stylesheets of the site only, never a style element or attribute;

@@ -19,8 +19,9 @@ const NON_REACT_FILES = Object.freeze([/\/node_modules\//, /\/packages\/rules\//
 /**
  * The files of a build that the service worker keeps for offline play: the app shell (the page,
  * its script and its stylesheet), the fonts under `/assets/`, the icons at the root of the site,
- * and the engine of `/engine/`, its script, its WebAssembly and its license, `COPYING`, which has
- * no extension. `vite-plugin-pwa` adds the web app manifest itself.
+ * the script of the worker of the engine, in `/engine-worker/`, and the engine of `/engine/`, its
+ * script, its WebAssembly and its license, `COPYING`, which has no extension. `vite-plugin-pwa` adds
+ * the web app manifest itself.
  */
 const PRECACHED_FILES = Object.freeze(['**/*.{html,js,css,woff2,wasm,png,svg}', 'engine/COPYING']);
 

@@ -45,6 +45,11 @@ export default [
     },
   },
   {
+    // The scripts of the Web Worker that runs the engine, served as they are.
+    files: ['apps/web/public/engine-worker/**/*.js'],
+    languageOptions: { globals: globals.worker },
+  },
+  {
     // The Worker runs in workerd, whose globals are those of a service worker: `fetch`, `Request`,
     // `Response`, `URL`, never those of a page nor of Node.js.
     files: ['apps/server/src/**/*.js'],

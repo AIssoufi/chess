@@ -60,7 +60,7 @@ that answers 404 on purpose is let through.
 | `local-game`                     | Whole games by mouse, touch, keyboard: special moves, draw, resign, reload; outlines      |
 | `computer-game`                  | Games against the real engine, levels 1 and 8; moves taken back; kings of the settings    |
 | `saved-game`                     | A game kept by the former page goes on; a bad one shows the starting position             |
-| `saved-computer-game`            | The game against the computer found again: reload, new tab, home; a bad one, the settings |
+| `saved-computer-game`            | The computer game found again: reload, new tab, home; left while it loads; a bad one kept |
 | `move-review`, `move-list`       | Past positions, read-only; layout and focus of the list                                   |
 | `move-markers`                   | Marks of the targets, of the last move and of the selection                               |
 | `piece-drag`, `board-cursor`     | Drag of a piece, by mouse and finger; cursor of each square                               |

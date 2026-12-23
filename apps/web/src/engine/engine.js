@@ -1,4 +1,9 @@
-import { ENGINE_FAILURE_MESSAGE, ENGINE_SCRIPT_URL, UCI_COMMANDS } from './constants.js';
+import {
+  ENGINE_FAILURE_MESSAGE,
+  ENGINE_WORKER_OPTIONS,
+  ENGINE_WORKER_URL,
+  UCI_COMMANDS,
+} from './constants.js';
 import {
   buildGoCommand,
   buildOptionCommands,
@@ -54,7 +59,7 @@ import {
  * @returns {Worker} The worker.
  */
 function startStockfishWorker() {
-  return new Worker(ENGINE_SCRIPT_URL);
+  return new Worker(ENGINE_WORKER_URL, ENGINE_WORKER_OPTIONS);
 }
 
 /**

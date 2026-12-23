@@ -43,6 +43,12 @@ isolation needed. It runs in a Web Worker and talks UCI through `postMessage`:
   Update of 2026-12-23 (#513): the project is no longer under MIT nor open source, but under the
   PolyForm Strict License 1.0.0 ([0019](0019-license-the-code-under-polyform-strict.md)).
   Stockfish stays a separate program under the GPL.
+- Update of 2026-12-23 (#538): the worker runs `apps/web/public/engine-worker/worker.js`, which
+  imports `load.js` of the same folder, then the script of Stockfish, unchanged. `load.js` answers
+  the `fetch` of the `.wasm` file: Stockfish leaves the promise of that load without a handler, so
+  WebKit reported « Load failed » as an error of the page when the player left it meanwhile. A
+  `terminate()` on `pagehide` came too late, and the address of the `.wasm` in the fragment of the
+  worker's address is lost once the service worker answers it.
 - The CSP must allow WebAssembly compilation with `'wasm-unsafe-eval'`
   ([0018](0018-self-host-the-fonts-and-extend-the-csp.md)).
 - The rules model needs a FEN export to hand the position to the engine

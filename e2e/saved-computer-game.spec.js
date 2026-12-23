@@ -1,4 +1,5 @@
 import { PROMOTION_TEXTS } from '../apps/web/src/components/PromotionChooser/constants.js';
+import { ENGINE_FILES, ENGINE_FOLDER } from '../apps/web/src/engine/constants.js';
 import { SAVED_COMPUTER_GAME_KEY } from '../apps/web/src/game/saved-computer-game/constants.js';
 import { serializeSavedComputerGame } from '../apps/web/src/game/saved-computer-game/utils.js';
 import { SAVED_GAME_KEY } from '../apps/web/src/game/saved-game/constants.js';
@@ -49,15 +50,19 @@ const UNPLAYABLE_GAMES = Object.freeze([
   },
 ]);
 
+/** The ways to leave the page of the game that cut the requests of its engine. */
+const WAYS_TO_LEAVE = Object.freeze([
+  { name: 'reloads', leave: (page) => page.reload() },
+  { name: 'opens another page', leave: (page) => page.goto(ROUTE_PATHS.localGame) },
+]);
+
 /** The address of a route, at the end of the address of the page. */
 function endsWith(path) {
   return new RegExp(`${path}$`);
 }
 
 /**
- * Opens the game against the computer that an earlier visit left, the player with white, and
- * waits for the service worker, which has the engine by then: WebKit reports the load of the
- * engine that a reload or a navigation cuts as an error of the page, « Load failed ».
+ * Opens the game against the computer that an earlier visit left, the player with white.
  *
  * @param {object} params
  * @param {import('@playwright/test').Page} params.page The page.
@@ -72,7 +77,6 @@ async function openKeptComputerGame({ page, moves, level = 1 }) {
     texts: { [SAVED_COMPUTER_GAME_KEY]: text },
   });
   await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
-  await waitForServiceWorker(page);
 }
 
 /**
@@ -153,6 +157,7 @@ test('has the computer play its move once after a reload while it thinks', async
 
 test('replaces the kept game with the one that the settings start', async ({ page }) => {
   await openKeptComputerGame({ page, moves: ['e2e4', 'e7e5'] });
+  await waitForServiceWorker(page);
   await expectMoveList({ page, text: '1.e4e5' });
 
   await press(page.getByRole('link', { name: 'Changer' }));
@@ -161,7 +166,6 @@ test('replaces the kept game with the one that the settings start', async ({ pag
 
   await expect(getBoardSquare({ page, square: 'e2' })).toHaveAccessibleName('e2, pion blanc');
   await playBoardMoves({ page, moves: [{ from: 'd2', to: 'd4' }] });
-  // The engine has answered: it is loaded, and the reload cuts nothing.
   await expectPlayerTurn(page);
   const newGame = await readShownGame(page);
   expect(newGame.players.join()).toContain('niveau 3');
@@ -174,6 +178,7 @@ test('shows a finished game without its card, then the home opens the settings',
   page,
 }) => {
   await openKeptComputerGame({ page, moves: FOOLS_MATE });
+  await waitForServiceWorker(page);
 
   await expect(page.getByText(COMPUTER_TEXTS.loss, { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: COMPUTER_TEXTS.loss })).toHaveCount(0);
@@ -188,6 +193,7 @@ test('puts the pawn back when the page reloads during the choice of its piece', 
   page,
 }) => {
   await openKeptComputerGame({ page, moves: BEFORE_PROMOTION });
+  await waitForServiceWorker(page);
   await playBoardMoves({ page, moves: [PROMOTING_CAPTURE] });
   const choice = page.getByRole('dialog', { name: PROMOTION_TEXTS.title });
   await expect(choice).toBeVisible();
@@ -225,6 +231,27 @@ test('keeps the local game and the game against the computer apart', async ({ pa
   await waitForServiceWorker(page);
   await page.goto(ROUTE_PATHS.localGame);
   await expectMoveList({ page, text: '1.d4d5' });
+});
+
+test.describe('while the engine loads', () => {
+  // The service worker would answer the request of the engine in place of `route` (ADR 0007).
+  test.use({ serviceWorkers: 'block' });
+
+  for (const { name, leave } of WAYS_TO_LEAVE) {
+    test(`causes no error when the player ${name}`, async ({ page }) => {
+      const wasmPath = `/${ENGINE_FOLDER}/${ENGINE_FILES.wasm}`;
+      const engineRequest = page.waitForRequest(`**${wasmPath}`);
+      // Never answered: the page is left while the engine loads, however fast the machine is.
+      await page.route(`**${wasmPath}`, () => {});
+      await openKeptComputerGame({ page, moves: ['e2e4', 'e7e5'] });
+      await engineRequest;
+
+      await leave(page);
+
+      // The fixture `pageErrors` fails the test on the error that WebKit reported here (#538).
+      await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
+    });
+  }
 });
 
 for (const { name, text } of UNPLAYABLE_GAMES) {
