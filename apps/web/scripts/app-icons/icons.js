@@ -44,8 +44,8 @@ export async function writeAppIcons({
  * The Vite plugin that writes the icons of the app to `public/` when the dev server or a build
  * starts, so that Vite serves them at the root of the site and copies them to the build: the
  * favicons, the iOS touch icon and the icons of the web app manifest, drawn from the logo files of
- * `docs/design/assets/` (D-002). The icons are not tracked by git. Under Vitest, which serves no
- * page, it writes nothing.
+ * `docs/design/assets/` (deviation #374). The icons are not tracked by git. Under Vitest, which
+ * serves no page, it writes nothing.
  *
  * @returns {import('vite').Plugin} The plugin.
  */

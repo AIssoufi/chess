@@ -61,12 +61,9 @@ merged it, as in [#39](https://github.com/AIssoufi/chess/pull/39).
   session of the ticket applies it while the ticket is open, and once the ticket has closed, the
   deviation is a ticket of its own. The pull request that applies it closes it.
   [`docs/deviations/README.md`](../deviations/README.md) is the designer's guide, in French.
-- Until 2026-12-08 the deviations were written in `docs/deviations/<KEY>.md`, one file per ticket,
-  and answered on their `Réponse` line. Those files are an archive: the entries nobody had
-  answered became issues, which quote their old identifier, as
-  [#266](https://github.com/AIssoufi/chess/issues/266) quotes CHESS-212-E1. The gaps of the
-  redesign were written in [`docs/design/deviations.md`](../design/deviations.md) until the same
-  date; its three entries carry their decision, and it is an archive too.
+- Until 2026-12-08 the deviations were written in files of the repository, which
+  [#490](https://github.com/AIssoufi/chess/issues/490) removed: its pull request says where each
+  entry is now. The issues #260 to #268 replaced nine of them and quote their old identifiers.
 - A problem outside the ticket is noted too, never added to the pull request:
   [#37](https://github.com/AIssoufi/chess/issues/37) was found while writing the tests of
   [#19](https://github.com/AIssoufi/chess/issues/19).

@@ -58,7 +58,8 @@ PGN come later in phase 1.
   constants files of the model for `app/js/labels/constants.js`, and the selectors of the board
   and its squares for `app/js/rendering/constants.js`. `PROMOTION_PIECE_TYPES` moved to
   `moves/constants.js`, so that `promotion/constants.js`, which holds the selectors of the
-  promotion choice, stays in the app ([D-001](../design/deviations.md)).
+  promotion choice, stays in the app: the package holds no value of the page, since the server
+  imports it too.
 - ESLint gives the sources of the packages no global beyond the language: a rule that reaches for
   `document` or `fetch` fails the lint.
 - As #226 reads "move with `packages/rules`", the CLAUDE.md conventions on the model now point at
@@ -123,8 +124,7 @@ model gives the result of a game it ends, and the parameters give a resignation,
 an agreed draw, as `PGN_RESULTS` and `PGN_TERMINATIONS`. The page bundle keeps none of the PGN
 code. The rules cover 100% of their lines and functions, 99.86% of their statements and 99.33% of
 their branches, in 940 tests. The package writes PGN but does not read it, so its PGN tests
-compare the output with published games rather than make a round trip
-([D-003](../design/deviations.md)).
+compare the output with published games rather than make a round trip, until #231 below.
 
 Update of 2026-12-08 (#231): the package reads what it writes. `parseSan`
 (`packages/rules/src/san/reader/`) reads a move in English SAN in the position of a game and

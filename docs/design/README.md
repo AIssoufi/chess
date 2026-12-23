@@ -4,14 +4,13 @@ What the redesigned game looks like and how it behaves, for the agents who build
 [architecture](../architecture.md) says how it is built; the [decisions](../decisions/) 0011 to
 0018 say why.
 
-| Folder or file                   | Content                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------ |
-| [`mockup/`](mockup/)             | Source of the 85 artboards, an index, and how to read them                     |
-| [`screens/`](screens/)           | A screenshot of each artboard, named after its file                            |
-| [`system/`](system/)             | The design system: rules, `bundle.css`, reference `tokens.css`, 16 components  |
-| [`tokens.json`](tokens.json)     | Every value of the design system: colors of both themes, type, spacing, radii… |
-| [`assets/`](assets/)             | Favicon, app icon and horizontal logo                                          |
-| [`deviations.md`](deviations.md) | Archive of the gaps found until 2026-12-08; new ones are `deviation` issues    |
+| Folder or file               | Content                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| [`mockup/`](mockup/)         | Source of the 85 artboards, an index, and how to read them                     |
+| [`screens/`](screens/)       | A screenshot of each artboard, named after its file                            |
+| [`system/`](system/)         | The design system: rules, `bundle.css`, reference `tokens.css`, 16 components  |
+| [`tokens.json`](tokens.json) | Every value of the design system: colors of both themes, type, spacing, radii… |
+| [`assets/`](assets/)         | Favicon, app icon and horizontal logo                                          |
 
 ## The product
 
@@ -125,5 +124,3 @@ the design is carried into these sources by the pull request that applies it: th
 no file here. A new design package arrives as an issue `Paquet de design : <nom>`, labelled
 `design-package`: a ticket session copies its files here unchanged, then, once that pull request is
 merged, opens one issue per ticket of the package's `TICKETS.md`, which the master schedules.
-[`deviations.md`](deviations.md) keeps the gaps written until 2026-12-08, with the decision taken
-on each one.

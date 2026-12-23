@@ -7,7 +7,6 @@ pnpm workspace.
 ## Never
 
 - Never edit `docs/design/mockup/`: it is an export of the design canvas.
-- Never add a gap to `docs/design/deviations.md`: it only keeps those written until 2026-12-08.
 - Never run the five Playwright projects, `pnpm test:e2e` without a spec, `pnpm test:coverage` nor
   the whole CI locally: the coverage, the other browsers and every build belong to the CI, which
   runs the full suites on every push. Run locally only what the change touches (skill `run-chess`).
