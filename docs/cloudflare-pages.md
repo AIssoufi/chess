@@ -1,18 +1,20 @@
 # Cloudflare Pages
 
-- **Cloudflare Pages**, the former host, stays as a fallback until its retirement, planned 14 days
-  after the move of the domain, around 2026-12-30 (#284). It still builds the root `pnpm build` of
-  `master` and of every other branch, the React app, and links a preview URL from each pull
-  request (see [Cloudflare Pages settings](#cloudflare-pages-settings)), but
-  https://chess.issoufi.fr no longer reaches it: it answers only on its own `.pages.dev` URLs,
-  until the domain is rolled back to it (see [Domain](domain.md)). Both hosts read the same
-  `_headers`, so the site keeps its headers on either. Pages serves its own 404 page on a route of
-  the app, which only a load from the home reaches there.
+Pages is the former host. It stays as the quickest rollback of the domain until around 2026-12-30, 14
+days after the move to the Worker, then it is deleted with the owner's agreement (#284).
 
-## Cloudflare Pages settings
+Until then:
 
-The Pages project, the former host, stays in the Cloudflare dashboard, not in this repository,
-until its retirement (see [Domain](domain.md)):
+- it still builds the root `pnpm build`, the React app, of `master` and of every other branch, and
+  links a preview URL from each pull request;
+- https://chess.issoufi.fr no longer reaches it: it answers only on its own `.pages.dev` URLs, until
+  the domain is [rolled back to it](domain.md#roll-the-domain-back-to-pages);
+- it reads the same `_headers` as the Worker, so the site keeps its headers on either;
+- it serves its own 404 page on a route of the app, which only a load from the home reaches there.
+
+## Settings
+
+The project is set in the Cloudflare dashboard, not in this repository:
 
 | Setting                | Value                                                   |
 | ---------------------- | ------------------------------------------------------- |
@@ -28,5 +30,9 @@ until its retirement (see [Domain](domain.md)):
 | Custom domain          | None since 2026-12-16, when the Worker took it          |
 | Production URL         | https://chess-89t.pages.dev                             |
 
-`PNPM_VERSION` lives in the Pages settings, outside the repository: update it by hand whenever
-`packageManager` changes.
+`PNPM_VERSION` lives outside the repository: update it by hand whenever `packageManager` changes.
+
+## Once the project is deleted
+
+A ticket removes from this repository what only serves Pages: this page, the `PNPM_VERSION` line of
+`.claude/rules/dependencies.md` and the pages of `docs/ai-workflow/` that describe its previews.

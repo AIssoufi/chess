@@ -1,7 +1,7 @@
 # Chess
 
 A chess game in the browser, in React, for two players on one screen or against the computer, a
-Stockfish engine that runs in the page, at six levels. It plays every rule: castling, en passant,
+Stockfish engine that runs in the page, at eight levels. It plays every rule: castling, en passant,
 promotion, check, checkmate, stalemate and the draw rules (insufficient material, fifty moves,
 threefold repetition). The moves show in a list, in French algebraic notation; the players may take
 back a move, agree to a draw or resign, and find the local game they left after a reload. The app
@@ -15,29 +15,18 @@ works offline once loaded, and installs as an app.
 
 ## Tech stack
 
-| Tool                           | Role                                                        |
-| ------------------------------ | ----------------------------------------------------------- |
-| JavaScript (ES modules)        | Rules of the game in `packages/rules`, no framework         |
-| React 19, React Router 8       | Interface of the app in `apps/web`                          |
-| TanStack Query 5               | Account of the session and the requests of the accounts     |
-| Fontsource fonts               | Self-hosted fonts of the texts and of the chess pieces      |
-| vite-plugin-pwa 2, Workbox 7   | Service worker of `apps/web`, which keeps it for offline    |
-| sharp 0.35                     | Icons of `apps/web`, drawn from the logo at build time      |
-| Vite 8                         | Dev server and production build                             |
-| Vitest 5, happy-dom 21         | Unit tests, with a DOM for the UI                           |
-| Testing Library 16             | Component tests of the React app                            |
-| Playwright 1.64                | Browser tests in Chromium, Firefox and WebKit, on the build |
-| Prettier 3                     | Code formatting                                             |
-| ESLint 10                      | Linting, with the recommended rules and those of React      |
-| Husky, lint-staged, commitlint | Git hooks: formatting, linting, commit format               |
-| pnpm 12, Node.js 26            | Package manager, with a workspace, and runtime              |
-| Cloudflare Workers, Wrangler 4 | Hosting: the Worker of `apps/server` serves the site        |
-| Cloudflare Vite plugin         | Builds the Worker and the app, runs them in workerd         |
-| Cloudflare Vitest plugin       | Tests of the Worker, in workerd                             |
-| Better Auth 1.7                | Accounts of the Worker: e-mail and password, sessions       |
-| Cloudflare D1, Durable Objects | Database of the accounts; hashing of their passwords        |
-| Resend                         | E-mails of the accounts, through its HTTP API               |
-| Cloudflare Pages               | Former host, a fallback off the domain until its removal    |
+| Part                 | Tools                                                  |
+| -------------------- | ------------------------------------------------------ |
+| Rules of the game    | JavaScript (ES modules) with JSDoc, no framework       |
+| App                  | React 19, React Router 8, TanStack Query 5, Vite 8     |
+| Computer             | Stockfish 19, in a Web Worker                          |
+| Offline and install  | vite-plugin-pwa 2, Workbox 7                           |
+| Server               | Cloudflare Workers, D1 and Durable Objects, Wrangler 4 |
+| Accounts             | Better Auth 1.7, with e-mails sent by Resend           |
+| Unit tests           | Vitest 5, happy-dom 21, Testing Library 16             |
+| Browser tests        | Playwright 1.65, in Chromium, Firefox and WebKit       |
+| Quality              | ESLint 10, Prettier 3, Husky, lint-staged, commitlint  |
+| Packages and runtime | pnpm 12 with a workspace, Node.js 26                   |
 
 ## Getting started
 
@@ -53,44 +42,100 @@ pnpm build      # production build of the app in dist/
 pnpm preview    # serve dist/ on http://localhost:4173/
 ```
 
+The accounts need the Worker, which serves the app and its API together:
+
+```bash
+pnpm --filter @chess/server dev      # on port 5173
+pnpm --filter @chess/server build    # what the deployment builds
+```
+
+[Set up the accounts](docs/accounts-setup.md) gives its database and its secrets.
+
+## Test
+
+```bash
+pnpm vitest related --run <changed files>                      # unit tests of what you change
+pnpm exec playwright install chromium                          # once, before the browser tests
+pnpm test:e2e e2e/local-game.spec.js --project=chromium        # one browser spec
+pnpm lint && pnpm format:check
+```
+
+The CI runs the whole suite, with the coverage and the five browser projects, on every pull request.
+[Scripts](docs/scripts.md) lists the other commands.
+
+## Deploy
+
+A merge into `master` deploys the site: Cloudflare Workers Builds builds the Worker with the app and
+puts it online. Every other branch gets a preview with its own URL. No workflow of GitHub deploys
+the site. [Deployment](docs/deployment.md) gives the settings, and how to roll back.
+
+## Structure
+
+| Folder                   | What it holds                                                          |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `apps/web/`              | The React app: screens, computer engine, settings, service worker      |
+| `apps/server/`           | The Cloudflare Worker: serves the app and the API of the accounts      |
+| `packages/rules/`        | The rules of chess, without DOM or network                             |
+| `e2e/`                   | Browser tests                                                          |
+| `test/`                  | Tests of the tooling                                                   |
+| `docs/`                  | Documentation, listed below                                            |
+| `redirect/`              | Page that redirects the old GitHub Pages URL                           |
+| `commitlint/`, `.husky/` | Commit rules and Git hooks                                             |
+| `.github/`               | Workflows, Dependabot, issue forms                                     |
+| `.claude/`               | Rules and skill of the Claude Code agents that maintain the repository |
+
+[Project structure](docs/project-structure.md) goes down to the modules.
+
 ## Documentation
+
+To work on the code:
 
 | Page                                              | Read it when                                                  |
 | ------------------------------------------------- | ------------------------------------------------------------- |
-| [scripts.md](docs/scripts.md)                     | You look for a script or its options                          |
-| [project-structure.md](docs/project-structure.md) | You look for the folder of a piece of code                    |
 | [conventions.md](docs/conventions.md)             | You change anything: commits, linting, dependencies, styles   |
+| [project-structure.md](docs/project-structure.md) | You look for the folder of a piece of code                    |
+| [scripts.md](docs/scripts.md)                     | You look for a script or its options                          |
 | [unit-tests.md](docs/unit-tests.md)               | You write or run a Vitest test                                |
 | [browser-tests.md](docs/browser-tests.md)         | You write or run a Playwright spec, or refresh the screenshot |
 | [rules-api.md](docs/rules-api.md)                 | You use the SAN, FEN, UCI or PGN functions of `@chess/rules`  |
-| [ci.md](docs/ci.md)                               | You change a workflow, or a check of a pull request fails     |
-| [deployment.md](docs/deployment.md)               | You change how the site is deployed, or roll it back          |
-| [domain.md](docs/domain.md)                       | You touch the domain `chess.issoufi.fr`                       |
-| [cloudflare-pages.md](docs/cloudflare-pages.md)   | You touch the former host, until its removal                  |
-| [response-headers.md](docs/response-headers.md)   | You add a resource, a page or a header                        |
-| [monitoring.md](docs/monitoring.md)               | The site is down, an alert came, or the page title changes    |
-| [offline.md](docs/offline.md)                     | You change the service worker, the manifest or the icons      |
 | [accounts.md](docs/accounts.md)                   | You change the API of the accounts, or how the app calls it   |
-| [accounts-setup.md](docs/accounts-setup.md)       | You need the database, the secrets or a migration             |
+| [offline.md](docs/offline.md)                     | You change the service worker, the manifest or the icons      |
+| [response-headers.md](docs/response-headers.md)   | You add a resource, a page or a header                        |
 
-[docs/ai-workflow/](docs/ai-workflow/overview.md) explains how Claude Code agents maintain this
-repository, from an issue to a deployment. [CLAUDE.md](CLAUDE.md) holds the few rules that each of
-their sessions loads, `.claude/rules/` and `packages/rules/CLAUDE.md` those that load with the files
-they are about, and the skill [run-chess](.claude/skills/run-chess/SKILL.md) the commands to start
-and check the app.
+To run the site:
 
-The redesign of the game is specified in [docs/design/](docs/design/README.md), its mockup and
-design system, and in [docs/architecture.md](docs/architecture.md), with the decision records 0011
-to 0018. The deviations of each ticket, the gaps between the design and the build included, are
-GitHub issues labelled `deviation`, which the designer and the owner answer on GitHub:
-[docs/ai-workflow/ticket-lifecycle.md](docs/ai-workflow/ticket-lifecycle.md) describes them, and
-[docs/deviations/README.md](docs/deviations/README.md) is the designer's guide, in French.
-[docs/design/deviations.md](docs/design/deviations.md) keeps the gaps of the redesign written
-until 2026-12-08, and the decision taken on each one.
+| Page                                            | Read it when                                                      |
+| ----------------------------------------------- | ----------------------------------------------------------------- |
+| [ci.md](docs/ci.md)                             | You change a workflow, or a check of a pull request fails         |
+| [deployment.md](docs/deployment.md)             | You change the Worker settings or the deployment, or roll it back |
+| [accounts-setup.md](docs/accounts-setup.md)     | You need the database, the secrets or a migration of the accounts |
+| [domain.md](docs/domain.md)                     | You touch the domain `chess.issoufi.fr`                           |
+| [cloudflare-pages.md](docs/cloudflare-pages.md) | You touch the former host, until its removal                      |
+| [monitoring.md](docs/monitoring.md)             | The site is down, an alert came, or the page title changes        |
 
-## History
+To understand the choices:
 
-[docs/evolution.md](docs/evolution.md) traces the tools and the architecture since 2018.
+| Page                                              | Read it when                                            |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| [architecture.md](docs/architecture.md)           | You add a screen or a feature of the redesign           |
+| [decisions/](docs/decisions/)                     | You make a technical decision, or ask why one was made  |
+| [design/README.md](docs/design/README.md)         | You build or change a screen: its mockup and its tokens |
+| [design/deviations.md](docs/design/deviations.md) | You meet a gap of the redesign written until 2026-12-08 |
+| [evolution.md](docs/evolution.md)                 | You want the history of the tools since 2018            |
+
+How Claude Code agents maintain the repository:
+
+| Page                                                        | Read it when                                           |
+| ----------------------------------------------------------- | ------------------------------------------------------ |
+| [CLAUDE.md](CLAUDE.md)                                      | You start an agent here: the rules it always loads     |
+| [run-chess](.claude/skills/run-chess/SKILL.md)              | You start, sign in to or check the app, step by step   |
+| [overview.md](docs/ai-workflow/overview.md)                 | You want the path from an issue to a deployment        |
+| [roles.md](docs/ai-workflow/roles.md)                       | You ask who does what                                  |
+| [ticket-lifecycle.md](docs/ai-workflow/ticket-lifecycle.md) | You take a ticket, or open a `deviation` issue         |
+| [tooling.md](docs/ai-workflow/tooling.md)                   | You change a hook, a rule or a tool of the agents      |
+| [reviews.md](docs/ai-workflow/reviews.md)                   | You review a pull request                              |
+| [journal.md](docs/ai-workflow/journal.md)                   | You want what changed in this workflow, and why        |
+| [deviations/README.md](docs/deviations/README.md)           | You are the designer and answer a deviation, in French |
 
 ## License
 
