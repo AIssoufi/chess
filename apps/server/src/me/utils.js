@@ -8,6 +8,8 @@ import { areSettings } from '../settings/utils.js';
  * @typedef {object} AccountChanges
  * @property {string | null} errorCode The code of the error that refuses the whole body, `null`
  *   when every field is valid.
+ * @property {string | null} [accountId] The id of the account that the changes are for, `null` when
+ *   the body names none.
  * @property {string | null} [pseudo] The new pseudo, in the form that is kept, `null` when the body
  *   changes none.
  * @property {Record<string, string | boolean> | null} [settings] The settings to keep, `null` when
@@ -24,7 +26,7 @@ import { areSettings } from '../settings/utils.js';
  * @returns {AccountChanges} The changes, or the code of the error.
  * @example
  * readAccountChanges({ settings: { theme: 'light' } });
- * // { errorCode: null, pseudo: null, settings: { theme: 'light' }, initialSettings: null }
+ * // { errorCode: null, accountId: null, pseudo: null, settings: { theme: 'light' }, … }
  * readAccountChanges({ pseudo: 'Ada', settings: { theme: 'sepia' } });
  * // { errorCode: 'INVALID_SETTINGS' }
  */
@@ -34,7 +36,9 @@ export function readAccountChanges(body) {
   const hasSettings = hasField('settings');
   const hasInitialSettings = hasField('initialSettings');
   const hasChange = hasPseudo || hasSettings || hasInitialSettings;
-  if (!hasChange) return { errorCode: API_ERROR_CODES.invalidBody };
+  const hasAccountId = hasField('accountId');
+  const isAccountIdRefused = hasAccountId && typeof body.accountId !== 'string';
+  if (!hasChange || isAccountIdRefused) return { errorCode: API_ERROR_CODES.invalidBody };
 
   const pseudo = hasPseudo ? normalizePseudo(body.pseudo) : null;
   const isPseudoRefused = hasPseudo && pseudo === null;
@@ -47,6 +51,7 @@ export function readAccountChanges(body) {
   }
   return {
     errorCode: null,
+    accountId: hasAccountId ? body.accountId : null,
     pseudo,
     settings: hasSettings ? body.settings : null,
     initialSettings: hasInitialSettings ? body.initialSettings : null,

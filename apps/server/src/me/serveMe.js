@@ -3,7 +3,7 @@ import { errorResponse, hasJsonBody, jsonResponse, readJsonObject } from '../api
 import { PSEUDO_ERROR_CODES, PSEUDO_WRITE_RESULTS } from '../profile/constants.js';
 import { findProfile, savePseudo } from '../profile/queries.js';
 import { findSettings, saveSettings } from '../settings/queries.js';
-import { ME_ALLOW_HEADER, ME_METHODS } from './constants.js';
+import { ME_ALLOW_HEADER, ME_ERROR_CODES, ME_METHODS } from './constants.js';
 import { readAccountChanges } from './utils.js';
 
 /**
@@ -58,15 +58,18 @@ async function readMe({ db, user }) {
  * Changes the account of the signed-in player from a JSON body with one of these fields or more:
  * `pseudo`, the new pseudo; `settings`, the settings that the player changed, which replace those
  * of the account; `initialSettings`, those of the device, which only fill the settings that the
- * account does not keep yet. A body with one bad field changes nothing.
+ * account does not keep yet. A body with one bad field changes nothing, nor does one whose
+ * `accountId` is not the player of the session: a device may send the changes of a player just as
+ * another one signs in on it.
  *
  * @param {object} params
  * @param {Request} params.request The `PATCH` request.
  * @param {D1Database} params.db The database of the accounts.
  * @param {SessionUser} params.user The user of the session.
  * @returns {Promise<Response>} 200 with the account, 415 without a JSON body, 400 `INVALID_BODY`
- *   without any of these fields, 400 `INVALID_PSEUDO` for a pseudo that breaks the rules, 400
- *   `INVALID_SETTINGS` for an unknown setting or a value that a setting may not take, 409
+ *   without any of these fields or with an `accountId` that is not a text, 400 `INVALID_PSEUDO` for
+ *   a pseudo that breaks the rules, 400 `INVALID_SETTINGS` for an unknown setting or a value that a
+ *   setting may not take, 409 `OTHER_ACCOUNT` for the changes of another account, 409
  *   `PSEUDO_TAKEN` for a pseudo that another player has.
  */
 async function changeMe({ request, db, user }) {
@@ -77,9 +80,13 @@ async function changeMe({ request, db, user }) {
     });
   }
   const body = await readJsonObject(request);
-  const { errorCode, pseudo, settings, initialSettings } = readAccountChanges(body);
+  const { errorCode, accountId, pseudo, settings, initialSettings } = readAccountChanges(body);
   if (errorCode !== null) {
     return errorResponse({ code: errorCode, status: API_STATUSES.badRequest });
+  }
+  const isForAnotherAccount = accountId !== null && accountId !== user.id;
+  if (isForAnotherAccount) {
+    return errorResponse({ code: ME_ERROR_CODES.otherAccount, status: API_STATUSES.conflict });
   }
 
   if (pseudo !== null) {

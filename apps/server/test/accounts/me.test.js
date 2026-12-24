@@ -267,6 +267,36 @@ describe('PATCH /api/me with settings', () => {
     expect(await readSettings(other.cookies)).toEqual({});
   });
 
+  it('keeps the changes that name the account of the session', async () => {
+    const { id } = await (await callWorker({ route: '/api/me', cookies })).json();
+    const response = await patchMe({
+      cookies,
+      body: { accountId: id, settings: { theme: 'light' } },
+    });
+
+    expect(response.status).toBe(200);
+    expect(await readSettings(cookies)).toEqual({ theme: 'light' });
+  });
+
+  it.each([
+    ['another player', (id) => id],
+    ['nobody', () => 'z9'],
+    ['an empty text', () => ''],
+  ])('refuses the changes for the account of %s and changes nothing', async (_case, getId) => {
+    const other = await signUp({ pseudo: 'Magnus', email: 'magnus@exemple.fr' });
+    const { id } = await (await callWorker({ route: '/api/me', cookies: other.cookies })).json();
+    const response = await patchMe({
+      cookies,
+      body: { accountId: getId(id), pseudo: 'Adam', settings: { theme: 'light' } },
+    });
+
+    await expectApiError({ response, status: 409, code: 'OTHER_ACCOUNT' });
+    const me = await (await callWorker({ route: '/api/me', cookies })).json();
+    expect(me).toMatchObject({ pseudo: 'Issoufi', settings: {} });
+    expect(me.settings).toEqual({});
+    expect(await readSettings(other.cookies)).toEqual({});
+  });
+
   it.each([
     ['an unknown setting', { settings: { sounds: true } }],
     ['a bad value beside a good one', { settings: { autoQueen: true, theme: 'sepia' } }],
