@@ -36,8 +36,8 @@ export const RANK_COLUMN = 0;
 export const DEFAULT_ACTIVE_SQUARE = Object.freeze({ white: 'e2', black: 'e7' });
 
 /**
- * The slide of a moved piece (docs/design/system/README.md, Animations): 220 ms on the easing of
- * the design system, with a bounce of 4 px on arrival.
+ * The slide of a moved piece (the design system, Animations): 220 ms on the easing of the design
+ * system, with a bounce of 4 px on arrival.
  */
 export const MOVE_ANIMATION = Object.freeze({
   durationMs: 220,

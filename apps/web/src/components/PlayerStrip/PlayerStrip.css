@@ -1,7 +1,7 @@
 /*
- * The strip of a player (docs/design/system/components/PlayerStrip), on the ec-player class. The
- * glyphs keep a line height of 1 and the pieces taken sit on tracks of a fixed width, so that no
- * layout depends on the piece font of the system.
+ * The strip of a player, the PlayerStrip of the design system, on the ec-player class. The glyphs
+ * keep a line height of 1 and the pieces taken sit on tracks of a fixed width, so that no layout
+ * depends on the piece font of the system.
  */
 .player-strip {
   /* Sizes of the mockup: a king of 22 px in the avatar, pieces taken of 18 px. */

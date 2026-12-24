@@ -2,14 +2,12 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import {
-  BUNDLE_CSS_FILE,
-  BUNDLE_SOURCE_FILE,
   SYNC_COMMAND,
   TOKENS_CSS_FILE,
   TOKENS_CSS_HEADER,
   TOKENS_SOURCE_FILE,
 } from '../scripts/design-system/constants.js';
-import { formatCss, renderDesignSystem } from '../scripts/design-system/render.js';
+import { formatCss, renderTokensCss } from '../scripts/design-system/render.js';
 import {
   buildMediaRule,
   buildRule,
@@ -27,10 +25,7 @@ import {
 import { DEFAULT_THEME, THEME_COLORS } from '../src/design-system/theme/constants.js';
 
 /** The reference output of tokens.json that the design system documents. */
-const REFERENCE_TOKENS_CSS_FILE = new URL(
-  '../../../docs/design/system/tokens.css',
-  import.meta.url
-);
+const REFERENCE_TOKENS_CSS_FILE = new URL('./reference-tokens.css', import.meta.url);
 
 /** A tokens.json of one value per list, its light theme listed before the default dark one. */
 const SMALL_TOKENS = Object.freeze({
@@ -560,17 +555,8 @@ describe('formatCss', () => {
 
 describe('the design system of the app', () => {
   it('holds the tokens.css that tokens.json gives', async () => {
-    const { tokensCss } = await renderDesignSystem();
-
     const message = `tokens.css differs from tokens.json: run ${SYNC_COMMAND}`;
-    expect(await readFile(TOKENS_CSS_FILE, 'utf8'), message).toBe(tokensCss);
-  });
-
-  it('holds the bundle.css of the design system, unchanged', async () => {
-    const message = `bundle.css differs from docs/design/system/bundle.css: run ${SYNC_COMMAND}`;
-    expect(await readFile(BUNDLE_CSS_FILE, 'utf8'), message).toBe(
-      await readFile(BUNDLE_SOURCE_FILE, 'utf8')
-    );
+    expect(await readFile(TOKENS_CSS_FILE, 'utf8'), message).toBe(await renderTokensCss());
   });
 
   it('gives each theme every color and shadow of tokens.json, and nothing else', async () => {

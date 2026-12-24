@@ -1,11 +1,12 @@
 # Architecture
 
 How the redesigned game is built: the parts, where each one runs, how they talk, and in which
-order to build them. The [design](design/README.md), with its mockup and its design system, says
-what the screens look like; this page says what sits behind them. A gap found between either of
-them and what can be built is a deviation of the ticket that finds it, a GitHub issue labelled
-`deviation` ([how they work](ai-workflow/ticket-lifecycle.md#when-the-plan-changes)). Each choice
-that is costly to undo has its decision record in [`decisions/`](decisions/), from 0011 on.
+order to build them. The design artifact of the project, which is private, holds the mockup and the
+design system: it says what the screens look like; this page says what sits behind them. A gap found
+between either of them and what can be built is a deviation of the ticket that finds it, a GitHub
+issue labelled `deviation` ([how they work](ai-workflow/ticket-lifecycle.md#when-the-plan-changes)).
+Each choice that is costly to undo has its decision record in [`decisions/`](decisions/), from 0011
+on.
 
 ## Scope
 

@@ -10,8 +10,7 @@ requests from then on were written by an agent.
   deviations only the owner can settle.
 - The **designer**, a Claude session on the owner's server, answers on GitHub the other
   deviations: the issues labelled `deviation` where a ticket session noted a choice it made alone.
-  It also delivers the design packages, whose tickets a ticket session opens once the package is
-  copied into the repository.
+  It also delivers the design packages, whose tickets a ticket session opens.
 - A **master agent** starts one ticket session per open issue, most urgent first, and keeps the
   free slots filled.
 - Each **ticket session** takes one ticket from the issue to the merge, in its own Git worktree:

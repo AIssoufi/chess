@@ -52,14 +52,15 @@ merged it, as in [#39](https://github.com/AIssoufi/chess/pull/39).
   lists every choice a session made alone.
 - The designer answers with exactly one comment on the issue: its first line starts with
   `Décision :` and can be applied as written, and its last line is the signature
-  `_Décision du designer._` (`_Décision du designer, transmise par le propriétaire._` when the
-  owner posts it). The owner's answers, and the super master's in the owner's place, start with
-  `Décision` too. The designer edits no file: when the decision changes a mockup, a screenshot, the
-  tokens or a design document, the comment says exactly what changes, and the pull request that
-  applies the deviation updates that source. When the provisional choice stays, the issue is
-  closed. When a change is wanted, the `needs-*` label is removed and the issue stays open: the
-  session of the ticket applies it while the ticket is open, and once the ticket has closed, the
-  deviation is a ticket of its own. The pull request that applies it closes it.
+  `_Décision du designer._` (`_Décision du designer, transmise par le propriétaire._` when the owner
+  posts it). The owner's answers, and the super master's in the owner's place, start with `Décision`
+  too. The designer edits no file of the repository: when the decision changes the design, it first
+  changes the design artifact of the project, the only source of the mockups and the design system,
+  and the comment says exactly what changes. The pull request that applies the deviation changes the
+  code and the design files that the code reads, such as `tokens.json`. When the provisional choice
+  stays, the issue is closed. When a change is wanted, the `needs-*` label is removed and the issue
+  stays open: the session of the ticket applies it while the ticket is open, and once the ticket has
+  closed, the deviation is a ticket of its own. The pull request that applies it closes it.
   [`docs/deviations/README.md`](../deviations/README.md) is the designer's guide, in French.
 - Until 2026-12-08 the deviations were written in files of the repository, which
   [#490](https://github.com/AIssoufi/chess/issues/490) removed: its pull request says where each

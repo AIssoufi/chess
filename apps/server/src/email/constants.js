@@ -61,8 +61,9 @@ export const HTML_ENTITIES = Object.freeze({
 export const HTML_SPECIAL_CHARACTERS = /[&<>"']/g;
 
 /**
- * The colors of the e-mails, the values of the light theme of `docs/design/tokens.json`: an e-mail
- * client reads no stylesheet nor CSS variable, so the HTML of an e-mail writes them in its styles.
+ * The colors of the e-mails, the values of the light theme of `tokens.json`, in
+ * `apps/web/src/design-system/`: an e-mail client reads no stylesheet nor CSS variable, so the HTML
+ * of an e-mail writes them in its styles.
  */
 export const EMAIL_COLORS = Object.freeze({
   ground: '#f5f1e8',

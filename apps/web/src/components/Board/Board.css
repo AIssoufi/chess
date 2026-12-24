@@ -1,8 +1,7 @@
 /*
- * The board of the design system (docs/design/system/components/Board). Its width comes from its
- * parent; every size inside it is a share of a square, through the container query unit cqi
- * (100cqi is the width of the board, 12.5cqi one square), so that no layout depends on the width
- * of a piece glyph.
+ * The board of the design system, after its Board component. Its width comes from its parent; every
+ * size inside it is a share of a square, through the container query unit cqi (100cqi is the width
+ * of the board, 12.5cqi one square), so that no layout depends on the width of a piece glyph.
  */
 .board {
   /* Shares of a square, from the Board component of the design system and the mockup. */

@@ -22,11 +22,10 @@ import { getFocusableChoiceIndex, getNextChoiceIndex } from './utils.js';
  */
 
 /**
- * A single choice as a radio group of Choice tiles of the design system
- * (docs/design/system/components/Choice), the chosen one in brass: a level of the computer, a
- * color. It is controlled: the caller keeps the choice. One tile is in the tab order, the chosen
- * one, and the arrows, Home and End choose another one and move the focus to it. The caller lays
- * the tiles out with `className`.
+ * A single choice as a radio group of Choice tiles of the design system, the chosen one in brass: a
+ * level of the computer, a color. It is controlled: the caller keeps the choice. One tile is in the
+ * tab order, the chosen one, and the arrows, Home and End choose another one and move the focus to
+ * it. The caller lays the tiles out with `className`.
  *
  * @param {ChoiceGroupProps} props
  */

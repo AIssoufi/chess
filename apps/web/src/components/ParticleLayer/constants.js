@@ -20,8 +20,8 @@ export const PERCENT = 100;
 export const BEZIER_STEPS = 20;
 
 /**
- * The 12 shards of a captured piece (docs/design/system/README.md, Animations; "Effets" artboard,
- * card « Prise »): squares of 6 px with corners of 2 px on a square of 64 px, which fly 54 px
+ * The 12 shards of a captured piece (the design system, Animations; "Effets" artboard, card
+ * « Prise »): squares of 6 px with corners of 2 px on a square of 64 px, which fly 54 px
  * across and 44 px up or down, shrink to a fifth and fade over 1.6 s. Sizes are shares of a
  * square, so that the burst follows the size of the board. Every other shard is brass, the others
  * white, starting with a white one.
@@ -53,7 +53,7 @@ export const CAPTURE_RIPPLE = Object.freeze({
 });
 
 /**
- * The confetti of a win (docs/design/system/README.md, Animations; "Victoire" and "Effets"
+ * The confetti of a win (the design system, Animations; "Victoire" and "Effets"
  * artboards): 36 rectangles with corners of 2 px, 6, 9 or 12 px wide and 10 to 19 px high, in the
  * colors of the board, spread across the layer, that fall from above it to below it with a turn
  * of 620° each. The whole rain lasts 3 s: each confetto falls in one of the durations, and starts

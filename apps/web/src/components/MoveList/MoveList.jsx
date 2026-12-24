@@ -84,7 +84,7 @@ function findMoveButton({ list, ply }) {
 }
 
 /**
- * The card of the moves of the game (docs/design/system/components/MoveList): two columns, white
+ * The card of the moves of the game (the MoveList of the design system): two columns, white
  * and black, in French algebraic notation, the move shown in brass, then the buttons that go
  * through the moves, as the "Partie" artboard draws them. Pressing a move shows its position: the
  * screen then reviews the game, and « Dernier coup » takes it back to the current position. The

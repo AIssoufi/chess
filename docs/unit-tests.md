@@ -44,7 +44,7 @@ The files of `apps/web/test/` check what no component shows:
 | `engine-files.test.js`                                     | The copy of the engine and of its license                                    |
 | `engine-strength.test.js`, `engine-strength-games.test.js` | The script that measures the levels, on scripted engines and on the real one |
 | `preview-headers.test.js`                                  | The plugin that sends the headers of `_headers` in `vite preview`            |
-| `design-system.test.js`                                    | `tokens.css` and `bundle.css` still match `docs/design/`                     |
+| `design-system.test.js`                                    | `tokens.css` still matches `tokens.json` and `reference-tokens.css`          |
 
 `build.test.js` fails when the page holds inline code, which the Content Security Policy blocks,
 when the stylesheet loads another font than the Latin subsets and the chess pieces (10 KB at most),

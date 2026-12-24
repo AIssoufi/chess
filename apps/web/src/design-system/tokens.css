@@ -1,5 +1,5 @@
 /*
- * Generated from docs/design/tokens.json by `pnpm --filter @chess/web design-system`:
+ * Generated from tokens.json by `pnpm --filter @chess/web design-system`:
  * never edit it by hand. The dark theme is the default; the light theme applies with
  * data-theme="light" on <html>, and on a light device until the app sets data-theme, so that the
  * first paint never shows the dark theme there.

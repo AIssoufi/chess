@@ -23,7 +23,7 @@ import './PlayerStrip.css';
  */
 
 /**
- * The strip of a player, above or below the board (docs/design/system/components/PlayerStrip):
+ * The strip of a player, above or below the board (the PlayerStrip of the design system):
  * the avatar with the king of the player's color, the name and what follows it, the pieces taken,
  * as glyphs on fixed tracks, and the material advantage. It does not know the mode of the game.
  * Each glyph of a piece taken carries its type in `data-captured-type`, and keeps its element while

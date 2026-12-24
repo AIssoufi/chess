@@ -25,16 +25,18 @@ starts with `Décision :` and whose last line is the signature `_Décision du de
 (`_Décision du designer, transmise par le propriétaire._` when the owner posts it), then closes the
 issue when the provisional choice stays, or removes `needs-designer` when a change is wanted, and
 answers first those labelled `blocks-merge`, which hold the merge of their ticket. It never writes
-the code and never edits a file of the repository: when a decision changes a mockup, a screenshot,
-the tokens or a design document, the comment says exactly what changes, and the ticket session that
-applies the decision updates that source in its pull request. The only issue it opens is for a new
-design package, which a design job, a Claude session of its own, writes outside the repository with
-a `TICKETS.md`: one section per ticket to open, with its title, its priority, what to build, its
-acceptance criteria and the files of the package it uses. The issue is titled
-`Paquet de design : <nom>`, labelled `design-package`, and gives the folder of the package and what
-its files replace. The designer decides what to build; the master decides in which order. Until
-2026-12-16 the designer was a Claude Cowork session on the owner's Mac, which the owner may still
-use for visual work. Its guide is [`docs/deviations/README.md`](../deviations/README.md), in French.
+the code and never edits a file of the repository: when a decision changes the design, it first
+changes the design artifact of the project, the only source of the mockups and the design system,
+and its comment says exactly what changes; the ticket session that applies the decision changes the
+code and the design files that the code reads. The only issue it opens is for a new design package,
+which a design job, a Claude session of its own, writes outside the repository with a `TICKETS.md`:
+one section per ticket to open, with its title, its priority, what to build, its acceptance criteria
+and the files of the package it uses. The issue is titled `Paquet de design : <nom>`, labelled
+`design-package`, and gives the folder of the package and what its files replace. The screens of the
+package go in the design artifact, never in the repository. The designer decides what to build; the
+master decides in which order. Until 2026-12-16 the designer was a Claude Cowork session on the
+owner's Mac, which the owner may still use for visual work. Its guide is
+[`docs/deviations/README.md`](../deviations/README.md), in French.
 
 ## Master agent
 
@@ -45,9 +47,8 @@ in its own worktree and its own fleet window, named after the ticket, with the s
 starts the next one, and routes the answers to the deviation issues: by a message to the session of
 the ticket while it runs; once the ticket has closed, a deviation released for a change is a ticket
 of its own, which the master gives a session. An issue labelled `design-package` gets a session too,
-which copies the package into `docs/design/` unchanged, in a pull request that closes the issue,
-then, once that pull request is merged, opens one issue per ticket of the package's `TICKETS.md`, as
-written, with its priority and a line `Paquet de design : #<n>` that links the package's issue. The
+which opens one issue per ticket of the package's `TICKETS.md`, as written, with its priority and a
+line `Paquet de design : #<n>` that links the package's issue, then closes the package's issue. The
 master starts those tickets like any other, by priority. It never writes, reviews or merges code,
 and never answers a deviation.
 
