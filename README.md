@@ -116,12 +116,15 @@ To run the site:
 
 To understand the choices:
 
-| Page                                      | Read it when                                            |
-| ----------------------------------------- | ------------------------------------------------------- |
-| [architecture.md](docs/architecture.md)   | You add a screen or a feature of the redesign           |
-| [decisions/](docs/decisions/)             | You make a technical decision, or ask why one was made  |
-| [design/README.md](docs/design/README.md) | You build or change a screen: its mockup and its tokens |
-| [evolution.md](docs/evolution.md)         | You want the history of the tools since 2018            |
+| Page                                    | Read it when                                           |
+| --------------------------------------- | ------------------------------------------------------ |
+| [architecture.md](docs/architecture.md) | You add a screen or a feature of the redesign          |
+| [decisions/](docs/decisions/)           | You make a technical decision, or ask why one was made |
+| [evolution.md](docs/evolution.md)       | You want the history of the tools since 2018           |
+
+The mockups of the screens and the design system are in the design artifact of the project, which
+is private; the tokens, the classes and the logos that the app reads are in
+[`apps/web/src/design-system/`](apps/web/src/design-system/).
 
 How Claude Code agents maintain the repository:
 

@@ -6,8 +6,5 @@ test-results/
 playwright-report/
 # The engine of the React app, copied as it is from the stockfish package.
 apps/web/public/engine/
-# The mockup sources stay identical to the design canvas they were exported from.
-docs/design/mockup/*.dc.html
-docs/design/mockup/canvas.json
 # The designer's guide stays identical to the reference guide of the ticket-deviations skill.
 docs/deviations/README.md

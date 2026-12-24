@@ -6,7 +6,6 @@ pnpm workspace.
 
 ## Never
 
-- Never edit `docs/design/mockup/`: it is an export of the design canvas.
 - Never run the five Playwright projects, `pnpm test:e2e` without a spec, `pnpm test:coverage` nor
   the whole CI locally: the coverage, the other browsers and every build belong to the CI, which
   runs the full suites on every push. Run locally only what the change touches (skill `run-chess`).
@@ -28,7 +27,8 @@ pnpm workspace.
 - Running, building, testing or taking a screenshot of the app: the skill `run-chess`.
 - Any change: `docs/conventions.md`. The README lists the other pages of `docs/`, with when to read
   each one.
-- A new screen or a change of one: `docs/design/README.md` and `docs/architecture/web-app.md`.
+- A new screen or a change of one: its mockup in the design artifact of the project, the only source
+  of the design, and `docs/architecture/web-app.md`.
 - The API, the data or online play: the page that `docs/architecture.md` names for it.
 - A technical decision: the ADRs of `docs/decisions/`, the reasons of the present choices.
 
