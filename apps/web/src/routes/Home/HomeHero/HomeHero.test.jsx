@@ -31,6 +31,15 @@ describe('HomeHero', () => {
     );
   });
 
+  it('says in its pill that the site is free and without ads, not that it is open source', () => {
+    const { container } = renderHero();
+
+    const pills = [...container.querySelectorAll('.home-hero__pill')];
+
+    expect(pills.map(({ textContent }) => textContent)).toEqual(['Gratuit et sans publicité']);
+    expect(container.textContent).not.toMatch(/open[\s-]?source/i);
+  });
+
   it('opens the local game with "Jouer maintenant"', () => {
     renderHero();
 
