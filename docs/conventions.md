@@ -55,9 +55,11 @@ the network or a global then.
 - The React app takes every color, size, radius and type style from the custom properties of
   `apps/web/src/design-system/tokens.css` and the `ec-` classes of `bundle.css`, never a value of
   its own.
-- Both files come from `docs/design/`. After a change of `tokens.json` or of the design system's
-  `bundle.css`, run `pnpm --filter @chess/web design-system` and commit the result:
-  `apps/web/test/design-system.test.js` fails until then.
+- `bundle.css` and `tokens.json` are edited there, when the design system changes. `tokens.css` is
+  generated from `tokens.json`, never edited by hand: after a change of `tokens.json`, run
+  `pnpm --filter @chess/web design-system` and commit the result.
+  `apps/web/test/design-system.test.js` fails until then. It also compares `tokens.css` with
+  `apps/web/test/reference-tokens.css`, which changes with it.
 - A text sets its font with `font: var(--type-<style>)`, which gives it a line height, and its
   letter spacing with `--type-<style>-letter-spacing`.
 

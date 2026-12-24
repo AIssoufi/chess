@@ -1,6 +1,6 @@
 /**
  * The position of the board of the hero, after 1. e4 e5 2. Cf3 with black to move, as the "Accueil"
- * artboards draw it (docs/design/mockup/Main.dc.html).
+ * artboards draw it.
  */
 export const HERO_FEN = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2';
 

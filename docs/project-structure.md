@@ -11,8 +11,8 @@ public/              Files copied as they are to the build: _headers, og-image.j
                      sitemap. Not tracked: engine/ (Stockfish and its license) and the icons,
                      written there each time Vite starts
 scripts/             What writes or measures files of the app
-  app-icons/         Vite plugin: draws the icons from docs/design/assets/, with sharp
-  design-system/     Writes tokens.css and bundle.css from docs/design/ (`design-system`)
+  app-icons/         Vite plugin: draws the icons from src/design-system/assets/, with sharp
+  design-system/     Writes tokens.css from tokens.json (`design-system`)
   engine/            Vite plugin: copies the engine to public/engine/; strength/ measures the Elo of
                      the levels (`engine-strength`)
   pieces-font/       Writes the font of the pieces (`pieces-font`)
@@ -59,9 +59,10 @@ account/             The accounts: api.js calls the Worker, store.js and storage
                      a session (ec-signed-in), errors.js holds the French messages, hooks/ reads the
                      account (useAccount) and starts or ends a session (useAccountSession)
 settings/            The settings of the visitors, their storage (ec-settings) and their store
-design-system/       index.css, which the app imports; tokens.css and bundle.css, generated from
-                     docs/design/ and never edited here; base.css, fonts.css, fonts/, theme/, motion/
-                     and pieces-font/, which preloads the font of the pieces
+design-system/       index.css, which the app imports; tokens.json, the source of tokens.css, which
+                     is never edited by hand; bundle.css, the ec- classes; assets/, the logos that
+                     the icons are drawn from; base.css, fonts.css, fonts/, theme/, motion/ and
+                     pieces-font/, which preloads the font of the pieces
 hooks/               useDocumentTitle, useDialogFocus, useMediaQuery, useOnlineStatus, useCountdown
 service-worker/      Registers sw.js, in a production build alone
 constants/  utils/   Glyphs of the pieces; media queries of the phones (layout.js)

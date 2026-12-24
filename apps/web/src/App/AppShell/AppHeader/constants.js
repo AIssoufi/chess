@@ -1,6 +1,6 @@
 /**
  * The side of the icons of the header, in pixels: the design system draws an icon at 20 px in a
- * 44 px target (docs/design/system/README.md, Icons).
+ * 44 px target.
  */
 export const ICON_SIZE_PX = 20;
 

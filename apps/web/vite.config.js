@@ -25,8 +25,8 @@ const NON_REACT_FILES = Object.freeze([/\/node_modules\//, /\/packages\/rules\//
 const PRECACHED_FILES = Object.freeze(['**/*.{html,js,css,woff2,wasm,png,svg}', 'engine/COPYING']);
 
 /**
- * The web app manifest, which lets a browser install the app (docs/design/system/README.md, Logo
- * and favicon): its name, the word « Jeu d'échecs » that the title of the home page and the uptime
+ * The web app manifest, which lets a browser install the app (the design system, Logo and
+ * favicon): its name, the word « Jeu d'échecs » that the title of the home page and the uptime
  * monitor share, the colors of the `ground` token of the dark theme, the default one, and the
  * icons drawn from `app-icon.svg`. A manifest has a single color for each member: the page then
  * sets its `theme-color` to the theme shown. Not frozen: the plugin completes the manifest.

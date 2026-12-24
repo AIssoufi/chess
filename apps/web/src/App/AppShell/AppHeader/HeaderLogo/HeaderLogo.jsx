@@ -6,8 +6,8 @@ import './HeaderLogo.css';
 
 /**
  * The logo of the header, which leads to the home screen: the 2 × 2 mark of the design system
- * and the word « Échecs » in the color of the text, so that it reads in both themes
- * (docs/design/assets/README.md). It needs a router around it, for its link.
+ * and the word « Échecs » in the color of the text, so that it reads in both themes. It needs a
+ * router around it, for its link.
  */
 export function HeaderLogo() {
   return (

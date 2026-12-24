@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
-import { BUNDLE_SOURCE_FILE, TOKENS_CSS_FILE, TOKENS_SOURCE_FILE } from './constants.js';
+import { TOKENS_CSS_FILE, TOKENS_SOURCE_FILE } from './constants.js';
 import { buildTokensCss } from './utils/css.js';
 
 /**
@@ -20,15 +20,12 @@ export async function formatCss({ css, file }) {
 }
 
 /**
- * Gives the files of the design system that the app holds, from their sources in `docs/design/`:
- * `tokens.css`, generated from tokens.json and formatted, and `bundle.css`, copied as it is.
+ * Gives the `tokens.css` of the app, generated from tokens.json and formatted.
  *
- * @returns {Promise<{ tokensCss: string, bundleCss: string }>} The content of each file.
- * @throws {Error} When a source cannot be read, or tokens.json lacks what tokens.css needs.
+ * @returns {Promise<string>} The content of the stylesheet.
+ * @throws {Error} When tokens.json cannot be read, or lacks what tokens.css needs.
  */
-export async function renderDesignSystem() {
+export async function renderTokensCss() {
   const tokens = JSON.parse(await readFile(TOKENS_SOURCE_FILE, 'utf8'));
-  const tokensCss = await formatCss({ css: buildTokensCss(tokens), file: TOKENS_CSS_FILE });
-  const bundleCss = await readFile(BUNDLE_SOURCE_FILE, 'utf8');
-  return { tokensCss, bundleCss };
+  return formatCss({ css: buildTokensCss(tokens), file: TOKENS_CSS_FILE });
 }

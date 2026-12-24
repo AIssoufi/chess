@@ -1,29 +1,20 @@
 import { THEME_ATTRIBUTE } from '../../src/design-system/theme/constants.js';
 
-/** The design tokens, the single source of every value of the design system. */
-export const TOKENS_SOURCE_FILE = new URL('../../../../docs/design/tokens.json', import.meta.url);
-
-/** The `ec-` classes of the design system, which the app takes as they are. */
-export const BUNDLE_SOURCE_FILE = new URL(
-  '../../../../docs/design/system/bundle.css',
-  import.meta.url
-);
-
-/** The folder of the app that holds its copy of the design system. */
+/** The folder of the app that holds its design system. */
 export const DESIGN_SYSTEM_FOLDER = new URL('../../src/design-system/', import.meta.url);
+
+/** The design tokens, the single source of every value of the design system. */
+export const TOKENS_SOURCE_FILE = new URL('tokens.json', DESIGN_SYSTEM_FOLDER);
 
 /** The custom properties of the app, generated from `TOKENS_SOURCE_FILE`. */
 export const TOKENS_CSS_FILE = new URL('tokens.css', DESIGN_SYSTEM_FOLDER);
 
-/** The app's copy of `BUNDLE_SOURCE_FILE`. */
-export const BUNDLE_CSS_FILE = new URL('bundle.css', DESIGN_SYSTEM_FOLDER);
-
-/** The command that writes `TOKENS_CSS_FILE` and `BUNDLE_CSS_FILE` again from their sources. */
+/** The command that writes `TOKENS_CSS_FILE` again from its source. */
 export const SYNC_COMMAND = 'pnpm --filter @chess/web design-system';
 
 /** The comment at the top of `TOKENS_CSS_FILE`, which says where it comes from. */
 export const TOKENS_CSS_HEADER = `/*
- * Generated from docs/design/tokens.json by \`${SYNC_COMMAND}\`:
+ * Generated from tokens.json by \`${SYNC_COMMAND}\`:
  * never edit it by hand. The dark theme is the default; the light theme applies with
  * data-theme="light" on <html>, and on a light device until the app sets data-theme, so that the
  * first paint never shows the dark theme there.
@@ -47,7 +38,7 @@ export const DEFAULT_LETTER_SPACING = 'normal';
 
 /**
  * Where tokens.json lists the tokens that both themes share, as paths of keys, in the order of the
- * reference `docs/design/system/tokens.css`.
+ * reference `test/reference-tokens.css`.
  */
 export const SHARED_TOKEN_PATHS = Object.freeze([
   ['spacing', 'tokens'],

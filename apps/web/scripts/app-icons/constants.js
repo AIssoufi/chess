@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 /** The folder of the logo files of the design system, from which every icon of the app is drawn. */
 export const DESIGN_ASSETS_DIR = fileURLToPath(
-  new URL('../../../../docs/design/assets/', import.meta.url)
+  new URL('../../src/design-system/assets/', import.meta.url)
 );
 
 /** The folder of the app that Vite serves at the root of the site in dev and copies to the build. */
@@ -17,9 +17,9 @@ export const ICON_SOURCES = Object.freeze({
 });
 
 /**
- * Each icon of the app (docs/design/system/README.md, Logo and favicon, and deviation #374): its
- * file at the root of the site, the logo file it comes from, and its width and height in pixels, or
- * `null` for a copy of the SVG as it is.
+ * Each icon of the app (the design system, Logo and favicon, and deviation #374): its file at the
+ * root of the site, the logo file it comes from, and its width and height in pixels, or `null` for
+ * a copy of the SVG as it is.
  */
 export const APP_ICONS = Object.freeze([
   Object.freeze({ file: 'favicon.svg', source: ICON_SOURCES.favicon, size: null }),

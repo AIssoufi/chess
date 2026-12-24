@@ -24,7 +24,7 @@
 | `build`           | Build it into `apps/web/dist/`                                        |
 | `preview`         | Serve that build on http://localhost:4173/, with `_headers`           |
 | `test`            | Run its tests once                                                    |
-| `design-system`   | Write its `tokens.css` and `bundle.css` again from `docs/design/`     |
+| `design-system`   | Write its `tokens.css` again from its `tokens.json`                   |
 | `pieces-font`     | Write the font of the chess pieces again from its package             |
 | `engine-strength` | Measure the Elo of computer levels 1 to 4 by games between the levels |
 

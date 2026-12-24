@@ -23,8 +23,8 @@ license. After one visit:
 name « Échecs », in French, opened at `/` as a standalone app, with the `ground` of the dark theme
 as its colors (deviation #382).
 
-A Vite plugin of `apps/web/scripts/app-icons/` draws the icons from `docs/design/assets/` with sharp
-each time Vite starts (deviation #374):
+A Vite plugin of `apps/web/scripts/app-icons/` draws the icons from
+`apps/web/src/design-system/assets/` with sharp each time Vite starts (deviation #374):
 
 | Source         | Icons                                                                               |
 | -------------- | ----------------------------------------------------------------------------------- |
