@@ -11,8 +11,9 @@ import {
   stubAccountApi,
   stubSettingsApi,
 } from '../test-utils.js';
+import { SIGN_OUT_SEND_LIMIT_MS } from './constants.js';
 import { syncRecordStore } from './store.js';
-import { createSettingsSync } from './sync.js';
+import { createSettingsSync, getSettingsSync } from './sync.js';
 
 /** An account that keeps every setting of a first visit. */
 const ACCOUNT = Object.freeze({
@@ -73,6 +74,7 @@ afterEach(() => {
   queryClient.clear();
   resetAccountState();
   settingsStore.reload();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -272,6 +274,117 @@ describe('createSettingsSync', () => {
     });
   });
 
+  describe('sendBeforeSignOut', () => {
+    /** Leaves a change waiting, as after a request that failed. */
+    const leaveChangeWaiting = async () => {
+      stubAccountApi({ '/api/me': { status: 503 } });
+      receiveAccount(ACCOUNT);
+      changeSettings({ theme: 'light' });
+      await sync.send();
+      expect(readWaiting()).toEqual({ theme: 'light' });
+    };
+
+    it('gives the account the change that waits', async () => {
+      await leaveChangeWaiting();
+      const api = stubSettingsApi(ACCOUNT);
+
+      await sync.sendBeforeSignOut();
+
+      expect(api.account.settings.theme).toBe('light');
+      expect(readWaiting()).toEqual({});
+    });
+
+    it('sends nothing and ends at once when nothing waits', async () => {
+      vi.useFakeTimers();
+      const api = stubSettingsApi(ACCOUNT);
+      receiveAccount(ACCOUNT);
+      await sync.send();
+      const timerCount = vi.getTimerCount();
+
+      await sync.sendBeforeSignOut();
+
+      expect(api.fetchStub).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(timerCount);
+    });
+
+    it('waits for the request on its way, then sends what is left', async () => {
+      const { answers, fetchStub } = holdRequests();
+      const onSent = vi.fn();
+      receiveAccount(ACCOUNT);
+      changeSettings({ theme: 'light' });
+      await settle();
+      changeSettings({ autoQueen: true });
+
+      const sent = sync.sendBeforeSignOut().then(onSent);
+      await settle();
+      expect(fetchStub).toHaveBeenCalledTimes(1);
+
+      answers[0](jsonResponse({ body: ACCOUNT }));
+      await vi.waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
+      expect(JSON.parse(fetchStub.mock.lastCall[1].body).settings).toEqual({ autoQueen: true });
+      expect(onSent).not.toHaveBeenCalled();
+
+      answers[1](jsonResponse({ body: ACCOUNT }));
+      await sent;
+      expect(readWaiting()).toEqual({});
+    });
+
+    it('waits for the first settings of an account that keeps none', async () => {
+      const { answers } = holdRequests();
+      const onSent = vi.fn();
+      receiveAccount({ ...ACCOUNT, settings: {} });
+
+      const sent = sync.sendBeforeSignOut().then(onSent);
+      await settle();
+      expect(onSent).not.toHaveBeenCalled();
+
+      answers[0](jsonResponse({ body: ACCOUNT }));
+      await sent;
+      expect(onSent).toHaveBeenCalledTimes(1);
+    });
+
+    it('ends without an answer once the limit is reached, and keeps the change', async () => {
+      vi.useFakeTimers();
+      holdRequests();
+      const onSent = vi.fn();
+      receiveAccount(ACCOUNT);
+      changeSettings({ theme: 'light' });
+
+      sync.sendBeforeSignOut().then(onSent);
+      await vi.advanceTimersByTimeAsync(SIGN_OUT_SEND_LIMIT_MS - 1);
+      expect(onSent).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(onSent).toHaveBeenCalledTimes(1);
+      expect(readWaiting()).toEqual({ theme: 'light' });
+    });
+
+    it.each([
+      ['without network', () => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError()))],
+      ['refused by the API', () => stubAccountApi({ '/api/me': { status: 400 } })],
+      ['of an ended session', () => stubAccountApi({ '/api/me': { status: 401 } })],
+      [
+        'that meets an error of the app',
+        () => {
+          stubSettingsApi(ACCOUNT);
+          vi.spyOn(syncRecordStore, 'remove').mockImplementationOnce(() => {
+            throw new Error('A bug.');
+          });
+        },
+      ],
+    ])('ends before the limit after a request %s, and keeps the change', async (_, fail) => {
+      await leaveChangeWaiting();
+      vi.useFakeTimers();
+      fail();
+
+      await sync.sendBeforeSignOut();
+
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(readWaiting()).toEqual({ theme: 'light' });
+    });
+  });
+
   it('keeps the changes that wait when the session ends by itself', () => {
     syncRecordStore.follow('a1');
     syncRecordStore.add({ theme: 'light' });
@@ -279,5 +392,14 @@ describe('createSettingsSync', () => {
     sync.close();
 
     expect(readWaiting()).toEqual({ theme: 'light' });
+  });
+});
+
+describe('getSettingsSync', () => {
+  it('gives the same functions to the whole app, others to another one', () => {
+    const first = getSettingsSync({ queryClient });
+
+    expect(getSettingsSync({ queryClient })).toBe(first);
+    expect(getSettingsSync({ queryClient: createQueryClient() })).not.toBe(first);
   });
 });

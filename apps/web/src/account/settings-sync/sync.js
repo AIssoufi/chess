@@ -4,6 +4,7 @@ import { ACCOUNT_QUERY_KEY } from '../constants.js';
 import { AccountRequestError } from '../errors.js';
 import { signedInStore } from '../store.js';
 import { isSessionMissing } from '../utils.js';
+import { SIGN_OUT_SEND_LIMIT_MS } from './constants.js';
 import { syncRecordStore } from './store.js';
 import { getSettingsToGive, getSettingsToShow, hasSettings } from './utils.js';
 
@@ -13,8 +14,13 @@ import { getSettingsToGive, getSettingsToShow, hasSettings } from './utils.js';
  *   the account keeps, then gives it those that it misses.
  * @property {(changes: Partial<import('../../settings/types.js').Settings>) => void} takeChanges
  *   Gives the account the changes that the player just made on this device, while signed in.
- * @property {() => Promise<void>} send Sends what the account has not received. What the API did
- *   not take, as without network, waits for the next call.
+ * @property {() => Promise<void>} send Sends what the account has not received, after the request
+ *   still on its way if there is one. What the API did not take, as without network, waits for the
+ *   next call.
+ * @property {() => Promise<void>} sendBeforeSignOut Sends what the account has not received while
+ *   the session still allows it. It never fails and never lasts more than
+ *   `SIGN_OUT_SEND_LIMIT_MS`, so that nothing holds the sign-out, and it is done at once when
+ *   nothing waits.
  * @property {() => void} close Follows no account any more, once the browser has no session.
  */
 
@@ -31,7 +37,8 @@ import { getSettingsToGive, getSettingsToShow, hasSettings } from './utils.js';
  *   change.
  */
 export function createSettingsSync({ queryClient }) {
-  let isSending = false;
+  /** @type {Promise<void> | null} The requests at work, which the calls of `send` share. */
+  let sending = null;
   /** Whether `send` was called since the last request was built, which may miss a change. */
   let isAsked = false;
 
@@ -93,18 +100,36 @@ export function createSettingsSync({ queryClient }) {
     }
   };
 
-  const send = async () => {
-    isAsked = true;
-    if (isSending) return;
-    isSending = true;
+  /** Sends one request after the other, as long as a change may be missing from the last one. */
+  const sendAll = async () => {
     try {
       while (isAsked) {
         isAsked = false;
         await trySending();
       }
     } finally {
-      isSending = false;
+      sending = null;
     }
+  };
+
+  const send = () => {
+    isAsked = true;
+    sending ??= sendAll();
+    return sending;
+  };
+
+  const sendBeforeSignOut = async () => {
+    const hasChanges = Object.keys(syncRecordStore.read().changes).length > 0;
+    const isWaiting = hasChanges || sending !== null;
+    if (!isWaiting) return;
+
+    let timer;
+    const limit = new Promise((resolve) => {
+      timer = setTimeout(resolve, SIGN_OUT_SEND_LIMIT_MS);
+    });
+    // `allSettled`, since a failure of the sending does not hold the sign-out either.
+    await Promise.race([Promise.allSettled([send()]), limit]);
+    clearTimeout(timer);
   };
 
   const takeAccount = (account) => {
@@ -121,5 +146,27 @@ export function createSettingsSync({ queryClient }) {
     send();
   };
 
-  return { takeAccount, takeChanges, send, close: syncRecordStore.close };
+  return { takeAccount, takeChanges, send, sendBeforeSignOut, close: syncRecordStore.close };
+}
+
+/**
+ * @type {WeakMap<import('@tanstack/react-query').QueryClient, SettingsSync>} The one of each client,
+ *   so of each app.
+ */
+const settingsSyncs = new WeakMap();
+
+/**
+ * Gives what keeps the settings of the app and those of the account the same: the same one to every
+ * component of the app, so that the sign-out waits for the request that a change started.
+ *
+ * @param {object} params
+ * @param {import('@tanstack/react-query').QueryClient} params.queryClient The client of the app.
+ * @returns {SettingsSync} The functions of `createSettingsSync`.
+ */
+export function getSettingsSync({ queryClient }) {
+  const known = settingsSyncs.get(queryClient);
+  if (known !== undefined) return known;
+  const created = createSettingsSync({ queryClient });
+  settingsSyncs.set(queryClient, created);
+  return created;
 }

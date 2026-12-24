@@ -55,7 +55,7 @@ that answers 404 on purpose is let through.
 | `home`                           | Links and layout of the home; outline of the small white pieces                           |
 | `not-found`                      | Not-found screen                                                                          |
 | `sign-in`                        | Sign-up, sign-in, field errors, account menu, links of the e-mails; height of the header  |
-| `settings`                       | Each setting applies at once, survives a reload and follows the account                   |
+| `settings`                       | Each setting applies at once, survives a reload, follows the account up to the sign-out   |
 | `privacy`                        | Privacy policy: its links, its sections, its column                                       |
 | `local-game`                     | Whole games by mouse, touch, keyboard: special moves, draw, resign, reload; outlines      |
 | `computer-game`                  | Games against the real engine, levels 1 and 8; moves taken back; kings of the settings    |

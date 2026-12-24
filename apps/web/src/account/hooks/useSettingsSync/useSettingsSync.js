@@ -1,8 +1,8 @@
 import { focusManager, onlineManager, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { settingsStore } from '../../../settings/store.js';
 import { ACCOUNT_STATUSES } from '../../constants.js';
-import { createSettingsSync } from '../../settings-sync/sync.js';
+import { getSettingsSync } from '../../settings-sync/sync.js';
 import { useAccount } from '../useAccount/useAccount.js';
 
 /**
@@ -15,7 +15,7 @@ import { useAccount } from '../useAccount/useAccount.js';
 export function useSettingsSync() {
   const queryClient = useQueryClient();
   const { status, account } = useAccount();
-  const [sync] = useState(() => createSettingsSync({ queryClient }));
+  const sync = getSettingsSync({ queryClient });
   const isVisitor = status === ACCOUNT_STATUSES.visitor;
 
   useEffect(() => settingsStore.subscribeToUpdates(sync.takeChanges), [sync]);

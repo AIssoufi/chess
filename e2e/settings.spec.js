@@ -1,4 +1,8 @@
-import { SIGNED_IN_STORAGE_KEY } from '../apps/web/src/account/constants.js';
+import {
+  ACCOUNT_API_PATHS,
+  ACCOUNT_METHODS,
+  SIGNED_IN_STORAGE_KEY,
+} from '../apps/web/src/account/constants.js';
 import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEME_TOGGLE_LABELS } from '../apps/web/src/App/AppShell/AppHeader/ThemeToggle/constants.js';
 import { MOTION_ATTRIBUTE, MOTIONS } from '../apps/web/src/design-system/motion/constants.js';
@@ -541,6 +545,29 @@ test.describe('a player signed in', () => {
 
     await expect.poll(() => api.account.settings).toMatchObject({ showsCoordinates: false });
     await expect(getSwitch({ page, key: 'showsCoordinates' })).not.toBeChecked();
+  });
+
+  test('gives the account the last change before it signs out', async ({ page }) => {
+    const api = await answerAccountApi({ page, account: { settings: {} }, isSignedIn: true });
+    await page.goto(ROUTE_PATHS.settings);
+    await expect.poll(() => api.account.settings).toMatchObject({ autoQueen: false });
+    let releaseChange;
+    const isReleased = new Promise((resolve) => (releaseChange = resolve));
+    await page.route(`**${ACCOUNT_API_PATHS.me}`, async (route) => {
+      if (route.request().method() === ACCOUNT_METHODS.change) await isReleased;
+      return route.fallback();
+    });
+    await turnOver({ page, key: 'autoQueen' });
+    const header = page.getByRole('banner');
+    await header.getByRole('button', { name: /menu du compte/i }).click();
+
+    await page.getByRole('menuitem', { name: ACCOUNT_ENTRY_TEXTS.signOut }).click();
+    releaseChange();
+
+    await expect(header.getByRole('link', { name: ACCOUNT_ENTRY_TEXTS.signIn })).toBeVisible();
+    expect(api.account.settings).toMatchObject({ autoQueen: true });
+    const lastPaths = api.requests.slice(-2).map(({ path }) => path);
+    expect(lastPaths).toEqual([ACCOUNT_API_PATHS.me, ACCOUNT_API_PATHS.signOut]);
   });
 });
 

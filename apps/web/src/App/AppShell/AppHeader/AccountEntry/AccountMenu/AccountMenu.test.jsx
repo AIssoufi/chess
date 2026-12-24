@@ -1,13 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SIGNED_IN_STORAGE_KEY } from '../../../../../account/constants.js';
+import { useAccount } from '../../../../../account/hooks/useAccount/useAccount.js';
+import { useSettingsSync } from '../../../../../account/hooks/useSettingsSync/useSettingsSync.js';
+import { syncRecordStore } from '../../../../../account/settings-sync/store.js';
 import {
   AccountTestProviders,
   markSignedIn,
   resetAccountState,
   stubAccountApi,
+  stubSettingsApi,
 } from '../../../../../account/test-utils.js';
+import { DEFAULT_SETTINGS } from '../../../../../settings/constants.js';
+import { settingsStore, updateSettings } from '../../../../../settings/store.js';
 import { AccountMenu } from './AccountMenu.jsx';
 
 /** The path of the sign-out of the API. */
@@ -243,5 +249,103 @@ describe('AccountMenu', () => {
     fireEvent.click(getMenuButton());
     openMenu();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  describe('with settings that the account has not received', () => {
+    const SYNCED_ACCOUNT = Object.freeze({ ...ACCOUNT, id: 'a1', settings: DEFAULT_SETTINGS });
+
+    /** The menu of the account that the API gives, with the settings that follow it. */
+    function SyncedMenu() {
+      useSettingsSync();
+      return <AccountMenu account={useAccount().account} />;
+    }
+
+    /** Opens the menu of the header of an app whose player is signed in. */
+    const openSyncedMenu = async () => {
+      markSignedIn();
+      render(
+        <AccountTestProviders initialEntries={['/parametres']}>
+          <SyncedMenu />
+          <PathProbe />
+        </AccountTestProviders>
+      );
+      await vi.waitFor(() => expect(getMenuButton().textContent).toContain(ACCOUNT.pseudo));
+      openMenu();
+    };
+
+    /** Presses « Se déconnecter ». */
+    const pressSignOut = () =>
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Se déconnecter' }));
+
+    /**
+     * Reads the requests that the API received.
+     *
+     * @param {import('vitest').Mock} fetchStub The stub of `fetch`.
+     */
+    const readRequests = (fetchStub) =>
+      fetchStub.mock.calls.map(([path, init]) => `${init.method} ${path}`);
+
+    beforeEach(() => settingsStore.reload());
+
+    it('gives them to the account before it signs out', async () => {
+      const api = stubSettingsApi(SYNCED_ACCOUNT);
+      await openSyncedMenu();
+      api.failure = { status: 503 };
+      await act(async () => updateSettings({ autoQueen: true }));
+      api.failure = null;
+      api.fetchStub.mockClear();
+
+      pressSignOut();
+
+      await vi.waitFor(() => expect(screen.getByTestId('path').textContent).toBe('/'));
+      expect(api.account.settings.autoQueen).toBe(true);
+      expect(readRequests(api.fetchStub)).toEqual(['PATCH /api/me', 'POST /api/auth/sign-out']);
+      expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBeNull();
+      expect(settingsStore.getState().settings.autoQueen).toBe(true);
+    });
+
+    it('waits for the change on its way with « Déconnexion… »', async () => {
+      const api = stubSettingsApi(SYNCED_ACCOUNT);
+      await openSyncedMenu();
+      const answer = api.fetchStub.getMockImplementation();
+      let release;
+      api.fetchStub.mockImplementationOnce(async (path, init) => {
+        await new Promise((resolve) => (release = resolve));
+        return answer(path, init);
+      });
+      act(() => updateSettings({ autoQueen: true }));
+
+      pressSignOut();
+      await screen.findByRole('menuitem', { name: 'Déconnexion…' });
+      expect(readRequests(api.fetchStub)).toEqual(['GET /api/me', 'PATCH /api/me']);
+      release();
+
+      await vi.waitFor(() => expect(screen.getByTestId('path').textContent).toBe('/'));
+      expect(readRequests(api.fetchStub).at(-1)).toBe('POST /api/auth/sign-out');
+      expect(api.account.settings.autoQueen).toBe(true);
+    });
+
+    it('sends no setting when nothing waits', async () => {
+      const api = stubSettingsApi(SYNCED_ACCOUNT);
+      await openSyncedMenu();
+
+      pressSignOut();
+
+      await vi.waitFor(() => expect(screen.getByTestId('path').textContent).toBe('/'));
+      expect(readRequests(api.fetchStub)).toEqual(['GET /api/me', 'POST /api/auth/sign-out']);
+    });
+
+    it('keeps them for the account when the sign-out fails', async () => {
+      const api = stubSettingsApi(SYNCED_ACCOUNT);
+      await openSyncedMenu();
+      api.failure = { status: 503 };
+      await act(async () => updateSettings({ autoQueen: true }));
+
+      pressSignOut();
+
+      expect(await screen.findByRole('alert')).not.toBeNull();
+      expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBe('true');
+      expect(syncRecordStore.read()).toEqual({ accountId: 'a1', changes: { autoQueen: true } });
+    });
   });
 });

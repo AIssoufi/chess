@@ -48,8 +48,8 @@ export function stubAccountApi(routes = {}) {
  * @property {import('vitest').Mock} fetchStub The stub of `fetch`.
  * @property {import('./api.js').Account} account The account that the API keeps, which a test may
  *   change as another device would.
- * @property {TestResponse | null} failure What the API answers in place of the account, `null`
- *   while it works.
+ * @property {TestResponse | null} failure What the API answers in place of the account and to a
+ *   sign-out, `null` while it works.
  * @property {() => unknown[]} readChanges The bodies of the changes that it received, in order.
  */
 
@@ -70,7 +70,11 @@ export function stubSettingsApi(account) {
     }
     return { body: api.account };
   };
-  const fetchStub = stubAccountApi({ [ACCOUNT_API_PATHS.me]: answer });
+  const answerSignOut = () => api.failure ?? { body: { success: true } };
+  const fetchStub = stubAccountApi({
+    [ACCOUNT_API_PATHS.me]: answer,
+    [ACCOUNT_API_PATHS.signOut]: answerSignOut,
+  });
   const readChanges = () =>
     fetchStub.mock.calls
       .filter(([, init]) => init.method === ACCOUNT_METHODS.change)
