@@ -15,7 +15,7 @@ export const ACCOUNT_API_PATHS = Object.freeze({
 });
 
 /** The methods of the requests of the accounts. */
-export const ACCOUNT_METHODS = Object.freeze({ read: 'GET', send: 'POST' });
+export const ACCOUNT_METHODS = Object.freeze({ read: 'GET', send: 'POST', change: 'PATCH' });
 
 /** The media type of the JSON bodies that the requests send and the API answers with. */
 export const JSON_MEDIA_TYPE = 'application/json';

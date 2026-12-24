@@ -8,6 +8,7 @@ import {
   isThemePreference,
   mergeSettings,
   parseStoredSettings,
+  pickSettings,
   readDevicePreferences,
   serializeSettings,
 } from './utils.js';
@@ -67,6 +68,25 @@ describe('isSettingValue', () => {
   it('refuses a call without parameters', () => {
     expect(isSettingValue()).toBe(false);
   });
+});
+
+describe('pickSettings', () => {
+  it('keeps every setting whose value fits', () => {
+    expect(pickSettings(FLIPPED_SETTINGS)).toEqual(FLIPPED_SETTINGS);
+  });
+
+  it('leaves out an unknown field and a value that does not fit', () => {
+    const value = { theme: 'light', autoQueen: 'yes', showsCoordinates: null, sounds: true };
+
+    expect(pickSettings(value)).toEqual({ theme: 'light' });
+  });
+
+  it.each([undefined, null, 'theme', 3, true, [], ['theme'], {}])(
+    'gives an empty object for %j',
+    (value) => {
+      expect(pickSettings(value)).toEqual({});
+    }
+  );
 });
 
 describe('mergeSettings', () => {

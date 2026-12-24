@@ -3,7 +3,7 @@ import { createElement, useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import { createQueryClient } from '../App/utils.js';
-import { JSON_MEDIA_TYPE } from './constants.js';
+import { ACCOUNT_API_PATHS, ACCOUNT_METHODS, JSON_MEDIA_TYPE } from './constants.js';
 import { signedInStore } from './store.js';
 
 /**
@@ -41,6 +41,42 @@ export function stubAccountApi(routes = {}) {
   });
   vi.stubGlobal('fetch', fetchStub);
   return fetchStub;
+}
+
+/**
+ * @typedef {object} SettingsApi
+ * @property {import('vitest').Mock} fetchStub The stub of `fetch`.
+ * @property {import('./api.js').Account} account The account that the API keeps, which a test may
+ *   change as another device would.
+ * @property {TestResponse | null} failure What the API answers in place of the account, `null`
+ *   while it works.
+ * @property {() => unknown[]} readChanges The bodies of the changes that it received, in order.
+ */
+
+/**
+ * Makes `fetch` answer as an API that keeps the settings of one account, as the Worker does: a
+ * change replaces the settings that it names, and the settings of the device fill the missing ones.
+ *
+ * @param {import('./api.js').Account} account The account, copied.
+ * @returns {SettingsApi} The API, whose fields the test reads and changes.
+ */
+export function stubSettingsApi(account) {
+  const answer = (init) => {
+    if (api.failure !== null) return api.failure;
+    if (init.method === ACCOUNT_METHODS.change) {
+      const { settings, initialSettings } = JSON.parse(init.body);
+      const kept = { ...initialSettings, ...api.account.settings, ...settings };
+      api.account = { ...api.account, settings: kept };
+    }
+    return { body: api.account };
+  };
+  const fetchStub = stubAccountApi({ [ACCOUNT_API_PATHS.me]: answer });
+  const readChanges = () =>
+    fetchStub.mock.calls
+      .filter(([, init]) => init.method === ACCOUNT_METHODS.change)
+      .map(([, init]) => JSON.parse(init.body));
+  const api = { fetchStub, account: { ...account }, failure: null, readChanges };
+  return api;
 }
 
 /**

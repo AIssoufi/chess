@@ -4,6 +4,7 @@ import {
   formatTooManyRequests,
   getAccountErrorMessage,
   hasErrorCode,
+  isSessionMissing,
   readErrorCode,
   readJsonBody,
   readRetryAfterS,
@@ -92,6 +93,26 @@ describe('hasErrorCode', () => {
 
     expect(hasErrorCode({ error, code: 'PSEUDO_TAKEN' })).toBe(false);
     expect(hasErrorCode({ error: null, code: 'PSEUDO_TAKEN' })).toBe(false);
+  });
+});
+
+describe('isSessionMissing', () => {
+  it.each([
+    [401, true],
+    [400, false],
+    [403, false],
+    [null, false],
+  ])('for the status %s is %s', (status, expected) => {
+    const error = new AccountRequestError({ code: 'UNAUTHORIZED', status });
+
+    expect(isSessionMissing(error)).toBe(expected);
+  });
+
+  it('is false for another error or none', () => {
+    const error = Object.assign(new Error('Other.'), { status: 401 });
+
+    expect(isSessionMissing(error)).toBe(false);
+    expect(isSessionMissing(undefined)).toBe(false);
   });
 });
 

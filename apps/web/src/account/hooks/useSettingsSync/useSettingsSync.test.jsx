@@ -1,0 +1,168 @@
+import { focusManager, onlineManager } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_SETTINGS } from '../../../settings/constants.js';
+import { settingsStore, updateSettings } from '../../../settings/store.js';
+import { syncRecordStore } from '../../settings-sync/store.js';
+import {
+  createAccountWrapper,
+  markSignedIn,
+  resetAccountState,
+  stubSettingsApi,
+} from '../../test-utils.js';
+import { useAccountSession } from '../useAccountSession/useAccountSession.js';
+import { useSettingsSync } from './useSettingsSync.js';
+
+/** An account that keeps the light theme, and every other setting of a first visit. */
+const ACCOUNT = Object.freeze({
+  id: 'a1',
+  email: 'adam@exemple.fr',
+  pseudo: 'Issoufi',
+  settings: Object.freeze({ ...DEFAULT_SETTINGS, theme: 'light' }),
+});
+
+/** The answer of an API that fails. */
+const FAILURE = Object.freeze({ status: 503, body: { code: 'ACCOUNTS_UNAVAILABLE' } });
+
+/** Reads the settings that the device shows. */
+const readShown = () => settingsStore.getState().settings;
+
+/** Opens the app, with the session that the header and the sign-in screen start and end. */
+const openApp = () =>
+  renderHook(
+    () => {
+      useSettingsSync();
+      return useAccountSession();
+    },
+    { wrapper: createAccountWrapper() }
+  );
+
+beforeEach(() => {
+  settingsStore.reload();
+});
+
+afterEach(() => {
+  resetAccountState();
+  settingsStore.reload();
+  onlineManager.setOnline(true);
+  focusManager.setFocused(undefined);
+  vi.unstubAllGlobals();
+});
+
+describe('useSettingsSync', () => {
+  it('leaves the settings of a visitor on the device', async () => {
+    const api = stubSettingsApi(ACCOUNT);
+    openApp();
+
+    await act(async () => updateSettings({ autoQueen: true }));
+
+    expect(readShown()).toEqual({ ...DEFAULT_SETTINGS, autoQueen: true });
+    expect(api.fetchStub).not.toHaveBeenCalled();
+    expect(localStorage.getItem('ec-settings-sync')).toBeNull();
+  });
+
+  it('shows the settings of the account at the opening', async () => {
+    stubSettingsApi(ACCOUNT);
+    markSignedIn();
+
+    openApp();
+
+    await waitFor(() => expect(readShown()).toEqual(ACCOUNT.settings));
+  });
+
+  it('replaces the settings of the device at the sign-in, then sends each change', async () => {
+    const api = stubSettingsApi(ACCOUNT);
+    updateSettings({ theme: 'dark', autoQueen: true });
+    const { result } = openApp();
+
+    act(() => result.current.startSession());
+    await waitFor(() => expect(readShown()).toEqual(ACCOUNT.settings));
+    act(() => updateSettings({ showsCoordinates: false }));
+
+    await waitFor(() => expect(api.account.settings.showsCoordinates).toBe(false));
+    expect(api.readChanges()).toEqual([
+      { settings: { showsCoordinates: false }, initialSettings: {} },
+    ]);
+  });
+
+  it('gives the settings of the device to an account that keeps none', async () => {
+    const api = stubSettingsApi({ ...ACCOUNT, settings: {} });
+    updateSettings({ theme: 'dark', autoQueen: true });
+    markSignedIn();
+
+    openApp();
+
+    const expected = { ...DEFAULT_SETTINGS, theme: 'dark', autoQueen: true };
+    await waitFor(() => expect(api.account.settings).toEqual(expected));
+    expect(readShown()).toEqual(expected);
+  });
+
+  it('keeps the settings shown after a sign-out, and sends the account nothing more', async () => {
+    const api = stubSettingsApi(ACCOUNT);
+    markSignedIn();
+    const { result } = openApp();
+    await waitFor(() => expect(readShown().theme).toBe('light'));
+
+    act(() => result.current.endSession());
+    expect(readShown()).toEqual(ACCOUNT.settings);
+    await act(async () => updateSettings({ autoQueen: true }));
+
+    expect(readShown().autoQueen).toBe(true);
+    expect(api.readChanges()).toEqual([]);
+    expect(localStorage.getItem('ec-settings-sync')).toBeNull();
+
+    act(() => result.current.startSession());
+    await waitFor(() => expect(readShown()).toEqual(ACCOUNT.settings));
+    expect(api.readChanges()).toEqual([]);
+  });
+
+  it.each([
+    ['the network', () => onlineManager.setOnline(false), () => onlineManager.setOnline(true)],
+    ['the player', () => focusManager.setFocused(false), () => focusManager.setFocused(true)],
+  ])('sends the changes that wait when %s comes back', async (_, leave, comeBack) => {
+    const api = stubSettingsApi(ACCOUNT);
+    markSignedIn();
+    openApp();
+    await waitFor(() => expect(readShown().theme).toBe('light'));
+    act(leave);
+    api.failure = FAILURE;
+    await act(async () => updateSettings({ theme: 'dark' }));
+    await waitFor(() => expect(api.readChanges()).toHaveLength(1));
+    expect(api.account.settings.theme).toBe('light');
+
+    api.failure = null;
+    act(comeBack);
+
+    await waitFor(() => expect(api.account.settings.theme).toBe('dark'));
+    expect(readShown().theme).toBe('dark');
+  });
+
+  it('keeps the changes of a session that expired for the next sign-in', async () => {
+    const api = stubSettingsApi(ACCOUNT);
+    markSignedIn();
+    const { result } = openApp();
+    await waitFor(() => expect(readShown().theme).toBe('light'));
+
+    api.failure = { status: 401, body: { code: 'UNAUTHORIZED' } };
+    act(() => updateSettings({ theme: 'dark' }));
+    await waitFor(() => expect(localStorage.getItem('ec-signed-in')).toBeNull());
+    expect(syncRecordStore.read()).toEqual({ accountId: 'a1', changes: { theme: 'dark' } });
+
+    api.failure = null;
+    act(() => result.current.startSession());
+    await waitFor(() => expect(api.account.settings.theme).toBe('dark'));
+    expect(readShown().theme).toBe('dark');
+  });
+
+  it('stops listening once unmounted', async () => {
+    const api = stubSettingsApi(ACCOUNT);
+    markSignedIn();
+    const { unmount } = openApp();
+    await waitFor(() => expect(readShown().theme).toBe('light'));
+
+    unmount();
+    await act(async () => updateSettings({ theme: 'dark' }));
+
+    expect(api.readChanges()).toEqual([]);
+  });
+});

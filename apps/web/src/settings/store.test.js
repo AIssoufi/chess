@@ -376,6 +376,67 @@ describe('createSettingsStore', () => {
     });
   });
 
+  describe('subscribeToUpdates', () => {
+    it('gives the changes of the player that fit, until it is unsubscribed', () => {
+      stubDeviceMedia();
+      const store = createSettingsStore();
+      const listener = vi.fn();
+      const unsubscribe = store.subscribeToUpdates(listener);
+
+      store.update({ theme: 'light', autoQueen: 'yes', sounds: true });
+      unsubscribe();
+      store.update({ theme: 'dark' });
+
+      expect(listener.mock.calls).toEqual([[{ theme: 'light' }]]);
+    });
+
+    it('stays silent for the settings of the account and those of another tab', () => {
+      stubDeviceMedia();
+      const store = createSettingsStore();
+      const listener = vi.fn();
+      store.subscribeToUpdates(listener);
+
+      store.adopt({ theme: 'light' });
+      storeSettings({ ...DEFAULT_SETTINGS, autoQueen: true });
+      store.reload();
+
+      expect(listener).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('adopt', () => {
+    it('shows and keeps the settings that fit, and leaves the others as they are', () => {
+      stubDeviceMedia();
+      storeSettings({ ...DEFAULT_SETTINGS, autoQueen: true });
+      const store = createSettingsStore();
+      const listener = vi.fn();
+      store.subscribe(listener);
+
+      store.adopt({ theme: 'light', showsCoordinates: 'no' });
+
+      const expected = { ...DEFAULT_SETTINGS, theme: 'light', autoQueen: true };
+      expect(store.getState().settings).toEqual(expected);
+      expect(createSettingsStore().getState().settings).toEqual(expected);
+      expect(readShown().theme).toBe('light');
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([undefined, null, {}, 'light', { theme: 'system' }])(
+      'changes and keeps nothing for %j, which the device already shows',
+      (settings) => {
+        stubDeviceMedia();
+        const store = createSettingsStore();
+        const listener = vi.fn();
+        store.subscribe(listener);
+
+        store.adopt(settings);
+
+        expect(listener).not.toHaveBeenCalled();
+        expect(localStorage).toHaveLength(0);
+      }
+    );
+  });
+
   describe('reload', () => {
     it('reads the settings and the device again', () => {
       const device = stubDeviceMedia();

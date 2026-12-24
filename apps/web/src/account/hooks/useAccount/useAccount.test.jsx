@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SIGNED_IN_STORAGE_KEY } from '../../constants.js';
+import { syncRecordStore } from '../../settings-sync/store.js';
 import { signedInStore } from '../../store.js';
 import {
   createAccountWrapper,
@@ -36,6 +37,32 @@ describe('useAccount', () => {
 
     expect(result.current.status).toBe('pending');
     await waitFor(() => expect(result.current).toEqual({ status: 'signedIn', account: ACCOUNT }));
+  });
+
+  it('gives the settings that this device changed before it asked, not yet received', async () => {
+    const account = { ...ACCOUNT, settings: { theme: 'light', showCoordinates: true } };
+    stubAccountApi({ '/api/me': { body: account } });
+    markSignedIn();
+    syncRecordStore.follow(ACCOUNT.id);
+    syncRecordStore.add({ theme: 'dark' });
+
+    const { result } = renderHook(useAccount, { wrapper: createAccountWrapper() });
+
+    await waitFor(() =>
+      expect(result.current.account?.settings).toEqual({ theme: 'dark', showCoordinates: true })
+    );
+  });
+
+  it('leaves out the changes that wait for another account', async () => {
+    const account = { ...ACCOUNT, settings: { theme: 'light' } };
+    stubAccountApi({ '/api/me': { body: account } });
+    markSignedIn();
+    syncRecordStore.follow('user-2');
+    syncRecordStore.add({ theme: 'dark' });
+
+    const { result } = renderHook(useAccount, { wrapper: createAccountWrapper() });
+
+    await waitFor(() => expect(result.current).toEqual({ status: 'signedIn', account }));
   });
 
   it('forgets a session that the API no longer knows', async () => {

@@ -2,19 +2,23 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import { fetchAccount } from '../../api.js';
 import { ACCOUNT_QUERY_KEY } from '../../constants.js';
+import { syncRecordStore } from '../../settings-sync/store.js';
+import { withChanges } from '../../settings-sync/utils.js';
 import { signedInStore } from '../../store.js';
 import { getAccountState } from './utils.js';
 
 /**
  * Reads the account of the player, and forgets the session of this browser when the API says it
- * has none, as after it expired.
+ * has none, as after it expired. The settings of the account hold the changes that this device had
+ * not sent yet when it asked.
  *
  * @returns {Promise<import('../../api.js').Account | null>} The account, `null` without a session.
  */
 async function loadAccount() {
+  const record = syncRecordStore.read();
   const account = await fetchAccount();
   if (account === null) signedInStore.set(false);
-  return account;
+  return withChanges({ account, record });
 }
 
 /**

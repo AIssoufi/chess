@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { ACCOUNT_QUERY_KEY } from '../../constants.js';
+import { syncRecordStore } from '../../settings-sync/store.js';
 import { signedInStore } from '../../store.js';
 
 /**
@@ -8,7 +9,7 @@ import { signedInStore } from '../../store.js';
  * @property {() => void} startSession Tells the app that a session started, after a sign-in, a
  *   sign-up or the link of a confirmation e-mail: it reads the account again.
  * @property {() => void} endSession Tells the app that the session ended, after a sign-out or a new
- *   password: every screen shows a visitor again.
+ *   password: every screen shows a visitor again, and the device forgets whose settings it shows.
  */
 
 /**
@@ -33,6 +34,7 @@ export function useAccountSession() {
 
   const endSession = useCallback(() => {
     signedInStore.set(false);
+    syncRecordStore.forget();
     queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
   }, [queryClient]);
 

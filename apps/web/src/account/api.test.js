@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  changeAccountSettings,
   fetchAccount,
   requestPasswordReset,
   resetPassword,
@@ -159,5 +160,47 @@ describe('the requests of the forms', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
 
     expect(await signOut()).toBeNull();
+  });
+});
+
+describe('changeAccountSettings', () => {
+  it('sends the changes and the settings of the device, and gives the account', async () => {
+    const account = { ...ACCOUNT, settings: { theme: 'light', autoQueen: true } };
+    const fetchStub = stubAccountApi({ '/api/me': { body: account } });
+
+    const answer = await changeAccountSettings({
+      settings: { theme: 'light' },
+      initialSettings: { autoQueen: true },
+    });
+
+    expect(answer).toEqual(account);
+    expect(fetchStub.mock.calls[0][1]).toMatchObject({
+      method: 'PATCH',
+      credentials: 'same-origin',
+    });
+    expect(readRequestBody({ fetchStub, path: '/api/me' })).toEqual({
+      settings: { theme: 'light' },
+      initialSettings: { autoQueen: true },
+    });
+  });
+
+  it('sends no setting without parameters', async () => {
+    const fetchStub = stubAccountApi({ '/api/me': { body: ACCOUNT } });
+
+    await changeAccountSettings();
+
+    expect(readRequestBody({ fetchStub, path: '/api/me' })).toEqual({
+      settings: {},
+      initialSettings: {},
+    });
+  });
+
+  it('gives the error of a session that ended, unlike the reading of the account', async () => {
+    stubAccountApi({ '/api/me': { status: 401, body: { code: 'UNAUTHORIZED' } } });
+
+    await expect(changeAccountSettings({ settings: { theme: 'light' } })).rejects.toMatchObject({
+      code: 'UNAUTHORIZED',
+      status: 401,
+    });
   });
 });
