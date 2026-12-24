@@ -51,9 +51,11 @@ holds only the settings that the account has received.
   account) until the account has received it. It is sent again when the network or the page comes
   back and at the next opening, and wins over the older value of the account. For one setting
   changed on two devices, the change that reaches the account last wins.
-- **After a sign-out**, the device keeps the settings it shows and forgets the account with the
-  changes that it did not send. After a session that expired, those changes wait for the next
-  sign-in to the same account. A change made while signed out never reaches an account.
+- **A sign-out** first sends the account the changes that wait, for 2 seconds at most. The device
+  then keeps the settings it shows and forgets the account with the changes that it could not send.
+  After a session that expired or a new password, those changes wait for the next sign-in to the
+  same account: the changes of a new session are kept apart from them until the API says whose
+  session it is. A change made while signed out never reaches an account.
 - **Reduced motion asked by the system** is not a choice of the player, so it stays on the device
   (#339).
 - **A kept value that the app cannot read** gives the default of that setting alone.
