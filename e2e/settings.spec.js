@@ -548,6 +548,33 @@ test.describe('a player signed in', () => {
     await expect(getSwitch({ page, key: 'showsCoordinates' })).not.toBeChecked();
   });
 
+  test('gives the account what changed on a page opened without network, once it is back', async ({
+    page,
+  }) => {
+    const api = await answerAccountApi({ page, account: { settings: {} }, isSignedIn: true });
+    // The page itself needs the network of the test, and Firefox fires no `online` event when
+    // Playwright gives the network back: the browser only says that it has none.
+    await page.addInitScript(() => {
+      let isOnline = false;
+      Object.defineProperty(Navigator.prototype, 'onLine', { get: () => isOnline });
+      window.addEventListener('online', () => (isOnline = true), { capture: true });
+    });
+    await page.goto(ROUTE_PATHS.settings);
+    await turnOver({ page, key: 'autoQueen' });
+    const header = page.getByRole('banner');
+    const signInLink = header.getByRole('link', { name: HEADER_SIGN_IN_NAME });
+    const menuButton = header.getByRole('button', { name: MENU_BUTTON_NAME });
+    await expect(signInLink).toHaveCount(0);
+    await expect(menuButton).toHaveCount(0);
+    expect(api.requests).toEqual([]);
+
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
+    await expect(menuButton).toBeVisible();
+    await expect.poll(() => api.account.settings).toMatchObject({ autoQueen: true });
+    await expect(getSwitch({ page, key: 'autoQueen' })).toBeChecked();
+  });
+
   test('gives the account the last change before it signs out', async ({ page }) => {
     const api = await answerAccountApi({ page, account: { settings: {} }, isSignedIn: true });
     await page.goto(ROUTE_PATHS.settings);
