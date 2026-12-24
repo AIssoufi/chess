@@ -59,10 +59,10 @@ describe('Privacy', () => {
     expect(screen.getByText(/^Ce que le site garde/).textContent).toBe(
       'Ce que le site garde, et ce qu’il ne garde pas, avec et sans compte.'
     );
-    const date = screen.getByText('23 décembre 2026');
+    const date = screen.getByText('24 décembre 2026');
     expect(date.tagName).toBe('TIME');
-    expect(date.getAttribute('datetime')).toBe('2026-12-23');
-    expect(date.parentElement.textContent).toBe(`Mise à jour${NO_BREAK_SPACE}: 23 décembre 2026`);
+    expect(date.getAttribute('datetime')).toBe('2026-12-24');
+    expect(date.parentElement.textContent).toBe(`Mise à jour${NO_BREAK_SPACE}: 24 décembre 2026`);
   });
 
   it('writes the date of the update as players read the date that `<time>` reads', () => {
@@ -121,7 +121,12 @@ describe('Privacy', () => {
     ]) {
       expect(text).toContain(kept);
     }
-    expect(text).toContain('Vos parties et vos réglages restent sur votre appareil');
+    expect(text).toContain('Vos parties restent sur votre appareil, même avec un compte.');
+    // The sentences that the owner approved, word for word (#512).
+    expect(text).toContain(
+      'Nous gardons aussi vos réglages, dont le thème, pour que vous les retrouviez sur vos ' +
+        'autres appareils. Après une déconnexion, ils restent sur l’appareil.'
+    );
     expect(text).toContain('ni votre photo de profil, ni votre navigateur, ni votre adresse IP');
     expect(text).toContain(
       'Cette empreinte est effacée une demi-heure au plus après votre dernière demande.'

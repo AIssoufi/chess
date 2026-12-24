@@ -25,19 +25,19 @@ export const PRIVACY_TEXTS = Object.freeze({
   /** The words before the date of the last update. */
   updatedLabel: 'Mise à jour\u00a0:',
   /** The date of the last update, as `<time>` reads it: change it with each change of the texts. */
-  updatedOn: '2026-12-23',
+  updatedOn: '2026-12-24',
   /** That date, as players read it. */
-  updatedOnLabel: '23 décembre 2026',
+  updatedOnLabel: '24 décembre 2026',
 });
 
 /**
  * The sections of the privacy policy, in order: what the site keeps without an account and with
  * one, the e-mails (Resend), the cookies, where the data are and for how long (Cloudflare), and
  * the rights of the player. Each sentence says only what the code does today (#492): a function to
- * come, such as the history of the games, the settings of the account, the sign-in with Google or
- * GitHub or the deletion from the settings, brings its sentences with it. The owner settles this
- * legal text (#416, #492). The durations come from `apps/server/src/auth/constants.js` and from
- * the retention of Cloudflare and of Resend (docs/account-deletion.md).
+ * come, such as the history of the games, the sign-in with Google or GitHub or the deletion from
+ * the settings, brings its sentences with it, which the owner settled (#416, #492, #512). The
+ * durations come from `apps/server/src/auth/constants.js` and from the retention of Cloudflare and
+ * of Resend (docs/account-deletion.md).
  *
  * @type {readonly import('./types.js').PrivacySectionEntry[]}
  */
@@ -71,12 +71,14 @@ export const PRIVACY_SECTIONS = Object.freeze([
           'passe, nous gardons aussi le code du lien, valable une heure.',
       ]),
       Object.freeze([
-        'Vos parties et vos réglages restent sur votre appareil, même avec un compte. Nous ne ' +
-          'gardons ni votre photo de profil, ni votre navigateur, ni votre adresse IP. Pour ' +
-          'limiter les demandes répétées (connexion, création de compte, e-mails), nous gardons ' +
-          'une empreinte de votre adresse IP, calculée avec une clé secrète, sans laquelle elle ' +
-          'ne permet pas de la retrouver. Cette empreinte est effacée une demi-heure au plus ' +
-          'après votre dernière demande.',
+        'Vos parties restent sur votre appareil, même avec un compte. Nous gardons aussi vos ' +
+          'réglages, dont le thème, pour que vous les retrouviez sur vos autres appareils. ' +
+          'Après une déconnexion, ils restent sur l’appareil. Nous ne gardons ni votre photo de ' +
+          'profil, ni votre navigateur, ni votre adresse IP. Pour limiter les demandes répétées ' +
+          '(connexion, création de compte, e-mails), nous gardons une empreinte de votre ' +
+          'adresse IP, calculée avec une clé secrète, sans laquelle elle ne permet pas de la ' +
+          'retrouver. Cette empreinte est effacée une demi-heure au plus après votre dernière ' +
+          'demande.',
       ]),
     ]),
   }),
