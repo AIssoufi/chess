@@ -10,6 +10,7 @@ export const SAMPLE_ACCOUNT = Object.freeze({
   emailVerified: true,
   pseudo: 'Issoufi',
   createdAt: '2026-12-09T10:00:00.000Z',
+  settings: Object.freeze({}),
 });
 
 /** The HTTP status of the answers of the API: a success, so that no console error fails a test. */

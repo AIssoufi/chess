@@ -1,3 +1,4 @@
+import { SIGNED_IN_STORAGE_KEY } from '../apps/web/src/account/constants.js';
 import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEME_TOGGLE_LABELS } from '../apps/web/src/App/AppShell/AppHeader/ThemeToggle/constants.js';
 import { MOTION_ATTRIBUTE, MOTIONS } from '../apps/web/src/design-system/motion/constants.js';
@@ -18,6 +19,7 @@ import {
   SWITCH_TEXTS,
 } from '../apps/web/src/routes/Settings/constants.js';
 import { SETTINGS_STORAGE_KEY } from '../apps/web/src/settings/constants.js';
+import { answerAccountApi } from './helpers/account/utils.js';
 import { AA_NON_TEXT_CONTRAST_RATIO } from './helpers/contrast/constants.js';
 import { getWorstContrast } from './helpers/contrast/utils.js';
 import { expect, test } from './helpers/fixtures.js';
@@ -500,6 +502,46 @@ test.describe('with the keyboard', () => {
       }
     });
   }
+});
+
+test.describe('a player signed in', () => {
+  test.use({ colorScheme: 'dark', serviceWorkers: 'block' });
+
+  test('finds the settings of the account, and gives it each change', async ({ page }) => {
+    const settings = {
+      theme: THEMES.light,
+      showsCoordinates: false,
+      showsLegalMoves: true,
+      autoQueen: true,
+      flipsBoardInLocalGame: false,
+      reducesMotion: false,
+    };
+    const api = await answerAccountApi({ page, account: { settings }, isSignedIn: true });
+
+    await page.goto(ROUTE_PATHS.settings);
+
+    await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, THEMES.light);
+    await expect(getThemeTile({ page, name: 'Clair' })).toHaveAttribute('aria-checked', 'true');
+    await expect(getSwitch({ page, key: 'showsCoordinates' })).not.toBeChecked();
+    await expect(getSwitch({ page, key: 'autoQueen' })).toBeChecked();
+
+    await turnOver({ page, key: 'autoQueen' });
+    await expect.poll(() => api.account.settings).toEqual({ ...settings, autoQueen: false });
+  });
+
+  test('gives the settings of the device to an account that keeps none', async ({ page }) => {
+    const api = await answerAccountApi({ page });
+    await page.goto(ROUTE_PATHS.settings);
+    await turnOver({ page, key: 'showsCoordinates' });
+    expect(api.requests).toEqual([]);
+
+    api.isSignedIn = true;
+    await page.evaluate((key) => localStorage.setItem(key, 'true'), SIGNED_IN_STORAGE_KEY);
+    await page.reload();
+
+    await expect.poll(() => api.account.settings).toMatchObject({ showsCoordinates: false });
+    await expect(getSwitch({ page, key: 'showsCoordinates' })).not.toBeChecked();
+  });
 });
 
 test('keeps the settings in one versioned entry, the theme apart', async ({ page }) => {
