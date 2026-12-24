@@ -6,7 +6,7 @@ import { HeroBoard } from './HeroBoard/HeroBoard.jsx';
 import './HomeHero.css';
 
 /**
- * The top of the home: the "Gratuit et open source" pill, the title of the page, its lead, the
+ * The top of the home: the "Gratuit et sans publicité" pill, the title of the page, its lead, the
  * main action and the board of the hero, side by side on a wide screen and one above the other
  * under 720 px, where the line on the rules is left out. "Jouer maintenant" opens the local game,
  * and « Créer un compte », for a visitor only (#301), the sign-up. Until online play, the title
@@ -23,7 +23,7 @@ export function HomeHero({ showsSignUp = false }) {
       <div className="home-hero__text">
         <p className="home-hero__pill">
           <span className="ec-dot ec-dot--online" aria-hidden="true" />
-          Gratuit et open source
+          Gratuit et sans publicité
         </p>
         <h1 className="home-hero__title">{HERO_TITLE}</h1>
         <p className="home-hero__lead">
