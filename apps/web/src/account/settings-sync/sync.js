@@ -16,7 +16,8 @@ import { getSettingsToGive, getSettingsToShow, hasSettings } from './utils.js';
  *   Gives the account the changes that the player just made on this device, while signed in.
  * @property {() => Promise<void>} send Sends what the account has not received, after the request
  *   still on its way if there is one. What the API did not take, as without network, waits for the
- *   next call.
+ *   next call. When the API never gave the account, it is asked again first: `takeAccount` then
+ *   sends what waits for it.
  * @property {() => Promise<void>} sendBeforeSignOut Sends what the account has not received while
  *   the session still allows it. It never fails and never lasts more than
  *   `SIGN_OUT_SEND_LIMIT_MS`, so that nothing holds the sign-out, and it is done at once when
@@ -144,7 +145,18 @@ export function createSettingsSync({ queryClient }) {
     }
   };
 
+  /**
+   * Asks the API for the account of the session when it never gave it, as after an opening without
+   * network. There is one reading at a time: TanStack Query joins the one at work, which hears of
+   * the same moments by itself, and it asks nothing for a visitor, whose query is disabled.
+   */
+  const askMissingAccount = () => {
+    const isMissing = queryClient.getQueryData(ACCOUNT_QUERY_KEY) === undefined;
+    if (isMissing) queryClient.refetchQueries({ queryKey: ACCOUNT_QUERY_KEY });
+  };
+
   const send = () => {
+    askMissingAccount();
     current.isAsked = true;
     current.sending ??= sendAll(current);
     return current.sending;

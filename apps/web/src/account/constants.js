@@ -24,6 +24,14 @@ export const JSON_MEDIA_TYPE = 'application/json';
 export const ACCOUNT_QUERY_KEY = Object.freeze(['account']);
 
 /**
+ * How long the app waits before it asks for the account again when the API did not give it, after
+ * each request that failed, in milliseconds: the delays of the mockups for a connection that comes
+ * back by itself. After the last one it no longer asks by itself, only when the network or the page
+ * comes back, or after a change of a setting (docs/accounts.md, « The settings »).
+ */
+export const ACCOUNT_RETRY_DELAYS_MS = Object.freeze([1000, 2000, 4000, 8000, 16_000]);
+
+/**
  * The key of `localStorage` under which the app remembers that this browser signed in, so that it
  * asks `/api/me` for the account only then: a visitor sends no request, even offline, and the
  * browser logs no 401. It holds no personal data, and the session itself stays in its `HttpOnly`

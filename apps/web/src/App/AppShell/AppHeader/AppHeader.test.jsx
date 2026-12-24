@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ACCOUNT_API_PATHS } from '../../../account/constants.js';
+import { ACCOUNT_API_PATHS, ACCOUNT_RETRY_DELAYS_MS } from '../../../account/constants.js';
 import {
   AccountTestProviders,
   createAccountWrapper,
@@ -18,6 +18,8 @@ import { AppHeader } from './AppHeader.jsx';
 afterEach(() => {
   document.documentElement.removeAttribute(THEME_ATTRIBUTE);
   resetAccountState();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -131,5 +133,70 @@ describe('AppHeader', () => {
     const header = getHeader();
     expect(within(header).getByRole('link', { name: 'Paramètres' })).not.toBeNull();
     expect(within(header).queryByRole('button', { name: /menu du compte/ })).toBeNull();
+  });
+
+  describe('when the app reads the account later', () => {
+    /** Expects what the header shows of a player whose account is not read yet. */
+    const expectPendingHeader = () => {
+      const header = getHeader();
+      const actions = header.querySelector('.app-header__actions');
+      expect(actions.childElementCount).toBe(3);
+      expect(within(header).getByRole('link', { name: 'Paramètres' })).not.toBeNull();
+      expect(within(header).queryByRole('link', { name: 'Se connecter' })).toBeNull();
+      expect(within(header).queryByRole('button', { name: /menu du compte/ })).toBeNull();
+    };
+
+    /** Expects the menu of the account, which holds the link to the settings from then on. */
+    const expectAccountHeader = () => {
+      const header = getHeader();
+      expect(
+        within(header).getByRole('button', { name: 'Issoufi, menu du compte' })
+      ).not.toBeNull();
+      expect(within(header).queryByRole('link', { name: 'Paramètres' })).toBeNull();
+    };
+
+    /**
+     * Opens the page of a player signed in, whose account the API gives.
+     *
+     * @returns {import('vitest').Mock} The stub of `fetch`.
+     */
+    const openSignedIn = () => {
+      vi.useFakeTimers();
+      stubDeviceAppearance(DEVICE_APPEARANCES.dark);
+      const fetchStub = stubAccountApi({
+        [ACCOUNT_API_PATHS.me]: { body: { email: 'adam@exemple.fr', pseudo: 'Issoufi' } },
+      });
+      markSignedIn();
+      return fetchStub;
+    };
+
+    it('shows the menu at the next attempt after an error of the server', async () => {
+      const fetchStub = openSignedIn();
+      fetchStub.mockImplementationOnce(async () => Response.json({}, { status: 500 }));
+      render(<AppHeader />, { wrapper: createAccountWrapper() });
+
+      await act(() => vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_DELAYS_MS[0] - 1));
+      expectPendingHeader();
+      await act(() => vi.advanceTimersByTimeAsync(ACCOUNT_RETRY_DELAYS_MS[0]));
+
+      expectAccountHeader();
+      expect(fetchStub).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows the menu once the network is back, on a page opened without it', async () => {
+      const fetchStub = openSignedIn();
+      const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+      render(<AppHeader />, { wrapper: createAccountWrapper() });
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expectPendingHeader();
+      expect(fetchStub).not.toHaveBeenCalled();
+
+      onLine.mockReturnValue(true);
+      act(() => window.dispatchEvent(new Event('online')));
+      await act(() => vi.advanceTimersByTimeAsync(0));
+
+      expectAccountHeader();
+      expect(fetchStub).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -48,9 +48,10 @@ export function stubAccountApi(routes = {}) {
  * @property {import('vitest').Mock} fetchStub The stub of `fetch`.
  * @property {import('./api.js').Account} account The account that the API keeps, which a test may
  *   change as another device would.
- * @property {TestResponse | null} failure What the API answers in place of the account and to a
- *   sign-out, `null` while it works.
+ * @property {TestResponse | Error | null} failure What the API answers in place of the account and
+ *   to a sign-out, or the error that `fetch` throws without network; `null` while it works.
  * @property {() => unknown[]} readChanges The bodies of the changes that it received, in order.
+ * @property {() => number} countReadings How many times it was asked for the account.
  */
 
 /**
@@ -61,8 +62,14 @@ export function stubAccountApi(routes = {}) {
  * @returns {SettingsApi} The API, whose fields the test reads and changes.
  */
 export function stubSettingsApi(account) {
+  /** Gives the answer of a failure, `null` while the API works. */
+  const fail = () => {
+    if (api.failure instanceof Error) throw api.failure;
+    return api.failure;
+  };
   const answer = (init) => {
-    if (api.failure !== null) return api.failure;
+    const failure = fail();
+    if (failure !== null) return failure;
     if (init.method === ACCOUNT_METHODS.change) {
       const { settings, initialSettings } = JSON.parse(init.body);
       const kept = { ...initialSettings, ...api.account.settings, ...settings };
@@ -70,16 +77,18 @@ export function stubSettingsApi(account) {
     }
     return { body: api.account };
   };
-  const answerSignOut = () => api.failure ?? { body: { success: true } };
+  const answerSignOut = () => fail() ?? { body: { success: true } };
   const fetchStub = stubAccountApi({
     [ACCOUNT_API_PATHS.me]: answer,
     [ACCOUNT_API_PATHS.signOut]: answerSignOut,
   });
+  /** @param {string} method One of `ACCOUNT_METHODS`. */
+  const findRequests = (method) =>
+    fetchStub.mock.calls.map(([, init]) => init).filter((init) => init.method === method);
   const readChanges = () =>
-    fetchStub.mock.calls
-      .filter(([, init]) => init.method === ACCOUNT_METHODS.change)
-      .map(([, init]) => JSON.parse(init.body));
-  const api = { fetchStub, account: { ...account }, failure: null, readChanges };
+    findRequests(ACCOUNT_METHODS.change).map((init) => JSON.parse(init.body));
+  const countReadings = () => findRequests(ACCOUNT_METHODS.read).length;
+  const api = { fetchStub, account: { ...account }, failure: null, readChanges, countReadings };
   return api;
 }
 

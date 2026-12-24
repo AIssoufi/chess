@@ -1,11 +1,16 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { focusManager, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
+import {
+  readOnlineStatus,
+  subscribeToNetworkReturn,
+} from '../../../hooks/useOnlineStatus/utils.js';
+import { settingsStore } from '../../../settings/store.js';
 import { fetchAccount } from '../../api.js';
-import { ACCOUNT_QUERY_KEY } from '../../constants.js';
+import { ACCOUNT_QUERY_KEY, ACCOUNT_RETRY_DELAYS_MS } from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
 import { withChanges } from '../../settings-sync/utils.js';
 import { signedInStore } from '../../store.js';
-import { getAccountState } from './utils.js';
+import { askPatiently, getAccountState } from './utils.js';
 
 /**
  * Reads the account of the player. Its settings hold the changes that this device had not sent yet
@@ -46,12 +51,56 @@ async function loadAccount(context) {
   return confirmedAccount;
 }
 
+/** Tells whether the account may be asked for: the device has a network and shows the page. */
+const canAskAccount = () => readOnlineStatus() && focusManager.isFocused();
+
+/**
+ * Calls a function at each moment when the account is worth asking for again: the network or the
+ * page comes back, or the player changes a setting.
+ *
+ * @param {() => void} onMoment What to call, with no argument.
+ * @returns {() => void} What stops the calls.
+ */
+function subscribeToAccountMoments(onMoment) {
+  const unsubscribes = [
+    subscribeToNetworkReturn(onMoment),
+    focusManager.subscribe((isPageBack) => {
+      if (isPageBack) onMoment();
+    }),
+    settingsStore.subscribeToUpdates(() => onMoment()),
+  ];
+  return () => {
+    for (const unsubscribe of unsubscribes) unsubscribe();
+  };
+}
+
+/**
+ * Reads the account of the player once the device has a network and shows the page. An account that
+ * the app does not know yet is asked for again after each of `ACCOUNT_RETRY_DELAYS_MS`; one that it
+ * knows is not, since the screens have it. The `retry` of TanStack Query would not do: it believes
+ * that a page opened without network has one, and goes on waiting when the network comes back.
+ *
+ * @param {import('@tanstack/react-query').QueryFunctionContext} context The context of the query.
+ * @returns {Promise<import('../../api.js').Account | null>} The account, `null` without a session.
+ */
+function loadAccountPatiently(context) {
+  const isMissing = context.client.getQueryData(ACCOUNT_QUERY_KEY) === undefined;
+  return askPatiently({
+    ask: () => loadAccount(context),
+    delaysMs: isMissing ? ACCOUNT_RETRY_DELAYS_MS : [],
+    canAsk: canAskAccount,
+    subscribeToRestart: subscribeToAccountMoments,
+    getSignal: () => context.signal,
+  });
+}
+
 /**
  * Tells who plays: a visitor, or the signed-in player with the account that `GET /api/me` gives,
  * which TanStack Query keeps for every screen (docs/architecture/web-app.md). The app asks
- * the API only while this browser remembers a session, so a visitor sends no request. It renders
- * again on a sign-in or a sign-out, in this tab or another one. It needs a `QueryClientProvider`
- * around it, as `App` gives.
+ * the API only while this browser remembers a session, so a visitor sends no request. When the API
+ * does not give the account, the app asks a few times more by itself, then when `useSettingsSync`
+ * says so; the player stays pending until then. It renders again on a sign-in or a sign-out, in
+ * this tab or another one. It needs a `QueryClientProvider` around it, as `App` gives.
  *
  * @returns {import('./utils.js').AccountState} The status and the account.
  * @example
@@ -62,7 +111,7 @@ export function useAccount() {
   const isSignedIn = useSyncExternalStore(signedInStore.subscribe, signedInStore.getState);
   const { data } = useQuery({
     queryKey: ACCOUNT_QUERY_KEY,
-    queryFn: loadAccount,
+    queryFn: loadAccountPatiently,
     enabled: isSignedIn,
   });
 

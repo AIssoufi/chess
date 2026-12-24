@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readOnlineStatus, subscribeToOnlineStatus } from './utils.js';
+import { readOnlineStatus, subscribeToNetworkReturn, subscribeToOnlineStatus } from './utils.js';
 
 describe('readOnlineStatus', () => {
   it('reads a device with a network as online', () => {
@@ -62,6 +62,43 @@ describe('subscribeToOnlineStatus', () => {
     vi.stubGlobal('window', fakeWindow);
 
     const stop = subscribeToOnlineStatus(vi.fn());
+
+    expect(() => stop()).not.toThrow();
+  });
+});
+
+describe('subscribeToNetworkReturn', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('calls back with nothing when the device finds its network, until it stops', () => {
+    const onReturn = vi.fn();
+
+    const stop = subscribeToNetworkReturn(onReturn);
+    window.dispatchEvent(new Event('online'));
+    window.dispatchEvent(new Event('online'));
+    expect(onReturn.mock.calls).toEqual([[], []]);
+
+    stop();
+    window.dispatchEvent(new Event('online'));
+    expect(onReturn).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not call back when the device loses its network', () => {
+    const onReturn = vi.fn();
+
+    const stop = subscribeToNetworkReturn(onReturn);
+    window.dispatchEvent(new Event('offline'));
+    stop();
+
+    expect(onReturn).not.toHaveBeenCalled();
+  });
+
+  it('listens to nothing, and stops without an error, without a window', () => {
+    vi.stubGlobal('window', undefined);
+
+    const stop = subscribeToNetworkReturn(vi.fn());
 
     expect(() => stop()).not.toThrow();
   });

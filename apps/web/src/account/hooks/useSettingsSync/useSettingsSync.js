@@ -1,5 +1,6 @@
-import { focusManager, onlineManager, useQueryClient } from '@tanstack/react-query';
+import { focusManager, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { subscribeToNetworkReturn } from '../../../hooks/useOnlineStatus/utils.js';
 import { settingsStore } from '../../../settings/store.js';
 import { ACCOUNT_STATUSES } from '../../constants.js';
 import { getSettingsSync } from '../../settings-sync/sync.js';
@@ -9,8 +10,9 @@ import { useAccount } from '../useAccount/useAccount.js';
  * Keeps the settings of a signed-in player the same on this device and in the account
  * (docs/accounts.md, « The settings »): the device takes those of the account each time the API
  * gives it, and the account takes each change that the player makes here. A change that did not
- * reach the account is sent again when the network or the player comes back. A visitor sends
- * nothing. Mounted once, in `AppShell`; it needs a `QueryClientProvider` around it.
+ * reach the account is sent again when the network or the player comes back, and an account that the
+ * API did not give is asked for again then too, or at the next change. A visitor sends nothing.
+ * Mounted once, in `AppShell`; it needs a `QueryClientProvider` around it.
  */
 export function useSettingsSync() {
   const queryClient = useQueryClient();
@@ -30,14 +32,13 @@ export function useSettingsSync() {
     if (isVisitor) sync.leaveSession();
   }, [isVisitor, sync]);
 
-  useEffect(() => {
-    /** @param {boolean} isBack Whether the network, or the page on the screen, is back. */
-    const sendAgain = (isBack) => {
-      if (isBack) sync.send();
-    };
-    const unsubscribes = [onlineManager.subscribe(sendAgain), focusManager.subscribe(sendAgain)];
-    return () => {
-      for (const unsubscribe of unsubscribes) unsubscribe();
-    };
-  }, [sync]);
+  useEffect(() => subscribeToNetworkReturn(sync.send), [sync]);
+
+  useEffect(
+    () =>
+      focusManager.subscribe((isBack) => {
+        if (isBack) sync.send();
+      }),
+    [sync]
+  );
 }
