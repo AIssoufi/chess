@@ -10,7 +10,7 @@ const API_HEADERS = Object.freeze({
 });
 
 /**
- * Changes the pseudo of the player of the cookies.
+ * Changes the account of the player of the cookies.
  *
  * @param {object} params
  * @param {string[]} params.cookies The cookies of the session.
@@ -38,6 +38,17 @@ async function expectApiError({ response, status, code }) {
   }
 }
 
+/**
+ * Reads the settings that the account of the player of the cookies keeps.
+ *
+ * @param {string[]} cookies The cookies of the session.
+ * @returns {Promise<Record<string, unknown>>} The settings of `GET /api/me`.
+ */
+async function readSettings(cookies) {
+  const response = await callWorker({ route: '/api/me', cookies });
+  return (await response.json()).settings;
+}
+
 /** The cookies of the signed-in player of each test, `Issoufi`. */
 let cookies;
 
@@ -63,6 +74,7 @@ describe('GET /api/me', () => {
       emailVerified: false,
       pseudo: 'Issoufi',
       createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
+      settings: {},
     });
     expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
@@ -143,7 +155,8 @@ describe('PATCH /api/me', () => {
   );
 
   it.each([
-    ['without a pseudo', {}],
+    ['without a field', {}],
+    ['without a field that it knows', { theme: 'light' }],
     ['that is an array', ['Adam']],
     ['that is a string', 'Adam'],
     ['that is null', null],
@@ -192,6 +205,128 @@ describe('PATCH /api/me', () => {
 
   it('answers 401 without the session cookie, before reading the body', async () => {
     const response = await patchMe({ cookies: [], body: { pseudo: 'Adam' } });
+
+    await expectApiError({ response, status: 401, code: 'UNAUTHORIZED' });
+  });
+});
+
+describe('PATCH /api/me with settings', () => {
+  it('keeps the changes, which GET then gives', async () => {
+    const response = await patchMe({ cookies, body: { settings: { theme: 'light' } } });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      pseudo: 'Issoufi',
+      settings: { theme: 'light' },
+    });
+    expect(await readSettings(cookies)).toEqual({ theme: 'light' });
+  });
+
+  it('keeps the changes of two devices to two settings, and the last one to the same', async () => {
+    await patchMe({ cookies, body: { settings: { theme: 'light', autoQueen: true } } });
+    await patchMe({ cookies, body: { settings: { showsCoordinates: false } } });
+    await patchMe({ cookies, body: { settings: { theme: 'dark' } } });
+
+    expect(await readSettings(cookies)).toEqual({
+      theme: 'dark',
+      autoQueen: true,
+      showsCoordinates: false,
+    });
+  });
+
+  it('fills with the settings of a device only those that it does not keep', async () => {
+    await patchMe({ cookies, body: { settings: { theme: 'light' } } });
+    await patchMe({ cookies, body: { initialSettings: { theme: 'dark', autoQueen: true } } });
+
+    expect(await readSettings(cookies)).toEqual({ theme: 'light', autoQueen: true });
+  });
+
+  it('changes the pseudo and the settings together', async () => {
+    const response = await patchMe({
+      cookies,
+      body: { pseudo: 'Adam', settings: { autoQueen: true }, initialSettings: { theme: 'dark' } },
+    });
+
+    expect(await response.json()).toMatchObject({
+      pseudo: 'Adam',
+      settings: { theme: 'dark', autoQueen: true },
+    });
+  });
+
+  it('keeps the settings of an account without a profile', async () => {
+    await env.DB.prepare('DELETE FROM profile').run();
+    const response = await patchMe({ cookies, body: { settings: { theme: 'light' } } });
+
+    expect(await response.json()).toMatchObject({ pseudo: null, settings: { theme: 'light' } });
+  });
+
+  it('keeps the settings of each player apart', async () => {
+    const other = await signUp({ pseudo: 'Magnus', email: 'magnus@exemple.fr' });
+    await patchMe({ cookies, body: { settings: { theme: 'light' } } });
+
+    expect(await readSettings(other.cookies)).toEqual({});
+  });
+
+  it('keeps the changes that name the account of the session', async () => {
+    const { id } = await (await callWorker({ route: '/api/me', cookies })).json();
+    const response = await patchMe({
+      cookies,
+      body: { accountId: id, settings: { theme: 'light' } },
+    });
+
+    expect(response.status).toBe(200);
+    expect(await readSettings(cookies)).toEqual({ theme: 'light' });
+  });
+
+  it.each([
+    ['another player', (id) => id],
+    ['nobody', () => 'z9'],
+    ['an empty text', () => ''],
+  ])('refuses the changes for the account of %s and changes nothing', async (_case, getId) => {
+    const other = await signUp({ pseudo: 'Magnus', email: 'magnus@exemple.fr' });
+    const { id } = await (await callWorker({ route: '/api/me', cookies: other.cookies })).json();
+    const response = await patchMe({
+      cookies,
+      body: { accountId: getId(id), pseudo: 'Adam', settings: { theme: 'light' } },
+    });
+
+    await expectApiError({ response, status: 409, code: 'OTHER_ACCOUNT' });
+    const me = await (await callWorker({ route: '/api/me', cookies })).json();
+    expect(me).toMatchObject({ pseudo: 'Issoufi', settings: {} });
+    expect(me.settings).toEqual({});
+    expect(await readSettings(other.cookies)).toEqual({});
+  });
+
+  it.each([
+    ['an unknown setting', { settings: { sounds: true } }],
+    ['a bad value beside a good one', { settings: { autoQueen: true, theme: 'sepia' } }],
+    ['a value that is null', { settings: { theme: null } }],
+    ['settings that are not an object', { settings: null }],
+    ['a bad initial setting', { settings: { autoQueen: true }, initialSettings: { theme: 1 } }],
+    ['a good pseudo and a bad setting', { pseudo: 'Adam', settings: { theme: 'sepia' } }],
+  ])('refuses %s and changes nothing', async (_case, body) => {
+    await patchMe({ cookies, body: { settings: { theme: 'light' } } });
+    const response = await patchMe({ cookies, body });
+
+    await expectApiError({ response, status: 400, code: 'INVALID_SETTINGS' });
+    const me = await (await callWorker({ route: '/api/me', cookies })).json();
+    expect(me).toMatchObject({ pseudo: 'Issoufi', settings: { theme: 'light' } });
+    expect(me.settings).toEqual({ theme: 'light' });
+  });
+
+  it.each([
+    ['breaks the rules', { status: 400, code: 'INVALID_PSEUDO', pseudo: 'A' }],
+    ['another player has', { status: 409, code: 'PSEUDO_TAKEN', pseudo: 'Magnus' }],
+  ])('keeps no setting sent with a pseudo that %s', async (_case, { status, code, pseudo }) => {
+    await signUp({ pseudo: 'Magnus', email: 'magnus@exemple.fr' });
+    const response = await patchMe({ cookies, body: { pseudo, settings: { theme: 'light' } } });
+
+    await expectApiError({ response, status, code });
+    expect(await readSettings(cookies)).toEqual({});
+  });
+
+  it('answers 401 without the session cookie', async () => {
+    const response = await patchMe({ cookies: [], body: { settings: { theme: 'light' } } });
 
     await expectApiError({ response, status: 401, code: 'UNAUTHORIZED' });
   });

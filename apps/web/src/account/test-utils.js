@@ -3,7 +3,7 @@ import { createElement, useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import { createQueryClient } from '../App/utils.js';
-import { JSON_MEDIA_TYPE } from './constants.js';
+import { ACCOUNT_API_PATHS, ACCOUNT_METHODS, JSON_MEDIA_TYPE } from './constants.js';
 import { signedInStore } from './store.js';
 
 /**
@@ -41,6 +41,55 @@ export function stubAccountApi(routes = {}) {
   });
   vi.stubGlobal('fetch', fetchStub);
   return fetchStub;
+}
+
+/**
+ * @typedef {object} SettingsApi
+ * @property {import('vitest').Mock} fetchStub The stub of `fetch`.
+ * @property {import('./api.js').Account} account The account that the API keeps, which a test may
+ *   change as another device would.
+ * @property {TestResponse | Error | null} failure What the API answers in place of the account and
+ *   to a sign-out, or the error that `fetch` throws without network; `null` while it works.
+ * @property {() => unknown[]} readChanges The bodies of the changes that it received, in order.
+ * @property {() => number} countReadings How many times it was asked for the account.
+ */
+
+/**
+ * Makes `fetch` answer as an API that keeps the settings of one account, as the Worker does: a
+ * change replaces the settings that it names, and the settings of the device fill the missing ones.
+ *
+ * @param {import('./api.js').Account} account The account, copied.
+ * @returns {SettingsApi} The API, whose fields the test reads and changes.
+ */
+export function stubSettingsApi(account) {
+  /** Gives the answer of a failure, `null` while the API works. */
+  const fail = () => {
+    if (api.failure instanceof Error) throw api.failure;
+    return api.failure;
+  };
+  const answer = (init) => {
+    const failure = fail();
+    if (failure !== null) return failure;
+    if (init.method === ACCOUNT_METHODS.change) {
+      const { settings, initialSettings } = JSON.parse(init.body);
+      const kept = { ...initialSettings, ...api.account.settings, ...settings };
+      api.account = { ...api.account, settings: kept };
+    }
+    return { body: api.account };
+  };
+  const answerSignOut = () => fail() ?? { body: { success: true } };
+  const fetchStub = stubAccountApi({
+    [ACCOUNT_API_PATHS.me]: answer,
+    [ACCOUNT_API_PATHS.signOut]: answerSignOut,
+  });
+  /** @param {string} method One of `ACCOUNT_METHODS`. */
+  const findRequests = (method) =>
+    fetchStub.mock.calls.map(([, init]) => init).filter((init) => init.method === method);
+  const readChanges = () =>
+    findRequests(ACCOUNT_METHODS.change).map((init) => JSON.parse(init.body));
+  const countReadings = () => findRequests(ACCOUNT_METHODS.read).length;
+  const api = { fetchStub, account: { ...account }, failure: null, readChanges, countReadings };
+  return api;
 }
 
 /**

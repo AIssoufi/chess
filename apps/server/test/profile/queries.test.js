@@ -1,30 +1,15 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findProfile, isPseudoTaken, savePseudo } from '../../src/profile/queries.js';
-import { resetAccounts } from '../helpers/accounts.js';
+import { insertUser, resetAccounts } from '../helpers/accounts.js';
 
 /** The time of the writes of the tests. */
 const NOW = new Date('2026-12-09T10:00:00.000Z');
 
-/**
- * Writes a Better Auth user, which a profile needs.
- *
- * @param {string} id The id of the user.
- * @returns {Promise<unknown>} Settles once the user is written.
- */
-function insertUser(id) {
-  return env.DB.prepare(
-    `INSERT INTO "user" ("id", "name", "email", "emailVerified", "createdAt", "updatedAt")
-       VALUES (?, '', ?, 0, ?, ?)`
-  )
-    .bind(id, `${id}@exemple.fr`, NOW.toISOString(), NOW.toISOString())
-    .run();
-}
-
 beforeEach(async () => {
   await resetAccounts();
-  await insertUser('ada');
-  await insertUser('magnus');
+  await insertUser('ada').run();
+  await insertUser('magnus').run();
 });
 
 describe('savePseudo', () => {

@@ -1,5 +1,6 @@
 import {
   ACCOUNT_API_PATHS,
+  ACCOUNT_METHODS,
   SIGNED_IN_STORAGE_KEY,
 } from '../../../apps/web/src/account/constants.js';
 import {
@@ -26,9 +27,25 @@ function readJsonBody(request) {
 }
 
 /**
+ * Changes the settings that an account keeps, as `PATCH /api/me` does: the changes replace the
+ * kept values, and the first settings of a device fill only what the account does not keep.
+ *
+ * @param {object} params
+ * @param {typeof SAMPLE_ACCOUNT} params.account The account.
+ * @param {{ settings?: object, initialSettings?: object } | null} params.body The body of the
+ *   request.
+ * @returns {typeof SAMPLE_ACCOUNT} The account with its new settings.
+ */
+function changeSettings({ account, body }) {
+  const settings = { ...body?.initialSettings, ...account.settings, ...body?.settings };
+  return { ...account, settings };
+}
+
+/**
  * Answers the requests of the API of the accounts in place of the Worker, as Better Auth and
- * `GET /api/me` answer a success: the sign-up and the sign-in start a session, the sign-out ends
- * it, and the account of the sign-up waits for the confirmation of its address. The page keeps no
+ * `/api/me` answer a success: the sign-up and the sign-in start a session, the sign-out ends it,
+ * the account of the sign-up waits for the confirmation of its address, and the account keeps the
+ * settings that the page gives it. The page keeps no
  * cookie: the session lives in the returned state. A path that the API does not know answers
  * `NOT_IMPLEMENTED_STATUS`, which fails the test through its console error.
  *
@@ -62,6 +79,8 @@ export async function answerAccountApi({ page, account = {}, isSignedIn = false 
     if (SESSION_PATHS.end.has(path)) state.isSignedIn = false;
 
     const isMeOfSession = path === ACCOUNT_API_PATHS.me && state.isSignedIn;
+    const isChange = isMeOfSession && request.method() === ACCOUNT_METHODS.change;
+    if (isChange) state.account = changeSettings({ account: state.account, body });
     if (isMeOfSession) return route.fulfill({ status: OK_STATUS, json: state.account });
     if (SESSION_PATHS.start.has(path)) {
       return route.fulfill({ status: OK_STATUS, json: { user: state.account } });

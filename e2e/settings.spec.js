@@ -1,3 +1,8 @@
+import {
+  ACCOUNT_API_PATHS,
+  ACCOUNT_METHODS,
+  SIGNED_IN_STORAGE_KEY,
+} from '../apps/web/src/account/constants.js';
 import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEME_TOGGLE_LABELS } from '../apps/web/src/App/AppShell/AppHeader/ThemeToggle/constants.js';
 import { MOTION_ATTRIBUTE, MOTIONS } from '../apps/web/src/design-system/motion/constants.js';
@@ -18,6 +23,8 @@ import {
   SWITCH_TEXTS,
 } from '../apps/web/src/routes/Settings/constants.js';
 import { SETTINGS_STORAGE_KEY } from '../apps/web/src/settings/constants.js';
+import { HEADER_SIGN_IN_NAME, MENU_BUTTON_NAME } from './helpers/account/constants.js';
+import { answerAccountApi } from './helpers/account/utils.js';
 import { AA_NON_TEXT_CONTRAST_RATIO } from './helpers/contrast/constants.js';
 import { getWorstContrast } from './helpers/contrast/utils.js';
 import { expect, test } from './helpers/fixtures.js';
@@ -500,6 +507,96 @@ test.describe('with the keyboard', () => {
       }
     });
   }
+});
+
+test.describe('a player signed in', () => {
+  test.use({ colorScheme: 'dark', serviceWorkers: 'block' });
+
+  test('finds the settings of the account, and gives it each change', async ({ page }) => {
+    const settings = {
+      theme: THEMES.light,
+      showsCoordinates: false,
+      showsLegalMoves: true,
+      autoQueen: true,
+      flipsBoardInLocalGame: false,
+      reducesMotion: false,
+    };
+    const api = await answerAccountApi({ page, account: { settings }, isSignedIn: true });
+
+    await page.goto(ROUTE_PATHS.settings);
+
+    await expect(page.locator('html')).toHaveAttribute(THEME_ATTRIBUTE, THEMES.light);
+    await expect(getThemeTile({ page, name: 'Clair' })).toHaveAttribute('aria-checked', 'true');
+    await expect(getSwitch({ page, key: 'showsCoordinates' })).not.toBeChecked();
+    await expect(getSwitch({ page, key: 'autoQueen' })).toBeChecked();
+
+    await turnOver({ page, key: 'autoQueen' });
+    await expect.poll(() => api.account.settings).toEqual({ ...settings, autoQueen: false });
+  });
+
+  test('gives the settings of the device to an account that keeps none', async ({ page }) => {
+    const api = await answerAccountApi({ page });
+    await page.goto(ROUTE_PATHS.settings);
+    await turnOver({ page, key: 'showsCoordinates' });
+    expect(api.requests).toEqual([]);
+
+    api.isSignedIn = true;
+    await page.evaluate((key) => localStorage.setItem(key, 'true'), SIGNED_IN_STORAGE_KEY);
+    await page.reload();
+
+    await expect.poll(() => api.account.settings).toMatchObject({ showsCoordinates: false });
+    await expect(getSwitch({ page, key: 'showsCoordinates' })).not.toBeChecked();
+  });
+
+  test('gives the account what changed on a page opened without network, once it is back', async ({
+    page,
+  }) => {
+    const api = await answerAccountApi({ page, account: { settings: {} }, isSignedIn: true });
+    // The page itself needs the network of the test, and Firefox fires no `online` event when
+    // Playwright gives the network back: the browser only says that it has none.
+    await page.addInitScript(() => {
+      let isOnline = false;
+      Object.defineProperty(Navigator.prototype, 'onLine', { get: () => isOnline });
+      window.addEventListener('online', () => (isOnline = true), { capture: true });
+    });
+    await page.goto(ROUTE_PATHS.settings);
+    await turnOver({ page, key: 'autoQueen' });
+    const header = page.getByRole('banner');
+    const signInLink = header.getByRole('link', { name: HEADER_SIGN_IN_NAME });
+    const menuButton = header.getByRole('button', { name: MENU_BUTTON_NAME });
+    await expect(signInLink).toHaveCount(0);
+    await expect(menuButton).toHaveCount(0);
+    expect(api.requests).toEqual([]);
+
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
+    await expect(menuButton).toBeVisible();
+    await expect.poll(() => api.account.settings).toMatchObject({ autoQueen: true });
+    await expect(getSwitch({ page, key: 'autoQueen' })).toBeChecked();
+  });
+
+  test('gives the account the last change before it signs out', async ({ page }) => {
+    const api = await answerAccountApi({ page, account: { settings: {} }, isSignedIn: true });
+    await page.goto(ROUTE_PATHS.settings);
+    await expect.poll(() => api.account.settings).toMatchObject({ autoQueen: false });
+    let releaseChange;
+    const isReleased = new Promise((resolve) => (releaseChange = resolve));
+    await page.route(`**${ACCOUNT_API_PATHS.me}`, async (route) => {
+      if (route.request().method() === ACCOUNT_METHODS.change) await isReleased;
+      return route.fallback();
+    });
+    await turnOver({ page, key: 'autoQueen' });
+    const header = page.getByRole('banner');
+    await header.getByRole('button', { name: MENU_BUTTON_NAME }).click();
+
+    await page.getByRole('menuitem', { name: ACCOUNT_ENTRY_TEXTS.signOut }).click();
+    releaseChange();
+
+    await expect(header.getByRole('link', { name: HEADER_SIGN_IN_NAME })).toBeVisible();
+    expect(api.account.settings).toMatchObject({ autoQueen: true });
+    const lastPaths = api.requests.slice(-2).map(({ path }) => path);
+    expect(lastPaths).toEqual([ACCOUNT_API_PATHS.me, ACCOUNT_API_PATHS.signOut]);
+  });
 });
 
 test('keeps the settings in one versioned entry, the theme apart', async ({ page }) => {

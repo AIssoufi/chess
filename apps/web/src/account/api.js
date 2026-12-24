@@ -3,12 +3,11 @@ import {
   ACCOUNT_ERROR_CODES,
   ACCOUNT_METHODS,
   CONFIRMATION_CALLBACK_PATH,
-  HTTP_STATUSES,
   JSON_MEDIA_TYPE,
   RESET_PASSWORD_CALLBACK_PATH,
 } from './constants.js';
 import { AccountRequestError } from './errors.js';
-import { readJsonBody, toAccountRequestError } from './utils.js';
+import { isSessionMissing, readJsonBody, toAccountRequestError } from './utils.js';
 
 /**
  * The account of the signed-in player, as `GET /api/me` gives it (`apps/server/src/me/serveMe.js`).
@@ -20,13 +19,16 @@ import { readJsonBody, toAccountRequestError } from './utils.js';
  *   e-mail.
  * @property {string | null} pseudo The pseudo, `null` until the player has one.
  * @property {string} createdAt When the account was created, in ISO 8601.
+ * @property {Record<string, unknown>} [settings] The settings that the account keeps, by name, as
+ *   any version of the app wrote them; missing from an older version of the API.
  */
 
 /**
  * @typedef {object} AccountRequestParams
  * @property {string} path One of `ACCOUNT_API_PATHS`.
  * @property {string} [method] The method, `POST` by default.
- * @property {Record<string, unknown>} [body] The JSON body of a `POST`, an empty object by default.
+ * @property {Record<string, unknown>} [body] The JSON body of any request but a `GET`, an empty
+ *   object by default.
  */
 
 /**
@@ -72,11 +74,41 @@ export async function fetchAccount() {
       await sendAccountRequest({ path: ACCOUNT_API_PATHS.me, method: ACCOUNT_METHODS.read })
     );
   } catch (error) {
-    const hasNoSession =
-      error instanceof AccountRequestError && error.status === HTTP_STATUSES.unauthorized;
-    if (hasNoSession) return null;
+    if (isSessionMissing(error)) return null;
     throw error;
   }
+}
+
+/**
+ * @typedef {object} ChangeAccountSettingsParams
+ * @property {string} [accountId] The id of the account that the settings are for, which the API
+ *   compares with the session; without it, the API gives them to any player signed in.
+ * @property {Partial<import('../settings/types.js').Settings>} [settings] The settings that the
+ *   player changed, which replace those of the account.
+ * @property {Partial<import('../settings/types.js').Settings>} [initialSettings] The settings of
+ *   the device, which only fill those that the account does not keep yet.
+ */
+
+/**
+ * Gives settings to the account of the signed-in player, which keeps its other settings.
+ *
+ * @param {ChangeAccountSettingsParams} [params]
+ * @returns {Promise<Account>} The account, with the settings that it keeps now.
+ * @throws {AccountRequestError} `UNAUTHORIZED` without a session, `OTHER_ACCOUNT` when the session
+ *   is the one of another player, `INVALID_SETTINGS`…
+ */
+export async function changeAccountSettings({
+  accountId,
+  settings = {},
+  initialSettings = {},
+} = {}) {
+  return /** @type {Account} */ (
+    await sendAccountRequest({
+      path: ACCOUNT_API_PATHS.me,
+      method: ACCOUNT_METHODS.change,
+      body: { accountId, settings, initialSettings },
+    })
+  );
 }
 
 /**

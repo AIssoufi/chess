@@ -1,9 +1,10 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { signOut } from '../../../../../account/api.js';
 import { ACCOUNT_ERROR_CODES } from '../../../../../account/constants.js';
 import { useAccountSession } from '../../../../../account/hooks/useAccountSession/useAccountSession.js';
+import { getSettingsSync } from '../../../../../account/settings-sync/sync.js';
 import { getAccountErrorMessage, hasErrorCode } from '../../../../../account/utils.js';
 import { StrokeIcon } from '../../../../../components/StrokeIcon/StrokeIcon.jsx';
 import { ROUTE_PATHS } from '../../../../../routes/constants.js';
@@ -27,8 +28,9 @@ const MENU_ITEM_SELECTOR = '[role="menuitem"]';
  * profil » and « Historique des parties » come with their screens (deviation of #439), and the
  * avatar shows the first letter of the pseudo. The menu follows the menu button pattern: the
  * arrows, Home and End move along its items, Escape closes it and gives the focus back to the
- * button, and a press outside or the Tab key closes it. A sign-out leads home; a failed one keeps
- * the session and says why. It needs a router and a `QueryClientProvider` around it.
+ * button, and a press outside or the Tab key closes it. A sign-out first gives the account the
+ * settings that it has not received, then leads home; a failed one keeps the session and says why.
+ * It needs a router and a `QueryClientProvider` around it.
  *
  * @param {AccountMenuProps} props
  */
@@ -41,6 +43,7 @@ export function AccountMenu({ account = null }) {
   const buttonId = useId();
   const menuId = useId();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { endSession } = useAccountSession();
   const name = getDisplayName(account);
   const initial = getInitial(account);
@@ -50,7 +53,10 @@ export function AccountMenu({ account = null }) {
     navigate(ROUTE_PATHS.home);
   };
   const mutation = useMutation({
-    mutationFn: signOut,
+    mutationFn: async () => {
+      await getSettingsSync({ queryClient }).sendBeforeSignOut();
+      return signOut();
+    },
     onSuccess: finishSignOut,
     onError: (error) => {
       const isAlreadySignedOut = hasErrorCode({ error, code: ACCOUNT_ERROR_CODES.unauthorized });

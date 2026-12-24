@@ -17,8 +17,8 @@ in on `/connexion`, whose `?onglet=inscription` opens the sign-up.
 | `POST /api/auth/sign-out`                | Ends the session                                                |
 | `POST /api/auth/request-password-reset`  | Sends the reset e-mail (`email`, `redirectTo`), once a minute   |
 | `POST /api/auth/reset-password`          | Sets the new password (`newPassword`, `token`), ends sessions   |
-| `GET /api/me`                            | The account of the session, with its pseudo; 401 without one    |
-| `PATCH /api/me`                          | Changes the pseudo (`{ "pseudo": "…" }`): 400, or 409 if taken  |
+| `GET /api/me`                            | The account of the session, pseudo and settings; 401 without    |
+| `PATCH /api/me`                          | Changes the pseudo or the settings: 400, 409 for a conflict     |
 
 [Better Auth](https://www.better-auth.com) answers `/api/auth/*`; its other routes stay open, as
 `get-session`.
@@ -32,6 +32,44 @@ They come from the mockup:
 - **Links of the e-mails**: valid for 1 hour for a reset, 24 hours for a confirmation.
 - **Session**: 7 days, in the cookie `__Secure-better-auth.session_token`, `HttpOnly`, `Secure` and
   `SameSite=Lax`.
+
+## The settings
+
+The account keeps the theme and the switches of `/parametres` (`theme`, `showsCoordinates`,
+`showsLegalMoves`, `autoQueen`, `flipsBoardInLocalGame`, `reducesMotion`), so that a player finds
+them again on every device (#499). They have a table of their own, `player_settings`, whose row
+holds only the settings that the account has received.
+
+- **The API**: `settings` of `GET /api/me` gives what the account keeps, `{}` when it keeps none.
+  `PATCH /api/me` takes `settings`, the changes, which replace the kept values one by one, and
+  `initialSettings`, which fills only those that the account does not keep. An unknown setting or a
+  bad value gets a 400 `INVALID_SETTINGS`, and nothing changes. The app also sends `accountId`, the
+  account that the changes are for: when the session is the one of another account, the answer is a
+  409 `OTHER_ACCOUNT`, and nothing changes.
+- **On a sign-in or an opening**, the settings of the account replace those of the device, then the
+  device gives the account those that it does not keep yet: all of them, for a new account. An open
+  page does not follow another device.
+- **A change** applies at once and stays in `localStorage` (`ec-settings-sync`, with the id of the
+  account) until the account has received it. It is sent again when the network or the page comes
+  back and at the next opening, and wins over the older value of the account. For one setting
+  changed on two devices, the change that reaches the account last wins. While the app could not
+  read the account, it reads it again when the network or the page comes back, after a change, and
+  up to five times after a failure (1, 2, 4, 8 then 16 seconds), then sends what waits.
+- **A sign-out** first sends the account the changes that wait, for 2 seconds at most. The device
+  then keeps the settings it shows and forgets the account with the changes that it could not send.
+  After a session that expired or a new password, those changes wait for the next sign-in to the
+  same account: the changes of a new session are kept apart from them until the API says whose
+  session it is. A change made while signed out never reaches an account.
+- **Between two sessions**: only the tab where a session starts or ends writes `ec-settings-sync`;
+  the others only stop their requests. An answer that comes after its session ended is ignored.
+- **Reduced motion asked by the system** is not a choice of the player, so it stays on the device
+  (#339).
+- **A kept value that the app cannot read** gives the default of that setting alone.
+
+`apps/server/src/settings/` reads and writes them; `apps/web/src/account/settings-sync/` keeps the
+device and the account the same.
+
+A new setting needs its values in `SETTING_VALUES` of the Worker.
 
 ## Passwords and personal data
 
@@ -54,7 +92,8 @@ They come from the mockup:
 `GET /api/me`.
 
 The cookie is `HttpOnly`, so the app keeps a hint of a session in `localStorage` (`ec-signed-in`, no
-personal data): a visitor without it never calls `/api/me`, and a 401 clears it.
+personal data): a visitor without it never calls `/api/me`, and a 401 clears it once a second
+request has confirmed it, since the first may have left before a new sign-in.
 
 The links of the e-mails come back to the app:
 

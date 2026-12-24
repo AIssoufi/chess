@@ -15,13 +15,21 @@ export const ACCOUNT_API_PATHS = Object.freeze({
 });
 
 /** The methods of the requests of the accounts. */
-export const ACCOUNT_METHODS = Object.freeze({ read: 'GET', send: 'POST' });
+export const ACCOUNT_METHODS = Object.freeze({ read: 'GET', send: 'POST', change: 'PATCH' });
 
 /** The media type of the JSON bodies that the requests send and the API answers with. */
 export const JSON_MEDIA_TYPE = 'application/json';
 
 /** The key of the account of the player in the cache of TanStack Query. */
 export const ACCOUNT_QUERY_KEY = Object.freeze(['account']);
+
+/**
+ * How long the app waits before it asks for the account again when the API did not give it, after
+ * each request that failed, in milliseconds: the delays of the mockups for a connection that comes
+ * back by itself. After the last one it no longer asks by itself, only when the network or the page
+ * comes back, or after a change of a setting (docs/accounts.md, « The settings »).
+ */
+export const ACCOUNT_RETRY_DELAYS_MS = Object.freeze([1000, 2000, 4000, 8000, 16_000]);
 
 /**
  * The key of `localStorage` under which the app remembers that this browser signed in, so that it
@@ -67,6 +75,7 @@ export const ACCOUNT_ERROR_CODES = Object.freeze({
   invalidToken: 'INVALID_TOKEN',
   tokenExpired: 'TOKEN_EXPIRED',
   unauthorized: 'UNAUTHORIZED',
+  otherAccount: 'OTHER_ACCOUNT',
   accountsUnavailable: 'ACCOUNTS_UNAVAILABLE',
   tooManyRequests: 'TOO_MANY_REQUESTS',
   network: 'NETWORK_ERROR',

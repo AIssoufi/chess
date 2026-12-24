@@ -14,9 +14,12 @@ export const NEW_PASSWORD = 'roque-2027';
 /** The IP address of the visitor, as Cloudflare gives it, which the rate limit counts by. */
 export const CLIENT_IP = '203.0.113.7';
 
+/** When the users of `insertUser` were created. */
+const USER_CREATED_AT = '2026-12-09T10:00:00.000Z';
+
 /**
  * Empties the tables of the accounts, which keep their rows from one test of a file to the next:
- * the users, with their sessions, their passwords and their profiles, the links of the e-mails and
+ * the users, with their sessions, their passwords, their profiles and their settings, the links of the e-mails and
  * the counts of the rate limit.
  *
  * @returns {Promise<unknown>} Settles once the tables are empty.
@@ -25,6 +28,19 @@ export function resetAccounts() {
   return env.DB.batch(
     ['user', 'verification', 'rateLimit'].map((table) => env.DB.prepare(`DELETE FROM "${table}"`))
   );
+}
+
+/**
+ * Writes a Better Auth user, which the rows of a player need, without a sign-up.
+ *
+ * @param {string} id The id of the user, also the name of its e-mail address.
+ * @returns {D1PreparedStatement} The statement, for a batch or a run.
+ */
+export function insertUser(id) {
+  return env.DB.prepare(
+    `INSERT INTO "user" ("id", "name", "email", "emailVerified", "createdAt", "updatedAt")
+       VALUES (?, '', ?, 0, ?, ?)`
+  ).bind(id, `${id}@exemple.fr`, USER_CREATED_AT, USER_CREATED_AT);
 }
 
 /**

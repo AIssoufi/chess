@@ -4,6 +4,8 @@ import {
   formatTooManyRequests,
   getAccountErrorMessage,
   hasErrorCode,
+  isOfAnotherSession,
+  isSessionMissing,
   readErrorCode,
   readJsonBody,
   readRetryAfterS,
@@ -92,6 +94,45 @@ describe('hasErrorCode', () => {
 
     expect(hasErrorCode({ error, code: 'PSEUDO_TAKEN' })).toBe(false);
     expect(hasErrorCode({ error: null, code: 'PSEUDO_TAKEN' })).toBe(false);
+  });
+});
+
+describe('isSessionMissing', () => {
+  it.each([
+    [401, true],
+    [400, false],
+    [403, false],
+    [null, false],
+  ])('for the status %s is %s', (status, expected) => {
+    const error = new AccountRequestError({ code: 'UNAUTHORIZED', status });
+
+    expect(isSessionMissing(error)).toBe(expected);
+  });
+
+  it('is false for another error or none', () => {
+    const error = Object.assign(new Error('Other.'), { status: 401 });
+
+    expect(isSessionMissing(error)).toBe(false);
+    expect(isSessionMissing(undefined)).toBe(false);
+  });
+});
+
+describe('isOfAnotherSession', () => {
+  it.each([
+    ['a session that ended', { code: 'UNAUTHORIZED', status: 401 }, true],
+    ['the session of another player', { code: 'OTHER_ACCOUNT', status: 409 }, true],
+    ['another conflict', { code: 'PSEUDO_TAKEN', status: 409 }, false],
+    ['an API that fails', { code: 'SERVER_ERROR', status: 503 }, false],
+    ['no network', { code: 'NETWORK_ERROR', status: null }, false],
+  ])('for %s is %s', (_case, params, expected) => {
+    expect(isOfAnotherSession(new AccountRequestError(params))).toBe(expected);
+  });
+
+  it('is false for another error or none', () => {
+    const error = Object.assign(new Error('Other.'), { code: 'OTHER_ACCOUNT', status: 401 });
+
+    expect(isOfAnotherSession(error)).toBe(false);
+    expect(isOfAnotherSession(undefined)).toBe(false);
   });
 });
 

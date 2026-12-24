@@ -49,9 +49,27 @@ export function isSettingValue({ key, value } = {}) {
  * @param {unknown} value Any value.
  * @returns {value is Record<string, unknown>} Whether it is a plain object.
  */
-function isRecord(value) {
+export function isRecord(value) {
   const isObject = typeof value === 'object' && value !== null;
   return isObject && !Array.isArray(value);
+}
+
+/**
+ * Gives the fields of a value that are settings with a value that they may take, and leaves any
+ * other out.
+ *
+ * @param {unknown} value Any value, such as one read from `localStorage` or from the API.
+ * @returns {Readonly<Partial<import('./types.js').Settings>>} The settings, an empty object for
+ *   anything but an object.
+ * @example
+ * pickSettings({ theme: 'light', autoQueen: 'yes', sounds: true }); // { theme: 'light' }
+ */
+export function pickSettings(value) {
+  const fields = isRecord(value) ? value : {};
+  const entries = SETTING_KEYS.map((key) => [key, fields[key]]);
+  return Object.freeze(
+    Object.fromEntries(entries.filter(([key, field]) => isSettingValue({ key, value: field })))
+  );
 }
 
 /**
@@ -86,7 +104,7 @@ export function mergeSettings({ settings = DEFAULT_SETTINGS, changes } = {}) {
  * @param {unknown} text The text.
  * @returns {unknown} Its value, or `null` for a text that is not JSON and for anything but a text.
  */
-function parseJson(text) {
+export function parseJson(text) {
   if (typeof text !== 'string') return null;
   try {
     return JSON.parse(text);

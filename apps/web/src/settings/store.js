@@ -4,7 +4,13 @@ import { LIGHT_SCHEME_QUERY } from '../design-system/theme/constants.js';
 import { applyTheme } from '../design-system/theme/utils.js';
 import { WATCHED_STORAGE_KEYS } from './constants.js';
 import { readStoredSettings, storeSettings } from './storage.js';
-import { getReducesMotion, getShownTheme, mergeSettings, readDevicePreferences } from './utils.js';
+import {
+  getReducesMotion,
+  getShownTheme,
+  mergeSettings,
+  pickSettings,
+  readDevicePreferences,
+} from './utils.js';
 
 /** The event of a media query list whose match changes. */
 const MEDIA_CHANGE_EVENT = 'change';
@@ -22,9 +28,14 @@ const DEVICE_QUERIES = Object.freeze([LIGHT_SCHEME_QUERY, REDUCED_MOTION_QUERY])
  *   change, as `useSyncExternalStore` needs.
  * @property {(listener: () => void) => () => void} subscribe Calls a listener after each change,
  *   until the function it returns is called.
- * @property {(changes: unknown) => boolean} update Shows the settings changed by `changes` at once
- *   and keeps them; tells whether the storage kept them. A change that does not fit its setting is
- *   left out.
+ * @property {(changes: unknown) => boolean} update Shows the settings that the player changed at
+ *   once and keeps them; tells whether the storage kept them. A change that does not fit its
+ *   setting is left out.
+ * @property {(settings: unknown) => void} adopt Shows and keeps settings that the player did not
+ *   change here, those of the account. One that does not fit is left out.
+ * @property {(listener: (changes: Partial<import('./types.js').Settings>) => void) => () => void}
+ *   subscribeToUpdates Gives a listener the changes of each `update` of this tab, until the
+ *   function it returns is called: those of the player, which the account keeps too.
  * @property {() => void} reload Reads the settings from the storage again, as another tab may have
  *   changed them.
  * @property {() => () => void} start Shows the settings on `<html>`, then follows the device and
@@ -67,8 +78,8 @@ function listenToMediaQuery({ query, listener }) {
 
 /**
  * Creates the store of the settings: the one place that reads, checks, shows and keeps them, so
- * that the header, the settings screen and the game read the same values, and that a later phase
- * can keep them in the account instead.
+ * that the header, the settings screen and the game read the same values. It knows nothing of the
+ * account, whose `account/settings-sync/` listens to the changes of the player.
  *
  * @returns {SettingsStore} The store.
  */
@@ -76,6 +87,7 @@ export function createSettingsStore() {
   /** @type {Readonly<import('./types.js').SettingsState> | null} */
   let state = null;
   const listeners = new Set();
+  const updateListeners = new Set();
 
   const getState = () => {
     state ??= readState();
@@ -94,12 +106,38 @@ export function createSettingsStore() {
     return () => listeners.delete(listener);
   };
 
-  const update = (changes) => {
+  const subscribeToUpdates = (listener) => {
+    updateListeners.add(listener);
+    return () => updateListeners.delete(listener);
+  };
+
+  /**
+   * Shows settings and keeps them.
+   *
+   * @param {unknown} changes The settings that change.
+   * @returns {boolean} Whether the storage kept them.
+   */
+  const apply = (changes) => {
     const current = getState();
     const settings = mergeSettings({ settings: current.settings, changes });
     const isStored = storeSettings(settings);
     setState(Object.freeze({ ...current, settings }));
     return isStored;
+  };
+
+  const update = (changes) => {
+    const isStored = apply(changes);
+    const updates = pickSettings(changes);
+    for (const listener of updateListeners) listener(updates);
+    return isStored;
+  };
+
+  const adopt = (settings) => {
+    const current = getState().settings;
+    const hasChange = Object.entries(pickSettings(settings)).some(
+      ([key, value]) => current[key] !== value
+    );
+    if (hasChange) apply(settings);
   };
 
   const reload = () => setState(readState());
@@ -125,7 +163,7 @@ export function createSettingsStore() {
     };
   };
 
-  return { getState, subscribe, update, reload, start };
+  return { getState, subscribe, update, adopt, subscribeToUpdates, reload, start };
 }
 
 /** The store of the settings of the app, which every screen shares. */
@@ -142,7 +180,8 @@ export function initSettings() {
 }
 
 /**
- * Shows the settings changed by `changes` at once and keeps them for the next visits.
+ * Shows the settings that the player changed at once and keeps them for the next visits, and in the
+ * account while signed in.
  *
  * @param {unknown} changes The changes, such as `{ theme: 'light' }`; a change that does not fit
  *   its setting is left out.

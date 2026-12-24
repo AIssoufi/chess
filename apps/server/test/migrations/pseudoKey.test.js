@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { resetAccounts } from '../helpers/accounts.js';
+import { insertUser, resetAccounts } from '../helpers/accounts.js';
 
 /** The migration that adds the key of the pseudo, by its name in `migrations/`. */
 const PSEUDO_KEY_MIGRATION = '0003_pseudo_key.sql';
@@ -13,19 +13,6 @@ const INSERT_WITHOUT_KEY = 'INSERT INTO profile (user_id, pseudo, created_at) VA
 
 /** The players of the tests, each with the Better Auth user that its profile needs. */
 const USER_IDS = Object.freeze(['ada', 'magnus', 'elodie', 'elise']);
-
-/**
- * Writes a Better Auth user, which a profile needs.
- *
- * @param {string} id The id of the user.
- * @returns {D1PreparedStatement} The statement, for a batch.
- */
-function insertUser(id) {
-  return env.DB.prepare(
-    `INSERT INTO "user" ("id", "name", "email", "emailVerified", "createdAt", "updatedAt")
-       VALUES (?, '', ?, 0, ?, ?)`
-  ).bind(id, `${id}@exemple.fr`, NOW, NOW);
-}
 
 /**
  * Writes a profile as the code deployed before the migration does, without a key.

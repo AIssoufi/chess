@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SIGNED_IN_STORAGE_KEY } from '../../account/constants.js';
 import { useAccount } from '../../account/hooks/useAccount/useAccount.js';
+import { syncRecordStore } from '../../account/settings-sync/store.js';
 import {
   AccountTestProviders,
   markSignedIn,
@@ -194,6 +195,19 @@ describe('SignIn', () => {
     expect(within(getPanel()).getByRole('textbox', { name: 'Adresse e-mail' }).value).toBe(
       'adam@exemple.fr'
     );
+  });
+
+  it('keeps the settings that the account has not received after a new password', async () => {
+    const waiting = { accountId: ACCOUNT.id, changes: { theme: 'dark' } };
+    syncRecordStore.follow(waiting.accountId);
+    syncRecordStore.add(waiting.changes);
+    stubAccountApi({ '/api/auth/reset-password': { body: { status: true } } });
+    renderSignIn('/connexion?token=abc');
+
+    saveNewPassword();
+
+    await screen.findByRole('status');
+    expect(syncRecordStore.read()).toEqual(waiting);
   });
 
   it('leaves the address of the sign-in empty after a new password from a visitor', async () => {

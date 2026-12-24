@@ -8,6 +8,7 @@ import { NOT_FOUND_TEXTS } from '../apps/web/src/routes/NotFound/constants.js';
 import { FORGOT_PASSWORD_TEXTS } from '../apps/web/src/routes/SignIn/ForgotPasswordDialog/constants.js';
 import { NEW_PASSWORD_TEXTS } from '../apps/web/src/routes/SignIn/NewPasswordDialog/constants.js';
 import { SIGN_IN_TEXTS } from '../apps/web/src/routes/SignIn/constants.js';
+import { HEADER_SIGN_IN_NAME, MENU_BUTTON_NAME } from './helpers/account/constants.js';
 import { answerAccountApi, readLastBody } from './helpers/account/utils.js';
 import { expect, test } from './helpers/fixtures.js';
 import { SITE_URL } from './helpers/server/constants.js';
@@ -61,14 +62,6 @@ const PAGE_CONTENT_TYPE = 'text/html';
 
 /** How long the service worker may take to precache the app and control the page. */
 const SERVICE_WORKER_TIMEOUT_MS = 30_000;
-
-/** The name of the button of the account menu, for the sample account. */
-const MENU_BUTTON_NAME = 'Issoufi, menu du compte';
-
-/** The link of the header to the sign-in screen: « Se connecter », « Connexion » on a phone. */
-const HEADER_SIGN_IN_NAME = new RegExp(
-  `^(${ACCOUNT_ENTRY_TEXTS.signIn}|${ACCOUNT_ENTRY_TEXTS.signInShort})$`
-);
 
 /** A text that starts with a value, which a non-breaking space or a count may follow. */
 function startsWith(text) {
