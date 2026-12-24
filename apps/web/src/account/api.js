@@ -81,6 +81,8 @@ export async function fetchAccount() {
 
 /**
  * @typedef {object} ChangeAccountSettingsParams
+ * @property {string} [accountId] The id of the account that the settings are for, which the API
+ *   compares with the session; without it, the API gives them to any player signed in.
  * @property {Partial<import('../settings/types.js').Settings>} [settings] The settings that the
  *   player changed, which replace those of the account.
  * @property {Partial<import('../settings/types.js').Settings>} [initialSettings] The settings of
@@ -92,14 +94,19 @@ export async function fetchAccount() {
  *
  * @param {ChangeAccountSettingsParams} [params]
  * @returns {Promise<Account>} The account, with the settings that it keeps now.
- * @throws {AccountRequestError} `UNAUTHORIZED` without a session, `INVALID_SETTINGS`…
+ * @throws {AccountRequestError} `UNAUTHORIZED` without a session, `OTHER_ACCOUNT` when the session
+ *   is the one of another player, `INVALID_SETTINGS`…
  */
-export async function changeAccountSettings({ settings = {}, initialSettings = {} } = {}) {
+export async function changeAccountSettings({
+  accountId,
+  settings = {},
+  initialSettings = {},
+} = {}) {
   return /** @type {Account} */ (
     await sendAccountRequest({
       path: ACCOUNT_API_PATHS.me,
       method: ACCOUNT_METHODS.change,
-      body: { settings, initialSettings },
+      body: { accountId, settings, initialSettings },
     })
   );
 }

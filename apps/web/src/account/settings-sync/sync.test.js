@@ -100,7 +100,9 @@ describe('createSettingsSync', () => {
 
       await vi.waitFor(() => expect(api.account.settings).toEqual(settings));
       expect(readShown()).toEqual(settings);
-      expect(api.readChanges()).toEqual([{ settings: {}, initialSettings: settings }]);
+      expect(api.readChanges()).toEqual([
+        { accountId: 'a1', settings: {}, initialSettings: settings },
+      ]);
     });
 
     it('shows the first-visit value of a setting that it cannot read, and leaves it', async () => {
@@ -150,7 +152,9 @@ describe('createSettingsSync', () => {
       changeSettings({ theme: 'light' });
 
       await vi.waitFor(() => expect(readWaiting()).toEqual({}));
-      expect(api.readChanges()).toEqual([{ settings: { theme: 'light' }, initialSettings: {} }]);
+      expect(api.readChanges()).toEqual([
+        { accountId: 'a1', settings: { theme: 'light' }, initialSettings: {} },
+      ]);
       await vi.waitFor(() =>
         expect(queryClient.getQueryData(ACCOUNT_QUERY_KEY).settings.theme).toBe('light')
       );
@@ -191,6 +195,7 @@ describe('createSettingsSync', () => {
 
       await vi.waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
       expect(JSON.parse(fetchStub.mock.calls[1][1].body)).toEqual({
+        accountId: 'a1',
         settings: { theme: 'dark', autoQueen: true },
         initialSettings: {},
       });
@@ -221,8 +226,11 @@ describe('createSettingsSync', () => {
       expect(readWaiting()).toEqual({});
     });
 
-    it('reads the account again when the session ended', async () => {
-      stubAccountApi({ '/api/me': { status: 401, body: { code: 'UNAUTHORIZED' } } });
+    it.each([
+      ['ended', { status: 401, body: { code: 'UNAUTHORIZED' } }],
+      ['is the one of another player', { status: 409, body: { code: 'OTHER_ACCOUNT' } }],
+    ])('reads the account again when the session %s', async (_, answer) => {
+      stubAccountApi({ '/api/me': answer });
       const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
       receiveAccount(ACCOUNT);
 
@@ -385,13 +393,113 @@ describe('createSettingsSync', () => {
     });
   });
 
-  it('keeps the changes that wait when the session ends by itself', () => {
-    syncRecordStore.follow('a1');
-    syncRecordStore.add({ theme: 'light' });
+  describe('with a request still on its way when the player changes', () => {
+    /** The player who signs in next on this device. */
+    const NEXT_ACCOUNT = Object.freeze({
+      ...ACCOUNT,
+      id: 'b2',
+      settings: Object.freeze({ ...DEFAULT_SETTINGS, theme: 'dark' }),
+    });
 
-    sync.close();
+    /** Sends a change of the first player, whose answer waits, and gives the held requests. */
+    const holdFirstChange = async () => {
+      const requests = holdRequests();
+      receiveAccount(ACCOUNT);
+      changeSettings({ theme: 'light' });
+      await settle();
+      expect(requests.fetchStub).toHaveBeenCalledTimes(1);
+      return requests;
+    };
 
-    expect(readWaiting()).toEqual({ theme: 'light' });
+    /**
+     * Starts to read the account of the next player, as `useAccount` does after the sign-in.
+     *
+     * @returns {(account: object) => void} The function that answers.
+     */
+    const readNextAccount = () => {
+      let answer;
+      queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
+      const queryFn = () => new Promise((resolve) => (answer = resolve));
+      queryClient.fetchQuery({ queryKey: ACCOUNT_QUERY_KEY, queryFn }).catch(() => {});
+      return (account) => answer(account);
+    };
+
+    it.each([
+      ['in this tab', () => sync.leaveSession()],
+      ['in another tab, which this one did not hear of', () => {}],
+    ])('lets the next account be read, after a sign-in %s', async (_, leave) => {
+      const { answers } = await holdFirstChange();
+      leave();
+      syncRecordStore.forget();
+      syncRecordStore.open();
+      const answerNextAccount = readNextAccount();
+
+      answers[0](jsonResponse({ body: ACCOUNT }));
+      await settle();
+      answerNextAccount(NEXT_ACCOUNT);
+      await settle();
+
+      expect(queryClient.getQueryData(ACCOUNT_QUERY_KEY)).toEqual(NEXT_ACCOUNT);
+    });
+
+    it('leaves the record of the next session as it is, even for the same player', async () => {
+      const { answers } = await holdFirstChange();
+      sync.leaveSession();
+      syncRecordStore.forget();
+      receiveAccount(ACCOUNT);
+      syncRecordStore.add({ theme: 'light' });
+
+      answers[0](jsonResponse({ body: ACCOUNT }));
+      await settle();
+
+      expect(readWaiting()).toEqual({ theme: 'light' });
+    });
+
+    it('does not doubt the next session after a 401 of the last one', async () => {
+      const { answers } = await holdFirstChange();
+      const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+      sync.leaveSession();
+
+      answers[0](jsonResponse({ status: 401, body: { code: 'UNAUTHORIZED' } }));
+      await settle();
+
+      expect(invalidate).not.toHaveBeenCalled();
+    });
+
+    it('sends the changes of the next player without waiting for the last answer', async () => {
+      const { answers, fetchStub } = await holdFirstChange();
+      sync.leaveSession();
+      syncRecordStore.forget();
+      receiveAccount(NEXT_ACCOUNT);
+
+      changeSettings({ autoQueen: true });
+      await settle();
+
+      expect(fetchStub).toHaveBeenCalledTimes(2);
+      expect(JSON.parse(fetchStub.mock.calls[1][1].body)).toEqual({
+        accountId: 'b2',
+        settings: { autoQueen: true },
+        initialSettings: {},
+      });
+
+      answers[0](jsonResponse({ body: ACCOUNT }));
+      await settle();
+      changeSettings({ showsCoordinates: false });
+      await settle();
+      expect(fetchStub).toHaveBeenCalledTimes(2);
+      expect(readWaiting()).toEqual({ autoQueen: true, showsCoordinates: false });
+    });
+
+    it('sends nothing more of a session that was left', async () => {
+      const { answers, fetchStub } = await holdFirstChange();
+      changeSettings({ autoQueen: true });
+      sync.leaveSession();
+
+      answers[0](jsonResponse({ body: ACCOUNT }));
+      await settle();
+
+      expect(fetchStub).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

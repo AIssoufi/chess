@@ -106,6 +106,18 @@ export function isSessionMissing(error) {
 }
 
 /**
+ * Tells whether an error of a request of the accounts says that the session of this browser is no
+ * longer the one that the app knows: it ended, or another player signed in.
+ *
+ * @param {unknown} error The error of a request.
+ * @returns {boolean} Whether the app must read the account again.
+ */
+export function isOfAnotherSession(error) {
+  const isAnotherPlayer = hasErrorCode({ error, code: ACCOUNT_ERROR_CODES.otherAccount });
+  return isSessionMissing(error) || isAnotherPlayer;
+}
+
+/**
  * Words the wait that the rate limit asks for, in whole minutes rounded up.
  *
  * @param {unknown} retryAfterS The seconds that the API gave, `null` when it gave none.

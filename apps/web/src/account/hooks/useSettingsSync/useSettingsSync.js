@@ -24,8 +24,10 @@ export function useSettingsSync() {
     if (account !== null) sync.takeAccount(account);
   }, [account, sync]);
 
+  // It leaves the record of the device as it is: the tab where the session ended already wrote it,
+  // and this one may hear of that end once the next session has started.
   useEffect(() => {
-    if (isVisitor) sync.close();
+    if (isVisitor) sync.leaveSession();
   }, [isVisitor, sync]);
 
   useEffect(() => {

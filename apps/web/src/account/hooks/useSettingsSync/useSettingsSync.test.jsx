@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../../settings/constants.js';
 import { settingsStore, updateSettings } from '../../../settings/store.js';
+import { SIGNED_IN_STORAGE_KEY } from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
 import {
   createAccountWrapper,
@@ -81,7 +82,7 @@ describe('useSettingsSync', () => {
 
     await waitFor(() => expect(api.account.settings.showsCoordinates).toBe(false));
     expect(api.readChanges()).toEqual([
-      { settings: { showsCoordinates: false }, initialSettings: {} },
+      { accountId: 'a1', settings: { showsCoordinates: false }, initialSettings: {} },
     ]);
   });
 
@@ -152,6 +153,71 @@ describe('useSettingsSync', () => {
     act(() => result.current.startSession());
     await waitFor(() => expect(api.account.settings.theme).toBe('dark'));
     expect(readShown().theme).toBe('dark');
+  });
+
+  it('sends a change again at a new sign-in over the session where it got no answer', async () => {
+    const api = stubSettingsApi(ACCOUNT);
+    markSignedIn();
+    const { result } = openApp();
+    await waitFor(() => expect(readShown().theme).toBe('light'));
+    api.fetchStub.mockImplementationOnce(() => new Promise(() => {}));
+    await act(async () => updateSettings({ theme: 'dark' }));
+    expect(api.readChanges()).toHaveLength(1);
+
+    act(() => result.current.startSession());
+
+    await waitFor(() => expect(api.account.settings.theme).toBe('dark'));
+    expect(api.readChanges()).toHaveLength(2);
+  });
+
+  describe('with another tab of the site', () => {
+    /**
+     * Changes the session as another tab does, whose writes this tab hears of afterwards.
+     *
+     * @param {() => void} write Writes in the storage.
+     */
+    const changeInOtherTab = (write) =>
+      act(async () => {
+        write();
+        window.dispatchEvent(new StorageEvent('storage', { key: SIGNED_IN_STORAGE_KEY }));
+      });
+
+    it('leaves the record of the device to the tab where the session ended', async () => {
+      stubSettingsApi(ACCOUNT);
+      markSignedIn();
+      openApp();
+      await waitFor(() => expect(readShown().theme).toBe('light'));
+      const record = localStorage.getItem('ec-settings-sync');
+      expect(record).toContain('a1');
+
+      await changeInOtherTab(() => localStorage.removeItem(SIGNED_IN_STORAGE_KEY));
+
+      expect(localStorage.getItem('ec-settings-sync')).toBe(record);
+    });
+
+    it('ignores the answer to a change once the other tab signed out', async () => {
+      const api = stubSettingsApi(ACCOUNT);
+      markSignedIn();
+      openApp();
+      await waitFor(() => expect(readShown().theme).toBe('light'));
+      let answer;
+      api.fetchStub.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+      await act(async () => updateSettings({ theme: 'dark' }));
+
+      await changeInOtherTab(() => {
+        syncRecordStore.forget();
+        localStorage.removeItem(SIGNED_IN_STORAGE_KEY);
+      });
+      await changeInOtherTab(() => {
+        syncRecordStore.follow('a1');
+        syncRecordStore.add({ theme: 'dark' });
+        localStorage.setItem(SIGNED_IN_STORAGE_KEY, 'true');
+        api.failure = FAILURE;
+      });
+      await act(async () => answer(Response.json(ACCOUNT)));
+
+      expect(syncRecordStore.read()).toEqual({ accountId: 'a1', changes: { theme: 'dark' } });
+    });
   });
 
   describe('when the last player left a change that waits', () => {

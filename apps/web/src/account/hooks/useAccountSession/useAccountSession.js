@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { ACCOUNT_QUERY_KEY } from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
+import { getSettingsSync } from '../../settings-sync/sync.js';
 import { signedInStore } from '../../store.js';
 
 /**
@@ -28,6 +29,7 @@ export function useAccountSession() {
   const queryClient = useQueryClient();
 
   const startSession = useCallback(() => {
+    getSettingsSync({ queryClient }).leaveSession();
     // Before the app knows of the session, so that no change of its player goes to the last one.
     syncRecordStore.open();
     signedInStore.set(true);
@@ -38,9 +40,11 @@ export function useAccountSession() {
 
   const endSession = useCallback(
     ({ keepsChanges = false } = {}) => {
-      signedInStore.set(false);
+      getSettingsSync({ queryClient }).leaveSession();
       if (keepsChanges) syncRecordStore.close();
       else syncRecordStore.forget();
+      // Last, since the other tabs hear of the end at once: the record that they share is written.
+      signedInStore.set(false);
       queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
     },
     [queryClient]

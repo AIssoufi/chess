@@ -5,10 +5,12 @@ import { syncRecordStore } from '../../settings-sync/store.js';
 import { signedInStore } from '../../store.js';
 import {
   createAccountWrapper,
+  jsonResponse,
   markSignedIn,
   resetAccountState,
   stubAccountApi,
 } from '../../test-utils.js';
+import { useAccountSession } from '../useAccountSession/useAccountSession.js';
 import { useAccount } from './useAccount.js';
 
 /** An account as `GET /api/me` gives it. */
@@ -73,6 +75,83 @@ describe('useAccount', () => {
 
     await waitFor(() => expect(result.current.status).toBe('visitor'));
     expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each([
+    ['keeps the changes that wait for', { theme: 'dark' }, ACCOUNT.id],
+    ['forgets, when nothing waits,', {}, null],
+  ])('%s the account of a session that ended', async (_, changes, accountId) => {
+    stubAccountApi({ '/api/me': { status: 401, body: { code: 'UNAUTHORIZED' } } });
+    markSignedIn();
+    syncRecordStore.follow(ACCOUNT.id);
+    syncRecordStore.add(changes);
+
+    const { result } = renderHook(useAccount, { wrapper: createAccountWrapper() });
+
+    await waitFor(() => expect(result.current.status).toBe('visitor'));
+    expect(syncRecordStore.read()).toEqual({ accountId, changes });
+  });
+
+  describe('with a 401 that comes late', () => {
+    /** The answer of the API without a session. */
+    const NO_SESSION = Object.freeze({ status: 401, body: { code: 'UNAUTHORIZED' } });
+
+    /** Makes the first request wait; the API gives the account to the next ones. */
+    const holdFirstRequest = () => {
+      let answerFirst;
+      const fetchStub = stubAccountApi({ '/api/me': { body: ACCOUNT } });
+      fetchStub.mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)));
+      return { fetchStub, answerFirst: (response) => answerFirst(jsonResponse(response)) };
+    };
+
+    /** Reads the account in the app that also starts and ends the sessions. */
+    const renderAccountAndSession = () =>
+      renderHook(() => ({ ...useAccount(), session: useAccountSession() }), {
+        wrapper: createAccountWrapper(),
+      });
+
+    it('keeps the session that another tab started meanwhile', async () => {
+      const { answerFirst } = holdFirstRequest();
+      markSignedIn();
+      const { result } = renderHook(useAccount, { wrapper: createAccountWrapper() });
+
+      await act(async () => answerFirst(NO_SESSION));
+
+      await waitFor(() => expect(result.current).toEqual({ status: 'signedIn', account: ACCOUNT }));
+      expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBe('true');
+    });
+
+    it('keeps the session that this tab started meanwhile, without asking again', async () => {
+      const { fetchStub, answerFirst } = holdFirstRequest();
+      markSignedIn();
+      const { result } = renderAccountAndSession();
+      act(() => result.current.session.startSession());
+      await waitFor(() => expect(result.current.account).toEqual(ACCOUNT));
+
+      await act(async () => answerFirst(NO_SESSION));
+
+      expect(result.current.status).toBe('signedIn');
+      expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBe('true');
+      expect(fetchStub).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps the session that this tab started while it asked again', async () => {
+      const answers = [];
+      const hold = () => new Promise((resolve) => answers.push(resolve));
+      const fetchStub = stubAccountApi({ '/api/me': { body: ACCOUNT } });
+      fetchStub.mockImplementationOnce(hold).mockImplementationOnce(hold);
+      markSignedIn();
+      const { result } = renderAccountAndSession();
+      await act(async () => answers[0](jsonResponse(NO_SESSION)));
+      expect(answers).toHaveLength(2);
+
+      act(() => result.current.session.startSession());
+      await waitFor(() => expect(result.current.account).toEqual(ACCOUNT));
+      await act(async () => answers[1](jsonResponse(NO_SESSION)));
+
+      expect(result.current.status).toBe('signedIn');
+      expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBe('true');
+    });
   });
 
   it('stays pending while the API fails, and keeps the session', async () => {

@@ -67,6 +67,7 @@ export const ACCOUNT_ERROR_CODES = Object.freeze({
   invalidToken: 'INVALID_TOKEN',
   tokenExpired: 'TOKEN_EXPIRED',
   unauthorized: 'UNAUTHORIZED',
+  otherAccount: 'OTHER_ACCOUNT',
   accountsUnavailable: 'ACCOUNTS_UNAVAILABLE',
   tooManyRequests: 'TOO_MANY_REQUESTS',
   network: 'NETWORK_ERROR',

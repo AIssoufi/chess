@@ -4,6 +4,7 @@ import {
   formatTooManyRequests,
   getAccountErrorMessage,
   hasErrorCode,
+  isOfAnotherSession,
   isSessionMissing,
   readErrorCode,
   readJsonBody,
@@ -113,6 +114,25 @@ describe('isSessionMissing', () => {
 
     expect(isSessionMissing(error)).toBe(false);
     expect(isSessionMissing(undefined)).toBe(false);
+  });
+});
+
+describe('isOfAnotherSession', () => {
+  it.each([
+    ['a session that ended', { code: 'UNAUTHORIZED', status: 401 }, true],
+    ['the session of another player', { code: 'OTHER_ACCOUNT', status: 409 }, true],
+    ['another conflict', { code: 'PSEUDO_TAKEN', status: 409 }, false],
+    ['an API that fails', { code: 'SERVER_ERROR', status: 503 }, false],
+    ['no network', { code: 'NETWORK_ERROR', status: null }, false],
+  ])('for %s is %s', (_case, params, expected) => {
+    expect(isOfAnotherSession(new AccountRequestError(params))).toBe(expected);
+  });
+
+  it('is false for another error or none', () => {
+    const error = Object.assign(new Error('Other.'), { code: 'OTHER_ACCOUNT', status: 401 });
+
+    expect(isOfAnotherSession(error)).toBe(false);
+    expect(isOfAnotherSession(undefined)).toBe(false);
   });
 });
 

@@ -169,6 +169,7 @@ describe('changeAccountSettings', () => {
     const fetchStub = stubAccountApi({ '/api/me': { body: account } });
 
     const answer = await changeAccountSettings({
+      accountId: 'a1',
       settings: { theme: 'light' },
       initialSettings: { autoQueen: true },
     });
@@ -179,12 +180,13 @@ describe('changeAccountSettings', () => {
       credentials: 'same-origin',
     });
     expect(readRequestBody({ fetchStub, path: '/api/me' })).toEqual({
+      accountId: 'a1',
       settings: { theme: 'light' },
       initialSettings: { autoQueen: true },
     });
   });
 
-  it('sends no setting without parameters', async () => {
+  it('sends no setting without parameters, and names no account', async () => {
     const fetchStub = stubAccountApi({ '/api/me': { body: ACCOUNT } });
 
     await changeAccountSettings();

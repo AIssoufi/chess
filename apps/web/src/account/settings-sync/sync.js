@@ -3,7 +3,7 @@ import { changeAccountSettings } from '../api.js';
 import { ACCOUNT_QUERY_KEY } from '../constants.js';
 import { AccountRequestError } from '../errors.js';
 import { signedInStore } from '../store.js';
-import { isSessionMissing } from '../utils.js';
+import { isOfAnotherSession } from '../utils.js';
 import { SIGN_OUT_SEND_LIMIT_MS } from './constants.js';
 import { syncRecordStore } from './store.js';
 import { getSettingsToGive, getSettingsToShow, hasSettings } from './utils.js';
@@ -21,8 +21,22 @@ import { getSettingsToGive, getSettingsToShow, hasSettings } from './utils.js';
  *   the session still allows it. It never fails and never lasts more than
  *   `SIGN_OUT_SEND_LIMIT_MS`, so that nothing holds the sign-out, and it is done at once when
  *   nothing waits.
- * @property {() => void} close Follows no account any more, once the browser has no session.
+ * @property {() => void} leaveSession Ignores the answers still on their way, once the session that
+ *   asked for them ended or another one started: they say nothing of the next player, whose changes
+ *   do not wait for them either.
  */
+
+/**
+ * The requests of one session, in this tab: the next session has its own.
+ *
+ * @typedef {object} SessionRequests
+ * @property {Promise<void> | null} sending The requests at work, which the calls of `send` share.
+ * @property {boolean} isAsked Whether `send` was called since the last request was built, which may
+ *   miss a change.
+ */
+
+/** @returns {SessionRequests} The requests of a session that sent none. */
+const createSessionRequests = () => ({ sending: null, isAsked: false });
 
 /**
  * Creates what keeps the settings of this device and those of the account of the player the same
@@ -37,10 +51,8 @@ import { getSettingsToGive, getSettingsToShow, hasSettings } from './utils.js';
  *   change.
  */
 export function createSettingsSync({ queryClient }) {
-  /** @type {Promise<void> | null} The requests at work, which the calls of `send` share. */
-  let sending = null;
-  /** Whether `send` was called since the last request was built, which may miss a change. */
-  let isAsked = false;
+  /** The requests of the session that goes on: those of a session that was left are other ones. */
+  let current = createSessionRequests();
 
   /**
    * Reads the account that the record is about, once the API gave it with its settings.
@@ -58,20 +70,24 @@ export function createSettingsSync({ queryClient }) {
 
   /**
    * Keeps the account that a change answered with, unless the player left it meanwhile. It is newer
-   * than the one that a request still on its way would give.
+   * than the one that a request still on its way would give, so that request is cancelled, but never
+   * the one that reads the account of another player.
    *
    * @param {import('../api.js').Account} account The answer.
    */
   const keepAnswer = async (account) => {
+    const isStillFollowed = () => hasSettings(account) && readFollowedAccount()?.id === account.id;
+    if (!isStillFollowed()) return;
     await queryClient.cancelQueries({ queryKey: ACCOUNT_QUERY_KEY });
-    const isSameAccount = readFollowedAccount()?.id === account?.id;
-    if (isSameAccount && hasSettings(account)) {
-      queryClient.setQueryData(ACCOUNT_QUERY_KEY, account);
-    }
+    if (isStillFollowed()) queryClient.setQueryData(ACCOUNT_QUERY_KEY, account);
   };
 
-  /** Sends the changes that wait, and the settings that the account misses, if there are any. */
-  const sendOnce = async () => {
+  /**
+   * Sends the changes that wait, and the settings that the account misses, if there are any.
+   *
+   * @param {SessionRequests} requests The requests of the session that sends them.
+   */
+  const sendOnce = async (requests) => {
     const account = readFollowedAccount();
     if (account === null) return;
 
@@ -84,43 +100,59 @@ export function createSettingsSync({ queryClient }) {
     const hasNothingToSend = Object.keys({ ...changes, ...initialSettings }).length === 0;
     if (hasNothingToSend) return;
 
-    const answer = await changeAccountSettings({ settings: changes, initialSettings });
+    const answer = await changeAccountSettings({
+      accountId: account.id,
+      settings: changes,
+      initialSettings,
+    });
+    const isSessionLeft = requests !== current;
+    if (isSessionLeft) return;
     syncRecordStore.remove({ accountId: account.id, received: changes });
     await keepAnswer(answer);
   };
 
-  /** Sends once; what the API does not take stays in the record. */
-  const trySending = async () => {
+  /**
+   * Sends once; what the API does not take stays in the record.
+   *
+   * @param {SessionRequests} requests The requests of the session that sends.
+   */
+  const trySending = async (requests) => {
     try {
-      await sendOnce();
+      await sendOnce(requests);
     } catch (error) {
       if (!(error instanceof AccountRequestError)) throw error;
-      // The account is read again, which tells the app that the session ended.
-      if (isSessionMissing(error)) queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEY });
+      // The account is read again, which tells the app that the session ended or is another one.
+      const isAccountStale = isOfAnotherSession(error) && requests === current;
+      if (isAccountStale) queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEY });
     }
   };
 
-  /** Sends one request after the other, as long as a change may be missing from the last one. */
-  const sendAll = async () => {
+  /**
+   * Sends one request after the other, as long as a change may be missing from the last one and the
+   * session goes on.
+   *
+   * @param {SessionRequests} requests The requests of the session that sends.
+   */
+  const sendAll = async (requests) => {
     try {
-      while (isAsked) {
-        isAsked = false;
-        await trySending();
+      while (requests.isAsked && requests === current) {
+        requests.isAsked = false;
+        await trySending(requests);
       }
     } finally {
-      sending = null;
+      requests.sending = null;
     }
   };
 
   const send = () => {
-    isAsked = true;
-    sending ??= sendAll();
-    return sending;
+    current.isAsked = true;
+    current.sending ??= sendAll(current);
+    return current.sending;
   };
 
   const sendBeforeSignOut = async () => {
     const hasChanges = Object.keys(syncRecordStore.read().changes).length > 0;
-    const isWaiting = hasChanges || sending !== null;
+    const isWaiting = hasChanges || current.sending !== null;
     if (!isWaiting) return;
 
     let timer;
@@ -146,7 +178,11 @@ export function createSettingsSync({ queryClient }) {
     send();
   };
 
-  return { takeAccount, takeChanges, send, sendBeforeSignOut, close: syncRecordStore.close };
+  const leaveSession = () => {
+    current = createSessionRequests();
+  };
+
+  return { takeAccount, takeChanges, send, sendBeforeSignOut, leaveSession };
 }
 
 /**

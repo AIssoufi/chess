@@ -2,7 +2,13 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SIGNED_IN_STORAGE_KEY } from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
-import { createAccountWrapper, resetAccountState, stubAccountApi } from '../../test-utils.js';
+import { signedInStore } from '../../store.js';
+import {
+  createAccountWrapper,
+  markSignedIn,
+  resetAccountState,
+  stubAccountApi,
+} from '../../test-utils.js';
 import { useAccount } from '../useAccount/useAccount.js';
 import { useAccountSession } from './useAccountSession.js';
 
@@ -61,6 +67,23 @@ describe('useAccountSession', () => {
       act(() => result.current.endSession(params));
 
       expect(syncRecordStore.read()).toEqual(expected);
+    });
+
+    it.each([
+      ['a sign-out', {}, NOTHING],
+      ['a new password', { keepsChanges: true }, WAITING],
+    ])('has written them once the other tabs hear of %s', (_, params, expected) => {
+      const { result } = renderHook(useAccountSession, { wrapper: createAccountWrapper() });
+      markSignedIn();
+      syncRecordStore.follow(WAITING.accountId);
+      syncRecordStore.add(WAITING.changes);
+      const heard = [];
+      const unsubscribe = signedInStore.subscribe(() => heard.push(syncRecordStore.read()));
+
+      act(() => result.current.endSession(params));
+      unsubscribe();
+
+      expect(heard).toEqual([expected]);
     });
 
     it('forgets the account after a new password when nothing waits', () => {
