@@ -1,4 +1,5 @@
 import { ACCOUNT_API_PATHS } from '../../../apps/web/src/account/constants.js';
+import { ACCOUNT_ENTRY_TEXTS } from '../../../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 
 /** The pattern of every request of the API of the accounts, which the browser tests answer. */
 export const ACCOUNT_API_PATTERN = '**/api/**';
@@ -12,6 +13,14 @@ export const SAMPLE_ACCOUNT = Object.freeze({
   createdAt: '2026-12-09T10:00:00.000Z',
   settings: Object.freeze({}),
 });
+
+/** The button of the header that opens the menu of `SAMPLE_ACCOUNT`. */
+export const MENU_BUTTON_NAME = `${SAMPLE_ACCOUNT.pseudo}, menu du compte`;
+
+/** The link of the header to the sign-in screen: « Se connecter », « Connexion » on a phone. */
+export const HEADER_SIGN_IN_NAME = new RegExp(
+  `^(${ACCOUNT_ENTRY_TEXTS.signIn}|${ACCOUNT_ENTRY_TEXTS.signInShort})$`
+);
 
 /** The HTTP status of the answers of the API: a success, so that no console error fails a test. */
 export const OK_STATUS = 200;

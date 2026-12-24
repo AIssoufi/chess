@@ -23,6 +23,7 @@ import {
   SWITCH_TEXTS,
 } from '../apps/web/src/routes/Settings/constants.js';
 import { SETTINGS_STORAGE_KEY } from '../apps/web/src/settings/constants.js';
+import { HEADER_SIGN_IN_NAME, MENU_BUTTON_NAME } from './helpers/account/constants.js';
 import { answerAccountApi } from './helpers/account/utils.js';
 import { AA_NON_TEXT_CONTRAST_RATIO } from './helpers/contrast/constants.js';
 import { getWorstContrast } from './helpers/contrast/utils.js';
@@ -559,12 +560,12 @@ test.describe('a player signed in', () => {
     });
     await turnOver({ page, key: 'autoQueen' });
     const header = page.getByRole('banner');
-    await header.getByRole('button', { name: /menu du compte/i }).click();
+    await header.getByRole('button', { name: MENU_BUTTON_NAME }).click();
 
     await page.getByRole('menuitem', { name: ACCOUNT_ENTRY_TEXTS.signOut }).click();
     releaseChange();
 
-    await expect(header.getByRole('link', { name: ACCOUNT_ENTRY_TEXTS.signIn })).toBeVisible();
+    await expect(header.getByRole('link', { name: HEADER_SIGN_IN_NAME })).toBeVisible();
     expect(api.account.settings).toMatchObject({ autoQueen: true });
     const lastPaths = api.requests.slice(-2).map(({ path }) => path);
     expect(lastPaths).toEqual([ACCOUNT_API_PATHS.me, ACCOUNT_API_PATHS.signOut]);
