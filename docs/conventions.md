@@ -85,4 +85,5 @@ pieces of `@fontsource/noto-sans-symbols-2`, never edited by hand.
 - **Settings**: a component reads them with `useSettings` of `apps/web/src/settings/` and changes
   them with `updateSettings`, which applies them at once and keeps them in `localStorage`, under
   `ec-settings` with a version, the theme aside. A kept value of the wrong type falls back to its
-  default alone, and the store follows the device and the other tabs.
+  default alone, and the store follows the device and the other tabs. The account of a signed-in
+  player keeps them too: [Accounts](accounts.md#the-settings).

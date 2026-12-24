@@ -17,8 +17,8 @@ in on `/connexion`, whose `?onglet=inscription` opens the sign-up.
 | `POST /api/auth/sign-out`                | Ends the session                                                |
 | `POST /api/auth/request-password-reset`  | Sends the reset e-mail (`email`, `redirectTo`), once a minute   |
 | `POST /api/auth/reset-password`          | Sets the new password (`newPassword`, `token`), ends sessions   |
-| `GET /api/me`                            | The account of the session, with its pseudo; 401 without one    |
-| `PATCH /api/me`                          | Changes the pseudo (`{ "pseudo": "…" }`): 400, or 409 if taken  |
+| `GET /api/me`                            | The account of the session, pseudo and settings; 401 without    |
+| `PATCH /api/me`                          | Changes the pseudo or the settings: 400, or 409 if taken        |
 
 [Better Auth](https://www.better-auth.com) answers `/api/auth/*`; its other routes stay open, as
 `get-session`.
@@ -32,6 +32,36 @@ They come from the mockup:
 - **Links of the e-mails**: valid for 1 hour for a reset, 24 hours for a confirmation.
 - **Session**: 7 days, in the cookie `__Secure-better-auth.session_token`, `HttpOnly`, `Secure` and
   `SameSite=Lax`.
+
+## The settings
+
+The account keeps the theme and the switches of `/parametres` (`theme`, `showsCoordinates`,
+`showsLegalMoves`, `autoQueen`, `flipsBoardInLocalGame`, `reducesMotion`), so that a player finds
+them again on every device (#499). They have a table of their own, `player_settings`, whose row
+holds only the settings that the account has received.
+
+- **The API**: `settings` of `GET /api/me` gives what the account keeps, `{}` when it keeps none.
+  `PATCH /api/me` takes `settings`, the changes, which replace the kept values one by one, and
+  `initialSettings`, which fills only those that the account does not keep. An unknown setting or a
+  bad value gets a 400 `INVALID_SETTINGS`, and nothing changes.
+- **On a sign-in or an opening**, the settings of the account replace those of the device, then the
+  device gives the account those that it does not keep yet: all of them, for a new account. An open
+  page does not follow another device.
+- **A change** applies at once and stays in `localStorage` (`ec-settings-sync`, with the id of the
+  account) until the account has received it. It is sent again when the network or the page comes
+  back and at the next opening, and wins over the older value of the account. For one setting
+  changed on two devices, the change that reaches the account last wins.
+- **After a sign-out**, the device keeps the settings it shows and forgets the account with the
+  changes that it did not send. After a session that expired, those changes wait for the next
+  sign-in to the same account. A change made while signed out never reaches an account.
+- **Reduced motion asked by the system** is not a choice of the player, so it stays on the device
+  (#339).
+- **A kept value that the app cannot read** gives the default of that setting alone.
+
+`apps/server/src/settings/` reads and writes them; `apps/web/src/account/settings-sync/` keeps the
+device and the account the same.
+
+A new setting needs its values in `SETTING_VALUES` of the Worker.
 
 ## Passwords and personal data
 

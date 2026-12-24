@@ -57,7 +57,8 @@ game/                The game behind the screen, without React components
 engine/              Stockfish in a Web Worker: createEngine speaks UCI with it (ADR 0017)
 account/             The accounts: api.js calls the Worker, store.js and storage.js keep the hint of
                      a session (ec-signed-in), errors.js holds the French messages, hooks/ reads the
-                     account (useAccount) and starts or ends a session (useAccountSession)
+                     account (useAccount) and starts or ends a session (useAccountSession);
+                     settings-sync/ keeps the settings of the device and of the account the same
 settings/            The settings of the visitors, their storage (ec-settings) and their store
 design-system/       index.css, which the app imports; tokens.json, the source of tokens.css, which
                      is never edited by hand; bundle.css, the ec- classes; assets/, the logos that
@@ -80,6 +81,7 @@ src/
   auth/              Better Auth: its options, its hooks and the storage of its rate limit
   me/                GET and PATCH /api/me
   profile/           The pseudo of each player: its rules and its queries
+  settings/          The settings that each account keeps: their values and their queries
   passwords/         The PasswordHasher Durable Object, which hashes with scrypt
   email/             The French e-mails and their sending through Resend
 test/                Tests of the Worker, in workerd
