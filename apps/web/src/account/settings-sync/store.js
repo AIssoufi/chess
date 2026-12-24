@@ -1,13 +1,16 @@
 import { EMPTY_SYNC_RECORD } from './constants.js';
 import { readStoredRecord, storeRecord } from './storage.js';
-import { getChangesLeft, isRecordOf } from './utils.js';
+import { getChangesLeft, getChangesOf, getWaitingChanges } from './utils.js';
 
 /**
  * @typedef {object} SyncRecordStore
  * @property {() => Readonly<import('./utils.js').SyncRecord>} read The record, as the last tab of
  *   the site that wrote it left it.
- * @property {(accountId: string) => void} follow Follows an account, and forgets the changes that
- *   were for another one.
+ * @property {() => void} open Follows an account that is not known yet, once a session started: the
+ *   changes made from now on are for it, never for the account followed before, whose changes are
+ *   kept apart in case it is the same one.
+ * @property {(accountId: string) => void} follow Follows an account, once the API gave it, and
+ *   forgets the changes that were for another one.
  * @property {(changes: import('./utils.js').SyncRecord['changes']) => void} add Adds changes that
  *   the account has not received.
  * @property {(params: { accountId: string, received: import('./utils.js').SyncRecord['changes'] })
@@ -37,11 +40,15 @@ export function createSyncRecordStore() {
     unstored = isStored ? null : (record ?? EMPTY_SYNC_RECORD);
   };
 
+  const open = () => {
+    const previous = getWaitingChanges(read());
+    write(previous === null ? null : { ...EMPTY_SYNC_RECORD, previous });
+  };
+
   const follow = (accountId) => {
     const record = read();
     if (record.accountId === accountId) return;
-    const changes = isRecordOf({ record, accountId }) ? record.changes : {};
-    write({ accountId, changes });
+    write({ accountId, changes: getChangesOf({ record, accountId }) });
   };
 
   const add = (changes) => {
@@ -55,15 +62,11 @@ export function createSyncRecordStore() {
     write({ accountId, changes: getChangesLeft({ changes: record.changes, received }) });
   };
 
-  const close = () => {
-    const { accountId, changes } = read();
-    const isWaiting = accountId !== null && Object.keys(changes).length > 0;
-    if (!isWaiting) write(null);
-  };
+  const close = () => write(getWaitingChanges(read()));
 
   const forget = () => write(null);
 
-  return { read, follow, add, remove, close, forget };
+  return { read, open, follow, add, remove, close, forget };
 }
 
 /** The record of this device, which the reading of the account and its settings share. */

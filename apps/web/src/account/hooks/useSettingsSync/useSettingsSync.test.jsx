@@ -154,6 +154,57 @@ describe('useSettingsSync', () => {
     expect(readShown().theme).toBe('dark');
   });
 
+  describe('when the last player left a change that waits', () => {
+    /** Reads the account again, as when the player comes back to the page. */
+    const readAccountAgain = () =>
+      act(async () => {
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
+      });
+
+    /**
+     * Signs in while the API gives no account, then changes the theme.
+     *
+     * @param {string} lastAccountId The id of the account of the last player.
+     */
+    const changeThemeBeforeAccount = async (lastAccountId) => {
+      syncRecordStore.follow(lastAccountId);
+      syncRecordStore.add({ autoQueen: true });
+      const api = stubSettingsApi(ACCOUNT);
+      api.failure = FAILURE;
+      const { result } = openApp();
+      act(() => result.current.startSession());
+      await act(async () => updateSettings({ theme: 'dark' }));
+      return { api, session: result.current };
+    };
+
+    it('gives a change made before the account is known to the player who signed in', async () => {
+      const { api } = await changeThemeBeforeAccount('z9');
+
+      api.failure = null;
+      await readAccountAgain();
+
+      const expected = { ...ACCOUNT.settings, theme: 'dark' };
+      await waitFor(() => expect(api.account.settings).toEqual(expected));
+      expect(readShown()).toEqual(expected);
+      expect(syncRecordStore.read()).toEqual({ accountId: 'a1', changes: {} });
+    });
+
+    it('does not give that change to the last player, who signs in again', async () => {
+      const { api, session } = await changeThemeBeforeAccount('a1');
+      api.failure = { status: 401, body: { code: 'UNAUTHORIZED' } };
+      await readAccountAgain();
+      await waitFor(() => expect(localStorage.getItem('ec-signed-in')).toBeNull());
+
+      api.failure = null;
+      act(() => session.startSession());
+
+      const expected = { ...ACCOUNT.settings, autoQueen: true };
+      await waitFor(() => expect(api.account.settings).toEqual(expected));
+      expect(readShown()).toEqual(expected);
+    });
+  });
+
   it('stops listening once unmounted', async () => {
     const api = stubSettingsApi(ACCOUNT);
     markSignedIn();

@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../settings/constants.js';
 import {
   getChangesLeft,
+  getChangesOf,
   getSettingsToGive,
   getSettingsToShow,
+  getWaitingChanges,
   hasSettings,
-  isRecordOf,
   parseSyncRecord,
   withChanges,
 } from './utils.js';
@@ -57,15 +58,77 @@ describe('parseSyncRecord', () => {
   );
 });
 
-describe('isRecordOf', () => {
-  it.each([
-    ['the same account', 'a1', true],
-    ['an account not known yet', null, true],
-    ['another account', 'b2', false],
-  ])('for the record of %s', (_, recordAccountId, expected) => {
-    const record = { accountId: recordAccountId, changes: {} };
+describe('parseSyncRecord with the changes of a previous account', () => {
+  const previous = { accountId: 'b2', changes: { autoQueen: true } };
 
-    expect(isRecordOf({ record, accountId: 'a1' })).toBe(expected);
+  it('reads them apart from the changes of the new session', () => {
+    const record = { accountId: null, changes: { theme: 'light' }, previous };
+
+    expect(parseSyncRecord(JSON.stringify(record))).toEqual(record);
+  });
+
+  it.each([
+    null,
+    'b2',
+    [],
+    {},
+    { accountId: 'b2' },
+    { accountId: 'b2', changes: {} },
+    { accountId: 'b2', changes: { theme: 'sepia' } },
+    { accountId: 3, changes: { autoQueen: true } },
+  ])('leaves out %j', (badPrevious) => {
+    const record = { accountId: null, changes: { theme: 'light' }, previous: badPrevious };
+
+    expect(parseSyncRecord(JSON.stringify(record))).toStrictEqual({
+      accountId: null,
+      changes: { theme: 'light' },
+    });
+  });
+});
+
+describe('getWaitingChanges', () => {
+  const previous = { accountId: 'b2', changes: { autoQueen: true } };
+
+  it('gives the changes that a known account has not received', () => {
+    const record = { accountId: 'a1', changes: { theme: 'light' } };
+
+    expect(getWaitingChanges(record)).toEqual(record);
+  });
+
+  it('gives those of the previous account when the new one was never known', () => {
+    expect(getWaitingChanges({ accountId: null, changes: { theme: 'light' }, previous })).toBe(
+      previous
+    );
+  });
+
+  it.each([
+    ['an account that received everything', { accountId: 'a1', changes: {} }],
+    ['changes for nobody', { accountId: null, changes: { theme: 'light' } }],
+    ['an empty record', EMPTY_RECORD],
+  ])('gives none for %s', (_, record) => {
+    expect(getWaitingChanges(record)).toBeNull();
+  });
+});
+
+describe('getChangesOf', () => {
+  const previous = { accountId: 'a1', changes: { theme: 'light', autoQueen: true } };
+
+  it.each([
+    ['the same account', { accountId: 'a1', changes: { theme: 'dark' } }, { theme: 'dark' }],
+    ['a new session', { accountId: null, changes: { theme: 'dark' } }, { theme: 'dark' }],
+    ['another account', { accountId: 'b2', changes: { theme: 'dark' } }, {}],
+    [
+      'a new session of the previous account, the last change of a setting winning',
+      { accountId: null, changes: { theme: 'dark' }, previous },
+      { theme: 'dark', autoQueen: true },
+    ],
+    [
+      'a new session after the one of another account',
+      { accountId: null, changes: { theme: 'dark' }, previous: { ...previous, accountId: 'b2' } },
+      { theme: 'dark' },
+    ],
+  ])('for the record of %s', (_, record, expected) => {
+    expect(getChangesOf({ record, accountId: 'a1' })).toEqual(expected);
   });
 });
 

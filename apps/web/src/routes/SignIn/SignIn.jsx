@@ -78,7 +78,7 @@ function SignInScreen() {
 
   const handlePasswordSaved = () => {
     setKnownEmail(account?.email ?? '');
-    endSession();
+    endSession({ keepsChanges: true });
     setResetToken(null);
     setNotice(NOTICES.passwordSaved);
     selectTab(SIGN_IN_TABS.signIn);

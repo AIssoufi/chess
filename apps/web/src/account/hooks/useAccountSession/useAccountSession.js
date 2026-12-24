@@ -8,8 +8,10 @@ import { signedInStore } from '../../store.js';
  * @typedef {object} AccountSession
  * @property {() => void} startSession Tells the app that a session started, after a sign-in, a
  *   sign-up or the link of a confirmation e-mail: it reads the account again.
- * @property {() => void} endSession Tells the app that the session ended, after a sign-out or a new
- *   password: every screen shows a visitor again, and the device forgets whose settings it shows.
+ * @property {(params?: { keepsChanges?: boolean }) => void} endSession Tells the app that the session
+ *   ended: every screen shows a visitor again. After a sign-out, the default, the device forgets
+ *   the account. With `keepsChanges`, after a new password, the changes of settings that the
+ *   account has not received wait for its next sign-in, as after a session that expired.
  */
 
 /**
@@ -26,17 +28,23 @@ export function useAccountSession() {
   const queryClient = useQueryClient();
 
   const startSession = useCallback(() => {
+    // Before the app knows of the session, so that no change of its player goes to the last one.
+    syncRecordStore.open();
     signedInStore.set(true);
     // Forgets the account read before, and reads it again where a screen shows it, such as a
     // browser that already remembered a session.
     queryClient.resetQueries({ queryKey: ACCOUNT_QUERY_KEY });
   }, [queryClient]);
 
-  const endSession = useCallback(() => {
-    signedInStore.set(false);
-    syncRecordStore.forget();
-    queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
-  }, [queryClient]);
+  const endSession = useCallback(
+    ({ keepsChanges = false } = {}) => {
+      signedInStore.set(false);
+      if (keepsChanges) syncRecordStore.close();
+      else syncRecordStore.forget();
+      queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
+    },
+    [queryClient]
+  );
 
   return useMemo(() => ({ startSession, endSession }), [startSession, endSession]);
 }

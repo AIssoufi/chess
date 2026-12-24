@@ -6,6 +6,15 @@ import { EMPTY_SYNC_RECORD } from './constants.js';
 const SETTING_KEYS = Object.freeze(Object.keys(DEFAULT_SETTINGS));
 
 /**
+ * The changes that wait for an account whose session ended.
+ *
+ * @typedef {object} WaitingChanges
+ * @property {string} accountId The id of the account.
+ * @property {Readonly<Partial<import('../../settings/types.js').Settings>>} changes The changes that
+ *   it has not received, at least one.
+ */
+
+/**
  * What a device remembers of its exchange of settings with an account.
  *
  * @typedef {object} SyncRecord
@@ -13,6 +22,8 @@ const SETTING_KEYS = Object.freeze(Object.keys(DEFAULT_SETTINGS));
  *   the API gave it.
  * @property {Readonly<Partial<import('../../settings/types.js').Settings>>} changes The changes of
  *   the player that the account has not received yet.
+ * @property {Readonly<WaitingChanges>} [previous] The changes that an account followed before still
+ *   waits for, kept apart from those of the new session until the API says whose session it is.
  */
 
 /**
@@ -38,21 +49,61 @@ export function hasSettings(account) {
 export function parseSyncRecord(text) {
   const kept = parseJson(text);
   if (!isRecord(kept)) return EMPTY_SYNC_RECORD;
+  const record = parseAccountChanges(kept);
+  const previous = isRecord(kept.previous) ? parseAccountChanges(kept.previous) : null;
+  const hasPrevious = previous !== null && isWaiting(previous);
+  return Object.freeze(hasPrevious ? { ...record, previous } : record);
+}
+
+/**
+ * Reads an account and its changes in a kept record.
+ *
+ * @param {Record<string, unknown>} kept The kept values, of any type.
+ * @returns {Readonly<SyncRecord>} The id of the account, `null` for one that is not a text, and the
+ *   changes that fit their setting.
+ */
+function parseAccountChanges(kept) {
   const accountId = typeof kept.accountId === 'string' ? kept.accountId : null;
   return Object.freeze({ accountId, changes: pickSettings(kept.changes) });
 }
 
 /**
- * Tells whether a record may hold changes for an account: those of this account, or those of a
- * player who signed in and whose account was not known yet.
+ * Tells whether a known account has not received every change.
+ *
+ * @param {Readonly<SyncRecord>} record The account and its changes.
+ * @returns {boolean} Whether changes wait for it.
+ */
+function isWaiting({ accountId, changes }) {
+  return accountId !== null && Object.keys(changes).length > 0;
+}
+
+/**
+ * Gives the changes of a record that wait for a known account, such as when its session ends: the
+ * changes of a session whose account the API never gave are for nobody, so they are left out.
+ *
+ * @param {Readonly<SyncRecord>} record The record of the device.
+ * @returns {Readonly<WaitingChanges> | null} The account with its changes, `null` when none waits.
+ */
+export function getWaitingChanges(record) {
+  const { accountId, changes, previous = null } = record;
+  if (accountId === null) return previous;
+  return isWaiting(record) ? { accountId, changes } : null;
+}
+
+/**
+ * Gives the changes of a record that are for an account: its own, and those of a player who signed
+ * in and whose account was not known yet, over the ones that this account waited for before.
  *
  * @param {object} params
  * @param {Readonly<SyncRecord>} params.record The record of the device.
  * @param {string} params.accountId The id of the account.
- * @returns {boolean} Whether the changes are for this account.
+ * @returns {SyncRecord['changes']} The changes, none for a record that follows another account.
  */
-export function isRecordOf({ record, accountId }) {
-  return record.accountId === null || record.accountId === accountId;
+export function getChangesOf({ record, accountId }) {
+  if (record.accountId === accountId) return record.changes;
+  if (record.accountId !== null) return {};
+  const isBack = record.previous?.accountId === accountId;
+  return isBack ? { ...record.previous.changes, ...record.changes } : record.changes;
 }
 
 /**
@@ -67,11 +118,10 @@ export function isRecordOf({ record, accountId }) {
  * @returns {T} The account, the same one when there is nothing to add.
  */
 export function withChanges({ account, record }) {
-  const hasChanges = Object.keys(record.changes).length > 0;
-  const isConcerned =
-    hasSettings(account) && hasChanges && isRecordOf({ record, accountId: account.id });
-  if (!isConcerned) return account;
-  return { ...account, settings: { ...account.settings, ...record.changes } };
+  if (!hasSettings(account)) return account;
+  const changes = getChangesOf({ record, accountId: account.id });
+  const hasChanges = Object.keys(changes).length > 0;
+  return hasChanges ? { ...account, settings: { ...account.settings, ...changes } } : account;
 }
 
 /**

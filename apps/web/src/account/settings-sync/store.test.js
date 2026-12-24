@@ -60,6 +60,60 @@ describe('createSyncRecordStore', () => {
     });
   });
 
+  describe('open', () => {
+    it('keeps the changes of the new session apart from those of the previous account', () => {
+      const store = createSyncRecordStore();
+      store.follow('a1');
+      store.add({ autoQueen: true });
+
+      store.open();
+      store.add({ theme: 'light' });
+
+      const previous = { accountId: 'a1', changes: { autoQueen: true } };
+      expect(store.read()).toEqual({ accountId: null, changes: { theme: 'light' }, previous });
+    });
+
+    it.each([
+      ['another player', 'b2', { theme: 'light' }],
+      ['the same player', 'a1', { theme: 'light', autoQueen: true }],
+    ])('gives the changes of the session of %s to their account', (_, accountId, changes) => {
+      const store = createSyncRecordStore();
+      store.follow('a1');
+      store.add({ theme: 'dark', autoQueen: true });
+      store.open();
+      store.add({ theme: 'light' });
+
+      store.follow(accountId);
+
+      expect(store.read()).toStrictEqual({ accountId, changes });
+    });
+
+    it('keeps nothing of an account that received everything', () => {
+      const store = createSyncRecordStore();
+      store.follow('a1');
+
+      store.open();
+
+      expect(localStorage.getItem(SETTINGS_SYNC_STORAGE_KEY)).toBeNull();
+    });
+
+    it('drops the changes of a session whose account was never known', () => {
+      const store = createSyncRecordStore();
+      const waiting = { accountId: 'a1', changes: { autoQueen: true } };
+      store.follow('a1');
+      store.add(waiting.changes);
+
+      store.open();
+      store.add({ theme: 'light' });
+      store.open();
+      expect(store.read()).toStrictEqual({ accountId: null, changes: {}, previous: waiting });
+
+      store.add({ theme: 'light' });
+      store.close();
+      expect(store.read()).toStrictEqual(waiting);
+    });
+  });
+
   describe('remove', () => {
     it('removes what the account received, but not a later change of the same setting', () => {
       const store = createSyncRecordStore();
