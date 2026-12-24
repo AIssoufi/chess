@@ -52,7 +52,9 @@ holds only the settings that the account has received.
 - **A change** applies at once and stays in `localStorage` (`ec-settings-sync`, with the id of the
   account) until the account has received it. It is sent again when the network or the page comes
   back and at the next opening, and wins over the older value of the account. For one setting
-  changed on two devices, the change that reaches the account last wins.
+  changed on two devices, the change that reaches the account last wins. While the app could not
+  read the account, it reads it again when the network or the page comes back, after a change, and
+  up to five times after a failure (1, 2, 4, 8 then 16 seconds), then sends what waits.
 - **A sign-out** first sends the account the changes that wait, for 2 seconds at most. The device
   then keeps the settings it shows and forgets the account with the changes that it could not send.
   After a session that expired or a new password, those changes wait for the next sign-in to the
