@@ -8,13 +8,14 @@ import {
 } from '../../src/auth/utils.js';
 
 describe('readAccountSettings', () => {
-  it('reads the database, the secret, the key and the sender of Resend and the hashers', () => {
+  it('reads the database, the secret, the key and the sender of Resend and the Durable Objects', () => {
     expect(readAccountSettings(env)).toEqual({
       db: env.DB,
       secret: env.BETTER_AUTH_SECRET,
       resendApiKey: env.RESEND_API_KEY,
       emailFrom: env.EMAIL_FROM,
       passwordHasher: env.PASSWORD_HASHER,
+      gameReferee: env.GAME_REFEREE,
     });
   });
 
@@ -24,6 +25,7 @@ describe('readAccountSettings', () => {
     ['RESEND_API_KEY'],
     ['EMAIL_FROM'],
     ['PASSWORD_HASHER'],
+    ['GAME_REFEREE'],
   ])('gives null without %s', (binding) => {
     expect(readAccountSettings({ ...env, [binding]: undefined })).toBeNull();
   });

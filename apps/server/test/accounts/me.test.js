@@ -347,7 +347,7 @@ describe('another method of /api/me', () => {
 });
 
 describe('another path of the API', () => {
-  it.each(['/api/', '/api/games', '/api/me/', '/api/authors'])(
+  it.each(['/api/', '/api/game', '/api/games/', '/api/me/', '/api/authors'])(
     '%s answers a JSON 404',
     async (route) => {
       const response = await callWorker({ route });
@@ -364,6 +364,7 @@ describe('the accounts without their settings', () => {
     ['RESEND_API_KEY'],
     ['EMAIL_FROM'],
     ['PASSWORD_HASHER'],
+    ['GAME_REFEREE'],
   ])('answer 503 while %s is missing', async (binding) => {
     const request = new Request(`${ORIGIN}/api/me`, { headers: { Cookie: cookies.join('; ') } });
     const response = await serveApi({ request, env: { ...env, [binding]: undefined } });

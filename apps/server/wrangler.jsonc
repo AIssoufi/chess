@@ -32,19 +32,26 @@
       "migrations_dir": "migrations",
     },
   ],
-  // The Durable Objects that hash and check the passwords with scrypt, out of the 10 ms of CPU that
-  // the Workers Free plan gives a request of the Worker (deviation #413): one new object for each
-  // password, which keeps nothing.
+  // The Durable Objects that work out of the 10 ms of CPU that the Workers Free plan gives a
+  // request of the Worker (deviation #413): PASSWORD_HASHER hashes and checks the passwords with
+  // scrypt, GAME_REFEREE replays a finished game to find its result. Each password and each game
+  // gets one new object, which keeps nothing.
   "durable_objects": {
-    "bindings": [{ "name": "PASSWORD_HASHER", "class_name": "PasswordHasher" }],
+    "bindings": [
+      { "name": "PASSWORD_HASHER", "class_name": "PasswordHasher" },
+      { "name": "GAME_REFEREE", "class_name": "GameReferee" },
+    ],
   },
   // The classes of Durable Objects, created once by their migration: `new_sqlite_classes` gives
   // them the storage backed by SQLite, the only one of the Workers Free plan. A migration that is
   // deployed never changes; a new class or a rename takes a new tag.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PasswordHasher"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PasswordHasher"] },
+    { "tag": "v2", "new_sqlite_classes": ["GameReferee"] },
+  ],
   // The secrets, set with `wrangler secret put` and never written here: BETTER_AUTH_SECRET, which
   // signs the session cookies and the links of the e-mails, and RESEND_API_KEY, which sends them.
-  // Without either, `/api/auth/*` and `/api/me` answer 503.
+  // Without either, `/api/auth/*`, `/api/me` and `/api/games` answer 503.
   "vars": {
     // The sender of the e-mails of the accounts, on a domain verified at Resend.
     "EMAIL_FROM": "Jeu d’échecs <noreply@mail.issoufi.fr>",
@@ -67,7 +74,10 @@
   // Reference: https://developers.cloudflare.com/workers/previews/resources/
   "previews": {
     "durable_objects": {
-      "bindings": [{ "name": "PASSWORD_HASHER", "class_name": "PasswordHasher" }],
+      "bindings": [
+        { "name": "PASSWORD_HASHER", "class_name": "PasswordHasher" },
+        { "name": "GAME_REFEREE", "class_name": "GameReferee" },
+      ],
     },
     "d1_databases": [
       {

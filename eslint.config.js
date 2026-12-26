@@ -51,6 +51,41 @@ export default [
     languageOptions: { globals: globals.serviceworker },
   },
   {
+    // The rules of the finished games know nothing of what surrounds them (their use cases, the
+    // database, the requests), so that they are tested alone.
+    files: ['apps/server/src/games/domain/**/*.js'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/application/**', '**/infra/**', '**/http/**', '../../*', 'cloudflare:*'],
+              message: 'domain/ imports nothing but itself and @chess/rules.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The use cases of the finished games receive what they need outside as parameters.
+    files: ['apps/server/src/games/application/**/*.js'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/infra/**', '**/http/**', '../../*', 'cloudflare:*'],
+              message: 'application/ imports nothing but itself and domain/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [
       '*.config.js',
       'apps/*/*.config.js',
