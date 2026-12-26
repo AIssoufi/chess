@@ -551,6 +551,9 @@ test.describe('with the keyboard', () => {
 
     await page.keyboard.press('Enter');
     const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitem', { name: ACCOUNT_ENTRY_TEXTS.history })).toBeFocused();
+    await expectBrassFocusRing(page);
+    await page.keyboard.press('ArrowDown');
     await expect(menu.getByRole('menuitem', { name: SCREEN_NAMES.settings })).toBeFocused();
     await expectBrassFocusRing(page);
     await page.keyboard.press('ArrowDown');

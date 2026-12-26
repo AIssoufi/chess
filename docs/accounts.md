@@ -127,6 +127,8 @@ The links of the e-mails come back to the app:
 
 - `e2e/helpers/account/` answers the API in place of the Worker, with successes only: the fixtures
   fail on the console error of any 4xx or 5xx answer. The component tests cover the errors.
+- It keeps the finished games that a page sends, judged by the domain of the Worker (`judgeGame`),
+  and gives them back page by page, as `/api/games` does.
 - Two tests open the links of the e-mails with the service worker in control. The Worker of the
   tests has no secret and answers them with 503: the fixtures leave out an answer of the API opened
   as a page, which is no page of the app.
