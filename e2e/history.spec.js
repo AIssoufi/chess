@@ -96,6 +96,20 @@ async function signIn(page) {
 }
 
 /**
+ * Reloads the page of a finished game, then waits until it shows the game and knows the player:
+ * from then on, the page could give the game to the account.
+ *
+ * @param {import('@playwright/test').Page} page The page, with a signed-in player.
+ */
+async function reloadSignedInGame(page) {
+  await page.reload();
+  await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
+  await expect(
+    page.getByRole('banner').getByRole('button', { name: MENU_BUTTON_NAME })
+  ).toBeVisible();
+}
+
+/**
  * Opens the menu of the account in the header and presses one of its items.
  *
  * @param {object} params
@@ -254,8 +268,7 @@ test('gives a finished game to the account once, even after a reload', async ({ 
   await finishLocalGame(page);
   await expect.poll(() => getSentGames(api)).toHaveLength(1);
 
-  await page.reload();
-  await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
+  await reloadSignedInGame(page);
   await page.goto(ROUTE_PATHS.history);
 
   const rows = getGameRows(page);
@@ -273,8 +286,7 @@ test('never gives the account a game finished before the sign-in', async ({ page
 
   api.isSignedIn = true;
   await page.evaluate((key) => localStorage.setItem(key, 'true'), SIGNED_IN_STORAGE_KEY);
-  await page.reload();
-  await expect(page.locator('[data-square]')).toHaveCount(SQUARE_COUNT);
+  await reloadSignedInGame(page);
   await page.goto(ROUTE_PATHS.history);
 
   await expect(page.getByText(HISTORY_TEXTS.emptyTitle)).toBeVisible();
