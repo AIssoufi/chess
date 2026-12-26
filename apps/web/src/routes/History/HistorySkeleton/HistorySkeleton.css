@@ -1,0 +1,35 @@
+/*
+ * « Historique » of "Squelettes": the bars of a result, an opponent and a date, 14 px high and the
+ * badge 22, with 12 px between them (10 in the mockup) and a line between the rows.
+ */
+.history-skeleton {
+  --history-skeleton-badge-width: 70px;
+  --history-skeleton-badge-height: 22px;
+  --history-skeleton-bar-height: 14px;
+  --history-skeleton-opponent-width: 130px;
+  --history-skeleton-date-width: 50px;
+}
+
+.history-skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.history-skeleton__result {
+  width: var(--history-skeleton-badge-width);
+  height: var(--history-skeleton-badge-height);
+}
+
+.history-skeleton__opponent {
+  width: var(--history-skeleton-opponent-width);
+  height: var(--history-skeleton-bar-height);
+}
+
+.history-skeleton__date {
+  width: var(--history-skeleton-date-width);
+  height: var(--history-skeleton-bar-height);
+  margin-left: auto;
+}

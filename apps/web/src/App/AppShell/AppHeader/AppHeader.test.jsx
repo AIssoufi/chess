@@ -15,7 +15,12 @@ import {
 } from '../../../design-system/theme/test-utils.js';
 import { AppHeader } from './AppHeader.jsx';
 
+/** The window of a desktop and of a phone, as the tests of the game screens give them. */
+const DESKTOP_VIEWPORT = Object.freeze({ width: 1024, height: 768 });
+const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
+
 afterEach(() => {
+  window.happyDOM.setViewport(DESKTOP_VIEWPORT);
   document.documentElement.removeAttribute(THEME_ATTRIBUTE);
   resetAccountState();
   vi.restoreAllMocks();
@@ -70,6 +75,39 @@ describe('AppHeader', () => {
     expect(
       within(getHeader()).getByRole('link', { name: 'Échecs, accueil' }).getAttribute('href')
     ).toBe('/');
+  });
+
+  it('names a sub-page on a phone, after an arrow, beside the code and the account only', async () => {
+    window.happyDOM.setViewport(PHONE_VIEWPORT);
+    stubAccountApi({ [ACCOUNT_API_PATHS.me]: { body: { pseudo: 'Issoufi' } } });
+    markSignedIn();
+
+    render(<AppHeader />, { wrapper: createAccountWrapper(['/profil/historique']) });
+
+    const header = within(getHeader());
+    expect(await header.findByRole('button', { name: 'Issoufi, menu du compte' })).toBeDefined();
+    expect(header.getByText('Historique')).toBeDefined();
+    expect(
+      header.getAllByRole('link').map((link) => [link.getAttribute('aria-label'), link.pathname])
+    ).toEqual([
+      ['Retour', '/'],
+      ['Code source sur GitHub (nouvel onglet)', '/AIssoufi/chess'],
+    ]);
+    expect(header.queryByRole('navigation')).toBeNull();
+  });
+
+  it.each([
+    ['a sub-page on a computer', DESKTOP_VIEWPORT, '/profil/historique'],
+    ['any other screen on a phone', PHONE_VIEWPORT, '/parametres'],
+  ])('keeps its logo and its navigation on %s', (_case, viewport, path) => {
+    window.happyDOM.setViewport(viewport);
+
+    render(<AppHeader />, { wrapper: createAccountWrapper([path]) });
+
+    const header = within(getHeader());
+    expect(header.getByRole('link', { name: 'Échecs, accueil' })).toBeDefined();
+    expect(header.getByRole('navigation')).toBeDefined();
+    expect(header.queryByRole('link', { name: 'Retour' })).toBeNull();
   });
 
   it('shows the account menu in place of « Se connecter » once a session starts', async () => {

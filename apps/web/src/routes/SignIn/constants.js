@@ -1,4 +1,10 @@
-import { SCREEN_NAMES } from '../constants.js';
+import { ROUTE_PATHS, SCREEN_NAMES } from '../constants.js';
+
+/**
+ * The screens that need an account, which the sign-in leads back to when they sent the visitor
+ * there. The list is closed, so that nothing else can choose where a sign-in leads.
+ */
+export const RETURN_PATHS = Object.freeze([ROUTE_PATHS.history]);
 
 /**
  * The texts of the sign-in screen, as the "Connexion" and "Mobile connexion" artboards and the

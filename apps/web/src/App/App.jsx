@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router';
 import { ComputerGame } from '../routes/ComputerGame/ComputerGame.jsx';
 import { ComputerSettings } from '../routes/ComputerSettings/ComputerSettings.jsx';
 import { ROUTE_PATHS, UNKNOWN_PATH } from '../routes/constants.js';
+import { History } from '../routes/History/History.jsx';
 import { Home } from '../routes/Home/Home.jsx';
 import { LocalGame } from '../routes/LocalGame/LocalGame.jsx';
 import { Privacy } from '../routes/Privacy/Privacy.jsx';
@@ -15,7 +16,7 @@ import { createQueryClient } from './utils.js';
 
 /**
  * The routes of the app, in React Router's declarative mode: each path of phase 2, the privacy
- * policy and the sign-in screen render their screen, and any other path the not-found screen, or
+ * policy, the sign-in screen and the history of the account render their screen, and any other path the not-found screen, or
  * the « Hors ligne » state offline, all of them inside the layout route of `AppShell`, under the
  * header. Around them, the client of TanStack Query keeps the account of the player for every
  * screen, one client per app. It needs a router around it: `BrowserRouter` in the page,
@@ -34,6 +35,7 @@ export function App() {
           <Route path={ROUTE_PATHS.settings} element={<Settings />} />
           <Route path={ROUTE_PATHS.privacy} element={<Privacy />} />
           <Route path={ROUTE_PATHS.signIn} element={<SignIn />} />
+          <Route path={ROUTE_PATHS.history} element={<History />} />
           <Route path={UNKNOWN_PATH} element={<UnknownPath />} />
         </Route>
       </Routes>

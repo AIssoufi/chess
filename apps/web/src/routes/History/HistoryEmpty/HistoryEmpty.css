@@ -1,0 +1,71 @@
+/*
+ * « Profil : aucune partie » of "États vides": a card of 380 px at most, in the middle of a dashed
+ * frame of 260 px at least over a grid of dots 16 px apart.
+ */
+.history-empty {
+  --history-empty-frame-min-height: 260px;
+  --history-empty-card-width: 380px;
+  --history-empty-dot-gap: 16px;
+  --history-empty-tile-size: 56px;
+  --history-empty-knight-size: 30px;
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--history-empty-frame-min-height);
+  padding: var(--space-6);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-xl);
+  background: radial-gradient(var(--surface-2) 1px, transparent 1px) 0 0 /
+    var(--history-empty-dot-gap) var(--history-empty-dot-gap);
+}
+
+.history-empty__card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--history-empty-card-width);
+  padding: var(--space-7) var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-1);
+  text-align: center;
+}
+
+.history-empty__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--history-empty-tile-size);
+  height: var(--history-empty-tile-size);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+/* The outline goes under the fill, so that the glyph keeps its full shape. */
+.history-empty__knight {
+  font-family: var(--font-pieces);
+  font-size: var(--history-empty-knight-size);
+  line-height: 1;
+  color: var(--piece-white);
+  -webkit-text-stroke: 1px var(--piece-black);
+  paint-order: stroke fill;
+}
+
+.history-empty__title {
+  margin: 0;
+  font: var(--type-title-4);
+  font-weight: 700;
+  letter-spacing: var(--type-title-4-letter-spacing);
+}
+
+.history-empty__text {
+  margin: 0;
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-muted);
+}

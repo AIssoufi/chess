@@ -1,0 +1,47 @@
+/* The square of a result, 36 px wide as the small avatar, with 8 px corners (10 in the mockup). */
+.result-square {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-sm);
+  height: var(--avatar-sm);
+  border-radius: var(--radius-sm);
+  font: 700 var(--result-square-letter-size) / 1 var(--font-display);
+
+  --result-square-letter-size: 14px; /* the size of the letter in the mockup */
+  --result-square-king-size: 22px; /* the king of an avatar */
+}
+
+.result-square--win {
+  background: var(--ok-bg);
+  color: var(--sage);
+}
+
+.result-square--loss {
+  background: var(--danger-bg);
+  color: var(--coral);
+}
+
+.result-square--draw {
+  background: var(--surface-2);
+  color: var(--ink-soft);
+}
+
+.result-square__king {
+  font-family: var(--font-pieces);
+  font-size: var(--result-square-king-size);
+  font-weight: 400;
+}
+
+/* The outline goes under the fill, so that a glyph this small keeps its full shape. */
+.result-square__king--white {
+  color: var(--piece-white);
+  -webkit-text-stroke: 1px var(--piece-black);
+  paint-order: stroke fill;
+}
+
+.result-square__king--black {
+  color: var(--piece-black);
+  -webkit-text-stroke: 1px var(--ink-muted);
+}

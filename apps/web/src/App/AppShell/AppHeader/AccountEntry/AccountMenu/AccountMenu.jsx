@@ -24,8 +24,8 @@ const MENU_ITEM_SELECTOR = '[role="menuitem"]';
 /**
  * The account entry of the header for a player signed in, after the « En-tête » artboard and the
  * menu of "Compte modales": a pill with the avatar and the pseudo, the avatar alone under 720 px,
- * which opens a menu with the account, « Paramètres » and « Se déconnecter ». The rating, « Mon
- * profil » and « Historique des parties » come with their screens (deviation of #439), and the
+ * which opens a menu with the account, « Historique des parties », « Paramètres » and « Se
+ * déconnecter ». The rating and « Mon profil » come with their screens (deviation of #439), and the
  * avatar shows the first letter of the pseudo. The menu follows the menu button pattern: the
  * arrows, Home and End move along its items, Escape closes it and gives the focus back to the
  * button, and a press outside or the Tab key closes it. A sign-out first gives the account the
@@ -161,6 +161,16 @@ export function AccountMenu({ account = null }) {
               )}
             </span>
           </div>
+          <Link
+            className="account-menu__item"
+            role="menuitem"
+            tabIndex={-1}
+            to={ROUTE_PATHS.history}
+            onClick={close}
+          >
+            <StrokeIcon path={MENU_ICON_PATHS.history} />
+            {ACCOUNT_ENTRY_TEXTS.history}
+          </Link>
           <Link
             className="account-menu__item"
             role="menuitem"

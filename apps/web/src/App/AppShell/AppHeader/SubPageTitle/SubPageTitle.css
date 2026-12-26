@@ -1,0 +1,29 @@
+/*
+ * The arrow and the name of a sub-page, after « Mobile historique »: a target of 44 px, 8 px before
+ * the name, in the 17 px display font of the mockup, a size that no title of the tokens has.
+ */
+.sub-page-title {
+  --sub-page-title-size: 17px;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sub-page-title__back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--icon-button);
+  height: var(--icon-button);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+}
+
+.sub-page-title__name {
+  overflow: hidden;
+  font: 700 var(--sub-page-title-size) / 1.2 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

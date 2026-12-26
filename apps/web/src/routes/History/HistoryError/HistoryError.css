@@ -1,0 +1,12 @@
+/* The banner across the column, and its button under it, no wider than its text. */
+.history-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.history-error > .form-banner {
+  box-sizing: border-box;
+  width: 100%;
+}

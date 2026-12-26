@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { markSignedIn, resetAccountState, stubAccountApi } from '../account/test-utils.js';
+import { buildGames, buildHistoryRoutes } from '../history/test-utils.js';
 import { HERO_TITLE } from '../routes/Home/HomeHero/constants.js';
 import { App } from './App.jsx';
 
@@ -73,6 +75,36 @@ describe('App', () => {
 
     expect(getScreenTitle()).toBe(title);
     expect(readPath()).toBe(route.pathname ?? route);
+  });
+
+  describe('with a player signed in', () => {
+    afterEach(() => {
+      resetAccountState();
+      vi.unstubAllGlobals();
+    });
+
+    it('opens the history of the games from the account menu', async () => {
+      stubAccountApi({
+        '/api/me': { body: { id: 'user-1', pseudo: 'Issoufi' } },
+        ...buildHistoryRoutes(buildGames(1)),
+      });
+      markSignedIn();
+      renderAt('/', { showsPath: true });
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Issoufi, menu du compte' }));
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Historique des parties' }));
+
+      expect(await screen.findByRole('table')).toBeDefined();
+      expect(getScreenTitle()).toBe('Historique des parties');
+      expect(document.title).toBe("Historique des parties · Jeu d'échecs");
+      expect(readPath()).toBe('/profil/historique');
+    });
+  });
+
+  it('sends a visitor of the history to the sign-in', () => {
+    renderAt('/profil/historique', { showsPath: true });
+
+    expect(readPath()).toBe('/connexion');
   });
 
   it('opens the settings on a direct visit of the game against the computer', () => {
