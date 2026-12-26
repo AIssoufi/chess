@@ -37,4 +37,5 @@ function, tested in Node.js.
 - The `GameRoom` writes a finished game and its rating changes in one D1 batch, so a rating never
   changes without its game.
 - Local and computer games of a signed-in player are saved unrated, so that the history and the
-  statistics ("Ordinateur, niveau battu") include them.
+  statistics ("Ordinateur, niveau battu") include them. They belong to one account and hold their
+  moves in UCI, without a PGN nor the columns of a game between two players (#496).

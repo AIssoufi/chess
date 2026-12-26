@@ -9,6 +9,7 @@ the Worker Previews:
 | ----------------------------------------- | ---------------------------------------- | ----------------------------------------- |
 | D1 database, binding `DB`                 | `chess`                                  | `chess-preview`, shared by every preview  |
 | Durable Object, binding `PASSWORD_HASHER` | Class `PasswordHasher`, migration `v1`   | The same class, in each preview           |
+| Durable Object, binding `GAME_REFEREE`    | Class `GameReferee`, migration `v2`      | The same class, in each preview           |
 | Variable `EMAIL_FROM`                     | `Jeu d’échecs <noreply@mail.issoufi.fr>` | The same                                  |
 | Secret `BETTER_AUTH_SECRET`               | `wrangler secret put`                    | `wrangler preview base-config secret put` |
 | Secret `RESEND_API_KEY`                   | `wrangler secret put`                    | `wrangler preview base-config secret put` |
@@ -49,7 +50,9 @@ RESEND_API_KEY=<a key of Resend, or any text: the e-mails then fail, and the log
 - the tables of Better Auth, which its CLI generated (`pnpm dlx auth@1.7.30 generate`);
 - `profile`, the pseudo of each player;
 - `pseudo_key`, the pseudo in lowercase, unique so that `Élodie` and `élodie` are the same pseudo.
-  The Worker computes it, since SQLite lowers the ASCII letters only.
+  The Worker computes it, since SQLite lowers the ASCII letters only;
+- `player_settings`, the settings that an account keeps;
+- `game`, the finished games of an account.
 
 **Never change an applied migration**: add the next one, compatible with the code already deployed,
 since a migration runs before its deploy.

@@ -56,6 +56,9 @@ pnpm --filter @chess/server exec wrangler rollback <version-id>
 
 - The rollback takes effect at once, on the domain and on the `workers.dev` URL.
 - The next push to `master` deploys again: revert the faulty commit too.
+- Cloudflare refuses a version from before the creation of a Durable Object class, such as
+  `GameReferee` (#496): deploy a revert instead, which keeps the class and its line of `migrations`
+  in `wrangler.jsonc`.
 - A version from before the React app (#389) serves no `sw.js`, so a visitor whose app installed its
   service worker keeps the app. Deploy a `sw.js` that unregisters itself, or roll forward instead.
 

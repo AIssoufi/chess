@@ -8,17 +8,19 @@ in on `/connexion`, whose `?onglet=inscription` opens the sign-up.
 
 ## The routes
 
-| Route                                    | Answer                                                          |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| `POST /api/auth/sign-up/email`           | Creates the account (`pseudo`, `email`, `password`), signs in   |
-| `GET /api/auth/verify-email?token=`      | The link of the confirmation e-mail: confirms, then goes to `/` |
-| `POST /api/auth/send-verification-email` | Sends the confirmation e-mail again, once a minute              |
-| `POST /api/auth/sign-in/email`           | Signs in (`email`, `password`): 5 tries per IP in 15 minutes    |
-| `POST /api/auth/sign-out`                | Ends the session                                                |
-| `POST /api/auth/request-password-reset`  | Sends the reset e-mail (`email`, `redirectTo`), once a minute   |
-| `POST /api/auth/reset-password`          | Sets the new password (`newPassword`, `token`), ends sessions   |
-| `GET /api/me`                            | The account of the session, pseudo and settings; 401 without    |
-| `PATCH /api/me`                          | Changes the pseudo or the settings: 400, 409 for a conflict     |
+| Route                                    | Answer                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| `POST /api/auth/sign-up/email`           | Creates the account (`pseudo`, `email`, `password`), signs in        |
+| `GET /api/auth/verify-email?token=`      | The link of the confirmation e-mail: confirms, then goes to `/`      |
+| `POST /api/auth/send-verification-email` | Sends the confirmation e-mail again, once a minute                   |
+| `POST /api/auth/sign-in/email`           | Signs in (`email`, `password`): 5 tries per IP in 15 minutes         |
+| `POST /api/auth/sign-out`                | Ends the session                                                     |
+| `POST /api/auth/request-password-reset`  | Sends the reset e-mail (`email`, `redirectTo`), once a minute        |
+| `POST /api/auth/reset-password`          | Sets the new password (`newPassword`, `token`), ends sessions        |
+| `GET /api/me`                            | The account of the session, pseudo and settings; 401 without         |
+| `PATCH /api/me`                          | Changes the pseudo or the settings: 400, 409 for a conflict          |
+| `POST /api/games`                        | Keeps a finished game (see below): 400, 401, 409 for another account |
+| `GET /api/games?cursor=`                 | The finished games, 10 at a time, the last to end first; 401 without |
 
 [Better Auth](https://www.better-auth.com) answers `/api/auth/*`; its other routes stay open, as
 `get-session`.
@@ -71,10 +73,29 @@ device and the account the same.
 
 A new setting needs its values in `SETTING_VALUES` of the Worker.
 
+## The finished games
+
+A game on one screen or against the computer that ends while the player is signed in goes to the
+account (#496), and « Historique des parties » (`/profil/historique`) lists it on every device.
+
+- **The request** holds the id of the game, its mode, its moves in UCI, how it ended when the moves
+  do not tell (`resignation`, `agreement`), the level and the color against the computer, and
+  `accountId`, the account that the page read before the end. The Worker takes no date nor result: it
+  writes the time of the request and plays the moves again (`src/games/domain/judgeGame.js`).
+- **Refused with a 400**: an illegal move, a game not over, more than 1,000 half-moves, a level
+  outside 1 to 8.
+- **Refused with a 409** `OTHER_ACCOUNT`: another account signed in meanwhile, in another tab. The
+  game stays out of an account whose player did not play it.
+- **One row a game**: the browser gives each game an id at its start and keeps it with the saved
+  game, so that a second request, or a reload of the final position, changes nothing.
+- **Not kept**: a game that ended signed out or before this function, and one whose request failed,
+  until #497.
+
 ## Passwords and personal data
 
 - The `PasswordHasher` Durable Object hashes the passwords with scrypt: its requests may spend more
-  CPU than the 10 ms that the Workers Free plan gives the Worker (#413).
+  CPU than the 10 ms that the Workers Free plan gives the Worker (#413). `GameReferee` plays the
+  finished games again for the same reason. Neither keeps anything.
 - The database keeps neither the IP address nor the browser of a session, nor a photo:
   `0001_better_auth.sql` forbids them and the hooks of `src/auth/hooks.js` clear them (#416).
 - The rate limit keeps an HMAC of each IP address, keyed with `BETTER_AUTH_SECRET`. It is deleted
