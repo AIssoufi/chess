@@ -10,8 +10,8 @@ import { ROUTE_PATHS } from '../../../routes/constants.js';
  */
 
 /**
- * The sub-pages of the app. The history leads back home until the profile exists (#500, deviation of
- * #496).
+ * The sub-pages of the app. The history leads back home until the profile exists (#500, deviation
+ * #559).
  *
  * @type {readonly SubPage[]}
  */

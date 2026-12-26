@@ -9,7 +9,7 @@ export const HISTORY_TEXTS = Object.freeze({
   loading: 'Chargement de vos parties…',
   /** The button that reads the history again after an error. */
   retry: 'Réessayer',
-  /** The state without any game; its sentence waits for the designer (deviation of #496). */
+  /** The state without any game; its sentence waits for the designer (deviation #557). */
   emptyTitle: 'Votre première partie vous attend',
   emptyText:
     'Les parties que vous terminez, sur un écran ou contre l’ordinateur, s’afficheront ici.',

@@ -11,7 +11,7 @@ import './HistoryError.css';
 
 /**
  * What the history shows when the server does not give the games: why, and « Réessayer ». No artboard
- * draws this state: it takes the banner of the forms and a button (deviation of #496).
+ * draws this state: it takes the banner of the forms and a button (deviation #558).
  *
  * @param {HistoryErrorProps} props
  */

@@ -7,7 +7,7 @@ export const RESULT_LETTERS = Object.freeze({
   [RESULTS.draw]: 'N',
 });
 
-/** The color of the side that won on one screen, whose king the square shows (deviation of #496). */
+/** The color of the side that won on one screen, whose king the square shows (deviation #556). */
 export const WINNER_COLORS = Object.freeze({
   [RESULTS.whiteWins]: 'white',
   [RESULTS.blackWins]: 'black',

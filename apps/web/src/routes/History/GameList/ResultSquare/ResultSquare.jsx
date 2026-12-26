@@ -14,7 +14,7 @@ import './ResultSquare.css';
 /**
  * The square at the start of a game on a phone, after « Mobile historique »: « V », « D » or « N » in
  * the color of the result. A game on one screen that a side won has no letter in the mockup: the
- * square shows the king of that side, and the line of the row names it (deviation of #496).
+ * square shows the king of that side, and the line of the row names it (deviation #556).
  *
  * @param {ResultSquareProps} props
  */

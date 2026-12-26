@@ -2,7 +2,7 @@ import { RESULTS } from '../constants.js';
 
 /**
  * The class of the badge of each result: sage for a win of the player, coral for a loss, and neutral
- * for a draw and for the side that won on one screen, which is neither (deviation of #496).
+ * for a draw and for the side that won on one screen, which is neither (deviation #556).
  */
 export const BADGE_CLASSES = Object.freeze({
   [RESULTS.win]: 'ec-badge--win',

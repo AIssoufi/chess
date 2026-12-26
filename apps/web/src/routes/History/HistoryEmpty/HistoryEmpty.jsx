@@ -9,7 +9,7 @@ import './HistoryEmpty.css';
  * The history of an account without any game, after « Profil : aucune partie » of "États vides": a
  * knight, a heading, a sentence and « Jouer maintenant », which leads home, on a dotted ground. The
  * sentence of the mockup speaks of ranked games and Elo, which do not exist yet: this one says what
- * the screen will show (deviation of #496). It needs a router around it.
+ * the screen will show (deviation #557). It needs a router around it.
  */
 export function HistoryEmpty() {
   const titleId = useId();
