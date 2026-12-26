@@ -73,7 +73,29 @@ function toUrl(path) {
  * @returns {import('@playwright/test').Locator} The rows, the last game to end first.
  */
 function getGameRows(page) {
-  return page.locator('.game-table tbody tr, .game-list li');
+  return page.locator('.history > .game-table tbody tr, .history > .game-list li');
+}
+
+/** Measures where an element starts in the page and how high it is, in pixels. */
+async function measureHeights(locator) {
+  const { y: top, height } = await locator.boundingBox();
+  return { top, height };
+}
+
+/**
+ * Holds the answers of the API that give the games, so that the page keeps its skeleton. Called
+ * after `answerAccountApi`, which answers once they are released.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<() => void>} What releases the answers.
+ */
+async function holdGames(page) {
+  const { promise: released, resolve: release } = Promise.withResolvers();
+  await page.route(`${toUrl(GAMES_API_PATH)}*`, async (route) => {
+    await released;
+    await route.fallback();
+  });
+  return release;
 }
 
 /** Finds the finished games that the page sent to the account, in order. */
@@ -209,6 +231,27 @@ for (const viewport of LAYOUT_VIEWPORTS) {
       await expect(getGameRows(page)).toHaveCount(EVERY_RESULT.length);
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+    });
+  });
+}
+
+for (const viewport of [WIDE_VIEWPORT, PHONE_VIEWPORT]) {
+  test.describe(`skeleton, ${viewport.width} px wide`, () => {
+    test.use({ viewport });
+
+    test('leaves its place to the games without moving them', async ({ page }) => {
+      await answerAccountApi({ page, isSignedIn: true, games: ELEVEN_GAMES });
+      const releaseGames = await holdGames(page);
+      await page.goto(ROUTE_PATHS.history);
+      const shape = await measureHeights(page.locator('.history-skeleton__row').first());
+
+      releaseGames();
+
+      const rows = getGameRows(page);
+      await expect(rows).toHaveCount(10);
+      const row = await measureHeights(rows.first());
+      expect(Math.abs(row.top - shape.top)).toBeLessThanOrEqual(ROUNDING_PX);
+      expect(Math.abs(row.height - shape.height)).toBeLessThanOrEqual(ROUNDING_PX);
     });
   });
 }

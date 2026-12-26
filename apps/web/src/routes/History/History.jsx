@@ -14,6 +14,7 @@ import { GameList } from './GameList/GameList.jsx';
 import { GameTable } from './GameTable/GameTable.jsx';
 import { HistoryEmpty } from './HistoryEmpty/HistoryEmpty.jsx';
 import { HistoryError } from './HistoryError/HistoryError.jsx';
+import { HistoryCountSkeleton } from './HistorySkeleton/HistoryCountSkeleton/HistoryCountSkeleton.jsx';
 import { HistorySkeleton } from './HistorySkeleton/HistorySkeleton.jsx';
 import { formatGameCount } from './utils/games.js';
 import './History.css';
@@ -24,9 +25,9 @@ const SIGN_IN_STATE = Object.freeze({ returnPath: ROUTE_PATHS.history });
 /**
  * The history of the player who is signed in, or on the way to be: the heading, how many games the
  * account holds, then the table of a computer or the list of a phone, the state without any game,
- * the skeleton or the error. On a phone, the header names the screen, so the heading is for screen
- * readers alone. The account comes before its games: when it does not come, « Réessayer » asks for
- * it again.
+ * the skeleton, which takes the place of the number and of the games, or the error. On a phone, the
+ * header names the screen, so the heading is for screen readers alone. The account comes before its
+ * games: when it does not come, « Réessayer » asks for it again.
  */
 function HistoryScreen() {
   useDocumentTitle(SCREEN_NAMES.history);
@@ -35,6 +36,7 @@ function HistoryScreen() {
   const { state, error: accountError, retry: retryAccount } = useAccountReading();
   const history = useGameHistory({ accountId: state.account?.id ?? null });
   const error = accountError ?? history.error;
+  const isLoading = error === null && history.total === null;
   const hasGames = history.pages.length > 0;
   const Games = isPhone ? GameList : GameTable;
 
@@ -44,7 +46,7 @@ function HistoryScreen() {
       const retry = accountError === null ? history.retry : retryAccount;
       return <HistoryError error={error} onRetry={retry} />;
     }
-    if (history.total === null) return <HistorySkeleton />;
+    if (isLoading) return <HistorySkeleton isPhone={isPhone} />;
     return hasGames ? <Games history={history} labelledBy={headingId} /> : <HistoryEmpty />;
   };
 
@@ -60,6 +62,7 @@ function HistoryScreen() {
             {SCREEN_NAMES.history}
           </h1>
         )}
+        {isLoading && <HistoryCountSkeleton />}
         {hasGames && <p className="history__count">{formatGameCount(history.total)}</p>}
       </div>
       {renderGames()}

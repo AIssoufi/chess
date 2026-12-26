@@ -201,13 +201,36 @@ describe('History', () => {
     expect(screen.getByRole('table')).toBeDefined();
   });
 
-  it('shows the shapes of the rows while the games are on their way', async () => {
-    const { routes } = stubGames(1);
-    routes['/api/games'] = () => new Promise(() => {});
+  it.each([
+    { device: 'a computer', viewport: DESKTOP_VIEWPORT, shapes: '.game-table' },
+    { device: 'a phone', viewport: PHONE_VIEWPORT, shapes: '.game-list' },
+  ])(
+    'holds the place of the number and of the games on $device while they are on their way',
+    async ({ viewport, shapes }) => {
+      window.happyDOM.setViewport(viewport);
+      const { routes } = stubGames(1);
+      routes['/api/games'] = () => new Promise(() => {});
 
-    renderHistory();
+      const { container } = renderHistory();
 
-    expect((await screen.findByRole('status')).textContent).toBe('Chargement de vos parties…');
-    expect(screen.getByRole('heading', { level: 1 })).toBeDefined();
+      expect((await screen.findByRole('status')).textContent).toBe('Chargement de vos parties…');
+      expect(screen.getByRole('heading', { level: 1 })).toBeDefined();
+      expect(container.querySelectorAll('.history__count .ec-skeleton')).toHaveLength(1);
+      expect(container.querySelectorAll(`.history-skeleton ${shapes}`)).toHaveLength(1);
+    }
+  );
+
+  it.each([
+    { answer: 'the games', count: 1, countLines: ['1\u00a0partie'] },
+    { answer: 'an empty account', count: 0, countLines: [] },
+  ])('takes the whole skeleton away for $answer', async ({ count, countLines }) => {
+    stubGames(count);
+
+    const { container } = renderHistory();
+    expect(container.querySelectorAll('.history__count')).toHaveLength(1);
+
+    await waitFor(() => expect(container.querySelector('.history-skeleton')).toBeNull());
+    const lines = [...container.querySelectorAll('.history__count')];
+    expect(lines.map((line) => line.textContent)).toEqual(countLines);
   });
 });
