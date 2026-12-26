@@ -6,7 +6,11 @@ import {
 } from '../../../hooks/useOnlineStatus/utils.js';
 import { settingsStore } from '../../../settings/store.js';
 import { fetchAccount } from '../../api.js';
-import { ACCOUNT_QUERY_KEY, ACCOUNT_RETRY_DELAYS_MS } from '../../constants.js';
+import {
+  ACCOUNT_DATA_QUERY_KEY,
+  ACCOUNT_QUERY_KEY,
+  ACCOUNT_RETRY_DELAYS_MS,
+} from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
 import { withChanges } from '../../settings-sync/utils.js';
 import { signedInStore } from '../../store.js';
@@ -115,9 +119,12 @@ export function useAccount() {
     enabled: isSignedIn,
   });
 
-  // The account of a session that ended never shows again, even for the next sign-in.
+  // The account of a session that ended never shows again, even for the next sign-in, nor does
+  // anything that belongs to it.
   useEffect(() => {
-    if (!isSignedIn) queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
+    if (isSignedIn) return;
+    queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
+    queryClient.removeQueries({ queryKey: ACCOUNT_DATA_QUERY_KEY });
   }, [isSignedIn, queryClient]);
 
   return getAccountState({ isSignedIn, data });

@@ -5,6 +5,8 @@ import { createEngine } from '../../engine/engine.js';
 import { hasSavedComputerGame } from '../../game/saved-computer-game/storage.js';
 import { restoreComputerGame } from '../../game/sources/computer/restore.js';
 import { useComputerGame } from '../../game/sources/computer/useComputerGame.js';
+import { GAME_MODES } from '../../history/constants.js';
+import { useGameKeeping } from '../../history/hooks/useGameKeeping/useGameKeeping.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle/useDocumentTitle.js';
 import { ROUTE_PATHS, SCREEN_NAMES } from '../constants.js';
 import { readComputerGameSettings } from './utils.js';
@@ -31,12 +33,15 @@ import { readComputerGameSettings } from './utils.js';
  */
 
 /**
- * One game against the computer on the game screen, from its settings to its end.
+ * One game against the computer on the game screen, from its settings to its end, when it goes to
+ * the account of a signed-in player.
  *
  * @param {ComputerGameSessionProps} props
  */
 function ComputerGameSession({ level, playerColor, session, startEngine = createEngine }) {
   const source = useComputerGame({ level, playerColor, initialSession: session, startEngine });
+  const { id, view } = source;
+  useGameKeeping({ id, mode: GAME_MODES.computer, view, level, playerColor });
   return <GameScreen source={source} />;
 }
 
@@ -64,7 +69,8 @@ function ComputerGameVisit({ settingsState, startEngine }) {
  * the side that the settings put in the state of the history, after they forgot the kept one. A
  * visit with neither, such as a shared link, or with a kept game that cannot be read, goes to the
  * settings in place of this entry of the history, so that the player chooses first (#346). It names
- * its document « Partie contre l'ordinateur », and needs a router around it.
+ * its document « Partie contre l'ordinateur », and needs a router and a `QueryClientProvider` around
+ * it, as `App` gives.
  *
  * @param {ComputerGameProps} props
  */

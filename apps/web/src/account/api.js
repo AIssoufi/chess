@@ -29,6 +29,8 @@ import { isSessionMissing, readJsonBody, toAccountRequestError } from './utils.j
  * @property {string} [method] The method, `POST` by default.
  * @property {Record<string, unknown>} [body] The JSON body of any request but a `GET`, an empty
  *   object by default.
+ * @property {boolean} [keepsAlive] Whether the browser goes on with the request once the player
+ *   leaves the page; `false` by default. Its body must stay under 64 KiB.
  */
 
 /**
@@ -39,7 +41,12 @@ import { isSessionMissing, readJsonBody, toAccountRequestError } from './utils.j
  * @throws {AccountRequestError} The error of an answer that did not succeed, or of the code
  *   `NETWORK_ERROR` when no answer came.
  */
-async function sendAccountRequest({ path, method = ACCOUNT_METHODS.send, body = {} }) {
+export async function sendAccountRequest({
+  path,
+  method = ACCOUNT_METHODS.send,
+  body = {},
+  keepsAlive = false,
+}) {
   const isRead = method === ACCOUNT_METHODS.read;
   const init = isRead
     ? { method, credentials: 'same-origin' }
@@ -48,6 +55,7 @@ async function sendAccountRequest({ path, method = ACCOUNT_METHODS.send, body = 
         credentials: 'same-origin',
         headers: { 'Content-Type': JSON_MEDIA_TYPE },
         body: JSON.stringify(body),
+        ...(keepsAlive && { keepalive: true }),
       };
 
   let response;

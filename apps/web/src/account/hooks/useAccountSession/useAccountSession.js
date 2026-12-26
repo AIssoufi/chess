@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
-import { ACCOUNT_QUERY_KEY } from '../../constants.js';
+import { ACCOUNT_DATA_QUERY_KEY, ACCOUNT_QUERY_KEY } from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
 import { getSettingsSync } from '../../settings-sync/sync.js';
 import { signedInStore } from '../../store.js';
@@ -46,6 +46,7 @@ export function useAccountSession() {
       // Last, since the other tabs hear of the end at once: the record that they share is written.
       signedInStore.set(false);
       queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
+      queryClient.removeQueries({ queryKey: ACCOUNT_DATA_QUERY_KEY });
     },
     [queryClient]
   );
