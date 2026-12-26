@@ -6,6 +6,9 @@ export const GAMES_API_PATH = '/api/games';
 /** The parameter of `GAMES_API_PATH` that asks for the games after one of them, by its id. */
 export const CURSOR_PARAM = 'cursor';
 
+/** How many games the API gives at once, the last ones first: a page of the history. */
+export const GAMES_PER_PAGE = 10;
+
 /** The modes of the games that an account keeps, as the API names them. */
 export const GAME_MODES = Object.freeze({ local: 'local', computer: 'computer' });
 

@@ -99,21 +99,25 @@ function loadAccountPatiently(context) {
 }
 
 /**
- * Tells who plays: a visitor, or the signed-in player with the account that `GET /api/me` gives,
- * which TanStack Query keeps for every screen (docs/architecture/web-app.md). The app asks
- * the API only while this browser remembers a session, so a visitor sends no request. When the API
- * does not give the account, the app asks a few times more by itself, then when `useSettingsSync`
- * says so; the player stays pending until then. It renders again on a sign-in or a sign-out, in
- * this tab or another one. It needs a `QueryClientProvider` around it, as `App` gives.
- *
- * @returns {import('./utils.js').AccountState} The status and the account.
- * @example
- * const { status, account } = useAccount();
+ * @typedef {object} AccountReading
+ * @property {import('./utils.js').AccountState} state Who plays, as `useAccount` tells it.
+ * @property {Error | null} error Why the app does not know the account of the session, once it has
+ *   stopped asking by itself; `null` for a visitor, for a known account and while it asks.
+ * @property {() => Promise<unknown>} retry Asks for the account again.
  */
-export function useAccount() {
+
+/**
+ * Tells who plays, as `useAccount`, and what keeps the app from knowing it, for a screen that has
+ * nothing to show without the account and so offers to ask again.
+ *
+ * @returns {AccountReading} Who plays, the error of the last reading and what reads it again.
+ * @example
+ * const { state, error, retry } = useAccountReading();
+ */
+export function useAccountReading() {
   const queryClient = useQueryClient();
   const isSignedIn = useSyncExternalStore(signedInStore.subscribe, signedInStore.getState);
-  const { data } = useQuery({
+  const { data, error, refetch } = useQuery({
     queryKey: ACCOUNT_QUERY_KEY,
     queryFn: loadAccountPatiently,
     enabled: isSignedIn,
@@ -127,5 +131,26 @@ export function useAccount() {
     queryClient.removeQueries({ queryKey: ACCOUNT_DATA_QUERY_KEY });
   }, [isSignedIn, queryClient]);
 
-  return getAccountState({ isSignedIn, data });
+  const isAccountMissing = isSignedIn && data === undefined;
+  return {
+    state: getAccountState({ isSignedIn, data }),
+    error: isAccountMissing ? error : null,
+    retry: refetch,
+  };
+}
+
+/**
+ * Tells who plays: a visitor, or the signed-in player with the account that `GET /api/me` gives,
+ * which TanStack Query keeps for every screen (docs/architecture/web-app.md). The app asks
+ * the API only while this browser remembers a session, so a visitor sends no request. When the API
+ * does not give the account, the app asks a few times more by itself, then when `useSettingsSync`
+ * says so; the player stays pending until then. It renders again on a sign-in or a sign-out, in
+ * this tab or another one. It needs a `QueryClientProvider` around it, as `App` gives.
+ *
+ * @returns {import('./utils.js').AccountState} The status and the account.
+ * @example
+ * const { status, account } = useAccount();
+ */
+export function useAccount() {
+  return useAccountReading().state;
 }

@@ -1,6 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SIGNED_IN_STORAGE_KEY } from '../../constants.js';
+import { ACCOUNT_DATA_QUERY_KEY, SIGNED_IN_STORAGE_KEY } from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
 import { signedInStore } from '../../store.js';
 import {
@@ -49,6 +50,20 @@ describe('useAccountSession', () => {
     act(() => result.current.session.endSession());
     expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBeNull();
     expect(result.current.account).toEqual({ status: 'visitor', account: null });
+  });
+
+  it('forgets what belongs to the account with its session', () => {
+    const { result } = renderHook(
+      () => ({ session: useAccountSession(), queryClient: useQueryClient() }),
+      { wrapper: createAccountWrapper() }
+    );
+    const { session, queryClient } = result.current;
+    const gamesKey = [...ACCOUNT_DATA_QUERY_KEY, 'games', FIRST_ACCOUNT.id];
+    queryClient.setQueryData(gamesKey, ['game-1']);
+
+    act(() => session.endSession());
+
+    expect(queryClient.getQueryData(gamesKey)).toBeUndefined();
   });
 
   describe('with changes of settings that the account has not received', () => {
