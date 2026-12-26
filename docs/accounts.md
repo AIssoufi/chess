@@ -116,6 +116,11 @@ The cookie is `HttpOnly`, so the app keeps a hint of a session in `localStorage`
 personal data): a visitor without it never calls `/api/me`, and a 401 clears it once a second
 request has confirmed it, since the first may have left before a new sign-in.
 
+An error that the API answers stays on screen during the next try, until the next answer, which
+replaces it or puts it back in place so that a screen reader reads it again (#533). A new form or
+button takes it from `useAnswerError`, and keys its alert with `answerId`; under a field, it goes in
+the `serverError` of `TextField`, never in its `error`, which is for a mistake found before sending.
+
 The links of the e-mails come back to the app:
 
 | Link         | Comes back to                                                                                                                                         |

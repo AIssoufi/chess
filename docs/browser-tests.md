@@ -42,8 +42,8 @@ keyboard are skipped: a touch screen has no mouse nor Tab key. Two specs run on 
 ## What every test checks
 
 The fixtures of `e2e/helpers/fixtures.js` fail a test when a page comes without its Content Security
-Policy, and on any console error, a blocked script or style included. Only the
-answers that ADR 0007 lists under « What fails a test » are let through.
+Policy, and on any console error, a blocked script or style included. Only the answers that ADR 0007
+lists under « What fails a test » are let through.
 
 ## What each spec checks
 
@@ -54,7 +54,7 @@ answers that ADR 0007 lists under « What fails a test » are let through.
 | `app-shell`                      | Header, titles, theme control, focus order, scroll position between screens               |
 | `home`                           | Links and layout of the home; outline of the small white pieces                           |
 | `not-found`                      | Not-found screen                                                                          |
-| `sign-in`                        | Sign-up, sign-in, errors, double click, account menu, e-mail links; height of the header  |
+| `sign-in`                        | Sign-up, sign-in, errors, no move on a new try, account menu, e-mail links; header height |
 | `settings`                       | Each setting applies at once, survives a reload, follows the account, offline included    |
 | `history`                        | History of the games: pages, list of a phone, skeleton, empty, visitor, game sent once    |
 | `privacy`                        | Privacy policy: its links, its sections, its column                                       |
