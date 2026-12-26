@@ -35,12 +35,17 @@
 }
 
 /* The outline goes under the fill, so that a glyph this small keeps its full shape. */
-.result-square__king--white {
-  color: var(--piece-white);
-  -webkit-text-stroke: 1px var(--piece-black);
+.result-square__king--white,
+.result-square__king--black {
   paint-order: stroke fill;
 }
 
+.result-square__king--white {
+  color: var(--piece-white);
+  -webkit-text-stroke: 1px var(--piece-black);
+}
+
+/* The black king keeps an outline on the surface of the dark theme. */
 .result-square__king--black {
   color: var(--piece-black);
   -webkit-text-stroke: 1px var(--ink-muted);
