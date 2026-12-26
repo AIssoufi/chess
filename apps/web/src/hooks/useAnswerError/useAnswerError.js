@@ -14,20 +14,22 @@ import { useState } from 'react';
  *   refusal for the same reason included.
  */
 
-/** What a form shows before its first request. */
+/** What the page shows before its first request. */
 const NO_ANSWER = Object.freeze({ error: null, answerId: 0 });
 
 /**
- * Keeps the error of a form while it is sent again, until the server answers. TanStack Query
+ * Keeps the error of a request while it is sent again, until the server answers. TanStack Query
  * forgets the error of a mutation as soon as the next try leaves: a form that showed that error
  * alone would lose its banner, move up under the finger, and take the second press of a double
- * click on what stands under its button (#533).
+ * click on what stands under its button (#533). The same goes for the message near any button that
+ * sends a request, such as « Renvoyer » and « Se déconnecter » (#563).
  *
- * Give `answerId` as the `key` of the `FormBanner` that shows the error: a refusal for the same
- * reason then puts the banner back in place, and screen readers read it again, which they do not
- * for an alert whose text stays the same.
+ * Give `answerId` as the `key` of the alert that shows the error, such as a `FormBanner`, or as the
+ * `answerId` of the `TextField` that shows it: a refusal for the same reason then puts the alert
+ * back in place, and screen readers read it again, which they do not for an alert whose text stays
+ * the same.
  *
- * @param {RequestState} mutation The mutation of the form, as `useMutation` gives it.
+ * @param {RequestState} mutation The state of the request, as `useMutation` gives it.
  * @returns {AnswerError} The error to show, which `mutation.reset()` clears at once.
  * @example
  * const mutation = useMutation({ mutationFn: signIn });

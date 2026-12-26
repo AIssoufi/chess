@@ -7,6 +7,7 @@ import { useAccountSession } from '../../../../../account/hooks/useAccountSessio
 import { getSettingsSync } from '../../../../../account/settings-sync/sync.js';
 import { getAccountErrorMessage, hasErrorCode } from '../../../../../account/utils.js';
 import { StrokeIcon } from '../../../../../components/StrokeIcon/StrokeIcon.jsx';
+import { useAnswerError } from '../../../../../hooks/useAnswerError/useAnswerError.js';
 import { ROUTE_PATHS } from '../../../../../routes/constants.js';
 import { ACCOUNT_ENTRY_TEXTS, MENU_ICON_PATHS, MENU_KEYS } from '../constants.js';
 import { getDisplayName, getInitial, getMenuLabel, getNextMenuIndex } from '../utils.js';
@@ -29,8 +30,9 @@ const MENU_ITEM_SELECTOR = '[role="menuitem"]';
  * avatar shows the first letter of the pseudo. The menu follows the menu button pattern: the
  * arrows, Home and End move along its items, Escape closes it and gives the focus back to the
  * button, and a press outside or the Tab key closes it. A sign-out first gives the account the
- * settings that it has not received, then leads home; a failed one keeps the session and says why.
- * It needs a router and a `QueryClientProvider` around it.
+ * settings that it has not received, then leads home; a failed one keeps the session and says why,
+ * until the answer to the next try (#563) or until the menu closes. It needs a router and a
+ * `QueryClientProvider` around it.
  *
  * @param {AccountMenuProps} props
  */
@@ -63,10 +65,11 @@ export function AccountMenu({ account = null }) {
       if (isAlreadySignedOut) finishSignOut();
     },
   });
+  const { error: signOutError, answerId } = useAnswerError(mutation);
   const hasSignOutFailed =
-    mutation.isError &&
-    !hasErrorCode({ error: mutation.error, code: ACCOUNT_ERROR_CODES.unauthorized });
-  const errorMessage = hasSignOutFailed ? getAccountErrorMessage(mutation.error) : null;
+    signOutError !== null &&
+    !hasErrorCode({ error: signOutError, code: ACCOUNT_ERROR_CODES.unauthorized });
+  const errorMessage = hasSignOutFailed ? getAccountErrorMessage(signOutError) : null;
 
   const close = () => {
     setIsOpen(false);
@@ -196,7 +199,7 @@ export function AccountMenu({ account = null }) {
             {mutation.isPending ? ACCOUNT_ENTRY_TEXTS.signingOut : ACCOUNT_ENTRY_TEXTS.signOut}
           </button>
           {errorMessage !== null && (
-            <p className="ec-help ec-help--error account-menu__error" role="alert">
+            <p key={answerId} className="ec-help ec-help--error account-menu__error" role="alert">
               {errorMessage}
             </p>
           )}

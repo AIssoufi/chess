@@ -84,7 +84,7 @@ const LAYOUT_VIEWPORTS = Object.freeze([
   { width: 320, height: 568, isSideBySide: false },
 ]);
 
-/** The windows of the double click after a refusal: the two artboards of the sign-in (#533). */
+/** The windows of what must not move after a refusal: a phone and a wide screen (#533). */
 const REFUSAL_VIEWPORTS = Object.freeze([
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
@@ -95,6 +95,9 @@ const WRONG_PASSWORD_ANSWER = Object.freeze({
   status: 401,
   json: { code: ACCOUNT_ERROR_CODES.invalidCredentials },
 });
+
+/** The answer of the API when it fails, whatever the request. */
+const SERVER_ERROR_ANSWER = Object.freeze({ status: 500, json: {} });
 
 /** A wide window, for the tests of the keyboard and of the header of a player. */
 const WIDE_VIEWPORT = Object.freeze({ width: 1280, height: 900 });
@@ -157,21 +160,24 @@ async function signIn(page) {
 }
 
 /**
- * Holds the requests of the sign-in until the test answers them.
+ * Holds the requests to a path of the API until the test refuses them.
  *
- * @param {import('@playwright/test').Page} page The page.
+ * @param {object} params
+ * @param {import('@playwright/test').Page} params.page The page.
+ * @param {string} params.path One of `ACCOUNT_API_PATHS`.
+ * @param {{ status: number, json: object }} params.answer The refusal.
  * @returns {Promise<{ requests: import('@playwright/test').Route[], refuse: (count: number) =>
  *   Promise<void> }>} Every request received, in order, and what refuses the last of the `count`
  *   requests that the page must have sent, once it is there.
  */
-async function holdSignIns(page) {
+async function holdRequests({ page, path, answer }) {
   const requests = [];
-  await page.route(`**${ACCOUNT_API_PATHS.signIn}`, (route) => {
+  await page.route(`**${path}`, (route) => {
     requests.push(route);
   });
   const refuse = async (count) => {
     await expect.poll(() => requests.length).toBe(count);
-    await requests.at(-1).fulfill(WRONG_PASSWORD_ANSWER);
+    await requests.at(-1).fulfill(answer);
   };
   return { requests, refuse };
 }
@@ -403,14 +409,24 @@ test.describe('the links of the e-mails, once the service worker controls the si
   }
 });
 
-test.describe('after a refused sign-in', () => {
-  test.use({ refusedApiPaths: [ACCOUNT_API_PATHS.signIn] });
+test.describe('after a refusal of the server', () => {
+  test.use({
+    refusedApiPaths: [
+      ACCOUNT_API_PATHS.signIn,
+      ACCOUNT_API_PATHS.sendVerificationEmail,
+      ACCOUNT_API_PATHS.signOut,
+    ],
+  });
 
   for (const { width, height } of REFUSAL_VIEWPORTS) {
     test(`keeps the form in place for a double click, at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await answerAccountApi({ page });
-      const signIns = await holdSignIns(page);
+      const signIns = await holdRequests({
+        page,
+        path: ACCOUNT_API_PATHS.signIn,
+        answer: WRONG_PASSWORD_ANSWER,
+      });
       const panel = getPanel(page);
       const banner = panel.getByRole('alert');
       const button = panel.getByRole('button', { name: SIGN_IN_TEXTS.signIn });
@@ -435,6 +451,76 @@ test.describe('after a refused sign-in', () => {
       await expect(banner).toHaveText(refusal);
       expect(signIns.requests).toHaveLength(2);
       await expect(page).toHaveURL(ROUTE_PATHS.signIn);
+    });
+
+    test(`keeps the home in place while « Renvoyer » fails again, at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await answerAccountApi({ page, isSignedIn: true, account: { emailVerified: false } });
+      const sendings = await holdRequests({
+        page,
+        path: ACCOUNT_API_PATHS.sendVerificationEmail,
+        answer: SERVER_ERROR_ANSWER,
+      });
+      const banner = page.getByRole('region', { name: EMAIL_CONFIRMATION_TEXTS.title });
+      const reason = banner.getByRole('alert');
+      const button = banner.getByRole('button', { name: EMAIL_CONFIRMATION_TEXTS.resend });
+      const sendingButton = banner.getByRole('button', {
+        name: EMAIL_CONFIRMATION_TEXTS.resending,
+      });
+      const title = page.getByRole('heading', { level: 1 });
+      await page.goto(ROUTE_PATHS.home);
+      await page.evaluate(() => document.fonts.ready);
+      await button.click();
+      await sendings.refuse(1);
+      await expect(reason).toHaveText(ACCOUNT_MESSAGES.server);
+      const boxBefore = await readBox(title);
+
+      await button.click();
+
+      await expect(sendingButton).toBeDisabled();
+      expect(await readBox(title)).toEqual(boxBefore);
+      await expect(reason).toHaveText(ACCOUNT_MESSAGES.server);
+
+      await sendings.refuse(2);
+      await expect(button).toBeEnabled();
+      expect(await readBox(title)).toEqual(boxBefore);
+      await expect(reason).toHaveText(ACCOUNT_MESSAGES.server);
+    });
+
+    test(`keeps the height of the menu while the sign-out fails again, at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await answerAccountApi({ page, isSignedIn: true });
+      const signOuts = await holdRequests({
+        page,
+        path: ACCOUNT_API_PATHS.signOut,
+        answer: SERVER_ERROR_ANSWER,
+      });
+      const menu = page.getByRole('menu');
+      const reason = menu.getByRole('alert');
+      const signOut = menu.getByRole('menuitem', { name: ACCOUNT_ENTRY_TEXTS.signOut });
+      const signingOut = menu.getByRole('menuitem', { name: ACCOUNT_ENTRY_TEXTS.signingOut });
+      await page.goto(ROUTE_PATHS.home);
+      await page.evaluate(() => document.fonts.ready);
+      await page.getByRole('banner').getByRole('button', { name: MENU_BUTTON_NAME }).click();
+      await signOut.click();
+      await signOuts.refuse(1);
+      await expect(reason).toHaveText(ACCOUNT_MESSAGES.server);
+      const boxBefore = await readBox(menu);
+
+      await signOut.click();
+
+      await expect(signingOut).toBeVisible();
+      expect(await readBox(menu)).toEqual(boxBefore);
+      await expect(reason).toHaveText(ACCOUNT_MESSAGES.server);
+
+      await signOuts.refuse(2);
+      await expect(signOut).toBeFocused();
+      expect(await readBox(menu)).toEqual(boxBefore);
+      await expect(reason).toHaveText(ACCOUNT_MESSAGES.server);
     });
   }
 });

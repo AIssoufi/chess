@@ -4,6 +4,7 @@ import {
   createAccountWrapper,
   readRequestBody,
   stubAccountApi,
+  stubHeldAccountApi,
 } from '../../../account/test-utils.js';
 import { EmailConfirmation } from './EmailConfirmation.jsx';
 
@@ -97,5 +98,47 @@ describe('EmailConfirmation', () => {
     );
     expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.getByRole('button', { name: 'Renvoyer' }).disabled).toBe(false);
+  });
+
+  it('keeps the reason of a failure until the next answer, then puts it back in place', async () => {
+    const api = stubHeldAccountApi(RESEND_PATH);
+    renderBanner();
+    fireEvent.click(screen.getByRole('button', { name: 'Renvoyer' }));
+    await api.answer({ status: 500 });
+    const alert = await screen.findByRole('alert');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Renvoyer' }));
+    await screen.findByRole('button', { name: 'Envoi…' });
+    expect(screen.getByRole('alert')).toBe(alert);
+
+    await api.answer({ status: 500 });
+    await screen.findByRole('button', { name: 'Renvoyer' });
+    expect(screen.getByRole('alert')).not.toBe(alert);
+    expect(screen.getByRole('alert').textContent).toBe(alert.textContent);
+  });
+
+  it('replaces the reason of a failure with that of the next one, then with the success', async () => {
+    const api = stubHeldAccountApi(RESEND_PATH);
+    renderBanner();
+    fireEvent.click(screen.getByRole('button', { name: 'Renvoyer' }));
+    await api.answer({ status: 500 });
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Le serveur ne répond pas. Réessayez dans un instant.'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Renvoyer' }));
+    await api.answer({ status: 429, headers: { 'X-Retry-After': '30' } });
+    await vi.waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        `Trop d’essais. Réessayez dans 1${NO_BREAK_SPACE}minute.`
+      )
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Renvoyer' }));
+    await api.answer({ body: { status: true } });
+    await vi.waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain('Lien renvoyé.')
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
