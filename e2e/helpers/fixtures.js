@@ -11,6 +11,7 @@ import {
   isApiPageError,
   isApiUrl,
   isNotFoundPageError,
+  isRefusedApiError,
   parseHeaderRules,
 } from './server/utils.js';
 
@@ -94,9 +95,11 @@ export async function openPageWithoutPolicy(context) {
  * logs for the page of an unknown path, which the Worker answers with that status on purpose. A
  * page that the service worker of the app serves from its cache keeps the headers it was precached
  * with. An answer of the API opened as a page, as a link of an e-mail is, is JSON or a redirect,
- * not a page of the app: neither check reads it.
+ * not a page of the app: neither check reads it. A test that has the API refuse a request names its
+ * path in the option `refusedApiPaths`, since the browser logs that refusal too.
  */
 export const test = base.extend({
+  refusedApiPaths: [[], { option: true }],
   contentSecurityPolicy: [
     async ({ page }, use) => {
       const pagePolicies = [];
@@ -114,7 +117,7 @@ export const test = base.extend({
     { auto: true },
   ],
   pageErrors: [
-    async ({ page }, use) => {
+    async ({ page, refusedApiPaths }, use) => {
       const errors = [];
       const consoleErrors = [];
       const notFoundPages = new Set();
@@ -135,7 +138,8 @@ export const test = base.extend({
       // reports its response.
       const isExpectedError = ({ text, url }) =>
         isNotFoundPageError({ text, url, notFoundPages }) ||
-        isApiPageError({ text, url, apiPages });
+        isApiPageError({ text, url, apiPages }) ||
+        isRefusedApiError({ text, url, refusedPaths: refusedApiPaths });
       const unexpectedConsoleErrors = consoleErrors
         .filter((error) => !isExpectedError(error))
         .map(({ text }) => text);

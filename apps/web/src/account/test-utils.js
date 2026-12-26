@@ -1,7 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import { act } from '@testing-library/react';
 import { createElement, useState } from 'react';
 import { MemoryRouter } from 'react-router';
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { createQueryClient } from '../App/utils.js';
 import { ACCOUNT_API_PATHS, ACCOUNT_METHODS, JSON_MEDIA_TYPE } from './constants.js';
 import { signedInStore } from './store.js';
@@ -29,7 +30,7 @@ export function jsonResponse({ status = 200, body = {}, headers = {} } = {}) {
  * function that builds it from the request; any other path answers 404. The tests undo it with
  * `vi.unstubAllGlobals()`.
  *
- * @param {Record<string, TestResponse | ((init: RequestInit) => TestResponse | Promise<never>)>} [routes]
+ * @param {Record<string, TestResponse | ((init: RequestInit) => TestResponse | Promise<TestResponse>)>} [routes]
  *   The response of each path, such as `{ '/api/me': { status: 401 } }`.
  * @returns {import('vitest').Mock} The stub of `fetch`, to read the requests it received.
  */
@@ -41,6 +42,31 @@ export function stubAccountApi(routes = {}) {
   });
   vi.stubGlobal('fetch', fetchStub);
   return fetchStub;
+}
+
+/**
+ * @typedef {object} HeldApi
+ * @property {import('vitest').Mock} fetchStub The stub of `fetch`.
+ * @property {(response?: TestResponse) => Promise<void>} answer Answers the oldest request that
+ *   waits, once it is there, and lets the page show the answer.
+ */
+
+/**
+ * Makes `fetch` hold each request to a path until the test answers it, to look at the page while
+ * the server has not answered yet. Any other path answers 404.
+ *
+ * @param {string} path The path, such as `/api/auth/sign-in/email`.
+ * @returns {HeldApi} The API, which the test makes answer.
+ */
+export function stubHeldAccountApi(path) {
+  const heldRequests = [];
+  const hold = () => new Promise((resolve) => heldRequests.push(resolve));
+  const fetchStub = stubAccountApi({ [path]: hold });
+  const answer = async (response = {}) => {
+    await vi.waitFor(() => expect(heldRequests).not.toHaveLength(0));
+    await act(async () => heldRequests.shift()(response));
+  };
+  return { fetchStub, answer };
 }
 
 /**

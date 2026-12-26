@@ -16,6 +16,7 @@ import {
   FORGOT_PASSWORD_TEXTS,
   SENT_DESCRIPTION,
 } from './constants.js';
+import { useAnswerError } from '../../../hooks/useAnswerError/useAnswerError.js';
 import { useCountdown } from '../../../hooks/useCountdown/useCountdown.js';
 import { formatResendWait } from './utils.js';
 import './ForgotPasswordDialog.css';
@@ -51,7 +52,8 @@ export function ForgotPasswordDialog({ initialEmail = '', isSheet = false, onClo
       start(RESEND_DELAY_S);
     },
   });
-  const errorMessage = mutation.isError ? getAccountErrorMessage(mutation.error) : null;
+  const { error: answerError, answerId } = useAnswerError(mutation);
+  const errorMessage = answerError === null ? null : getAccountErrorMessage(answerError);
 
   /** @param {import('react').FormEvent} event */
   const handleSubmit = (event) => {
@@ -92,7 +94,7 @@ export function ForgotPasswordDialog({ initialEmail = '', isSheet = false, onClo
           </button>
           {formatResendWait(secondsLeft)}.
         </p>
-        <FormBanner>{errorMessage}</FormBanner>
+        <FormBanner key={answerId}>{errorMessage}</FormBanner>
         <button
           type="button"
           className="ec-btn ec-btn--primary ec-btn--lg"
@@ -113,7 +115,7 @@ export function ForgotPasswordDialog({ initialEmail = '', isSheet = false, onClo
       onClose={onClose}
     >
       <form className="forgot-password__form" noValidate onSubmit={handleSubmit}>
-        <FormBanner>{errorMessage}</FormBanner>
+        <FormBanner key={answerId}>{errorMessage}</FormBanner>
         <TextField
           label={SIGN_IN_TEXTS.emailLabel}
           type="email"

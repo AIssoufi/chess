@@ -4,6 +4,7 @@ import {
   createAccountWrapper,
   readRequestBody,
   stubAccountApi,
+  stubHeldAccountApi,
 } from '../../../account/test-utils.js';
 import { ForgotPasswordDialog } from './ForgotPasswordDialog.jsx';
 
@@ -144,6 +145,63 @@ describe('ForgotPasswordDialog', () => {
       'Trop d’essais. Réessayez dans 1\u00a0minute.'
     );
     expect(screen.getByRole('dialog', { name: 'Mot de passe oublié' })).not.toBeNull();
+  });
+
+  it('keeps the error until the next answer, then puts it back in place', async () => {
+    const api = stubHeldAccountApi(RESET_REQUEST_PATH);
+    renderDialog();
+    send();
+    await api.answer({ status: 500 });
+    const banner = await screen.findByRole('alert');
+
+    send();
+    await screen.findByRole('button', { name: 'Envoi…' });
+    expect(screen.getByRole('alert')).toBe(banner);
+
+    await api.answer({ status: 500 });
+    await screen.findByRole('button', { name: 'Envoyer le lien' });
+    expect(screen.getByRole('alert')).not.toBe(banner);
+    expect(screen.getByRole('alert').textContent).toBe(banner.textContent);
+  });
+
+  it('leaves the error of a first try out of « Vérifiez vos e-mails »', async () => {
+    const api = stubHeldAccountApi(RESET_REQUEST_PATH);
+    renderDialog();
+    send();
+    await api.answer({ status: 500 });
+    await screen.findByRole('alert');
+
+    send();
+    await api.answer();
+
+    expect(await screen.findByRole('dialog', { name: 'Vérifiez vos e-mails' })).not.toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps the error of a link sent again until the next answer', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    const api = stubHeldAccountApi(RESET_REQUEST_PATH);
+    renderDialog();
+    send();
+    await api.answer();
+    const resend = await screen.findByRole('button', { name: 'renvoyez le lien' });
+    act(() => vi.advanceTimersByTime(60_000));
+    fireEvent.click(resend);
+    await api.answer({ status: 500 });
+    const banner = await screen.findByRole('alert');
+
+    fireEvent.click(resend);
+    await vi.waitFor(() => expect(resend.disabled).toBe(true));
+    expect(screen.getByRole('alert')).toBe(banner);
+
+    await api.answer({ status: 500 });
+    await vi.waitFor(() => expect(resend.disabled).toBe(false));
+    expect(screen.getByRole('alert')).not.toBe(banner);
+
+    fireEvent.click(resend);
+    await api.answer();
+    await vi.waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(resend.parentElement.textContent).toContain(`(possible dans 60${NO_BREAK_SPACE}s)`);
   });
 
   it('forgets the error when the next address has a mistake', async () => {

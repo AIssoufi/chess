@@ -10,6 +10,7 @@ import {
   markSignedIn,
   resetAccountState,
   stubAccountApi,
+  stubHeldAccountApi,
   stubSettingsApi,
 } from '../../../../../account/test-utils.js';
 import { DEFAULT_SETTINGS } from '../../../../../settings/constants.js';
@@ -255,6 +256,68 @@ describe('AccountMenu', () => {
     fireEvent.click(getMenuButton());
     openMenu();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  describe('after a sign-out that failed', () => {
+    /**
+     * Opens the menu, then has the server fail a sign-out.
+     *
+     * @returns {Promise<{ api: import('../../../../../account/test-utils.js').HeldApi,
+     *   alert: HTMLElement }>} The API, which holds the next sign-out, and the reason shown.
+     */
+    async function failSignOut() {
+      const api = stubHeldAccountApi(SIGN_OUT_PATH);
+      markSignedIn();
+      renderMenu();
+      openMenu();
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Se déconnecter' }));
+      await api.answer({ status: 500 });
+      return { api, alert: await screen.findByRole('alert') };
+    }
+
+    /** Signs out again, and waits for the request to leave. */
+    async function signOutAgain() {
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Se déconnecter' }));
+      await screen.findByRole('menuitem', { name: 'Déconnexion…' });
+    }
+
+    it('keeps the reason until the next answer, then puts it back in place', async () => {
+      const { api, alert } = await failSignOut();
+
+      await signOutAgain();
+      expect(screen.getByRole('alert')).toBe(alert);
+
+      await api.answer({ status: 500 });
+      await screen.findByRole('menuitem', { name: 'Se déconnecter' });
+      expect(screen.getByRole('alert')).not.toBe(alert);
+      expect(screen.getByRole('alert').textContent).toBe(alert.textContent);
+      expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBe('true');
+    });
+
+    it.each([
+      ['a success', { body: { success: true } }],
+      ['a session already ended', { status: 401, body: { code: 'UNAUTHORIZED' } }],
+    ])('forgets the reason at %s, and leads home', async (_case, response) => {
+      const { api } = await failSignOut();
+
+      await signOutAgain();
+      await api.answer(response);
+
+      await vi.waitFor(() => expect(screen.getByTestId('path').textContent).toBe('/'));
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBeNull();
+    });
+
+    it('forgets the reason when the menu closes during the next try', async () => {
+      await failSignOut();
+      await signOutAgain();
+
+      fireEvent.click(getMenuButton());
+      openMenu();
+
+      expect(screen.getByRole('menu')).not.toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
   });
 
   describe('with settings that the account has not received', () => {

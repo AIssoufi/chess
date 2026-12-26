@@ -5,10 +5,12 @@ import { signUp } from '../../../../account/api.js';
 import { FormBanner } from '../../../../components/FormBanner/FormBanner.jsx';
 import { SubmitButton } from '../../../../components/SubmitButton/SubmitButton.jsx';
 import { TextField } from '../../../../components/TextField/TextField.jsx';
+import { useAnswerError } from '../../../../hooks/useAnswerError/useAnswerError.js';
 import { ROUTE_PATHS } from '../../../constants.js';
 import { AUTOCOMPLETE, FORM_FIELDS, SIGN_IN_TEXTS } from '../../constants.js';
 import { getFormErrors } from '../../utils/errors.js';
 import { focusFirstError } from '../../utils/focus.js';
+import { isFormSending } from '../../utils/requests.js';
 import {
   hasErrors,
   normalizePseudo,
@@ -42,7 +44,9 @@ export function SignUpForm({ onSignedUp }) {
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const mutation = useMutation({ mutationFn: signUp, onSuccess: () => onSignedUp?.() });
-  const apiErrors = getFormErrors(mutation.error);
+  const isSending = isFormSending(mutation);
+  const { error, answerId } = useAnswerError({ error: mutation.error, isPending: isSending });
+  const apiErrors = getFormErrors(error);
 
   /** @param {import('react').FormEvent} event */
   const handleSubmit = (event) => {
@@ -66,7 +70,7 @@ export function SignUpForm({ onSignedUp }) {
 
   return (
     <form className="sign-in-form" noValidate onSubmit={handleSubmit}>
-      <FormBanner>{apiErrors.form}</FormBanner>
+      <FormBanner key={answerId}>{apiErrors.form}</FormBanner>
       <TextField
         label={SIGN_IN_TEXTS.pseudoLabel}
         name="pseudo"
@@ -74,7 +78,9 @@ export function SignUpForm({ onSignedUp }) {
         value={pseudo}
         onChange={setPseudo}
         help={SIGN_IN_TEXTS.pseudoHelp}
-        error={fieldErrors.pseudo ?? apiErrors.fields.pseudo}
+        error={fieldErrors.pseudo}
+        serverError={apiErrors.fields.pseudo}
+        answerId={answerId}
         inputRef={pseudoRef}
       />
       <TextField
@@ -85,7 +91,9 @@ export function SignUpForm({ onSignedUp }) {
         placeholder={SIGN_IN_TEXTS.emailPlaceholder}
         value={email}
         onChange={setEmail}
-        error={fieldErrors.email ?? apiErrors.fields.email}
+        error={fieldErrors.email}
+        serverError={apiErrors.fields.email}
+        answerId={answerId}
         inputRef={emailRef}
       />
       <TextField
@@ -97,13 +105,15 @@ export function SignUpForm({ onSignedUp }) {
         value={password}
         onChange={setPassword}
         help={SIGN_IN_TEXTS.newPasswordHelp}
-        error={fieldErrors.password ?? apiErrors.fields.password}
+        error={fieldErrors.password}
+        serverError={apiErrors.fields.password}
+        answerId={answerId}
         inputRef={passwordRef}
       />
       <SubmitButton
         label={SIGN_IN_TEXTS.signUp}
         pendingLabel={SIGN_IN_TEXTS.signingUp}
-        isPending={mutation.isPending}
+        isPending={isSending}
       />
       <p className="sign-in-form__privacy">
         {SIGN_IN_TEXTS.privacyBefore}

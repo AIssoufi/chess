@@ -15,12 +15,17 @@ import {
   getWorstContrast,
   parseCssColor,
 } from '../e2e/helpers/contrast/utils.js';
-import { NOT_FOUND_RESOURCE_ERROR, PREVIEW_HOST } from '../e2e/helpers/server/constants.js';
+import {
+  FAILED_RESOURCE_ERROR_START,
+  NOT_FOUND_RESOURCE_ERROR,
+  PREVIEW_HOST,
+} from '../e2e/helpers/server/constants.js';
 import {
   findFreePorts,
   findHeaderValue,
   findMissingHeaders,
   isNotFoundPageError,
+  isRefusedApiError,
   parseHeaderRules,
   splitHeaderLine,
 } from '../e2e/helpers/server/utils.js';
@@ -418,6 +423,47 @@ describe('isNotFoundPageError', () => {
     expect(
       isNotFoundPageError({ text: NOT_FOUND_RESOURCE_ERROR, url: undefined, notFoundPages })
     ).toBe(false);
+  });
+});
+
+describe('isRefusedApiError', () => {
+  const path = '/api/auth/sign-in/email';
+  const url = `http://127.0.0.1:4173${path}`;
+  const text = `${FAILED_RESOURCE_ERROR_START}401 (Unauthorized)`;
+
+  it('takes the refusal that the browser logs for a path that the test announced', () => {
+    expect(isRefusedApiError({ text, url, refusedPaths: [path] })).toBe(true);
+    expect(isRefusedApiError({ text, url: `${url}?a=1`, refusedPaths: new Set([path]) })).toBe(
+      true
+    );
+  });
+
+  it.each([
+    ['another path of the API', 'http://127.0.0.1:4173/api/me'],
+    ['a longer path', `${url}/other`],
+    ['an address that is not absolute', path],
+    ['an empty address', ''],
+    ['no address', undefined],
+  ])('keeps the refusal of %s', (_case, otherUrl) => {
+    expect(isRefusedApiError({ text, url: otherUrl, refusedPaths: [path] })).toBe(false);
+  });
+
+  it.each([
+    ['a violation of the policy', 'Refused to apply inline style because it violates…'],
+    ['an empty text', ''],
+    ['a text that is not a string', 401],
+    ['no text', undefined],
+  ])('keeps %s on a path that the test announced', (_case, otherText) => {
+    expect(isRefusedApiError({ text: otherText, url, refusedPaths: [path] })).toBe(false);
+  });
+
+  it.each([
+    ['no paths', undefined],
+    ['null paths', null],
+    ['an empty list', []],
+  ])('keeps every refusal with %s announced', (_case, refusedPaths) => {
+    expect(isRefusedApiError({ text, url, refusedPaths })).toBe(false);
+    expect(isRefusedApiError({ text, url: undefined, refusedPaths })).toBe(false);
   });
 });
 

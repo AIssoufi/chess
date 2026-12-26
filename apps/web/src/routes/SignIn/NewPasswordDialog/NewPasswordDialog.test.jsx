@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createAccountWrapper,
   readRequestBody,
   stubAccountApi,
+  stubHeldAccountApi,
 } from '../../../account/test-utils.js';
 import { NewPasswordDialog } from './NewPasswordDialog.jsx';
 
@@ -84,6 +85,7 @@ describe('NewPasswordDialog', () => {
       'Les deux mots de passe ne sont pas les mêmes.'
     );
     expect(document.activeElement).toBe(getInputs().confirmation);
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(fetchStub).not.toHaveBeenCalled();
   });
 
@@ -121,17 +123,71 @@ describe('NewPasswordDialog', () => {
     );
   });
 
-  it('shows a password that the Worker refuses under its field', async () => {
+  it('shows a password that the Worker refuses under its field, as an alert', async () => {
     stubAccountApi({ [RESET_PATH]: { status: 400, body: { code: 'PASSWORD_TOO_WEAK' } } });
     renderDialog({ token: 'abc' });
 
     save();
 
-    await vi.waitFor(() =>
-      expect(readNote(getInputs().password)).toBe(
-        '10 caractères au moins, avec des chiffres et des lettres.'
-      )
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe('10 caractères au moins, avec des chiffres et des lettres.');
+    expect(alert.id).toBe(getInputs().password.getAttribute('aria-describedby'));
+  });
+
+  it('keeps the banner until the next answer, then puts it back in place', async () => {
+    const api = stubHeldAccountApi(RESET_PATH);
+    renderDialog({ token: 'abc' });
+    save();
+    await api.answer({ status: 400, body: { code: 'INVALID_TOKEN' } });
+    const banner = await screen.findByRole('alert');
+
+    save();
+    await screen.findByRole('button', { name: 'Enregistrement…' });
+    expect(screen.getByRole('alert')).toBe(banner);
+
+    await api.answer({ status: 400, body: { code: 'INVALID_TOKEN' } });
+    await screen.findByRole('button', { name: 'Enregistrer' });
+    expect(screen.getByRole('alert')).not.toBe(banner);
+    expect(screen.getByRole('alert').textContent).toBe(banner.textContent);
+  });
+
+  it('keeps the message of a password that the Worker refused until the next answer, then puts it back in place', async () => {
+    const api = stubHeldAccountApi(RESET_PATH);
+    renderDialog({ token: 'abc' });
+    save();
+    await api.answer({ status: 400, body: { code: 'PASSWORD_TOO_WEAK' } });
+    const alert = await screen.findByRole('alert');
+
+    save();
+
+    await screen.findByRole('button', { name: 'Enregistrement…' });
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(readNote(getInputs().password)).toBe(
+      '10 caractères au moins, avec des chiffres et des lettres.'
     );
+    expect(getInputs().password.getAttribute('aria-invalid')).toBe('true');
+
+    await api.answer({ status: 400, body: { code: 'PASSWORD_TOO_WEAK' } });
+    await screen.findByRole('button', { name: 'Enregistrer' });
+    expect(screen.getByRole('alert')).not.toBe(alert);
+    expect(screen.getByRole('alert').textContent).toBe(alert.textContent);
+  });
+
+  it('stays as it was after a success, until the screen leaves', async () => {
+    const api = stubHeldAccountApi(RESET_PATH);
+    const onSaved = vi.fn();
+    renderDialog({ token: 'abc', onSaved });
+    save();
+    await api.answer({ status: 500 });
+    const banner = await screen.findByRole('alert');
+
+    save();
+    await api.answer();
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+    expect(screen.getByRole('button', { name: 'Enregistrement…' }).disabled).toBe(true);
+    expect(screen.getByRole('alert')).toBe(banner);
   });
 
   it('forgets the answer of the API when the next try has a mistake', async () => {
