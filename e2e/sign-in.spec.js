@@ -1,4 +1,8 @@
-import { ACCOUNT_API_PATHS, ACCOUNT_MESSAGES } from '../apps/web/src/account/constants.js';
+import {
+  ACCOUNT_API_PATHS,
+  ACCOUNT_ERROR_CODES,
+  ACCOUNT_MESSAGES,
+} from '../apps/web/src/account/constants.js';
 import { ACCOUNT_ENTRY_TEXTS } from '../apps/web/src/App/AppShell/AppHeader/AccountEntry/constants.js';
 import { THEMES } from '../apps/web/src/design-system/theme/constants.js';
 import { SITE_TITLE, TITLE_SEPARATOR } from '../apps/web/src/hooks/useDocumentTitle/constants.js';
@@ -80,6 +84,18 @@ const LAYOUT_VIEWPORTS = Object.freeze([
   { width: 320, height: 568, isSideBySide: false },
 ]);
 
+/** The windows of the double click after a refusal: the two artboards of the sign-in (#533). */
+const REFUSAL_VIEWPORTS = Object.freeze([
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+]);
+
+/** The answer of the API to a wrong password. */
+const WRONG_PASSWORD_ANSWER = Object.freeze({
+  status: 401,
+  json: { code: ACCOUNT_ERROR_CODES.invalidCredentials },
+});
+
 /** A wide window, for the tests of the keyboard and of the header of a player. */
 const WIDE_VIEWPORT = Object.freeze({ width: 1280, height: 900 });
 
@@ -138,6 +154,26 @@ async function signIn(page) {
   await panel.getByRole('textbox', { name: SIGN_IN_TEXTS.emailLabel }).fill(PLAYER.email);
   await panel.getByLabel(SIGN_IN_TEXTS.passwordLabel, { exact: true }).fill(PLAYER.password);
   await panel.getByRole('button', { name: SIGN_IN_TEXTS.signIn }).click();
+}
+
+/**
+ * Holds the requests of the sign-in until the test answers them.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<{ requests: import('@playwright/test').Route[], refuse: (count: number) =>
+ *   Promise<void> }>} Every request received, in order, and what refuses the last of the `count`
+ *   requests that the page must have sent, once it is there.
+ */
+async function holdSignIns(page) {
+  const requests = [];
+  await page.route(`**${ACCOUNT_API_PATHS.signIn}`, (route) => {
+    requests.push(route);
+  });
+  const refuse = async (count) => {
+    await expect.poll(() => requests.length).toBe(count);
+    await requests.at(-1).fulfill(WRONG_PASSWORD_ANSWER);
+  };
+  return { requests, refuse };
 }
 
 /**
@@ -363,6 +399,42 @@ test.describe('the links of the e-mails, once the service worker controls the si
       const response = await linkResponse;
       expect(response.headers()['content-type'] ?? '').not.toContain(PAGE_CONTENT_TYPE);
       await expect(page.getByText(NOT_FOUND_TEXTS.heading)).toHaveCount(0);
+    });
+  }
+});
+
+test.describe('after a refused sign-in', () => {
+  test.use({ refusedApiPaths: [ACCOUNT_API_PATHS.signIn] });
+
+  for (const { width, height } of REFUSAL_VIEWPORTS) {
+    test(`keeps the form in place for a double click, at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await answerAccountApi({ page });
+      const signIns = await holdSignIns(page);
+      const panel = getPanel(page);
+      const banner = panel.getByRole('alert');
+      const button = panel.getByRole('button', { name: SIGN_IN_TEXTS.signIn });
+      const sendingButton = panel.getByRole('button', { name: SIGN_IN_TEXTS.signingIn });
+      await page.goto(ROUTE_PATHS.signIn);
+      await page.evaluate(() => document.fonts.ready);
+      await signIn(page);
+      await signIns.refuse(1);
+      await expect(banner).toBeVisible();
+      const refusal = await banner.textContent();
+      const boxBefore = await readBox(button);
+
+      await button.dblclick();
+
+      await expect(sendingButton).toBeDisabled();
+      expect(await readBox(sendingButton)).toEqual(boxBefore);
+      await expect(banner).toHaveText(refusal);
+
+      await signIns.refuse(2);
+      await expect(button).toBeEnabled();
+      expect(await readBox(button)).toEqual(boxBefore);
+      await expect(banner).toHaveText(refusal);
+      expect(signIns.requests).toHaveLength(2);
+      await expect(page).toHaveURL(ROUTE_PATHS.signIn);
     });
   }
 });

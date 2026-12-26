@@ -222,3 +222,28 @@ export function isApiPageError({ text, url, apiPages = [] }) {
   const isApiPage = [...(apiPages ?? [])].includes(url);
   return isStatusMessage && isApiPage;
 }
+
+/**
+ * Tells whether a console error only reports the error status of an answer of the API that the test
+ * announced, such as the refusal of a wrong password.
+ *
+ * @param {object} params
+ * @param {unknown} params.text The text of the console error.
+ * @param {unknown} params.url The address of the resource that the error is about, as the
+ *   `location()` of the message gives it.
+ * @param {Iterable<string>} [params.refusedPaths] The paths of the API whose refusal the test
+ *   expects.
+ * @returns {boolean} Whether the error is the status message of one of these paths; `false` for any
+ *   other error, and for any other path of the API.
+ * @example
+ * isRefusedApiError({
+ *   text: `${FAILED_RESOURCE_ERROR_START}401 (Unauthorized)`,
+ *   url: 'http://127.0.0.1:4173/api/auth/sign-in/email',
+ *   refusedPaths: ['/api/auth/sign-in/email'],
+ * }); // true
+ */
+export function isRefusedApiError({ text, url, refusedPaths = [] }) {
+  const isStatusMessage = typeof text === 'string' && text.startsWith(FAILED_RESOURCE_ERROR_START);
+  const isRefusedPath = [...(refusedPaths ?? [])].includes(URL.parse(url)?.pathname);
+  return isStatusMessage && isRefusedPath;
+}

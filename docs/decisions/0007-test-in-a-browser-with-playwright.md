@@ -39,9 +39,10 @@ that computes the layout, and the CI runs them on every push.
 ### What fails a test
 
 - Any page error or console error, a violation of the Content Security Policy included, and any
-  page of the site that comes without the policy of `_headers` (#281). The fixtures leave out two
-  answers only: the page that answers 404 on purpose (#389), and an answer of the API opened as a
-  page, as from the link of an e-mail (#439).
+  page of the site that comes without the policy of `_headers` (#281). The fixtures leave out three
+  answers only: the page that answers 404 on purpose (#389), an answer of the API opened as a page,
+  as from the link of an e-mail (#439), and a refusal of the API that the test announces with the
+  option `refusedApiPaths` (#533).
 - No retry is configured: a test that fails now and then is fixed, or its trap is written below
   (#479, #482).
 - An expectation that fails because of an open issue is a `test.fixme`, with the issue number in its
@@ -86,7 +87,7 @@ that computes the layout, and the CI runs them on every push.
 - **A request that the service worker answers.** Playwright cannot route it (#363). A spec that
   answers the API itself, with `e2e/helpers/account/`, blocks the service worker. It answers
   successes only, since a browser logs a console error for a 4xx or a 5xx: the component tests cover
-  the errors (#439). The CI gives the Worker no secret, so its own API answers 503.
+  the errors (#439), but what only a layout shows, such as a button that moves (#533). The CI gives the Worker no secret, so its own API answers 503.
 - **An animation raced by the test.** A slow runner reads it once it is over, and WebKit may render
   no frame for three seconds. The confetti are played by steps on the paused clock of Playwright,
   `page.clock` (#479); the flight of a piece is paused as it starts and sought to its start and its
