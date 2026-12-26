@@ -6,9 +6,11 @@ import { hasErrorCode } from '../../../../account/utils.js';
 import { FormBanner } from '../../../../components/FormBanner/FormBanner.jsx';
 import { SubmitButton } from '../../../../components/SubmitButton/SubmitButton.jsx';
 import { TextField } from '../../../../components/TextField/TextField.jsx';
+import { useAnswerError } from '../../../../hooks/useAnswerError/useAnswerError.js';
 import { AUTOCOMPLETE, FORM_FIELDS, SIGN_IN_TEXTS } from '../../constants.js';
 import { getFormErrors } from '../../utils/errors.js';
 import { focusFirstError } from '../../utils/focus.js';
+import { isFormSending } from '../../utils/requests.js';
 import { hasErrors, validateCurrentPassword, validateEmail } from '../../utils/validation.js';
 
 /**
@@ -39,12 +41,14 @@ export function SignInForm({ onSignedIn, onForgotPassword, notice = null, initia
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const mutation = useMutation({ mutationFn: signIn, onSuccess: () => onSignedIn?.() });
+  const isSending = isFormSending(mutation);
+  const { error, answerId } = useAnswerError({ error: mutation.error, isPending: isSending });
 
   const isWrongCredentials = hasErrorCode({
-    error: mutation.error,
+    error,
     code: ACCOUNT_ERROR_CODES.invalidCredentials,
   });
-  const apiErrors = getFormErrors(mutation.error);
+  const apiErrors = getFormErrors(error);
 
   /** @param {import('react').FormEvent} event */
   const handleSubmit = (event) => {
@@ -65,7 +69,7 @@ export function SignInForm({ onSignedIn, onForgotPassword, notice = null, initia
   return (
     <form className="sign-in-form" noValidate onSubmit={handleSubmit}>
       {notice}
-      <FormBanner>{apiErrors.form}</FormBanner>
+      <FormBanner key={answerId}>{apiErrors.form}</FormBanner>
       <TextField
         label={SIGN_IN_TEXTS.emailLabel}
         type="email"
@@ -101,7 +105,7 @@ export function SignInForm({ onSignedIn, onForgotPassword, notice = null, initia
       <SubmitButton
         label={SIGN_IN_TEXTS.signIn}
         pendingLabel={SIGN_IN_TEXTS.signingIn}
-        isPending={mutation.isPending}
+        isPending={isSending}
       />
     </form>
   );

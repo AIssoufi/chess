@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createAccountWrapper,
   readRequestBody,
   stubAccountApi,
+  stubHeldAccountApi,
 } from '../../../account/test-utils.js';
 import { NewPasswordDialog } from './NewPasswordDialog.jsx';
 
@@ -132,6 +133,56 @@ describe('NewPasswordDialog', () => {
         '10 caractères au moins, avec des chiffres et des lettres.'
       )
     );
+  });
+
+  it('keeps the banner until the next answer, then puts it back in place', async () => {
+    const api = stubHeldAccountApi(RESET_PATH);
+    renderDialog({ token: 'abc' });
+    save();
+    await api.answer({ status: 400, body: { code: 'INVALID_TOKEN' } });
+    const banner = await screen.findByRole('alert');
+
+    save();
+    await screen.findByRole('button', { name: 'Enregistrement…' });
+    expect(screen.getByRole('alert')).toBe(banner);
+
+    await api.answer({ status: 400, body: { code: 'INVALID_TOKEN' } });
+    await screen.findByRole('button', { name: 'Enregistrer' });
+    expect(screen.getByRole('alert')).not.toBe(banner);
+    expect(screen.getByRole('alert').textContent).toBe(banner.textContent);
+  });
+
+  it('keeps the message of a password that the Worker refused until the next answer', async () => {
+    const api = stubHeldAccountApi(RESET_PATH);
+    renderDialog({ token: 'abc' });
+    save();
+    await api.answer({ status: 400, body: { code: 'PASSWORD_TOO_WEAK' } });
+    await vi.waitFor(() => expect(getInputs().password.getAttribute('aria-invalid')).toBe('true'));
+
+    save();
+
+    await screen.findByRole('button', { name: 'Enregistrement…' });
+    expect(readNote(getInputs().password)).toBe(
+      '10 caractères au moins, avec des chiffres et des lettres.'
+    );
+    expect(getInputs().password.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('stays as it was after a success, until the screen leaves', async () => {
+    const api = stubHeldAccountApi(RESET_PATH);
+    const onSaved = vi.fn();
+    renderDialog({ token: 'abc', onSaved });
+    save();
+    await api.answer({ status: 500 });
+    const banner = await screen.findByRole('alert');
+
+    save();
+    await api.answer();
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+    expect(screen.getByRole('button', { name: 'Enregistrement…' }).disabled).toBe(true);
+    expect(screen.getByRole('alert')).toBe(banner);
   });
 
   it('forgets the answer of the API when the next try has a mistake', async () => {

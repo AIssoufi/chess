@@ -1,14 +1,21 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createAccountWrapper,
   readRequestBody,
   stubAccountApi,
+  stubHeldAccountApi,
 } from '../../../../account/test-utils.js';
 import { SignInForm } from './SignInForm.jsx';
 
 /** The path of the sign-in of the API. */
 const SIGN_IN_PATH = '/api/auth/sign-in/email';
+
+/** The answer of the API to a wrong password. */
+const WRONG_PASSWORD = Object.freeze({
+  status: 401,
+  body: { code: 'INVALID_EMAIL_OR_PASSWORD' },
+});
 
 /**
  * Renders the form with the providers it needs.
@@ -135,23 +142,19 @@ describe('SignInForm', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('waits for the server with « Connexion… », disabled', async () => {
-    let answer;
-    stubAccountApi({ [SIGN_IN_PATH]: () => new Promise((resolve) => (answer = resolve)) });
+  it('waits for the server with « Connexion… », disabled, until a refusal', async () => {
+    const api = stubHeldAccountApi(SIGN_IN_PATH);
     renderForm();
 
     submit();
 
-    const button = await screen.findByRole('button', { name: 'Connexion…' });
-    expect(button.disabled).toBe(true);
-    answer({ body: {} });
-    expect(await screen.findByRole('button', { name: 'Se connecter' })).not.toBeNull();
+    expect((await screen.findByRole('button', { name: 'Connexion…' })).disabled).toBe(true);
+    await api.answer(WRONG_PASSWORD);
+    expect((await screen.findByRole('button', { name: 'Se connecter' })).disabled).toBe(false);
   });
 
   it('marks both fields after a wrong password, without a message under them', async () => {
-    stubAccountApi({
-      [SIGN_IN_PATH]: { status: 401, body: { code: 'INVALID_EMAIL_OR_PASSWORD' } },
-    });
+    stubAccountApi({ [SIGN_IN_PATH]: WRONG_PASSWORD });
     renderForm();
 
     submit();
@@ -168,10 +171,75 @@ describe('SignInForm', () => {
     expect([readNote(email), readNote(password)]).toEqual([null, null]);
   });
 
+  it('keeps the banner and the marks of a wrong password until the next answer', async () => {
+    const api = stubHeldAccountApi(SIGN_IN_PATH);
+    renderForm();
+    submit();
+    await api.answer(WRONG_PASSWORD);
+    const banner = await screen.findByRole('alert');
+
+    submit();
+
+    const button = await screen.findByRole('button', { name: 'Connexion…' });
+    expect(button.disabled).toBe(true);
+    expect(screen.getByRole('alert')).toBe(banner);
+    expect(screen.getByLabelText('Mot de passe').getAttribute('aria-invalid')).toBe('true');
+    fireEvent.click(button);
+    expect(api.fetchStub).toHaveBeenCalledTimes(2);
+  });
+
+  it('puts the banner back in place at a second wrong password, to be read again', async () => {
+    const api = stubHeldAccountApi(SIGN_IN_PATH);
+    renderForm();
+    submit();
+    await api.answer(WRONG_PASSWORD);
+    const banner = await screen.findByRole('alert');
+
+    submit();
+    await api.answer(WRONG_PASSWORD);
+    await screen.findByRole('button', { name: 'Se connecter' });
+
+    const nextBanner = screen.getByRole('alert');
+    expect(nextBanner).not.toBe(banner);
+    expect(nextBanner.textContent).toBe('Adresse e-mail ou mot de passe incorrect.');
+  });
+
+  it('replaces the banner and the marks with those of another refusal', async () => {
+    const api = stubHeldAccountApi(SIGN_IN_PATH);
+    renderForm();
+    submit();
+    await api.answer(WRONG_PASSWORD);
+    await screen.findByRole('alert');
+
+    submit();
+    await api.answer({ status: 503, body: { code: 'ACCOUNTS_UNAVAILABLE' } });
+    await screen.findByRole('button', { name: 'Se connecter' });
+
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Le serveur ne répond pas. Réessayez dans un instant.'
+    );
+    expect(screen.getByLabelText('Mot de passe').hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('stays as it was after a success, until the screen leaves', async () => {
+    const api = stubHeldAccountApi(SIGN_IN_PATH);
+    const onSignedIn = vi.fn();
+    renderForm({ onSignedIn });
+    submit();
+    await api.answer({ status: 500 });
+    const banner = await screen.findByRole('alert');
+
+    submit();
+    await api.answer();
+    await vi.waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1));
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+    expect(screen.getByRole('button', { name: 'Connexion…' }).disabled).toBe(true);
+    expect(screen.getByRole('alert')).toBe(banner);
+  });
+
   it('forgets the answer of the API when the next try has a mistake', async () => {
-    stubAccountApi({
-      [SIGN_IN_PATH]: { status: 401, body: { code: 'INVALID_EMAIL_OR_PASSWORD' } },
-    });
+    stubAccountApi({ [SIGN_IN_PATH]: WRONG_PASSWORD });
     renderForm();
     submit();
     await screen.findByRole('alert');

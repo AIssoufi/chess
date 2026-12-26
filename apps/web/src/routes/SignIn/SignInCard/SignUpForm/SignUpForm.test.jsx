@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createAccountWrapper,
   readRequestBody,
   stubAccountApi,
+  stubHeldAccountApi,
 } from '../../../../account/test-utils.js';
 import { SignUpForm } from './SignUpForm.jsx';
 
@@ -201,6 +202,54 @@ describe('SignUpForm', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Pas de connexion internet. Vérifiez le réseau, puis réessayez.'
     );
+  });
+
+  it('keeps the message of a field and its mark until the next answer', async () => {
+    const api = stubHeldAccountApi(SIGN_UP_PATH);
+    renderForm();
+    submit();
+    await api.answer({ status: 409, body: { code: 'PSEUDO_TAKEN' } });
+    await vi.waitFor(() => expect(getInputs().pseudo.getAttribute('aria-invalid')).toBe('true'));
+
+    submit();
+
+    await screen.findByRole('button', { name: 'Création…' });
+    expect(readNote(getInputs().pseudo)).toBe('Ce pseudo est déjà pris. Essayez-en un autre.');
+    expect(getInputs().pseudo.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('keeps the banner until the next answer, then puts it back in place', async () => {
+    const api = stubHeldAccountApi(SIGN_UP_PATH);
+    renderForm();
+    submit();
+    await api.answer({ status: 500 });
+    const banner = await screen.findByRole('alert');
+
+    submit();
+    await screen.findByRole('button', { name: 'Création…' });
+    expect(screen.getByRole('alert')).toBe(banner);
+
+    await api.answer({ status: 500 });
+    await screen.findByRole('button', { name: 'Créer mon compte' });
+    expect(screen.getByRole('alert')).not.toBe(banner);
+    expect(screen.getByRole('alert').textContent).toBe(banner.textContent);
+  });
+
+  it('stays as it was after a success, until the screen leaves', async () => {
+    const api = stubHeldAccountApi(SIGN_UP_PATH);
+    const onSignedUp = vi.fn();
+    renderForm({ onSignedUp });
+    submit();
+    await api.answer({ status: 500 });
+    const banner = await screen.findByRole('alert');
+
+    submit();
+    await api.answer();
+    await vi.waitFor(() => expect(onSignedUp).toHaveBeenCalledTimes(1));
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+
+    expect(screen.getByRole('button', { name: 'Création…' }).disabled).toBe(true);
+    expect(screen.getByRole('alert')).toBe(banner);
   });
 
   it('forgets the answer of the API when the next try has a mistake', async () => {
