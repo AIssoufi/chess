@@ -6,6 +6,7 @@ import { MOTION_ATTRIBUTE, MOTIONS } from '../../design-system/motion/constants.
 import { createFakeEngine } from '../../engine/test-utils.js';
 import { NBSP } from '../../game/labels/constants.js';
 import { SAVED_GAME_KEY } from '../../game/saved-game/constants.js';
+import { readSavedGame } from '../../game/saved-game/storage.js';
 import { serializeSavedGame } from '../../game/saved-game/utils.js';
 import { useComputerGame } from '../../game/sources/computer/useComputerGame.js';
 import { useLocalGame } from '../../game/sources/local/useLocalGame.js';
@@ -660,7 +661,7 @@ describe('GameScreen', () => {
     expect(screen.getByRole('status').textContent).toBe(
       `Dernier coup${NBSP}: pion blanc de e2 à e4. Les noirs abandonnent, les blancs gagnent.`
     );
-    expect(JSON.parse(localStorage.getItem(SAVED_GAME_KEY))).toEqual({
+    expect(JSON.parse(localStorage.getItem(SAVED_GAME_KEY))).toMatchObject({
       version: 1,
       moves: ['e2e4'],
       isResigned: true,
@@ -835,7 +836,7 @@ describe('GameScreen', () => {
     fireEvent.click(within(openDrawModal(opener)).getByRole('button', { name: 'Annuler' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(localStorage.getItem(SAVED_GAME_KEY)).toBe('{"version":1,"moves":["e2e4"]}');
+    expect(readSavedGame()).toMatchObject({ moves: ['e2e4'], isDrawAgreed: false });
   });
 
   it('ends the game on a confirmed draw, with its card, which takes the focus', () => {

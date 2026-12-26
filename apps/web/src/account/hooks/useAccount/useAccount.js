@@ -6,7 +6,11 @@ import {
 } from '../../../hooks/useOnlineStatus/utils.js';
 import { settingsStore } from '../../../settings/store.js';
 import { fetchAccount } from '../../api.js';
-import { ACCOUNT_QUERY_KEY, ACCOUNT_RETRY_DELAYS_MS } from '../../constants.js';
+import {
+  ACCOUNT_DATA_QUERY_KEY,
+  ACCOUNT_QUERY_KEY,
+  ACCOUNT_RETRY_DELAYS_MS,
+} from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
 import { withChanges } from '../../settings-sync/utils.js';
 import { signedInStore } from '../../store.js';
@@ -95,6 +99,47 @@ function loadAccountPatiently(context) {
 }
 
 /**
+ * @typedef {object} AccountReading
+ * @property {import('./utils.js').AccountState} state Who plays, as `useAccount` tells it.
+ * @property {Error | null} error Why the app does not know the account of the session, once it has
+ *   stopped asking by itself; `null` for a visitor, for a known account and while it asks.
+ * @property {() => Promise<unknown>} retry Asks for the account again.
+ */
+
+/**
+ * Tells who plays, as `useAccount`, and what keeps the app from knowing it, for a screen that has
+ * nothing to show without the account and so offers to ask again.
+ *
+ * @returns {AccountReading} Who plays, the error of the last reading and what reads it again.
+ * @example
+ * const { state, error, retry } = useAccountReading();
+ */
+export function useAccountReading() {
+  const queryClient = useQueryClient();
+  const isSignedIn = useSyncExternalStore(signedInStore.subscribe, signedInStore.getState);
+  const { data, error, refetch } = useQuery({
+    queryKey: ACCOUNT_QUERY_KEY,
+    queryFn: loadAccountPatiently,
+    enabled: isSignedIn,
+  });
+
+  // The account of a session that ended never shows again, even for the next sign-in, nor does
+  // anything that belongs to it.
+  useEffect(() => {
+    if (isSignedIn) return;
+    queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
+    queryClient.removeQueries({ queryKey: ACCOUNT_DATA_QUERY_KEY });
+  }, [isSignedIn, queryClient]);
+
+  const isAccountMissing = isSignedIn && data === undefined;
+  return {
+    state: getAccountState({ isSignedIn, data }),
+    error: isAccountMissing ? error : null,
+    retry: refetch,
+  };
+}
+
+/**
  * Tells who plays: a visitor, or the signed-in player with the account that `GET /api/me` gives,
  * which TanStack Query keeps for every screen (docs/architecture/web-app.md). The app asks
  * the API only while this browser remembers a session, so a visitor sends no request. When the API
@@ -107,18 +152,5 @@ function loadAccountPatiently(context) {
  * const { status, account } = useAccount();
  */
 export function useAccount() {
-  const queryClient = useQueryClient();
-  const isSignedIn = useSyncExternalStore(signedInStore.subscribe, signedInStore.getState);
-  const { data } = useQuery({
-    queryKey: ACCOUNT_QUERY_KEY,
-    queryFn: loadAccountPatiently,
-    enabled: isSignedIn,
-  });
-
-  // The account of a session that ended never shows again, even for the next sign-in.
-  useEffect(() => {
-    if (!isSignedIn) queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
-  }, [isSignedIn, queryClient]);
-
-  return getAccountState({ isSignedIn, data });
+  return useAccountReading().state;
 }

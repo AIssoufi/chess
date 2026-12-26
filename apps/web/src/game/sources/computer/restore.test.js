@@ -14,6 +14,13 @@ describe('kept computer game', () => {
     localStorage.clear();
   });
 
+  it('gives back the id of the game', () => {
+    const id = '3f0c8a52-6d1b-4e7f-9a34-0b5d2c7e8f16';
+    saveComputerGame({ id, level: 6, playerColor: 'black', moves: ['e2e4'] });
+
+    expect(restoreComputerGame().session.id).toBe(id);
+  });
+
   it('gives back the level, the side and the position, still going on', () => {
     keepGame({ moves: ['e2e4', 'e7e5'] });
 

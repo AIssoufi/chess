@@ -27,18 +27,23 @@ passes the user (or the guest pseudo) to the object.
 
 The endpoints that the design needs. `apps/server/src/api/serveApi.js` says which ones answer today.
 
-| Method and path                                         | Use                                              |
-| ------------------------------------------------------- | ------------------------------------------------ |
-| `GET /api/me`                                           | Session user, pseudo, ratings, settings          |
-| `PATCH /api/me`                                         | Pseudo, settings (theme, board colors, sounds…)  |
-| `GET /api/players/:pseudo`                              | Public profile                                   |
-| `GET /api/players/:pseudo/rating-history?cadence=`      | Points of the rating chart                       |
-| `GET /api/games?player=&result=&cadence=&mode=&cursor=` | History, 10 per page                             |
-| `GET /api/games/:id`                                    | A finished game: PGN, players, result, comments  |
-| `POST /api/games`                                       | Save a finished local or computer game (unrated) |
-| `GET /api/leaderboard?cadence=&scope=`                  | Leaderboard, `scope` = all, friends or week      |
-| `POST /api/friends/:pseudo`, `DELETE …`                 | Add or remove a friend                           |
-| `POST /api/invitations`                                 | Create a game by link, returns its code          |
+| Method and path                                    | Use                                                                              |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `GET /api/me`                                      | Session user, pseudo, ratings, settings                                          |
+| `PATCH /api/me`                                    | Pseudo, settings (theme, board colors, sounds…)                                  |
+| `GET /api/players/:pseudo`                         | Public profile                                                                   |
+| `GET /api/players/:pseudo/rating-history?cadence=` | Points of the rating chart                                                       |
+| `GET /api/games?cursor=`                           | History of the session user, 10 per page, and the number of games; filters: #508 |
+| `GET /api/games/:id`                               | A finished game: moves, players, result, comments                                |
+| `POST /api/games`                                  | Save a finished local or computer game (unrated)                                 |
+| `GET /api/leaderboard?cadence=&scope=`             | Leaderboard, `scope` = all, friends or week                                      |
+| `POST /api/friends/:pseudo`, `DELETE …`            | Add or remove a friend                                                           |
+| `POST /api/invitations`                            | Create a game by link, returns its code                                          |
+
+`POST /api/games` takes the moves, never the result: the Worker plays them again with `@chess/rules`
+and finds the result itself. A draw by agreement and a resignation, which no move shows, are taken
+as the browser says them. A long game takes over 100 ms of CPU, more than the 10 ms of a request on
+the Workers Free plan, so the `GameReferee` Durable Object plays it. That object keeps nothing.
 
 ## Security
 

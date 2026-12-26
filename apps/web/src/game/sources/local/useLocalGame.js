@@ -15,7 +15,8 @@ import { getLocalEnding, getLocalResignationText, getLocalStatus } from './utils
  */
 function restoreSession() {
   const savedGame = readSavedGame();
-  const session = replaySession(savedGame?.moves);
+  if (!savedGame) return createSession();
+  const session = replaySession(savedGame);
   if (!session) return createSession();
   const { view } = session;
   if (savedGame.isDrawAgreed) return { ...session, view: readAgreedDrawView(view) };
@@ -35,7 +36,7 @@ function restoreSession() {
  * @returns {import('../../types.js').GameSource} The source, for the game screen.
  */
 export function useLocalGame() {
-  const [{ game, view }, setSession] = useState(restoreSession);
+  const [{ id, game, view }, setSession] = useState(restoreSession);
 
   const play = useCallback(
     /** @param {import('../../types.js').MoveRequest} move */
@@ -45,11 +46,11 @@ export function useLocalGame() {
       const played = playMove({ game, from, to, promotion, ply: view.moves.length + 1 });
       if (!played) return false;
       const moves = [...view.moves, played];
-      saveGame({ moves: getUciMoves(moves) });
-      setSession({ game, view: readGameView({ game, moves }) });
+      saveGame({ id, moves: getUciMoves(moves) });
+      setSession({ id, game, view: readGameView({ game, moves }) });
       return true;
     },
-    [game, view]
+    [id, game, view]
   );
 
   const canUndo = view.moves.length > 0 && !view.isOver;
@@ -58,25 +59,25 @@ export function useLocalGame() {
   const undo = useCallback(() => {
     if (!canUndo) return false;
     const moves = getUciMoves(view.moves.slice(0, -1));
-    saveGame({ moves });
-    setSession(replaySession(moves));
+    saveGame({ id, moves });
+    setSession(replaySession({ id, moves }));
     return true;
-  }, [canUndo, view]);
+  }, [canUndo, id, view]);
 
   const declareDraw = useCallback(() => {
     if (view.isOver) return false;
-    saveGame({ moves: getUciMoves(view.moves), isDrawAgreed: true });
-    setSession({ game, view: readAgreedDrawView(view) });
+    saveGame({ id, moves: getUciMoves(view.moves), isDrawAgreed: true });
+    setSession({ id, game, view: readAgreedDrawView(view) });
     return true;
-  }, [game, view]);
+  }, [id, game, view]);
 
   // Both players share the screen: « Abandonner » gives up the game of the side to play.
   const resign = useCallback(() => {
     if (view.isOver) return false;
-    saveGame({ moves: getUciMoves(view.moves), isResigned: true });
-    setSession({ game, view: readResignationView({ view, color: view.turn }) });
+    saveGame({ id, moves: getUciMoves(view.moves), isResigned: true });
+    setSession({ id, game, view: readResignationView({ view, color: view.turn }) });
     return true;
-  }, [game, view]);
+  }, [id, game, view]);
 
   const startNewGame = useCallback(() => {
     clearSavedGame();
@@ -86,6 +87,7 @@ export function useLocalGame() {
   return useMemo(() => {
     const ending = getLocalEnding(view);
     return {
+      id,
       view,
       ...LOCAL_GAME_INFO,
       // The local game needs no network, and the service worker loads its page without one: the
@@ -109,5 +111,5 @@ export function useLocalGame() {
       resign,
       startNewGame,
     };
-  }, [view, canUndo, play, undo, declareDraw, resign, startNewGame]);
+  }, [id, view, canUndo, play, undo, declareDraw, resign, startNewGame]);
 }

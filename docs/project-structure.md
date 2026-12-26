@@ -34,6 +34,7 @@ App/                 The routes, inside the TanStack Query provider and AppShell
 routes/              One folder per screen; constants.js holds their paths and names
   Home/  ComputerSettings/  LocalGame/  ComputerGame/  Settings/  Privacy/
   SignIn/            Sign-in and sign-up, on /connexion
+  History/           « Historique des parties »: a table by pages, or a list on a phone
   NotFound/          An unknown path
   Offline/           The « Hors ligne » state, which UnknownPath/ shows for it without a network
 components/          Components shared by the screens
@@ -51,6 +52,7 @@ game/                The game behind the screen, without React components
   view/  labels/  pieces/    What the screen shows, its French texts, the pieces taken
   saved-game/        The local game kept in localStorage (ec-game)
   saved-computer-game/  The game against the computer kept there (ec-computer-game)
+  game-id/           The id that each game gets at its start
   endings/  levels/  Draws and resignations; the 8 levels of the computer
   sources/           The game sources: local/ (useLocalGame) and computer/ (useComputerGame)
   types.js           The game source and its view
@@ -59,12 +61,15 @@ account/             The accounts: api.js calls the Worker, store.js and storage
                      a session (ec-signed-in), errors.js holds the French messages, hooks/ reads the
                      account (useAccount) and starts or ends a session (useAccountSession);
                      settings-sync/ keeps the settings of the device and of the account the same
+history/             The finished games of the account: useGameKeeping gives it those that end,
+                     useGameHistory reads them a page at a time
 settings/            The settings of the visitors, their storage (ec-settings) and their store
 design-system/       index.css, which the app imports; tokens.json, the source of tokens.css, which
                      is never edited by hand; bundle.css, the ec- classes; assets/, the logos that
                      the icons are drawn from; base.css, fonts.css, fonts/, theme/, motion/ and
                      pieces-font/, which preloads the font of the pieces
-hooks/               useDocumentTitle, useDialogFocus, useMediaQuery, useOnlineStatus, useCountdown
+hooks/               useDocumentTitle, useDialogFocus, useMediaQuery, useOnlineStatus, useCountdown,
+                     useDelay
 service-worker/      Registers sw.js, in a production build alone
 constants/  utils/   Glyphs of the pieces; media queries of the phones (layout.js)
 ```
@@ -82,6 +87,9 @@ src/
   me/                GET and PATCH /api/me
   profile/           The pseudo of each player: its rules and its queries
   settings/          The settings that each account keeps: their values and their queries
+  games/             The finished games of each account: domain/ judges one with @chess/rules,
+                     application/ saves it, http/ answers /api/games, infra/ holds the queries and
+                     the GameReferee Durable Object, which judges out of the request
   passwords/         The PasswordHasher Durable Object, which hashes with scrypt
   email/             The French e-mails and their sending through Resend
 test/                Tests of the Worker, in workerd

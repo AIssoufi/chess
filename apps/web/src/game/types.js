@@ -86,6 +86,8 @@
  * game. The screen reads it without knowing which one it is.
  *
  * @typedef {object} GameSource
+ * @property {string} id The id of the game, the same from its first move to its end, a reload
+ *   included; a new game takes another one.
  * @property {GameView} view The game as the board and the panels show it.
  * @property {string} title The name of the mode, such as `Partie locale`.
  * @property {string} timeControl What follows the name of the mode: the time control, such as

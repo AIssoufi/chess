@@ -1,6 +1,13 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  createAccountWrapper,
+  markSignedIn,
+  readRequestBody,
+  resetAccountState,
+  stubAccountApi,
+} from '../../account/test-utils.js';
 import { createFakeEngine } from '../../engine/test-utils.js';
 import { SAVED_COMPUTER_GAME_KEY } from '../../game/saved-computer-game/constants.js';
 import { readSavedComputerGame, saveComputerGame } from '../../game/saved-computer-game/storage.js';
@@ -30,7 +37,8 @@ function renderGame(state) {
         <Route path="/ordinateur" element={<SettingsProbe />} />
         <Route path="/partie/ordinateur" element={<ComputerGame startEngine={kit.startEngine} />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
+    { wrapper: createAccountWrapper(null) }
   );
   return { ...rendered, ...kit };
 }
@@ -43,7 +51,7 @@ function readStripNames() {
 describe('ComputerGame', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    localStorage.clear();
+    resetAccountState();
   });
 
   it('gives back the game after a reload: moves, level, side and player to move', async () => {
@@ -85,6 +93,30 @@ describe('ComputerGame', () => {
     expect(screen.getByText('À vous de jouer')).toBeDefined();
   });
 
+  it('gives the game that ends to the account of the player, with its level and side', async () => {
+    saveComputerGame({ level: 3, playerColor: 'black', moves: FOOLS_MATE.slice(0, 3) });
+    const fetchStub = stubAccountApi({
+      '/api/me': { body: { id: 'user-1' } },
+      '/api/games': { body: {} },
+    });
+    markSignedIn();
+    renderGame();
+
+    fireEvent.click(document.querySelector('[data-square="d8"]'));
+    fireEvent.click(document.querySelector('[data-square="h4"]'));
+
+    await waitFor(() => expect(fetchStub).toHaveBeenCalledWith('/api/games', expect.anything()));
+    expect(readRequestBody({ fetchStub, path: '/api/games' })).toEqual({
+      accountId: 'user-1',
+      id: readSavedComputerGame().id,
+      mode: 'computer',
+      moves: [...FOOLS_MATE],
+      ending: null,
+      level: 3,
+      playerColor: 'black',
+    });
+  });
+
   it('shows a finished game without its card, then starts a new one at the same settings', () => {
     saveComputerGame({ level: 2, playerColor: 'white', moves: [...FOOLS_MATE] });
     renderGame();
@@ -95,7 +127,7 @@ describe('ComputerGame', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
 
-    expect(readSavedComputerGame()).toEqual({
+    expect(readSavedComputerGame()).toMatchObject({
       level: 2,
       playerColor: 'white',
       moves: [],
@@ -179,7 +211,8 @@ describe('ComputerGame', () => {
     render(
       <MemoryRouter initialEntries={[{ pathname: '/', state: SETTINGS }]}>
         <ComputerGame />
-      </MemoryRouter>
+      </MemoryRouter>,
+      { wrapper: createAccountWrapper(null) }
     );
 
     expect(await screen.findByText('L’ordinateur ne répond pas')).toBeDefined();

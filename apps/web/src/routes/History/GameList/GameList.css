@@ -1,0 +1,66 @@
+/* The rows of « Mobile historique », without a card: 12 px above and below, a line between them. */
+.game-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.game-list__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.game-list__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-list__opponent {
+  font: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--type-body-letter-spacing);
+  color: var(--ink);
+}
+
+.game-list__detail {
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* 13 px, the smallest text of the design system (12 in the mockup). */
+.game-list__date {
+  flex: none;
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-faint);
+}
+
+/* The button keeps the width of its text, above the count and centered with it, as the mockup. */
+.game-list__more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.game-list__count {
+  margin: 0;
+  font: var(--type-caption);
+  font-weight: 400;
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-faint);
+}

@@ -1,0 +1,66 @@
+/*
+ * « Historique » of "Squelettes, suite": the bars that stand for the texts of the history, 14 px
+ * high, 10 for the smaller texts and 22 for a badge. The heights of the rows come from the classes
+ * of the table and of the list, and from lines as high as their texts.
+ */
+.history-skeleton__line {
+  display: flex;
+  align-items: center;
+}
+
+/* A space gives the line the height that the text gives it. */
+.history-skeleton__line::before {
+  content: '\a0';
+  width: 0;
+}
+
+/* A date is 50 px wide, as the headers of the first and the last columns. */
+.history-skeleton__bar {
+  width: 50px;
+  height: 14px;
+}
+
+.history-skeleton__bar--small {
+  height: 10px;
+}
+
+/* The bar of a badge fills its paddings, above and below as on the sides, but adds no height. */
+.history-skeleton__bar--result {
+  width: 70px;
+  height: 22px;
+  margin-block: calc(var(--space-1) * -1);
+}
+
+.ec-badge.history-skeleton__badge {
+  padding-inline: 0;
+}
+
+.history-skeleton__bar--opponent {
+  width: 130px;
+}
+
+.history-skeleton__bar--count,
+.history-skeleton__bar--detail {
+  width: 90px;
+}
+
+.history-skeleton__bar--opponent-header {
+  width: 64px;
+}
+
+.history-skeleton__bar--mode,
+.history-skeleton__bar--ending {
+  width: 60px;
+}
+
+.history-skeleton__bar--mode-header,
+.history-skeleton__bar--ending-header {
+  width: 34px;
+}
+
+/* The square of a result in the list. */
+.history-skeleton__square {
+  flex: none;
+  width: var(--avatar-sm);
+  height: var(--avatar-sm);
+}

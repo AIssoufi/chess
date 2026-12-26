@@ -1,7 +1,7 @@
 /**
  * The paths of the routes of phase 2, and of those of the accounts of phase 3: the privacy policy
- * (#406) and the sign-in and sign-up screen (#439), in French since players see them in the
- * address bar (docs/architecture/web-app.md, « Routes »). Every route and link of the app reads its
+ * (#406), the sign-in and sign-up screen (#439) and the history of the games (#496), in French
+ * since players see them in the address bar (docs/architecture/web-app.md, « Routes »). Every route and link of the app reads its
  * path from here, and so does the Worker. The settings need no account (deviation #335).
  */
 export const ROUTE_PATHS = Object.freeze({
@@ -12,6 +12,7 @@ export const ROUTE_PATHS = Object.freeze({
   settings: '/parametres',
   privacy: '/confidentialite',
   signIn: '/connexion',
+  history: '/profil/historique',
 });
 
 /**
@@ -45,6 +46,7 @@ export const SCREEN_NAMES = Object.freeze({
   settings: 'Paramètres',
   privacy: 'Politique de confidentialité',
   signIn: 'Connexion et inscription',
+  history: 'Historique des parties',
   notFound: 'Page introuvable',
   offline: 'Pas de connexion',
 });

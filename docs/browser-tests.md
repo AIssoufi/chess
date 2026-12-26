@@ -56,6 +56,7 @@ that answers 404 on purpose is let through.
 | `not-found`                      | Not-found screen                                                                          |
 | `sign-in`                        | Sign-up, sign-in, field errors, account menu, links of the e-mails; height of the header  |
 | `settings`                       | Each setting applies at once, survives a reload, follows the account, offline included    |
+| `history`                        | History of the games: pages, list of a phone, skeleton, empty, visitor, game sent once    |
 | `privacy`                        | Privacy policy: its links, its sections, its column                                       |
 | `local-game`                     | Whole games by mouse, touch, keyboard: special moves, draw, resign, reload; outlines      |
 | `computer-game`                  | Games against the real engine, levels 1 and 8; moves taken back; kings of the settings    |
@@ -86,7 +87,7 @@ Choices that explain a surprising spec:
 - `piece-drag` sends the touches of the Chromium phone through the browser, as a real finger does.
 - `install` reads the manifest as Chromium parsed it (`Page.getAppManifest`), since
   `Page.getInstallabilityErrors` no longer reports the installability criteria.
-- `sign-in` and `settings` answer the API in place of the Worker: see [Accounts](accounts.md#in-the-browser-tests).
+- `sign-in`, `settings` and `history` answer the API in place of the Worker: see [Accounts](accounts.md#in-the-browser-tests).
 
 ## Refresh the images
 

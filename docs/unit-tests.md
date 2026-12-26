@@ -62,8 +62,8 @@ The tests of the accounts go through the API as a page does:
 
 - `apps/server/test/setup.js` applies the migrations of `apps/server/migrations/` to a local D1
   database.
-- The secrets are test values of `vitest.config.js`; the `PasswordHasher` Durable Object is the
-  real one.
+- The secrets are test values of `vitest.config.js`; the `PasswordHasher` and `GameReferee` Durable
+  Objects are the real ones.
 - A spy on `fetch` catches the e-mails sent to Resend.
 - workerd does not reset its storage between the tests of a file: each test empties the tables
   first, with `resetAccounts` of `apps/server/test/helpers/accounts.js`.

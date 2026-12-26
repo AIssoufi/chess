@@ -10,6 +10,7 @@ import { AUTH_BASE_PATH, DIGIT_PATTERN, LETTER_PATTERN } from './constants.js';
  * @property {string} [RESEND_API_KEY] The key of the API of Resend, which sends the e-mails.
  * @property {string} [EMAIL_FROM] The sender of the e-mails.
  * @property {DurableObjectNamespace} [PASSWORD_HASHER] The Durable Objects that hash the passwords.
+ * @property {DurableObjectNamespace} [GAME_REFEREE] The Durable Objects that replay the games.
  */
 
 /**
@@ -21,6 +22,7 @@ import { AUTH_BASE_PATH, DIGIT_PATTERN, LETTER_PATTERN } from './constants.js';
  * @property {string} resendApiKey The key of the API of Resend.
  * @property {string} emailFrom The sender of the e-mails.
  * @property {DurableObjectNamespace} passwordHasher The Durable Objects that hash the passwords.
+ * @property {DurableObjectNamespace} gameReferee The Durable Objects that replay the games.
  */
 
 /**
@@ -35,8 +37,8 @@ function isFilledText(value) {
 
 /**
  * Reads what the accounts need from the bindings of the Worker: the database, the secret of Better
- * Auth, the key and the sender of Resend, and the Durable Objects that hash the passwords
- * (`docs/accounts-setup.md`).
+ * Auth, the key and the sender of Resend, and the Durable Objects that hash the passwords and
+ * replay the games (`docs/accounts-setup.md`).
  *
  * @param {Partial<WorkerEnv> | undefined} env The bindings of the Worker.
  * @returns {AccountSettings | null} The settings, or `null` when one of them is missing, as on a
@@ -44,13 +46,14 @@ function isFilledText(value) {
  */
 export function readAccountSettings(env) {
   const { DB: db, BETTER_AUTH_SECRET: secret, RESEND_API_KEY: resendApiKey } = env ?? {};
-  const { EMAIL_FROM: emailFrom, PASSWORD_HASHER: passwordHasher } = env ?? {};
-  const hasBindings = db !== undefined && passwordHasher !== undefined;
+  const { EMAIL_FROM: emailFrom } = env ?? {};
+  const { PASSWORD_HASHER: passwordHasher, GAME_REFEREE: gameReferee } = env ?? {};
+  const hasBindings = [db, passwordHasher, gameReferee].every((binding) => binding !== undefined);
   const hasTexts = [secret, resendApiKey, emailFrom].every((value) => isFilledText(value));
   const hasEverySetting = hasBindings && hasTexts;
   if (!hasEverySetting) return null;
 
-  return { db, secret, resendApiKey, emailFrom, passwordHasher };
+  return { db, secret, resendApiKey, emailFrom, passwordHasher, gameReferee };
 }
 
 /**

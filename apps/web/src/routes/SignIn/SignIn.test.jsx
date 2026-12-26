@@ -20,6 +20,12 @@ const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 /** An account as `GET /api/me` gives it. */
 const ACCOUNT = Object.freeze({ id: 'user-1', email: 'adam@exemple.fr', pseudo: 'Issoufi' });
 
+/** The sign-in as the history opens it for a visitor. */
+const SIGN_IN_FROM_HISTORY = Object.freeze({
+  pathname: '/connexion',
+  state: { returnPath: '/profil/historique' },
+});
+
 /** Shows the address of the screen, which the tabs and the links of the e-mails change. */
 function LocationProbe() {
   const { pathname, search } = useLocation();
@@ -33,9 +39,9 @@ function AccountProbe() {
 }
 
 /**
- * Renders the sign-in screen at an address, with the home behind it.
+ * Renders the sign-in screen at an address, with the home and the history behind it.
  *
- * @param {string} [route] The address of the screen.
+ * @param {string | object} [route] The address of the screen, or its entry with a state.
  */
 function renderSignIn(route = '/connexion') {
   return render(
@@ -43,6 +49,7 @@ function renderSignIn(route = '/connexion') {
       <Routes>
         <Route path="/" element={<h1>Accueil</h1>} />
         <Route path="/connexion" element={<SignIn />} />
+        <Route path="/profil/historique" element={<h1>Historique</h1>} />
       </Routes>
       <LocationProbe />
       <AccountProbe />
@@ -58,6 +65,16 @@ function readLocation() {
 /** The panel of the tab shown. */
 function getPanel() {
   return screen.getByRole('tabpanel');
+}
+
+/** Types an address and a password in the tab of the sign-in, then sends them. */
+function signIn() {
+  const panel = within(getPanel());
+  fireEvent.change(panel.getByRole('textbox', { name: 'Adresse e-mail' }), {
+    target: { value: 'adam@exemple.fr' },
+  });
+  fireEvent.change(panel.getByLabelText('Mot de passe'), { target: { value: 'echecs2026' } });
+  fireEvent.click(panel.getByRole('button', { name: 'Se connecter' }));
 }
 
 /**
@@ -111,17 +128,35 @@ describe('SignIn', () => {
     });
     renderSignIn();
 
-    fireEvent.change(within(getPanel()).getByRole('textbox', { name: 'Adresse e-mail' }), {
-      target: { value: 'adam@exemple.fr' },
-    });
-    fireEvent.change(within(getPanel()).getByLabelText('Mot de passe'), {
-      target: { value: 'echecs2026' },
-    });
-    fireEvent.click(within(getPanel()).getByRole('button', { name: 'Se connecter' }));
+    signIn();
 
     await vi.waitFor(() => expect(readLocation()).toBe('/'));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Accueil');
     expect(localStorage.getItem(SIGNED_IN_STORAGE_KEY)).toBe('true');
+  });
+
+  it('leads back to the screen that sent the visitor, even after a look at the other tab', async () => {
+    stubAccountApi({
+      '/api/auth/sign-in/email': { body: {} },
+      '/api/me': { body: ACCOUNT },
+    });
+    renderSignIn(SIGN_IN_FROM_HISTORY);
+    fireEvent.click(screen.getByRole('tab', { name: 'Créer un compte' }));
+    expect(readLocation()).toBe('/connexion?onglet=inscription');
+    fireEvent.click(screen.getByRole('tab', { name: 'Se connecter' }));
+
+    signIn();
+
+    await vi.waitFor(() => expect(readLocation()).toBe('/profil/historique'));
+  });
+
+  it('leads a player already signed in back to the screen that sent there', async () => {
+    stubAccountApi({ '/api/me': { body: ACCOUNT } });
+    markSignedIn();
+
+    renderSignIn(SIGN_IN_FROM_HISTORY);
+
+    await vi.waitFor(() => expect(readLocation()).toBe('/profil/historique'));
   });
 
   it('leads a player already signed in home', async () => {

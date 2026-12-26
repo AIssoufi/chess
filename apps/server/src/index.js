@@ -4,6 +4,7 @@ import { pruneRateLimits } from './auth/rateLimitStorage.js';
 import { APP_PAGE_PATH } from './pages/constants.js';
 import { getPageStatus } from './pages/utils.js';
 
+export { GameReferee } from './games/infra/GameReferee.js';
 export { PasswordHasher } from './passwords/PasswordHasher.js';
 
 /**

@@ -19,8 +19,8 @@ const USER_CREATED_AT = '2026-12-09T10:00:00.000Z';
 
 /**
  * Empties the tables of the accounts, which keep their rows from one test of a file to the next:
- * the users, with their sessions, their passwords, their profiles and their settings, the links of the e-mails and
- * the counts of the rate limit.
+ * the users, with their sessions, their passwords, their profiles, their settings and their games,
+ * the links of the e-mails and the counts of the rate limit.
  *
  * @returns {Promise<unknown>} Settles once the tables are empty.
  */

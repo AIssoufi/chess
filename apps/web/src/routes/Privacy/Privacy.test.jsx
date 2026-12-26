@@ -59,10 +59,10 @@ describe('Privacy', () => {
     expect(screen.getByText(/^Ce que le site garde/).textContent).toBe(
       'Ce que le site garde, et ce qu’il ne garde pas, avec et sans compte.'
     );
-    const date = screen.getByText('24 décembre 2026');
+    const date = screen.getByText('26 décembre 2026');
     expect(date.tagName).toBe('TIME');
-    expect(date.getAttribute('datetime')).toBe('2026-12-24');
-    expect(date.parentElement.textContent).toBe(`Mise à jour${NO_BREAK_SPACE}: 24 décembre 2026`);
+    expect(date.getAttribute('datetime')).toBe('2026-12-26');
+    expect(date.parentElement.textContent).toBe(`Mise à jour${NO_BREAK_SPACE}: 26 décembre 2026`);
   });
 
   it('writes the date of the update as players read the date that `<time>` reads', () => {
@@ -121,8 +121,16 @@ describe('Privacy', () => {
     ]) {
       expect(text).toContain(kept);
     }
-    expect(text).toContain('Vos parties restent sur votre appareil, même avec un compte.');
+    expect(text).not.toContain('Vos parties restent sur votre appareil');
     // The sentences that the owner approved, word for word (#512).
+    expect(text).toContain(
+      'Nous gardons les parties que vous terminez en étant connecté, sur un écran ou contre ' +
+        'l’ordinateur\u00a0: leurs coups, leur mode, leur résultat, la façon dont elles se sont ' +
+        'terminées et la date de leur fin, et, contre l’ordinateur, son niveau et votre camp. ' +
+        'Aucun autre joueur ne les voit. Une partie quittée avant la fin, terminée sans être ' +
+        'connecté ou qui n’a pas pu nous parvenir, faute de réseau par exemple, n’est pas gardée ' +
+        'dans votre compte.'
+    );
     expect(text).toContain(
       'Nous gardons aussi vos réglages, dont le thème, pour que vous les retrouviez sur vos ' +
         'autres appareils. Après une déconnexion, ils restent sur l’appareil.'

@@ -91,11 +91,12 @@ describe('AccountMenu', () => {
     expect(menu.querySelector('.account-menu__pseudo').textContent).toBe('Issoufi');
     expect(menu.querySelector('.account-menu__email').textContent).toBe('adam@exemple.fr');
     expect(screen.getAllByRole('menuitem').map(({ textContent }) => textContent)).toEqual([
+      'Historique des parties',
       'Paramètres',
       'Se déconnecter',
     ]);
     expect(screen.getByRole('separator')).not.toBeNull();
-    expect(document.activeElement.textContent).toBe('Paramètres');
+    expect(document.activeElement.textContent).toBe('Historique des parties');
   });
 
   it('shows no address for an account without one', () => {
@@ -114,7 +115,7 @@ describe('AccountMenu', () => {
   });
 
   it.each([
-    ['ArrowDown', 'Paramètres'],
+    ['ArrowDown', 'Historique des parties'],
     ['ArrowUp', 'Se déconnecter'],
   ])('opens from the keyboard with %s, on the item %s', (key, item) => {
     renderMenu();
@@ -139,13 +140,15 @@ describe('AccountMenu', () => {
     const menu = openMenu();
 
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(document.activeElement.textContent).toBe('Paramètres');
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
     expect(document.activeElement.textContent).toBe('Se déconnecter');
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
-    expect(document.activeElement.textContent).toBe('Paramètres');
+    expect(document.activeElement.textContent).toBe('Historique des parties');
     fireEvent.keyDown(menu, { key: 'End' });
     expect(document.activeElement.textContent).toBe('Se déconnecter');
     fireEvent.keyDown(menu, { key: 'Home' });
-    expect(document.activeElement.textContent).toBe('Paramètres');
+    expect(document.activeElement.textContent).toBe('Historique des parties');
     expect(fireEvent.keyDown(menu, { key: 'a' })).toBe(true);
   });
 
@@ -171,7 +174,7 @@ describe('AccountMenu', () => {
   it('closes when the focus leaves it, not when it moves inside it', () => {
     renderMenu();
     const menu = openMenu();
-    const [settings, signOut] = screen.getAllByRole('menuitem');
+    const [, settings, signOut] = screen.getAllByRole('menuitem');
 
     fireEvent.blur(settings, { relatedTarget: signOut });
     fireEvent.blur(settings, { relatedTarget: null });
@@ -181,13 +184,16 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
-  it('leads to the settings and closes', () => {
+  it.each([
+    ['history', 'Historique des parties', '/profil/historique'],
+    ['settings', 'Paramètres', '/parametres'],
+  ])('leads to the %s and closes', (_case, name, path) => {
     renderMenu();
     openMenu();
 
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Paramètres' }));
+    fireEvent.click(screen.getByRole('menuitem', { name }));
 
-    expect(screen.getByTestId('path').textContent).toBe('/parametres');
+    expect(screen.getByTestId('path').textContent).toBe(path);
     expect(screen.queryByRole('menu')).toBeNull();
   });
 

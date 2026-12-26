@@ -1,0 +1,95 @@
+/*
+ * The table of « Historique », with the closest tokens: the rows on a card of 20 px corners, 24 px
+ * at its outer sides (22 in the mockup) and 12 px between the columns, and under them the page and
+ * its buttons, 16 px above and below (14).
+ */
+.game-table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-1);
+}
+
+/* A window too narrow for the columns scrolls them inside the card, never the page. */
+.game-table__scroller {
+  overflow-x: auto;
+}
+
+.game-table__table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-body);
+  letter-spacing: var(--type-body-letter-spacing);
+  text-align: left;
+}
+
+.game-table__header {
+  padding: var(--space-3);
+  font: var(--type-caption);
+  letter-spacing: var(--type-caption-letter-spacing);
+  color: var(--ink-faint);
+}
+
+.game-table__row {
+  border-top: 1px solid var(--line);
+}
+
+.game-table__cell {
+  padding: var(--space-3);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+:is(.game-table__header, .game-table__cell):first-child {
+  padding-left: var(--space-6);
+}
+
+:is(.game-table__header, .game-table__cell):last-child {
+  padding-right: var(--space-6);
+}
+
+.game-table__cell--opponent {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.game-table__cell--date {
+  color: var(--ink-muted);
+}
+
+.game-table__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.game-table__page {
+  margin: 0;
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--ink-muted);
+}
+
+.game-table__buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* A button that can do nothing now looks as a disabled button of the design system does. */
+.game-table__button[aria-disabled='true'] {
+  background: var(--surface-2);
+  color: var(--ink-faint);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+.game-table__button[aria-disabled='true']:active {
+  transform: none;
+}
+
+.game-table__error {
+  padding: 0 var(--space-6) var(--space-4);
+}

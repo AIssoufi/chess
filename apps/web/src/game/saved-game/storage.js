@@ -20,13 +20,17 @@ export function readSavedGame() {
  * play in `localStorage`, in place of the game kept before.
  *
  * @param {object} params
+ * @param {string} [params.id] The id of the game.
  * @param {string[]} params.moves The moves in UCI, in the order they were played.
  * @param {boolean} [params.isDrawAgreed] Whether the players agreed to a draw.
  * @param {boolean} [params.isResigned] Whether the side to play resigned.
  */
-export function saveGame({ moves, isDrawAgreed = false, isResigned = false }) {
+export function saveGame({ id, moves, isDrawAgreed = false, isResigned = false }) {
   try {
-    localStorage.setItem(SAVED_GAME_KEY, serializeSavedGame({ moves, isDrawAgreed, isResigned }));
+    localStorage.setItem(
+      SAVED_GAME_KEY,
+      serializeSavedGame({ id, moves, isDrawAgreed, isResigned })
+    );
   } catch {
     // A storage that is full, missing or refused keeps nothing: the game goes on, unsaved.
   }

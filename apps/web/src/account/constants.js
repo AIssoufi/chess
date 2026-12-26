@@ -24,6 +24,14 @@ export const JSON_MEDIA_TYPE = 'application/json';
 export const ACCOUNT_QUERY_KEY = Object.freeze(['account']);
 
 /**
+ * How the key of everything else that belongs to the account starts in the cache of TanStack Query,
+ * such as its finished games: the app forgets it all when the session ends, so that the next player
+ * of this browser never sees it. It does not start as `ACCOUNT_QUERY_KEY`, whose readings the
+ * settings cancel and start again.
+ */
+export const ACCOUNT_DATA_QUERY_KEY = Object.freeze(['account-data']);
+
+/**
  * How long the app waits before it asks for the account again when the API did not give it, after
  * each request that failed, in milliseconds: the delays of the mockups for a connection that comes
  * back by itself. After the last one it no longer asks by itself, only when the network or the page

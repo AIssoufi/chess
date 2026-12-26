@@ -1,6 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SIGNED_IN_STORAGE_KEY } from '../../constants.js';
+import {
+  ACCOUNT_DATA_QUERY_KEY,
+  ACCOUNT_RETRY_DELAYS_MS,
+  SIGNED_IN_STORAGE_KEY,
+} from '../../constants.js';
 import { syncRecordStore } from '../../settings-sync/store.js';
 import { signedInStore } from '../../store.js';
 import {
@@ -11,7 +16,7 @@ import {
   stubAccountApi,
 } from '../../test-utils.js';
 import { useAccountSession } from '../useAccountSession/useAccountSession.js';
-import { useAccount } from './useAccount.js';
+import { useAccount, useAccountReading } from './useAccount.js';
 
 /** An account as `GET /api/me` gives it. */
 const ACCOUNT = Object.freeze({ id: 'user-1', email: 'adam@exemple.fr', pseudo: 'Issoufi' });
@@ -179,5 +184,64 @@ describe('useAccount', () => {
     expect(result.current.status).toBe('pending');
     await waitFor(() => expect(result.current.status).toBe('signedIn'));
     expect(fetchStub).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useAccountReading', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('says why the account did not come after the last attempt, then reads it again', async () => {
+    vi.useFakeTimers();
+    const routes = { '/api/me': { status: 503, body: { code: 'ACCOUNTS_UNAVAILABLE' } } };
+    stubAccountApi(routes);
+    markSignedIn();
+    const { result } = renderHook(useAccountReading, { wrapper: createAccountWrapper() });
+    expect(result.current).toMatchObject({ state: { status: 'pending' }, error: null });
+
+    // What the timers of TanStack Query add to the waits.
+    const marginMs = 100;
+    const retriesMs = ACCOUNT_RETRY_DELAYS_MS.reduce((sum, delayMs) => sum + delayMs, 0);
+    await act(() => vi.advanceTimersByTimeAsync(retriesMs + marginMs));
+    expect(result.current).toMatchObject({
+      state: { status: 'pending', account: null },
+      error: { code: 'ACCOUNTS_UNAVAILABLE' },
+    });
+
+    routes['/api/me'] = { body: ACCOUNT };
+    await act(async () => {
+      result.current.retry();
+      await vi.advanceTimersByTimeAsync(marginMs);
+    });
+    expect(result.current).toMatchObject({
+      state: { status: 'signedIn', account: ACCOUNT },
+      error: null,
+    });
+  });
+
+  it('has no error for a visitor', () => {
+    stubAccountApi({});
+
+    const { result } = renderHook(useAccountReading, { wrapper: createAccountWrapper() });
+
+    expect(result.current).toMatchObject({ state: { status: 'visitor' }, error: null });
+  });
+
+  it('forgets what belongs to the account of a session that another tab ended', async () => {
+    stubAccountApi({ '/api/me': { body: ACCOUNT } });
+    markSignedIn();
+    const { result } = renderHook(
+      () => ({ reading: useAccountReading(), queryClient: useQueryClient() }),
+      { wrapper: createAccountWrapper() }
+    );
+    await waitFor(() => expect(result.current.reading.state.status).toBe('signedIn'));
+    const gamesKey = [...ACCOUNT_DATA_QUERY_KEY, 'games', ACCOUNT.id];
+    act(() => void result.current.queryClient.setQueryData(gamesKey, ['game-1']));
+
+    act(() => signedInStore.set(false));
+
+    expect(result.current.reading.state.status).toBe('visitor');
+    expect(result.current.queryClient.getQueryData(gamesKey)).toBeUndefined();
   });
 });

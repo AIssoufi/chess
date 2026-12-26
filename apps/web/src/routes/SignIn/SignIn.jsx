@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ACCOUNT_MESSAGES, ACCOUNT_STATUSES } from '../../account/constants.js';
 import { useAccount } from '../../account/hooks/useAccount/useAccount.js';
 import { useAccountSession } from '../../account/hooks/useAccountSession/useAccountSession.js';
@@ -8,7 +8,7 @@ import { PHONE_LAYOUT_QUERY } from '../../constants/layout.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle/useDocumentTitle.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery/useMediaQuery.js';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus/useOnlineStatus.js';
-import { ROUTE_PATHS, SCREEN_NAMES, SIGN_IN_TABS } from '../constants.js';
+import { SCREEN_NAMES, SIGN_IN_TABS } from '../constants.js';
 import { Offline } from '../Offline/Offline.jsx';
 import { SIGN_IN_TEXTS } from './constants.js';
 import { ForgotPasswordDialog } from './ForgotPasswordDialog/ForgotPasswordDialog.jsx';
@@ -16,6 +16,7 @@ import { useResetLink } from './hooks/useResetLink/useResetLink.js';
 import { NewPasswordDialog } from './NewPasswordDialog/NewPasswordDialog.jsx';
 import { SignInCard } from './SignInCard/SignInCard.jsx';
 import { SignInPitch } from './SignInPitch/SignInPitch.jsx';
+import { readReturnPath } from './utils/return-path.js';
 import { readTab, withTab } from './utils/tabs.js';
 import './SignIn.css';
 
@@ -43,11 +44,12 @@ function renderNotice(notice) {
 /**
  * The sign-in screen of a browser that has a network, after the "Connexion" and "Mobile connexion"
  * artboards: the pitch, then the card of the sign-in and the sign-up, side by side on a wide
- * screen and one above the other under 720 px. A sign-in or a sign-up leads home, signed in. The
- * link of the e-mail of « Mot de passe oublié » opens « Choisir un nouveau mot de passe » here,
- * then the sign-in with the new password, its address already typed when the account was signed
- * in on this page (deviation #451); an expired one says so above the form. A player already signed
- * in goes home.
+ * screen and one above the other under 720 px. A sign-in or a sign-up leads home, signed in, or
+ * back to the screen that sent the visitor here, such as the history (`readReturnPath`); a player
+ * already signed in goes there at once. The link of the e-mail of « Mot de passe oublié » opens
+ * « Choisir un nouveau mot de passe » here, then the sign-in with the new password, its address
+ * already typed when the account was signed in on this page (deviation #451); an expired one says
+ * so above the form.
  */
 function SignInScreen() {
   useDocumentTitle(SCREEN_NAMES.signIn);
@@ -59,21 +61,26 @@ function SignInScreen() {
   const [knownEmail, setKnownEmail] = useState('');
   const isPhone = useMediaQuery(PHONE_LAYOUT_QUERY);
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const returnPath = readReturnPath(state);
   const { status, account } = useAccount();
   const { startSession, endSession } = useAccountSession();
   const tab = readTab(searchParams);
 
   const isSignedInWithoutLink = status === ACCOUNT_STATUSES.signedIn && resetToken === null;
-  if (isSignedInWithoutLink) return <Navigate to={ROUTE_PATHS.home} replace />;
+  if (isSignedInWithoutLink) return <Navigate to={returnPath} replace />;
 
   /** @param {string} nextTab One of `SIGN_IN_TABS`. */
   const selectTab = (nextTab) => {
-    setSearchParams((params) => withTab({ searchParams: params, tab: nextTab }), { replace: true });
+    setSearchParams((params) => withTab({ searchParams: params, tab: nextTab }), {
+      replace: true,
+      state,
+    });
   };
 
   const handleSignedIn = () => {
     startSession();
-    navigate(ROUTE_PATHS.home, { replace: true });
+    navigate(returnPath, { replace: true });
   };
 
   const handlePasswordSaved = () => {

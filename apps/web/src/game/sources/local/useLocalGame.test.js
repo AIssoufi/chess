@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { isGameId } from '../../game-id/utils.js';
 import { SAVED_GAME_KEY } from '../../saved-game/constants.js';
 import { serializeSavedGame } from '../../saved-game/utils.js';
 import { BEFORE_CASTLING, BEFORE_PROMOTION, FOOLS_MATE } from '../../test-utils.js';
@@ -236,6 +237,7 @@ describe('useLocalGame', () => {
     expect(result.current.view.outcome).toMatchObject({ outcome: 'draw', drawReason: 'agreement' });
     expect(JSON.parse(localStorage.getItem(SAVED_GAME_KEY))).toEqual({
       version: 1,
+      id: result.current.id,
       moves: ['e2e4'],
       isDrawAgreed: true,
     });
@@ -342,6 +344,7 @@ describe('useLocalGame', () => {
     });
     expect(JSON.parse(localStorage.getItem(SAVED_GAME_KEY))).toEqual({
       version: 1,
+      id: result.current.id,
       moves: [],
       isResigned: true,
     });
@@ -467,5 +470,50 @@ describe('useLocalGame', () => {
 
     expect(result.current).toMatchObject({ ending: null, playableColor: 'white', canResign: true });
     expect(localStorage.getItem(SAVED_GAME_KEY)).toBeNull();
+  });
+
+  it('keeps the id of the game from its first move to its end, a reload included', () => {
+    const { result, unmount } = renderHook(() => useLocalGame());
+    const { id } = result.current;
+    act(() => {
+      result.current.play({ from: 'e2', to: 'e4' });
+    });
+    act(() => {
+      result.current.play({ from: 'e7', to: 'e5' });
+    });
+    act(() => {
+      result.current.undo();
+    });
+    expect(result.current.id).toBe(id);
+    unmount();
+
+    const { result: reloaded } = renderHook(() => useLocalGame());
+    expect(reloaded.current.id).toBe(id);
+    act(() => {
+      reloaded.current.resign();
+    });
+
+    expect(reloaded.current.id).toBe(id);
+    expect(JSON.parse(localStorage.getItem(SAVED_GAME_KEY)).id).toBe(id);
+  });
+
+  it('gives a new game another id', () => {
+    const { result } = renderHook(() => useLocalGame());
+    const { id } = result.current;
+
+    act(() => {
+      result.current.startNewGame();
+    });
+
+    expect(result.current.id).not.toBe(id);
+  });
+
+  it('gives an id to a game kept before the games had one', () => {
+    localStorage.setItem(SAVED_GAME_KEY, '{"version":1,"moves":["e2e4"]}');
+
+    const { result } = renderHook(() => useLocalGame());
+
+    expect(isGameId(result.current.id)).toBe(true);
+    expect(result.current.view.moves).toHaveLength(1);
   });
 });
