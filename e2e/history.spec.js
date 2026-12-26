@@ -46,6 +46,15 @@ const LAYOUT_VIEWPORTS = Object.freeze([
   Object.freeze({ width: 320, height: 568 }),
 ]);
 
+/**
+ * What is left at least on each side of « Afficher 10 parties de plus » in the window of the phone:
+ * the mockup leaves 72 px, less where a font draws the text wider.
+ */
+const MIN_BUTTON_SIDE_SPACE_PX = 40;
+
+/** How far two equal lengths may be from each other once the browser has rounded them. */
+const ROUNDING_PX = 1;
+
 /** What the player types in the sign-in; the API of the tests takes any address and password. */
 const CREDENTIALS = Object.freeze({ email: 'issoufi@exemple.fr', password: 'echecs2026' });
 
@@ -163,6 +172,19 @@ test.describe('on a phone', () => {
     await expect(rows).toHaveCount(11);
     await expect(page.getByText('11 sur 11')).toBeVisible();
     await expect(showMore).toHaveCount(0);
+  });
+
+  test('centers the button of the next games, at the width of its text', async ({ page }) => {
+    await answerAccountApi({ page, isSignedIn: true, games: ELEVEN_GAMES });
+    await page.goto(ROUTE_PATHS.history);
+
+    const list = await page.getByRole('list', { name: SCREEN_NAMES.history }).boundingBox();
+    const button = await page.getByRole('button', { name: HISTORY_TEXTS.showMore }).boundingBox();
+
+    const leftSpace = button.x - list.x;
+    const rightSpace = list.x + list.width - (button.x + button.width);
+    expect(leftSpace).toBeGreaterThan(MIN_BUTTON_SIDE_SPACE_PX);
+    expect(Math.abs(leftSpace - rightSpace)).toBeLessThanOrEqual(ROUNDING_PX);
   });
 
   test('names the page in the header, with an arrow that leads back', async ({ page }) => {

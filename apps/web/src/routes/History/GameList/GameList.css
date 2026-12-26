@@ -49,10 +49,12 @@
   color: var(--ink-faint);
 }
 
+/* The button keeps the width of its text, above the count and centered with it, as the mockup. */
 .game-list__more {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .game-list__count {
@@ -60,6 +62,5 @@
   font: var(--type-caption);
   font-weight: 400;
   letter-spacing: var(--type-caption-letter-spacing);
-  text-align: center;
   color: var(--ink-faint);
 }
