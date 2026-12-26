@@ -103,6 +103,7 @@ describe('SignInForm', () => {
     expect(readNote(email)).toBe('Indiquez votre adresse e-mail.');
     expect(readNote(screen.getByLabelText('Mot de passe'))).toBe('Indiquez votre mot de passe.');
     expect(document.activeElement).toBe(email);
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(fetchStub).not.toHaveBeenCalled();
   });
 
@@ -236,6 +237,27 @@ describe('SignInForm', () => {
 
     expect(screen.getByRole('button', { name: 'Connexion…' }).disabled).toBe(true);
     expect(screen.getByRole('alert')).toBe(banner);
+  });
+
+  it('shows an address that the Worker refuses under its field, as an alert put back at each answer', async () => {
+    const refusal = { status: 400, body: { code: 'INVALID_EMAIL' } };
+    const api = stubHeldAccountApi(SIGN_IN_PATH);
+    renderForm();
+    submit();
+    await api.answer(refusal);
+    const alert = await screen.findByRole('alert');
+    const email = screen.getByRole('textbox', { name: 'Adresse e-mail' });
+    expect(alert.textContent).toBe('Cette adresse e-mail n’est pas valide.');
+    expect(alert.id).toBe(email.getAttribute('aria-describedby'));
+
+    submit();
+    await screen.findByRole('button', { name: 'Connexion…' });
+    expect(screen.getByRole('alert')).toBe(alert);
+
+    await api.answer(refusal);
+    await screen.findByRole('button', { name: 'Se connecter' });
+    expect(screen.getByRole('alert')).not.toBe(alert);
+    expect(screen.getByRole('alert').textContent).toBe(alert.textContent);
   });
 
   it('forgets the answer of the API when the next try has a mistake', async () => {

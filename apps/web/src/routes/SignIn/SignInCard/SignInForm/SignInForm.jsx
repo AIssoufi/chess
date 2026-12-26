@@ -78,7 +78,9 @@ export function SignInForm({ onSignedIn, onForgotPassword, notice = null, initia
         placeholder={SIGN_IN_TEXTS.emailPlaceholder}
         value={email}
         onChange={setEmail}
-        error={fieldErrors.email ?? apiErrors.fields.email}
+        error={fieldErrors.email}
+        serverError={apiErrors.fields.email}
+        answerId={answerId}
         isInvalid={isWrongCredentials}
         inputRef={emailRef}
       />

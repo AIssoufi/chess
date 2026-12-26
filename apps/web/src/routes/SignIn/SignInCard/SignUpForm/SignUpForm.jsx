@@ -78,7 +78,9 @@ export function SignUpForm({ onSignedUp }) {
         value={pseudo}
         onChange={setPseudo}
         help={SIGN_IN_TEXTS.pseudoHelp}
-        error={fieldErrors.pseudo ?? apiErrors.fields.pseudo}
+        error={fieldErrors.pseudo}
+        serverError={apiErrors.fields.pseudo}
+        answerId={answerId}
         inputRef={pseudoRef}
       />
       <TextField
@@ -89,7 +91,9 @@ export function SignUpForm({ onSignedUp }) {
         placeholder={SIGN_IN_TEXTS.emailPlaceholder}
         value={email}
         onChange={setEmail}
-        error={fieldErrors.email ?? apiErrors.fields.email}
+        error={fieldErrors.email}
+        serverError={apiErrors.fields.email}
+        answerId={answerId}
         inputRef={emailRef}
       />
       <TextField
@@ -101,7 +105,9 @@ export function SignUpForm({ onSignedUp }) {
         value={password}
         onChange={setPassword}
         help={SIGN_IN_TEXTS.newPasswordHelp}
-        error={fieldErrors.password ?? apiErrors.fields.password}
+        error={fieldErrors.password}
+        serverError={apiErrors.fields.password}
+        answerId={answerId}
         inputRef={passwordRef}
       />
       <SubmitButton

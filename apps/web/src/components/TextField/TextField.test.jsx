@@ -103,6 +103,53 @@ describe('TextField', () => {
     expect(input.className).toBe('ec-input ec-input--error text-field__input');
   });
 
+  it('shows a refusal of the server as an alert, drawn as any error', () => {
+    render(
+      <TextField label="Pseudo" help="3 à 20 lettres." serverError="Ce pseudo est déjà pris." />
+    );
+
+    const input = screen.getByRole('textbox', { name: 'Pseudo' });
+    const alert = screen.getByRole('alert');
+    expect(alert.id).toBe(input.getAttribute('aria-describedby'));
+    expect(alert.textContent).toBe('Ce pseudo est déjà pris.');
+    expect(alert.className).toBe('ec-help ec-help--error text-field__note');
+    expect(alert.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('puts the same refusal back in place at the next answer only, without its input', () => {
+    const props = { label: 'Pseudo', serverError: 'Ce pseudo est déjà pris.' };
+    const { rerender } = render(<TextField {...props} answerId={1} />);
+    const input = screen.getByRole('textbox', { name: 'Pseudo' });
+    const alert = screen.getByRole('alert');
+    input.focus();
+
+    rerender(<TextField {...props} value="Issoufi" onChange={() => {}} answerId={1} />);
+    expect(screen.getByRole('alert')).toBe(alert);
+
+    rerender(<TextField {...props} value="Issoufi" onChange={() => {}} answerId={2} />);
+    expect(screen.getByRole('alert')).not.toBe(alert);
+    expect(screen.getByRole('alert').textContent).toBe('Ce pseudo est déjà pris.');
+    expect(screen.getByRole('textbox', { name: 'Pseudo' })).toBe(input);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it.each([
+    ['an error found before sending', { error: 'Écrivez un pseudo.' }],
+    [
+      'an error found before sending, over a refusal',
+      { error: 'Écrivez un pseudo.', serverError: 'Ce pseudo est déjà pris.', answerId: 1 },
+    ],
+  ])('shows %s, without an alert', (_case, props) => {
+    render(<TextField label="Pseudo" {...props} />);
+
+    const input = screen.getByRole('textbox', { name: 'Pseudo' });
+    expect(document.getElementById(input.getAttribute('aria-describedby')).textContent).toBe(
+      'Écrivez un pseudo.'
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('marks the input as invalid without a message of its own', () => {
     render(<TextField label="Adresse e-mail" isInvalid />);
 
@@ -111,14 +158,22 @@ describe('TextField', () => {
     expect(input.hasAttribute('aria-describedby')).toBe(false);
   });
 
-  it.each([[''], [null], [42]])('ignores an error %j that is no text', (error) => {
-    render(<TextField label="Pseudo" help="Aide." error={error} />);
+  it.each([
+    [{ error: '' }],
+    [{ error: null }],
+    [{ error: 42 }],
+    [{ serverError: '' }],
+    [{ serverError: null, answerId: 1 }],
+    [{ serverError: 42 }],
+  ])('ignores the error of %j, that is no text', (props) => {
+    render(<TextField label="Pseudo" help="Aide." {...props} />);
 
     const input = screen.getByRole('textbox', { name: 'Pseudo' });
     expect(input.hasAttribute('aria-invalid')).toBe(false);
     expect(document.getElementById(input.getAttribute('aria-describedby')).textContent).toBe(
       'Aide.'
     );
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('shows a control on the line of its label, and gives its input to a ref', () => {

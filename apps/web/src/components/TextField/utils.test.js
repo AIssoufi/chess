@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getInputClassName } from './utils.js';
+import { getInputClassName, isMessage } from './utils.js';
 
 describe('getInputClassName', () => {
   it('gives the error class to an invalid input', () => {
@@ -12,6 +12,19 @@ describe('getInputClassName', () => {
     'gives the plain input for %j',
     (params) => {
       expect(getInputClassName(params)).toBe('ec-input text-field__input');
+    }
+  );
+});
+
+describe('isMessage', () => {
+  it('takes a text', () => {
+    expect(isMessage('Ce pseudo est déjà pris.')).toBe(true);
+  });
+
+  it.each([[''], [null], [undefined], [42], [true], [['Ce pseudo est déjà pris.']]])(
+    'refuses %j, which is no text to show',
+    (value) => {
+      expect(isMessage(value)).toBe(false);
     }
   );
 });

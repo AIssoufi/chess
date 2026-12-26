@@ -76,7 +76,9 @@ export function NewPasswordDialog({ token = '', isSheet = false, onSaved, onClos
           value={password}
           onChange={setPassword}
           help={SIGN_IN_TEXTS.newPasswordHelp}
-          error={fieldErrors.password ?? apiErrors.fields.password}
+          error={fieldErrors.password}
+          serverError={apiErrors.fields.password}
+          answerId={answerId}
           inputRef={passwordRef}
         />
         <TextField

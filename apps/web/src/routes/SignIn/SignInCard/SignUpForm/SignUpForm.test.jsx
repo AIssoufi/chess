@@ -100,6 +100,7 @@ describe('SignUpForm', () => {
     expect(readNote(email)).toBe('Indiquez votre adresse e-mail.');
     expect(readNote(password)).toBe(PASSWORD_RULE);
     expect(document.activeElement).toBe(pseudo);
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(fetchStub).not.toHaveBeenCalled();
   });
 
@@ -162,15 +163,34 @@ describe('SignUpForm', () => {
       'Un compte existe déjà avec cette adresse. Connectez-vous plutôt.',
     ],
     ['a weak password', 400, 'PASSWORD_TOO_WEAK', 'password', PASSWORD_RULE],
-  ])('shows %s under its field', async (_case, status, code, field, message) => {
+  ])('shows %s under its field, as an alert', async (_case, status, code, field, message) => {
     stubAccountApi({ [SIGN_UP_PATH]: { status, body: { code } } });
     renderForm();
 
     submit();
 
-    await vi.waitFor(() => expect(readNote(getInputs()[field])).toBe(message));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(message);
+    expect(alert.id).toBe(getInputs()[field].getAttribute('aria-describedby'));
     expect(getInputs()[field].getAttribute('aria-invalid')).toBe('true');
-    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('leaves the player in the field where they type when a refusal comes', async () => {
+    const api = stubHeldAccountApi(SIGN_UP_PATH);
+    renderForm();
+    submit();
+    const { password } = getInputs();
+    password.focus();
+    fireEvent.change(password, { target: { value: 'echecs2027' } });
+
+    await api.answer({ status: 409, body: { code: 'PSEUDO_TAKEN' } });
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Ce pseudo est déjà pris. Essayez-en un autre.'
+    );
+    expect(document.activeElement).toBe(password);
+    expect(getInputs().password).toBe(password);
+    expect(password.value).toBe('echecs2027');
   });
 
   it.each([
@@ -204,18 +224,24 @@ describe('SignUpForm', () => {
     );
   });
 
-  it('keeps the message of a field and its mark until the next answer', async () => {
+  it('keeps the message of a field and its mark until the next answer, then puts it back in place', async () => {
     const api = stubHeldAccountApi(SIGN_UP_PATH);
     renderForm();
     submit();
     await api.answer({ status: 409, body: { code: 'PSEUDO_TAKEN' } });
-    await vi.waitFor(() => expect(getInputs().pseudo.getAttribute('aria-invalid')).toBe('true'));
+    const alert = await screen.findByRole('alert');
 
     submit();
 
     await screen.findByRole('button', { name: 'Création…' });
+    expect(screen.getByRole('alert')).toBe(alert);
     expect(readNote(getInputs().pseudo)).toBe('Ce pseudo est déjà pris. Essayez-en un autre.');
     expect(getInputs().pseudo.getAttribute('aria-invalid')).toBe('true');
+
+    await api.answer({ status: 409, body: { code: 'PSEUDO_TAKEN' } });
+    await screen.findByRole('button', { name: 'Créer mon compte' });
+    expect(screen.getByRole('alert')).not.toBe(alert);
+    expect(screen.getByRole('alert').textContent).toBe(alert.textContent);
   });
 
   it('keeps the banner until the next answer, then puts it back in place', async () => {
@@ -264,5 +290,6 @@ describe('SignUpForm', () => {
 
     expect(readNote(getInputs().pseudo)).toBe('3 à 20 caractères\u00a0: lettres, chiffres, _ ou -');
     expect(readNote(getInputs().email)).toBe('Cette adresse e-mail n’est pas valide.');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

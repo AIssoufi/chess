@@ -12,3 +12,16 @@ export function getInputClassName({ isInvalid = false } = {}) {
     ? 'ec-input ec-input--error text-field__input'
     : 'ec-input text-field__input';
 }
+
+/**
+ * Tells whether a prop of a field holds a text to show under it.
+ *
+ * @param {unknown} value The help or the error that the field was given.
+ * @returns {boolean} `false` for an empty text and for anything but a text.
+ * @example
+ * isMessage('Ce pseudo est déjà pris.'); // true
+ * isMessage(null); // false
+ */
+export function isMessage(value) {
+  return typeof value === 'string' && value !== '';
+}
