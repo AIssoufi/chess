@@ -95,7 +95,7 @@ describe('ComputerGame', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
 
-    expect(readSavedComputerGame()).toEqual({
+    expect(readSavedComputerGame()).toMatchObject({
       level: 2,
       playerColor: 'white',
       moves: [],

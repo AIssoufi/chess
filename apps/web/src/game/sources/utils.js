@@ -1,3 +1,4 @@
+import { createGameId } from '../game-id/utils.js';
 import { createGame, replayMoves } from '../moves/utils.js';
 import { readGameView } from '../view/utils.js';
 
@@ -5,12 +6,14 @@ import { readGameView } from '../view/utils.js';
  * A game of a source and what the screen shows of it, which the source keeps in one state.
  *
  * @typedef {object} GameSession
+ * @property {string} id The id of the game, which it keeps from its first move to its end, a move
+ *   taken back and a reload included.
  * @property {import('@chess/rules').Chessboard} game The game, which each move changes in place.
  * @property {import('../types.js').GameView} view What the screen shows of it.
  */
 
 /**
- * Starts a session on a new game, at the starting position.
+ * Starts a session on a new game, at the starting position, with an id of its own.
  *
  * @returns {GameSession} The session.
  * @example
@@ -18,7 +21,7 @@ import { readGameView } from '../view/utils.js';
  */
 export function createSession() {
   const game = createGame();
-  return { game, view: readGameView({ game, moves: [] }) };
+  return { id: createGameId(), game, view: readGameView({ game, moves: [] }) };
 }
 
 /**
@@ -26,15 +29,18 @@ export function createSession() {
  * moves left once some are taken back, a promotion, a castling and an en passant capture
  * included, with the draw rules that count the positions.
  *
- * @param {unknown} moves The moves, such as `['e2e4', 'e7e5']`.
+ * @param {object} params
+ * @param {unknown} params.moves The moves, such as `['e2e4', 'e7e5']`.
+ * @param {string} [params.id] The id of the game: a new one by default, such as for a game kept
+ *   before the games had one.
  * @returns {GameSession | null} The session, or `null` when the moves are not a list of legal
  *   moves in UCI.
  * @example
- * replaySession(['e2e4', 'e7e5']).view.turn; // 'white'
- * replaySession(['e2e5']); // null
+ * replaySession({ moves: ['e2e4', 'e7e5'] }).view.turn; // 'white'
+ * replaySession({ moves: ['e2e5'] }); // null
  */
-export function replaySession(moves) {
+export function replaySession({ moves, id = createGameId() }) {
   const replayed = replayMoves(moves);
   if (!replayed) return null;
-  return { game: replayed.game, view: readGameView(replayed) };
+  return { id, game: replayed.game, view: readGameView(replayed) };
 }

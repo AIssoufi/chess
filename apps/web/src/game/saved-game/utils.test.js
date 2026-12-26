@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isStringList, parseJson, parseSavedGame, serializeSavedGame } from './utils.js';
 
+const GAME_ID = '3f0c8a52-6d1b-4e7f-9a34-0b5d2c7e8f16';
+
 describe('isStringList', () => {
   it.each([
     [[], true],
@@ -71,6 +73,23 @@ describe('serializeSavedGame', () => {
 });
 
 describe('parseSavedGame', () => {
+  it('reads back the id of the game', () => {
+    const text = serializeSavedGame({ id: GAME_ID, moves: ['e2e4'] });
+
+    expect(text).toBe(`{"version":1,"moves":["e2e4"],"id":"${GAME_ID}"}`);
+    expect(parseSavedGame(text)).toMatchObject({ id: GAME_ID, moves: ['e2e4'] });
+  });
+
+  it.each([undefined, null, 42, '', 'a1', GAME_ID.toUpperCase()])(
+    'neither writes nor reads the id %s, which is not one',
+    (id) => {
+      const kept = JSON.stringify({ version: 1, moves: ['e2e4'], id });
+
+      expect(serializeSavedGame({ id, moves: ['e2e4'] })).toBe('{"version":1,"moves":["e2e4"]}');
+      expect(parseSavedGame(kept).id).toBeUndefined();
+    }
+  );
+
   it('reads the game that serializeSavedGame wrote', () => {
     expect(parseSavedGame(serializeSavedGame({ moves: ['e2e4'] }))).toEqual({
       moves: ['e2e4'],

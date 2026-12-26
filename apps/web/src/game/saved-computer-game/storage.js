@@ -40,16 +40,17 @@ export function readSavedComputerGame() {
  * Keeps the game against the computer in `localStorage`, in place of the one kept before.
  *
  * @param {object} params
+ * @param {string} [params.id] The id of the game.
  * @param {number} params.level The level of the computer.
  * @param {'white' | 'black'} params.playerColor The side of the player.
  * @param {string[]} params.moves The moves in UCI, in the order they were played.
  * @param {boolean} [params.isResigned] Whether the player resigned.
  */
-export function saveComputerGame({ level, playerColor, moves, isResigned = false }) {
+export function saveComputerGame({ id, level, playerColor, moves, isResigned = false }) {
   try {
     localStorage.setItem(
       SAVED_COMPUTER_GAME_KEY,
-      serializeSavedComputerGame({ level, playerColor, moves, isResigned })
+      serializeSavedComputerGame({ id, level, playerColor, moves, isResigned })
     );
   } catch {
     // A storage that is full, missing or refused keeps nothing: the game goes on, unsaved.

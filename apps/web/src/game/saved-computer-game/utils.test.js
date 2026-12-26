@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSavedComputerGame, serializeSavedComputerGame } from './utils.js';
 
 /** A readable game, whose fields the tests replace one at a time. */
+const GAME_ID = '3f0c8a52-6d1b-4e7f-9a34-0b5d2c7e8f16';
 const KEPT = Object.freeze({ version: 1, level: 4, playerColor: 'white', moves: ['e2e4'] });
 
 describe('serializeSavedComputerGame', () => {
@@ -26,8 +27,20 @@ describe('parseSavedComputerGame', () => {
     expect(parseSavedComputerGame(serializeSavedComputerGame(game))).toEqual(game);
   });
 
-  it('leaves aside a field it does not know, such as an identifier', () => {
-    expect(parseSavedComputerGame(JSON.stringify({ ...KEPT, id: 'a1' }))).toEqual({
+  it('reads back the id of the game', () => {
+    const text = serializeSavedComputerGame({ ...KEPT, id: GAME_ID });
+
+    expect(JSON.parse(text)).toEqual({ ...KEPT, id: GAME_ID });
+    expect(parseSavedComputerGame(text).id).toBe(GAME_ID);
+  });
+
+  it('neither writes nor reads an id that is not one', () => {
+    expect(JSON.parse(serializeSavedComputerGame({ ...KEPT, id: 'a1' }))).toEqual(KEPT);
+    expect(parseSavedComputerGame(JSON.stringify({ ...KEPT, id: 'a1' })).id).toBeUndefined();
+  });
+
+  it('leaves aside a field it does not know', () => {
+    expect(parseSavedComputerGame(JSON.stringify({ ...KEPT, clock: 'a1' }))).toEqual({
       level: 4,
       playerColor: 'white',
       moves: ['e2e4'],

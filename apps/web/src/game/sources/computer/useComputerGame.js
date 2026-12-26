@@ -48,7 +48,7 @@ export function useComputerGame({
   initialSession,
   startEngine = createEngine,
 }) {
-  const [{ game, view }, setSession] = useState(() => initialSession ?? createSession());
+  const [{ id, game, view }, setSession] = useState(() => initialSession ?? createSession());
   const [wasOverAtOpening] = useState(view.isOver);
   const [replyTimeMs, setReplyTimeMs] = useState(null);
   const [hasFailed, setHasFailed] = useState(false);
@@ -66,8 +66,8 @@ export function useComputerGame({
 
   useEffect(() => {
     const isResigned = view.outcome.outcome === GAME_OUTCOMES.resignation;
-    saveComputerGame({ level, playerColor, moves: getUciMoves(view.moves), isResigned });
-  }, [level, playerColor, view]);
+    saveComputerGame({ id, level, playerColor, moves: getUciMoves(view.moves), isResigned });
+  }, [id, level, playerColor, view]);
 
   const computerColor = getOpponent(playerColor);
   const isComputerTurn = !view.isOver && view.turn === computerColor;
@@ -88,7 +88,7 @@ export function useComputerGame({
           setHasFailed(true);
           return;
         }
-        setSession({ game, view: readGameView({ game, moves: [...view.moves, played] }) });
+        setSession({ id, game, view: readGameView({ game, moves: [...view.moves, played] }) });
         setReplyTimeMs(performance.now() - startedAt);
       },
       () => {
@@ -99,7 +99,7 @@ export function useComputerGame({
       isCurrent = false;
       engine.cancel();
     };
-  }, [game, view, isComputerTurn, hasFailed, level]);
+  }, [id, game, view, isComputerTurn, hasFailed, level]);
 
   const play = useCallback(
     /** @param {import('../../types.js').MoveRequest} move */
@@ -107,10 +107,10 @@ export function useComputerGame({
       if (!isPlayerTurn) return false;
       const played = playMove({ game, from, to, promotion, ply: view.moves.length + 1 });
       if (!played) return false;
-      setSession({ game, view: readGameView({ game, moves: [...view.moves, played] }) });
+      setSession({ id, game, view: readGameView({ game, moves: [...view.moves, played] }) });
       return true;
     },
-    [game, view, isPlayerTurn]
+    [id, game, view, isPlayerTurn]
   );
 
   const undoneMoveCount = countMovesToUndo({ view, playerColor });
@@ -121,18 +121,18 @@ export function useComputerGame({
   const undo = useCallback(() => {
     if (!canUndo) return false;
     const keptMoves = view.moves.slice(0, view.moves.length - undoneMoveCount);
-    setSession(replaySession(getUciMoves(keptMoves)));
+    setSession(replaySession({ id, moves: getUciMoves(keptMoves) }));
     setReplyTimeMs(null);
     return true;
-  }, [canUndo, undoneMoveCount, view]);
+  }, [canUndo, undoneMoveCount, id, view]);
 
   // The player may give up while the computer thinks: the search under way stops with the game
   // (deviation #370).
   const resign = useCallback(() => {
     if (view.isOver) return false;
-    setSession({ game, view: readResignationView({ view, color: playerColor }) });
+    setSession({ id, game, view: readResignationView({ view, color: playerColor }) });
     return true;
-  }, [game, view, playerColor]);
+  }, [id, game, view, playerColor]);
 
   const startNewGame = useCallback(() => {
     setSession(createSession());
@@ -142,6 +142,7 @@ export function useComputerGame({
   return useMemo(() => {
     const ending = getComputerEnding({ view, playerColor, level });
     return {
+      id,
       view,
       title: COMPUTER_TEXTS.title,
       timeControl: formatLevel(level),
@@ -165,6 +166,7 @@ export function useComputerGame({
       startNewGame,
     };
   }, [
+    id,
     view,
     level,
     playerColor,

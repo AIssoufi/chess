@@ -23,7 +23,7 @@ function renderComputerGame({ level = 4, playerColor = 'white', keptMoves } = {}
     initialProps: {
       level,
       playerColor,
-      initialSession: keptMoves && replaySession(keptMoves),
+      initialSession: keptMoves && replaySession({ moves: keptMoves }),
       startEngine: kit.startEngine,
     },
   });
@@ -114,7 +114,8 @@ describe('useComputerGame', () => {
   describe('keeping the game', () => {
     it('keeps the new game, each move, a move taken back and the resignation', async () => {
       const { result, searches } = renderComputerGame();
-      const kept = { level: 4, playerColor: 'white', moves: [], isResigned: false };
+      const { id } = result.current;
+      const kept = { id, level: 4, playerColor: 'white', moves: [], isResigned: false };
       expect(readSavedComputerGame()).toEqual(kept);
 
       playerMoves({ result, from: 'e2', to: 'e4' });
@@ -134,7 +135,7 @@ describe('useComputerGame', () => {
       act(() => {
         result.current.startNewGame();
       });
-      expect(readSavedComputerGame()).toEqual(kept);
+      expect(readSavedComputerGame()).toEqual({ ...kept, id: result.current.id });
     });
 
     it('goes on with a kept game, whose moves may be taken back', () => {
@@ -293,6 +294,36 @@ describe('useComputerGame', () => {
     });
 
     expect(result.current.status.detail).toBeNull();
+  });
+
+  it('keeps the id of the game through its moves, an undo and a resignation', async () => {
+    const { result, searches } = renderComputerGame();
+    const { id } = result.current;
+    act(() => {
+      result.current.play({ from: 'e2', to: 'e4' });
+    });
+    await answer({ searches, uci: 'e7e5' });
+    act(() => {
+      result.current.undo();
+    });
+    act(() => {
+      result.current.resign();
+    });
+
+    expect(result.current.id).toBe(id);
+    expect(readSavedComputerGame().id).toBe(id);
+  });
+
+  it('gives a new game another id', () => {
+    const { result } = renderComputerGame();
+    const { id } = result.current;
+
+    act(() => {
+      result.current.startNewGame();
+    });
+
+    expect(result.current.id).not.toBe(id);
+    expect(readSavedComputerGame().id).toBe(result.current.id);
   });
 
   it('stops the engine when the player leaves, and drops its late answer', async () => {

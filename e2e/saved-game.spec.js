@@ -145,7 +145,7 @@ for (const { name, text } of UNPLAYABLE_SAVED_GAMES) {
     expect(await readShownGame(page)).toEqual(startingGame);
 
     await playBoardMoves({ page, moves: [FIRST_MOVE] });
-    expect(JSON.parse(await readSavedGame(page))).toEqual(
+    expect(JSON.parse(await readSavedGame(page))).toMatchObject(
       JSON.parse(serializeSavedGame({ moves: ['e2e4'] }))
     );
   });

@@ -19,8 +19,8 @@ import { replaySession } from '../utils.js';
 export function restoreComputerGame() {
   const savedGame = readSavedComputerGame();
   if (savedGame === null) return null;
-  const { level, playerColor, moves, isResigned } = savedGame;
-  const session = replaySession(moves);
+  const { id, level, playerColor, moves, isResigned } = savedGame;
+  const session = replaySession({ id, moves });
   if (!session) return null;
   if (!isResigned) return { level, playerColor, session };
   const view = readResignationView({ view: session.view, color: playerColor });

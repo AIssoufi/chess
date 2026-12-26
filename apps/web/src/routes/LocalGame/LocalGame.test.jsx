@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { SAVED_GAME_KEY } from '../../game/saved-game/constants.js';
+import { readSavedGame } from '../../game/saved-game/storage.js';
 import { LocalGame } from './LocalGame.jsx';
 
 describe('LocalGame', () => {
@@ -22,7 +22,7 @@ describe('LocalGame', () => {
     fireEvent.click(document.querySelector('[data-square="e4"]'));
     unmount();
 
-    expect(localStorage.getItem(SAVED_GAME_KEY)).toBe('{"version":1,"moves":["e2e4"]}');
+    expect(readSavedGame()).toMatchObject({ moves: ['e2e4'] });
 
     render(<LocalGame />);
 
