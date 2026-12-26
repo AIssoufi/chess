@@ -69,7 +69,7 @@ design-system/       index.css, which the app imports; tokens.json, the source o
                      the icons are drawn from; base.css, fonts.css, fonts/, theme/, motion/ and
                      pieces-font/, which preloads the font of the pieces
 hooks/               useDocumentTitle, useDialogFocus, useMediaQuery, useOnlineStatus, useCountdown,
-                     useDelay
+                     useDelay, useAnswerError
 service-worker/      Registers sw.js, in a production build alone
 constants/  utils/   Glyphs of the pieces; media queries of the phones (layout.js)
 ```
