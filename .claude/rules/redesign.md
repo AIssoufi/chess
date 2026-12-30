@@ -23,4 +23,4 @@ paths:
   that difference is a deviation too.
 - When what you build differs from the mockup, the design system or the architecture, or when
   they are wrong, unclear or silent, do not decide alone: that gap is a deviation like any other
-  (see "Rules" in the root `CLAUDE.md`).
+  (see "Rules" in the root `AGENTS.md`).
