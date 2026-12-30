@@ -130,7 +130,7 @@ How Claude Code agents maintain the repository:
 
 | Page                                                        | Read it when                                           |
 | ----------------------------------------------------------- | ------------------------------------------------------ |
-| [CLAUDE.md](CLAUDE.md)                                      | You start an agent here: the rules it always loads     |
+| [AGENTS.md](AGENTS.md)                                      | You start an agent here: the rules it always loads     |
 | [run-chess](.claude/skills/run-chess/SKILL.md)              | You start, sign in to or check the app, step by step   |
 | [overview.md](docs/ai-workflow/overview.md)                 | You want the path from an issue to a deployment        |
 | [roles.md](docs/ai-workflow/roles.md)                       | You ask who does what                                  |

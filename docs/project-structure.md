@@ -114,6 +114,7 @@ test/                Tests of the rules; helpers/ holds the perft positions and 
 ## The rest of the repository
 
 ```text
+AGENTS.md            Instructions of the coding agents; CLAUDE.md only imports it
 .claude/rules/       Conventions and pitfalls, each loaded with the files that its `paths` name
 .claude/skills/run-chess/    Commands to install, start, sign in to, check and stop the app
 .github/             Workflows, Dependabot, issue forms
